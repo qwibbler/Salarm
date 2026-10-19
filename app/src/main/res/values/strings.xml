@@ -1383,6 +1383,9 @@
     <string name="permissions_category_title">Permissions</string>
     <string name="permission_requirement_title">Requirement: </string>
     <string name="permission_highly_recommended">Highly recommended</string>
+    <string name="permission_conditional">Conditional</string>
+    <string name="permission_optional">Optional</string>
+    <string name="permission_not_recommended">Not recommended</string>
     <string name="permission_status_title">Status: </string>
     <string name="permission_info_title">For Xiaomi devices only</string>
     <string name="permission_granted">Granted</string>
@@ -1415,12 +1418,20 @@
     <string name="location_dialog_title">Location</string>
     <string name="location_dialog_text">This app uses location to automatically calculate salah times based on your current geographical position.
         \n\nIf you prefer not to grant this permission, you can still use the app by manually selecting your city in the Salah Settings.</string>
+    <!-- Camera Permission -->
+    <string name="camera_permission_title">ENABLE CAMERA</string>
+    <string name="camera_dialog_title">Camera</string>
+    <string name="camera_dialog_text">Camera access is optional and only used if you are using the masjid features, for scanning QR codes to import masjids.\n\nYou can keep this permission off and only turn it on while you are scanning for a code, on a one-time use basis.</string>
+    <!-- DND Permission -->
+    <string name="dnd_permission_title">DO NOT DISTURB ACCESS</string>
+    <string name="dnd_dialog_title">Do Not Disturb</string>
+    <string name="dnd_dialog_text">Do Not Disturb access is optional and only used if you are using masjid features, to automatically turn on Do Not Disturb mode during jamaat times.</string>
     <!-- Foreground service -->
     <string name="foreground_service_title">Display a foreground notification</string>
     <string name="foreground_service_dialog_message">To prevent your device from aggressively closing the app and missing alarms, this will display a persistent, silent notification.\n\nThis ensures the app stays in memory, though it may slightly increase battery usage.\n\nNote: Enabling this setting is not necessary for most devices. Only enable it if you experience missed alarms.</string>
 
     <!-- Internet -->
-    <string name="internet_access_title">Internet access</string>
+    <string name="internet_access_title">ENABLE INTERNET ACCESS</string>
     <string name="internet_access_summary">Allow the app to access the internet for online city search and timezone resolution.</string>
     <string name="internet_access_category_title">Internet</string>
     <string name="online_search_refine">Refine search online</string>

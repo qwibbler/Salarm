@@ -518,6 +518,8 @@ public class PreferencesKeys {
     public static final String KEY_INTERNET_ACCESS_ALLOWED = "key_internet_access_allowed";
     public static final String KEY_SHOW_LOCKSCREEN_PERMISSION = "key_show_lockscreen_permission";
     public static final String KEY_ENABLE_FOREGROUND_SERVICE = "key_enable_foreground_service";
+    public static final String KEY_CAMERA_PERMISSION = "key_camera_permission";
+    public static final String KEY_DND_PERMISSION = "key_dnd_permission";
 
     // ****************
     // ** FILE NAMES **

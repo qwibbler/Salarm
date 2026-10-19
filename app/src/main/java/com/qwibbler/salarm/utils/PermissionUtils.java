@@ -3,6 +3,7 @@
 package com.qwibbler.salarm.utils;
 
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
+import static android.Manifest.permission.CAMERA;
 import static android.Manifest.permission.POST_NOTIFICATIONS;
 
 import android.app.NotificationManager;
@@ -56,6 +57,21 @@ public class PermissionUtils {
      */
     public static boolean isLocationPermissionGranted(Context context) {
         return ContextCompat.checkSelfPermission(context, ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /**
+     * @return {@code true} when Camera permission is granted; {@code false} otherwise.
+     */
+    public static boolean isCameraPermissionGranted(Context context) {
+        return ContextCompat.checkSelfPermission(context, CAMERA) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /**
+     * @return {@code true} when DND (Notification Policy Access) permission is granted; {@code false} otherwise.
+     */
+    public static boolean isDndPermissionGranted(Context context) {
+        final NotificationManager notificationManager = context.getApplicationContext().getSystemService(NotificationManager.class);
+        return notificationManager != null && notificationManager.isNotificationPolicyAccessGranted();
     }
 
     /**
