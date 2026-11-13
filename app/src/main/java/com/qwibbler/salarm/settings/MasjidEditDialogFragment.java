@@ -1069,17 +1069,86 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
             }
         }
 
-        new AlertDialog.Builder(requireContext())
-            .setTitle(R.string.masjid_select_calc_method_title)
-            .setSingleChoiceItems(entries, currentSelection, (dialog, which) -> {
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
+        Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
+
+        View listView = getLayoutInflater().inflate(R.layout.dialog_list_preference_custom, null);
+        RadioGroup radioGroup = listView.findViewById(R.id.list_options);
+
+        final AlertDialog[] dialogHolder = new AlertDialog[1];
+
+        for (int i = 0; i < entries.length; i++) {
+            final String val = values[i];
+            View itemView = getLayoutInflater().inflate(R.layout.item_list_preference_with_subtitle, radioGroup, false);
+            MaterialRadioButton radioButton = itemView.findViewById(R.id.radio_button);
+            TextView titleView = itemView.findViewById(R.id.item_title);
+            TextView subtitleView = itemView.findViewById(R.id.item_subtitle);
+            ImageView editButton = itemView.findViewById(R.id.item_edit_button);
+
+            titleView.setText(entries[i]);
+            titleView.setTypeface(typeface);
+            subtitleView.setTypeface(typeface);
+
+            try {
+                CalculationMethod m = CalculationMethod.valueOf(val);
+                subtitleView.setText(SalahUtils.getAngleSummary(context, m));
+            } catch (Exception e) {
+                subtitleView.setVisibility(View.GONE);
+            }
+
+            if ("OTHER".equals(val)) {
+                editButton.setVisibility(View.VISIBLE);
+                editButton.setOnClickListener(v -> {
+                    SalahCustomCalcMethodDialogFragment customDialog = SalahCustomCalcMethodDialogFragment.newInstance();
+                    customDialog.setOnCustomAnglesSavedListener(() -> {
+                        if (mMasjid != null) {
+                            mMasjid.calcMethod = "OTHER";
+                            updateCalcMethodUI();
+                        }
+                        if (dialogHolder[0] != null) {
+                            dialogHolder[0].dismiss();
+                        }
+                    });
+                    SalahCustomCalcMethodDialogFragment.show(getParentFragmentManager(), customDialog);
+                });
+            } else {
+                editButton.setVisibility(View.GONE);
+            }
+
+            if (i == currentSelection) {
+                radioButton.setChecked(true);
+            }
+
+            itemView.setOnClickListener(v -> {
                 if (mMasjid != null) {
-                    mMasjid.calcMethod = values[which];
+                    mMasjid.calcMethod = val;
                     updateCalcMethodUI();
                 }
-                dialog.dismiss();
-            })
-            .setNegativeButton(android.R.string.cancel, null)
-            .show();
+                if (dialogHolder[0] != null) {
+                    dialogHolder[0].dismiss();
+                }
+            });
+
+            radioGroup.addView(itemView);
+        }
+
+        dialogHolder[0] = CustomDialog.create(
+                context,
+                null,
+                null,
+                getString(R.string.masjid_select_calc_method_title),
+                null,
+                listView,
+                null,
+                null,
+                getString(android.R.string.cancel),
+                null,
+                null,
+                null,
+                null,
+                CustomDialog.SoftInputMode.NONE
+        );
+        dialogHolder[0].show();
     }
 
     private void showMadhabPicker() {

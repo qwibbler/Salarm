@@ -1984,4 +1984,7 @@
     <string name="custom_calc_invalid_isha_angle">Invalid Isha angle (must be between 0 and 30)</string>
     <string name="custom_calc_invalid_isha_interval">Invalid Isha interval (must be greater than 0)</string>
     <string name="custom_calc_edit_title">Edit Angles</string>
+    <string name="salah_calc_angle_summary_format">Fajr: %1$s, Isha: %2$s</string>
+    <string name="salah_calc_angle_degrees_format">%1$s°</string>
+    <string name="salah_calc_angle_minutes_format">%1$d min</string>
 </resources>

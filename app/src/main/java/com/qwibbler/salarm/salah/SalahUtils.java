@@ -84,18 +84,9 @@ public class SalahUtils {
 
         if (method == CalculationMethod.OTHER) {
             SharedPreferences prefs = (ctx != null) ? getDefaultSharedPreferences(ctx) : null;
-            double fajrAngle = parseDoubleOrDefault(
-                    prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_FAJR_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_FAJR_ANGLE) : null,
-                    18.0
-            );
-            double ishaAngle = parseDoubleOrDefault(
-                    prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_ANGLE) : null,
-                    18.0
-            );
-            int ishaInterval = parseIntOrDefault(
-                    prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_INTERVAL, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_INTERVAL) : null,
-                    0
-            );
+            double fajrAngle = parseDoubleOrDefault(prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_FAJR_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_FAJR_ANGLE) : null, 18.0);
+            double ishaAngle = parseDoubleOrDefault(prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_ANGLE) : null, 18.0);
+            int ishaInterval = parseIntOrDefault(prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_INTERVAL, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_INTERVAL) : null, 0);
 
             CalculationParameters params = new CalculationParameters(fajrAngle, ishaAngle);
             params.method = CalculationMethod.OTHER;
@@ -132,15 +123,23 @@ public class SalahUtils {
      */
     public static String getAngleSummary(Context context, CalculationMethod method) {
         CalculationParameters params = getCalculationParameters(context, method);
-        StringBuilder sb = new StringBuilder();
-        sb.append("Fajr: ").append(formatAngleValue(params.fajrAngle)).append("°");
-        sb.append(", Isha: ");
-        if (params.ishaInterval > 0) {
-            sb.append(params.ishaInterval).append(" min");
+        Context ctx = (context != null) ? context : SalarmApplication.getAppContext();
+
+        String fajrVal = formatAngleValue(params.fajrAngle);
+
+        if (ctx != null) {
+            String fajrStr = ctx.getString(R.string.salah_calc_angle_degrees_format, fajrVal);
+            String ishaStr = (params.ishaInterval > 0)
+                    ? ctx.getString(R.string.salah_calc_angle_minutes_format, params.ishaInterval)
+                    : ctx.getString(R.string.salah_calc_angle_degrees_format, formatAngleValue(params.ishaAngle));
+            return ctx.getString(R.string.salah_calc_angle_summary_format, fajrStr, ishaStr);
         } else {
-            sb.append(formatAngleValue(params.ishaAngle)).append("°");
+            String fajrStr = fajrVal + "°";
+            String ishaStr = (params.ishaInterval > 0)
+                    ? params.ishaInterval + " min"
+                    : formatAngleValue(params.ishaAngle) + "°";
+            return "Fajr: " + fajrStr + ", Isha: " + ishaStr;
         }
-        return sb.toString();
     }
 
     private static String formatAngleValue(double angle) {
@@ -194,9 +193,7 @@ public class SalahUtils {
             OfflineCity match = findNearestOfflineCity(appContext, lat, lon);
             if (match != null) {
                 String displayName = match.isNear ? appContext.getString(R.string.salarm_near_city, match.name) : match.name;
-                getDefaultSharedPreferences(appContext).edit()
-                    .putString(PreferencesKeys.KEY_SALAH_CITY_NAME, displayName)
-                    .apply();
+                getDefaultSharedPreferences(appContext).edit().putString(PreferencesKeys.KEY_SALAH_CITY_NAME, displayName).apply();
                 return;
             }
 
@@ -205,9 +202,7 @@ public class SalahUtils {
                 NominatimClient.SearchResult res = NominatimClient.reverseGeocodeFull(lat, lon);
                 if (res != null) {
                     String locationName = res.toString();
-                    getDefaultSharedPreferences(appContext).edit()
-                        .putString(PreferencesKeys.KEY_SALAH_CITY_NAME, locationName)
-                        .apply();
+                    getDefaultSharedPreferences(appContext).edit().putString(PreferencesKeys.KEY_SALAH_CITY_NAME, locationName).apply();
 
                     // Save successful online lookup to Room cache (normalized)
                     double normLat = Math.round(lat * 1000.0) / 1000.0;
@@ -222,9 +217,7 @@ public class SalahUtils {
 
             // 3. Fallback (Priority 4)
             String fallbackName = String.format(Locale.getDefault(), "Lat: %.4f, Lon: %.4f", lat, lon);
-            getDefaultSharedPreferences(appContext).edit()
-                .putString(PreferencesKeys.KEY_SALAH_CITY_NAME, fallbackName)
-                .apply();
+            getDefaultSharedPreferences(appContext).edit().putString(PreferencesKeys.KEY_SALAH_CITY_NAME, fallbackName).apply();
         });
     }
 
@@ -245,11 +238,7 @@ public class SalahUtils {
                     String key = keys.next();
                     try {
                         JSONObject coord = obj.getJSONObject(key);
-                        sBuiltInCoords.put(key, new Object[]{
-                            coord.getDouble("lat"),
-                            coord.getDouble("lon"),
-                            coord.optString("tz", "")
-                        });
+                        sBuiltInCoords.put(key, new Object[]{coord.getDouble("lat"), coord.getDouble("lon"), coord.optString("tz", "")});
                     } catch (Exception ignored) {
                     }
                 }
@@ -267,9 +256,7 @@ public class SalahUtils {
         final int R = 6371000; // Radius of the earth in meters
         double latDistance = Math.toRadians(lat2 - lat1);
         double lonDistance = Math.toRadians(lon2 - lon1);
-        double a = Math.sin(latDistance / 2) * Math.sin(latDistance / 2)
-            + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
-            * Math.sin(lonDistance / 2) * Math.sin(lonDistance / 2);
+        double a = Math.sin(latDistance / 2) * Math.sin(latDistance / 2) + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.sin(lonDistance / 2) * Math.sin(lonDistance / 2);
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         return R * c;
     }
@@ -401,13 +388,11 @@ public class SalahUtils {
 
             CalculationMethod method = getCalculationMethod(context);
             Madhab madhab = getMadhab(context);
-            boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
-                && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, false);
+            boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false) && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, false);
             long now = System.currentTimeMillis();
 
             Calendar cal = Calendar.getInstance();
-            SalahCalculator.SalahTimes times =
-                SalahCalculator.calculateAllSalahTimes(context, cal.getTime(), coords[0], coords[1], method);
+            SalahCalculator.SalahTimes times = SalahCalculator.calculateAllSalahTimes(context, cal.getTime(), coords[0], coords[1], method);
 
             List<RelationalRule.AnchorEvent> events = new ArrayList<>();
             events.add(RelationalRule.AnchorEvent.FAJR);
@@ -418,9 +403,7 @@ public class SalahUtils {
                 events.add(RelationalRule.AnchorEvent.ASR_SHAFI);
                 events.add(RelationalRule.AnchorEvent.ASR_HANAFI);
             } else {
-                events.add(madhab == Madhab.HANAFI
-                    ? RelationalRule.AnchorEvent.ASR_HANAFI
-                    : RelationalRule.AnchorEvent.ASR_SHAFI);
+                events.add(madhab == Madhab.HANAFI ? RelationalRule.AnchorEvent.ASR_HANAFI : RelationalRule.AnchorEvent.ASR_SHAFI);
             }
 
             events.add(RelationalRule.AnchorEvent.MAGHRIB);
@@ -466,8 +449,7 @@ public class SalahUtils {
 
             if ("time".equals(showSetting)) {
                 String formattedTime = DateFormat.getTimeFormat(context).format(nextEventTime);
-                return String.format(Locale.getDefault(),
-                    context.getString(R.string.salah_next_event_info_time_format), eventName, formattedTime);
+                return String.format(Locale.getDefault(), context.getString(R.string.salah_next_event_info_time_format), eventName, formattedTime);
             } else {
                 // countdown
                 boolean showSeconds = SettingsDAO.areClockSecondsDisplayed(prefs);
@@ -491,8 +473,7 @@ public class SalahUtils {
                     }
                 }
 
-                return String.format(Locale.getDefault(),
-                    context.getString(R.string.salah_next_event_info_countdown_format), countdown, eventName);
+                return String.format(Locale.getDefault(), context.getString(R.string.salah_next_event_info_countdown_format), countdown, eventName);
             }
         } catch (Throwable t) {
             LogUtils.e("Error calculating next Salah event info", t);
