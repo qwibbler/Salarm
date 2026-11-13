@@ -674,6 +674,8 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                     mAlarm.day = reloadedAlarm.day;
                     mAlarm.autoSilenceDuration = reloadedAlarm.autoSilenceDuration;
                     mAlarm.tags = reloadedAlarm.tags;
+                    mAlarm.label = reloadedAlarm.label;
+                    mAlarm.syncByLabel = reloadedAlarm.syncByLabel;
                 }
 
                 String description = mSalahRule.getRuleDescription(requireContext());
@@ -688,6 +690,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                     );
 
                     bindClock();
+                    bindLabel();
                     bindTags();
                     bindAutoSilenceValue();
                     bindDismissAfterValue();
@@ -1332,7 +1335,21 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             });
 
         childFragmentManager.setFragmentResultListener(SalahAlarmDialogFragment.REQUEST_KEY, this,
-            (requestKey, bundle) -> bindSalahRule());
+            (requestKey, bundle) -> {
+                long alarmId = bundle.getLong(ARG_ALARM_ID, -1);
+                if (alarmId > 0) {
+                    final Context appContext = requireContext().getApplicationContext();
+                    AppExecutors.getDiskIO().execute(() -> {
+                        Alarm reloaded = Alarm.getAlarm(appContext.getContentResolver(), alarmId);
+                        if (reloaded != null) {
+                            mAlarm = reloaded;
+                        }
+                        AppExecutors.getMainThread().post(this::bindSalahRule);
+                    });
+                } else {
+                    bindSalahRule();
+                }
+            });
 
         childFragmentManager.setFragmentResultListener(BlurIntensityDialogFragment.REQUEST_KEY, this,
             (requestKey, bundle) -> {

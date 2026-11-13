@@ -628,7 +628,7 @@ public class SalahAlarmDialogFragment extends DialogFragment {
             }
 
             SalahAlarmSyncManager.saveRule(requireContext().getApplicationContext(), rule, defaultRingtone, syncedAlarm -> {
-                if (isAdded() && syncedAlarm != null) {
+                if (syncedAlarm != null) {
                     Bundle result = new Bundle();
                     result.putLong(AlarmEditBottomSheetFragment.ARG_ALARM_ID, syncedAlarm.id);
                     result.putBoolean(AlarmEditBottomSheetFragment.ARG_IS_NEW_ALARM, isNewRule);
