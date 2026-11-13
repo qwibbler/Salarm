@@ -156,6 +156,9 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_SALAH_LONGITUDE = "0.0";
     public static final String DEFAULT_SALAH_MADHAB = "HANAFI";
     public static final String DEFAULT_SALAH_CALC_METHOD = "KARACHI";
+    public static final String DEFAULT_SALAH_CUSTOM_FAJR_ANGLE = "18.0";
+    public static final String DEFAULT_SALAH_CUSTOM_ISHA_ANGLE = "18.0";
+    public static final String DEFAULT_SALAH_CUSTOM_ISHA_INTERVAL = "0";
     public static final String DEFAULT_SALAH_LOCATION_MODE = "GPS";
     public static final String DEFAULT_SALAH_CITY_NAME = "Unknown";
     public static final boolean DEFAULT_SALAH_SHOW_BOTH_ASR = false;

@@ -15,11 +15,13 @@ import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
 import androidx.preference.SwitchPreferenceCompat;
 
+import com.batoulapps.adhan.CalculationMethod;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
 import com.qwibbler.salarm.salah.CitySearchDialogFragment;
 import com.qwibbler.salarm.salah.SalahLocationManager;
 import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
+import com.qwibbler.salarm.salah.SalahUtils;
 import com.qwibbler.salarm.utils.WidgetUtils;
 import com.qwibbler.salarm.widgets.SalahTimelineWidgetProvider;
 
@@ -126,6 +128,12 @@ public class SalahSettingsFragment extends BaseSettingsScreenFragment implements
         if (cityPref != null) {
             cityPref.setSummary(mPrefs.getString(KEY_SALAH_CITY_NAME, DEFAULT_SALAH_CITY_NAME));
         }
+
+        Preference calcMethod = findPreference(KEY_SALAH_CALC_METHOD);
+        if (calcMethod != null && isAdded()) {
+            CalculationMethod method = SalahUtils.getCalculationMethod(requireContext());
+            calcMethod.setSummary(SalahUtils.getCalcMethodDisplayNameWithSummary(requireContext(), method));
+        }
     }
 
     @Override
@@ -148,7 +156,9 @@ public class SalahSettingsFragment extends BaseSettingsScreenFragment implements
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         if (KEY_SALAH_CITY_NAME.equals(key)) {
             updateSummaries();
-        } else if (KEY_SALAH_MADHAB.equals(key) || KEY_SALAH_CALC_METHOD.equals(key)) {
+        } else if (KEY_SALAH_MADHAB.equals(key) || KEY_SALAH_CALC_METHOD.equals(key)
+                || KEY_SALAH_CUSTOM_FAJR_ANGLE.equals(key) || KEY_SALAH_CUSTOM_ISHA_ANGLE.equals(key) || KEY_SALAH_CUSTOM_ISHA_INTERVAL.equals(key)) {
+            updateSummaries();
             SalahAlarmSyncManager.recalculateAllActiveRules(requireContext());
         } else if (KEY_SALAH_SHOW_BOTH_ASR.equals(key)) {
             updateUiStates();

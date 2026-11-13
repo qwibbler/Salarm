@@ -23,6 +23,10 @@ import java.util.List;
 public class SalahCalculator {
 
     public static PrayerTimes getPrayerTimes(Date date, double latitude, double longitude, Madhab madhab, CalculationMethod method) {
+        return getPrayerTimes(null, date, latitude, longitude, madhab, method);
+    }
+
+    public static PrayerTimes getPrayerTimes(Context context, Date date, double latitude, double longitude, Madhab madhab, CalculationMethod method) {
         if (date == null) date = new Date();
         if (method == null) method = CalculationMethod.MUSLIM_WORLD_LEAGUE;
         if (madhab == null) madhab = Madhab.SHAFI;
@@ -30,7 +34,7 @@ public class SalahCalculator {
         try {
             Coordinates coordinates = new Coordinates(latitude, longitude);
             DateComponents dateComponents = DateComponents.from(date);
-            CalculationParameters parameters = method.getParameters();
+            CalculationParameters parameters = SalahUtils.getCalculationParameters(context, method);
             parameters.madhab = madhab;
             return new PrayerTimes(coordinates, dateComponents, parameters);
         } catch (Exception e) {
@@ -39,9 +43,7 @@ public class SalahCalculator {
     }
 
     public static SalahTimes calculateAllSalahTimes(Date date, double latitude, double longitude, CalculationMethod method) {
-        PrayerTimes hanafi = getPrayerTimes(date, latitude, longitude, Madhab.HANAFI, method);
-        PrayerTimes shafi = getPrayerTimes(date, latitude, longitude, Madhab.SHAFI, method);
-        return new SalahTimes(hanafi, shafi);
+        return calculateAllSalahTimes(null, date, latitude, longitude, method);
     }
 
     public static SalahTimes calculateAllSalahTimes(Context context, Date date, double latitude, double longitude, CalculationMethod method) {
@@ -53,7 +55,9 @@ public class SalahCalculator {
         if (context != null && method == null) {
             method = SalahUtils.getCalculationMethod(context);
         }
-        SalahTimes times = calculateAllSalahTimes(date, latitude, longitude, method);
+        PrayerTimes hanafi = getPrayerTimes(context, date, latitude, longitude, Madhab.HANAFI, method);
+        PrayerTimes shafi = getPrayerTimes(context, date, latitude, longitude, Madhab.SHAFI, method);
+        SalahTimes times = new SalahTimes(hanafi, shafi);
         if (context != null) {
             applyRounding(context, times);
         }

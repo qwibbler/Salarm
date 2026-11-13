@@ -10,8 +10,10 @@ import android.os.Looper;
 import android.text.format.DateFormat;
 
 import com.batoulapps.adhan.CalculationMethod;
+import com.batoulapps.adhan.CalculationParameters;
 import com.batoulapps.adhan.Madhab;
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.data.City;
 import com.qwibbler.salarm.data.DataModel;
@@ -60,14 +62,111 @@ public class SalahUtils {
      * Retrieves the current Salah calculation method from preferences.
      */
     public static CalculationMethod getCalculationMethod(Context context) {
-        SharedPreferences prefs = getDefaultSharedPreferences(context);
-        String methodStr = prefs.getString(PreferencesKeys.KEY_SALAH_CALC_METHOD, PreferencesDefaultValues.DEFAULT_SALAH_CALC_METHOD);
+        Context ctx = (context != null) ? context : SalarmApplication.getAppContext();
+        SharedPreferences prefs = (ctx != null) ? getDefaultSharedPreferences(ctx) : null;
+        String methodStr = prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CALC_METHOD, PreferencesDefaultValues.DEFAULT_SALAH_CALC_METHOD) : PreferencesDefaultValues.DEFAULT_SALAH_CALC_METHOD;
         try {
             return CalculationMethod.valueOf(methodStr);
         } catch (IllegalArgumentException e) {
             LogUtils.e("Invalid calculation method in preferences: " + methodStr, e);
             return CalculationMethod.valueOf(PreferencesDefaultValues.DEFAULT_SALAH_CALC_METHOD);
         }
+    }
+
+    /**
+     * Retrieves CalculationParameters for a given method, applying custom angles if method is OTHER.
+     */
+    public static CalculationParameters getCalculationParameters(Context context, CalculationMethod method) {
+        Context ctx = (context != null) ? context : SalarmApplication.getAppContext();
+        if (method == null) {
+            method = (ctx != null) ? getCalculationMethod(ctx) : CalculationMethod.MUSLIM_WORLD_LEAGUE;
+        }
+
+        if (method == CalculationMethod.OTHER) {
+            SharedPreferences prefs = (ctx != null) ? getDefaultSharedPreferences(ctx) : null;
+            double fajrAngle = parseDoubleOrDefault(
+                    prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_FAJR_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_FAJR_ANGLE) : null,
+                    18.0
+            );
+            double ishaAngle = parseDoubleOrDefault(
+                    prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_ANGLE) : null,
+                    18.0
+            );
+            int ishaInterval = parseIntOrDefault(
+                    prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_INTERVAL, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_INTERVAL) : null,
+                    0
+            );
+
+            CalculationParameters params = new CalculationParameters(fajrAngle, ishaAngle);
+            params.method = CalculationMethod.OTHER;
+            if (ishaInterval > 0) {
+                params.ishaInterval = ishaInterval;
+            }
+            return params;
+        }
+
+        return method.getParameters();
+    }
+
+    private static double parseDoubleOrDefault(String val, double defaultVal) {
+        if (val == null) return defaultVal;
+        try {
+            return Double.parseDouble(val.trim());
+        } catch (NumberFormatException e) {
+            return defaultVal;
+        }
+    }
+
+    private static int parseIntOrDefault(String val, int defaultVal) {
+        if (val == null) return defaultVal;
+        try {
+            return Integer.parseInt(val.trim());
+        } catch (NumberFormatException e) {
+            return defaultVal;
+        }
+    }
+
+    /**
+     * Returns a summary string showing the Fajr and Isha angles/intervals used by a CalculationMethod.
+     * Example: "Fajr: 18°, Isha: 17°" or "Fajr: 18.5°, Isha: 90 min"
+     */
+    public static String getAngleSummary(Context context, CalculationMethod method) {
+        CalculationParameters params = getCalculationParameters(context, method);
+        StringBuilder sb = new StringBuilder();
+        sb.append("Fajr: ").append(formatAngleValue(params.fajrAngle)).append("°");
+        sb.append(", Isha: ");
+        if (params.ishaInterval > 0) {
+            sb.append(params.ishaInterval).append(" min");
+        } else {
+            sb.append(formatAngleValue(params.ishaAngle)).append("°");
+        }
+        return sb.toString();
+    }
+
+    private static String formatAngleValue(double angle) {
+        if (angle == (long) angle) {
+            return String.format(Locale.US, "%d", (long) angle);
+        } else {
+            return String.format(Locale.US, "%.1f", angle);
+        }
+    }
+
+    public static String getCalcMethodDisplayName(Context context, CalculationMethod method) {
+        if (context == null || method == null) return method != null ? method.name() : "";
+        String[] entries = context.getResources().getStringArray(R.array.salah_calc_method_entries);
+        String[] values = context.getResources().getStringArray(R.array.salah_calc_method_values);
+        for (int i = 0; i < values.length; i++) {
+            if (values[i].equals(method.name())) {
+                return entries[i];
+            }
+        }
+        return method.name();
+    }
+
+    public static String getCalcMethodDisplayNameWithSummary(Context context, CalculationMethod method) {
+        String name = getCalcMethodDisplayName(context, method);
+        String angles = getAngleSummary(context, method);
+        return name + " (" + angles + ")";
     }
 
     /**

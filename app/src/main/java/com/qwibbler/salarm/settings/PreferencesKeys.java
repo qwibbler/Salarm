@@ -239,6 +239,9 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_LONGITUDE = "key_salah_longitude";
     public static final String KEY_SALAH_MADHAB = "key_salah_madhab";
     public static final String KEY_SALAH_CALC_METHOD = "key_salah_calc_method";
+    public static final String KEY_SALAH_CUSTOM_FAJR_ANGLE = "key_salah_custom_fajr_angle";
+    public static final String KEY_SALAH_CUSTOM_ISHA_ANGLE = "key_salah_custom_isha_angle";
+    public static final String KEY_SALAH_CUSTOM_ISHA_INTERVAL = "key_salah_custom_isha_interval";
     public static final String KEY_SALAH_LOCATION_MODE = "key_salah_location_mode";
     public static final String KEY_SALAH_CITY_NAME = "key_salah_city_name";
     public static final String KEY_SALAH_TIME_ROUNDING_SETTINGS = "key_salah_time_rounding_settings";

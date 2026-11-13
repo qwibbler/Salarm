@@ -1971,4 +1971,17 @@
     <string name="masjid_dnd_after_jamaat">mins after Jamaat</string>
     <string name="masjid_jamaat_time">Jamaat Time</string>
     <string name="dnd_permission_required">Do Not Disturb access permission is required to turn on Do Not Disturb automatically.</string>
+
+    <!-- Custom Calculation Method -->
+    <string name="custom_calc_method_dialog_title">Custom Calculation Angles</string>
+    <string name="custom_calc_fajr_angle_label">Fajr Angle (between 0° to 30°)</string>
+    <string name="custom_calc_isha_mode_label">Isha Calculation Method</string>
+    <string name="custom_calc_isha_use_angle">Use Isha Angle (between 0° to 30°)</string>
+    <string name="custom_calc_isha_use_interval">Use Fixed Interval (minutes after Maghrib)</string>
+    <string name="custom_calc_isha_angle_label">Isha Angle (°)</string>
+    <string name="custom_calc_isha_interval_label">Isha Interval (minutes)</string>
+    <string name="custom_calc_invalid_fajr_angle">Invalid Fajr angle (must be between 0 and 30)</string>
+    <string name="custom_calc_invalid_isha_angle">Invalid Isha angle (must be between 0 and 30)</string>
+    <string name="custom_calc_invalid_isha_interval">Invalid Isha interval (must be greater than 0)</string>
+    <string name="custom_calc_edit_title">Edit Angles</string>
 </resources>

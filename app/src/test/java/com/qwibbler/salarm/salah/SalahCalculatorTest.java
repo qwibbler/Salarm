@@ -91,4 +91,24 @@ public class SalahCalculatorTest {
         eventWithEmptyDef.definition.anchor = null;
         Assert.assertEquals(0, SalahCalculator.evaluateMasjidEvent(null, eventWithEmptyDef, times, date, true));
     }
+
+    @Test
+    public void testCalculationMethodAngleSummaries() {
+        Assert.assertEquals("Fajr: 18°, Isha: 18°", SalahUtils.getAngleSummary(null, CalculationMethod.KARACHI));
+        Assert.assertEquals("Fajr: 18°, Isha: 17°", SalahUtils.getAngleSummary(null, CalculationMethod.MUSLIM_WORLD_LEAGUE));
+        Assert.assertEquals("Fajr: 15°, Isha: 15°", SalahUtils.getAngleSummary(null, CalculationMethod.NORTH_AMERICA));
+        Assert.assertEquals("Fajr: 19.5°, Isha: 17.5°", SalahUtils.getAngleSummary(null, CalculationMethod.EGYPTIAN));
+        Assert.assertEquals("Fajr: 18.5°, Isha: 90 min", SalahUtils.getAngleSummary(null, CalculationMethod.UMM_AL_QURA));
+        Assert.assertEquals("Fajr: 18°, Isha: 18°", SalahUtils.getAngleSummary(null, CalculationMethod.OTHER));
+    }
+
+    @Test
+    public void testCustomCalculationMethodTimes() {
+        Calendar cal = Calendar.getInstance();
+        cal.set(2026, Calendar.JULY, 16);
+        Date date = cal.getTime();
+
+        PrayerTimes customTimes = SalahCalculator.getPrayerTimes(date, 24.8607, 67.0011, Madhab.HANAFI, CalculationMethod.OTHER);
+        assertNotNull(customTimes);
+    }
 }

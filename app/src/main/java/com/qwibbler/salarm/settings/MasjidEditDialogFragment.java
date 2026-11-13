@@ -48,6 +48,12 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.radiobutton.MaterialRadioButton;
+import android.graphics.Typeface;
+import android.widget.RadioGroup;
+import com.qwibbler.salarm.SalarmApplication;
+import com.qwibbler.salarm.data.SettingsDAO;
+import com.qwibbler.salarm.dialogfragment.SalahCustomCalcMethodDialogFragment;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.slider.RangeSlider;
 import com.google.android.material.textfield.TextInputEditText;
@@ -1034,14 +1040,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
     }
 
     private String getCalcMethodDisplayName(Context context, CalculationMethod method) {
-        String[] entries = context.getResources().getStringArray(R.array.salah_calc_method_entries);
-        String[] values = context.getResources().getStringArray(R.array.salah_calc_method_values);
-        for (int i = 0; i < values.length; i++) {
-            if (values[i].equals(method.name())) {
-                return entries[i];
-            }
-        }
-        return method.name();
+        return SalahUtils.getCalcMethodDisplayNameWithSummary(context, method);
     }
 
     private String getMadhabDisplayName(Context context, Madhab madhab) {
@@ -1056,10 +1055,11 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
     }
 
     private void showCalcMethodPicker() {
+        Context context = requireContext();
         String[] entries = getResources().getStringArray(R.array.salah_calc_method_entries);
         String[] values = getResources().getStringArray(R.array.salah_calc_method_values);
 
-        CalculationMethod currentMethod = mMasjid != null ? mMasjid.getCalculationMethod(requireContext()) : SalahUtils.getCalculationMethod(requireContext());
+        CalculationMethod currentMethod = mMasjid != null ? mMasjid.getCalculationMethod(context) : SalahUtils.getCalculationMethod(context);
 
         int currentSelection = 0;
         for (int i = 0; i < values.length; i++) {
