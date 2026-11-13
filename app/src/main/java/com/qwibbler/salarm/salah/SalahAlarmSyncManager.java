@@ -28,6 +28,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Principal Manager for synchronizing Relational Rules (Room) with the native AOSP Alarm database.
@@ -52,16 +53,18 @@ public class SalahAlarmSyncManager {
         // Persist to Room
         AppExecutors.getDiskIO().execute(() -> {
             try {
+                RelationalRule previousRule = null;
                 if (rule.id == 0) {
                     rule.id = db.relationalRuleDao().insert(rule);
                     LogUtils.i("Inserted new rule with ID: " + rule.id);
                 } else {
+                    previousRule = db.relationalRuleDao().getById(rule.id);
                     db.relationalRuleDao().update(rule);
                     LogUtils.i("Updated rule with ID: " + rule.id);
                 }
 
                 // Sync to AOSP SQLite
-                Alarm syncedAlarm = syncRuleToNativeAlarmInternal(appContext, rule, defaultRingtone, null);
+                Alarm syncedAlarm = syncRuleToNativeAlarmInternal(appContext, rule, defaultRingtone, null, previousRule);
 
                 if (listener != null) {
                     AppExecutors.getMainThread().post(() -> listener.onRuleSynced(syncedAlarm));
@@ -269,7 +272,104 @@ public class SalahAlarmSyncManager {
         }
     }
 
-    private static Alarm syncRuleToNativeAlarmInternal(Context context, RelationalRule rule, Uri defaultRingtone, Masjid providedMasjid) {
+    public static String getDefaultLabelForRule(Context context, RelationalRule rule, Masjid providedMasjid) {
+        String raw = getRawDefaultLabelForRule(context, rule, providedMasjid);
+        return "🔔 " + raw;
+    }
+
+    public static String getRawDefaultLabelForRule(Context context, RelationalRule rule, Masjid providedMasjid) {
+        if (rule == null || context == null) {
+            return "Salah";
+        }
+
+        Masjid masjid = providedMasjid;
+        MasjidEvent event = null;
+        if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.masjidEventId != null) {
+            event = SalahDatabase.getDatabase(context).masjidEventDao().getById(rule.definition.anchor.masjidEventId);
+            if (masjid == null && event != null) {
+                masjid = SalahDatabase.getDatabase(context).masjidDao().getById(event.masjidId);
+            }
+        }
+        if (masjid == null && rule.masjidId > 0) {
+            masjid = SalahDatabase.getDatabase(context).masjidDao().getById(rule.masjidId);
+        }
+
+        if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.masjidEventId != null) {
+            String masjidName = masjid != null ? masjid.name : "Masjid";
+            String type = event != null ? event.salahType : "Salah";
+            return SalahUtils.getLocalizedSalahName(context, type) + " - " + masjidName;
+        } else if (rule.masjidSalahType != null) {
+            return SalahUtils.getLocalizedSalahName(context, rule.masjidSalahType);
+        } else if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.basicEvent != null) {
+            return RelationalRule.getEventName(context, rule.definition.anchor.basicEvent);
+        } else {
+            return "Salah";
+        }
+    }
+
+    public static boolean isDefaultSalahLabel(Context context, String currentLabel, RelationalRule previousRule, RelationalRule newRule, Masjid masjid) {
+        if (currentLabel == null || currentLabel.trim().isEmpty()) {
+            return true;
+        }
+
+        String labelToTest = currentLabel.trim();
+
+        // 1. Check previous rule's default label
+        if (previousRule != null) {
+            String prevWithBell = getDefaultLabelForRule(context, previousRule, masjid);
+            String prevRaw = getRawDefaultLabelForRule(context, previousRule, masjid);
+            if (labelToTest.equals(prevWithBell) || labelToTest.equals(prevRaw)) {
+                return true;
+            }
+        }
+
+        // 2. Check new rule's default label
+        if (newRule != null) {
+            String newWithBell = getDefaultLabelForRule(context, newRule, masjid);
+            String newRaw = getRawDefaultLabelForRule(context, newRule, masjid);
+            if (labelToTest.equals(newWithBell) || labelToTest.equals(newRaw)) {
+                return true;
+            }
+        }
+
+        // 3. Check all basic prayer event default labels
+        for (RelationalRule.AnchorEvent anchorEvent : RelationalRule.AnchorEvent.values()) {
+            String eventName = RelationalRule.getEventName(context, anchorEvent);
+            if (labelToTest.equals("🔔 " + eventName) || labelToTest.equals(eventName)) {
+                return true;
+            }
+        }
+
+        // 4. Check all localized generic prayer names
+        String[] defaultSalahTypes = {"FAJR", "SUNRISE", "DHUHR", "ASR", "MAGHRIB", "ISHA", "JUMA"};
+        for (String type : defaultSalahTypes) {
+            String localized = SalahUtils.getLocalizedSalahName(context, type);
+            if (labelToTest.equals("🔔 " + localized) || labelToTest.equals(localized)) {
+                return true;
+            }
+        }
+
+        // 5. Check if it matches any Masjid event pattern: "🔔 [salahName] - [masjidName]" or "[salahName] - [masjidName]"
+        if (labelToTest.contains(" - ")) {
+            String clean = labelToTest.startsWith("🔔 ") ? labelToTest.substring(2).trim() : labelToTest;
+            String[] parts = clean.split(" - ", 2);
+            if (parts.length == 2) {
+                for (String type : defaultSalahTypes) {
+                    if (parts[0].trim().equalsIgnoreCase(SalahUtils.getLocalizedSalahName(context, type))) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static void syncRuleToNativeAlarmInternal(Context context, RelationalRule rule, Uri defaultRingtone, Masjid providedMasjid) {
+        syncRuleToNativeAlarmInternal(context, rule, defaultRingtone, providedMasjid, null);
+    }
+
+    private static Alarm syncRuleToNativeAlarmInternal(Context context, RelationalRule rule, Uri defaultRingtone, Masjid providedMasjid, RelationalRule previousRule) {
         ContentResolver cr = context.getContentResolver();
 
         // Find existing alarm mapped to this rule
@@ -291,19 +391,7 @@ public class SalahAlarmSyncManager {
         boolean isJuma = (event != null && "JUMA".equalsIgnoreCase(event.salahType))
                 || "JUMA".equalsIgnoreCase(rule.masjidSalahType);
 
-        String label;
-        if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.masjidEventId != null) {
-            String masjidName = masjid != null ? masjid.name : "Masjid";
-            String type = event != null ? event.salahType : "Salah";
-            label = SalahUtils.getLocalizedSalahName(context, type) + " - " + masjidName;
-        } else if (rule.masjidSalahType != null) {
-            // Tracked default alarm
-            label = SalahUtils.getLocalizedSalahName(context, rule.masjidSalahType);
-        } else if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.basicEvent != null) {
-            label = RelationalRule.getEventName(context, rule.definition.anchor.basicEvent);
-        } else {
-            label = "Salah";
-        }
+        String label = getRawDefaultLabelForRule(context, rule, masjid);
 
         if (alarms.isEmpty()) {
             LogUtils.i("Creating new native alarm for rule: " + rule.id);
@@ -331,7 +419,14 @@ public class SalahAlarmSyncManager {
             if (isJuma) {
                 nativeAlarm.daysOfWeek = Weekdays.fromCalendarDays(Calendar.FRIDAY);
             }
-            nativeAlarm.label = "🔔 " + label;
+
+            String newDefaultLabel = "🔔 " + label;
+
+            boolean isDefaultLabel = isDefaultSalahLabel(context, nativeAlarm.label, previousRule, rule, masjid);
+
+            if (isDefaultLabel) {
+                nativeAlarm.label = newDefaultLabel;
+            }
 
             syncAutoTagsForAnchorChange(context, nativeAlarm, rule, masjid);
 
