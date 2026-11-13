@@ -134,6 +134,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         Preference mInterfaceCustomizationPref;
         Preference mClockSettingsPref;
         Preference mAlarmSettingsPref;
+        Preference mNotificationSettingsPref;
         Preference mTimerSettingsPref;
         Preference mStopwatchSettingsPref;
         Preference mSalahSettingsPref;
@@ -252,6 +253,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mInterfaceCustomizationPref = findPreference(KEY_INTERFACE_CUSTOMIZATION);
             mClockSettingsPref = findPreference(KEY_CLOCK_SETTINGS);
             mAlarmSettingsPref = findPreference(KEY_ALARM_SETTINGS);
+            mNotificationSettingsPref = findPreference(KEY_NOTIFICATION_SETTINGS);
             mTimerSettingsPref = findPreference(KEY_TIMER_SETTINGS);
             mStopwatchSettingsPref = findPreference(KEY_STOPWATCH_SETTINGS);
             mSalahSettingsPref = findPreference(KEY_SALAH_SETTINGS);
@@ -319,9 +321,9 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
         @Override
         public void onDestroy() {
-            nullifyPreferenceListeners(mInterfaceCustomizationPref, mClockSettingsPref, mAlarmSettingsPref, mTimerSettingsPref,
-                mStopwatchSettingsPref, mScreensaverSettings, mWidgetsSettings, mPermissionsManagement, mPermissionMessage,
-                mBackupRestorePref);
+            nullifyPreferenceListeners(mInterfaceCustomizationPref, mClockSettingsPref, mAlarmSettingsPref, mNotificationSettingsPref,
+                mTimerSettingsPref, mStopwatchSettingsPref, mScreensaverSettings, mWidgetsSettings, mPermissionsManagement,
+                mPermissionMessage, mBackupRestorePref);
 
             nullifyAllPrefs();
 
@@ -336,6 +338,8 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 case KEY_CLOCK_SETTINGS -> animateAndShowFragment(new ClockSettingsFragment());
 
                 case KEY_ALARM_SETTINGS -> animateAndShowFragment(new AlarmSettingsFragment());
+
+                case KEY_NOTIFICATION_SETTINGS -> animateAndShowFragment(new NotificationSettingsFragment());
 
                 case KEY_TIMER_SETTINGS -> animateAndShowFragment(new TimerSettingsFragment());
 
@@ -368,6 +372,10 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mClockSettingsPref.setOnPreferenceClickListener(this);
 
             mAlarmSettingsPref.setOnPreferenceClickListener(this);
+
+            if (mNotificationSettingsPref != null) {
+                mNotificationSettingsPref.setOnPreferenceClickListener(this);
+            }
 
             mTimerSettingsPref.setOnPreferenceClickListener(this);
 
@@ -595,6 +603,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mInterfaceCustomizationPref = null;
             mClockSettingsPref = null;
             mAlarmSettingsPref = null;
+            mNotificationSettingsPref = null;
             mTimerSettingsPref = null;
             mStopwatchSettingsPref = null;
             mSalahSettingsPref = null;

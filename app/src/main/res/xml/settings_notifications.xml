@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.qwibbler.salarm.settings.custompreference.AlarmNotificationReminderPreference
+        android:key="key_alarm_notification_reminder"
+        android:layout="@layout/settings_preference_layout"
+        android:title="@string/alarm_notification_reminder_title"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+    <SwitchPreferenceCompat
+        android:key="key_compact_notifications"
+        android:layout="@layout/settings_preference_layout"
+        android:title="@string/compact_notifications_title"
+        android:summary="@string/compact_notifications_summary"
+        android:defaultValue="false"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+    <EditTextPreference
+        android:key="key_notification_stay_duration"
+        android:layout="@layout/settings_preference_layout"
+        android:title="@string/notification_stay_duration_title"
+        android:dialogTitle="@string/notification_stay_duration_title"
+        android:dialogMessage="@string/notification_stay_duration_blank_hint"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+</PreferenceScreen>

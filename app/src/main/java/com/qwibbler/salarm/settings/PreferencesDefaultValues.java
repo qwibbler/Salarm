@@ -139,6 +139,8 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_WEEK_START = String.valueOf(Calendar.getInstance().getFirstDayOfWeek());
     public static final boolean DEFAULT_DISPLAY_DISMISS_BUTTON = true;
     public static final int DEFAULT_ALARM_NOTIFICATION_REMINDER = 30;
+    public static final boolean DEFAULT_COMPACT_NOTIFICATIONS = false;
+    public static final int DEFAULT_NOTIFICATION_STAY_DURATION = 0;
     public static final boolean DEFAULT_DISPLAY_TIMER_RINGTONE_TITLE = false;
     public static final boolean DEFAULT_ENABLE_PER_ALARM_VIBRATION_PATTERN = false;
     public static final int DEFAULT_VIBRATION_START_DELAY = 0;

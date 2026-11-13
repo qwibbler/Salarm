@@ -221,6 +221,9 @@ public class PreferencesKeys {
     public static final String KEY_WEEK_START = "key_week_start";
     public static final String KEY_DISPLAY_DISMISS_BUTTON = "key_display_dismiss_button";
     public static final String KEY_ALARM_NOTIFICATION_REMINDER = "key_alarm_notification_reminder";
+    public static final String KEY_NOTIFICATION_SETTINGS = "key_notification_settings";
+    public static final String KEY_COMPACT_NOTIFICATIONS = "key_compact_notifications";
+    public static final String KEY_NOTIFICATION_STAY_DURATION = "key_notification_stay_duration";
     public static final String KEY_ENABLE_PER_ALARM_VIBRATION_PATTERN = "key_enable_per_alarm_vibration_pattern";
     public static final String KEY_VIBRATION_PATTERN = "key_vibration_pattern";
     public static final String KEY_VIBRATION_START_DELAY = "key_vibration_start_delay";

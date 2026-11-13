@@ -943,6 +943,14 @@
     <string name="missed_alarm_repeat_limit_10_times">10 times</string>
     <!-- Setting title for changing the notification reminder. -->
     <string name="alarm_notification_reminder_title">Notification reminder</string>
+    <!-- Notification settings -->
+    <string name="notification_settings">Notifications</string>
+    <string name="notification_settings_summary">Notification reminder, compact style, and stay duration</string>
+    <string name="compact_notifications_title">Compact notifications</string>
+    <string name="compact_notifications_summary">Use standard system style for notifications</string>
+    <string name="notification_stay_duration_title">Notification stay duration</string>
+    <string name="notification_stay_duration_indefinite">Indefinite</string>
+    <string name="notification_stay_duration_blank_hint">Leave blank to keep the top popup active indefinitely. Enter duration in seconds.</string>
     <!-- Setting title to enable advanced audio playback. -->
     <string name="advanced_audio_playback_title">Use advanced audio playback</string>
     <!-- Setting summary to clarify what the "Use advanced audio playback" setting implies -->

@@ -6,6 +6,7 @@
 
 package com.qwibbler.salarm.alarms;
 
+import static com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.ALARM_SNOOZE_DURATION_DISABLED;
 import static com.qwibbler.salarm.utils.NotificationUtils.ALARM_MISSED_NOTIFICATION_CHANNEL_ID;
 import static com.qwibbler.salarm.utils.NotificationUtils.ALARM_SNOOZE_NOTIFICATION_CHANNEL_ID;
@@ -20,9 +21,12 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.graphics.BitmapFactory;
+import android.os.Handler;
+import android.os.Looper;
 import android.service.notification.StatusBarNotification;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -34,6 +38,7 @@ import androidx.core.content.ContextCompat;
 
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.SalarmActivity;
+import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.provider.AlarmInstance;
 import com.qwibbler.salarm.salah.SalahUtils;
@@ -88,6 +93,9 @@ public final class AlarmNotifications {
      * {link com.qwibbler.salarm.data.NotificationModel}
      */
     private static final int ALARM_FIRING_NOTIFICATION_ID = Integer.MAX_VALUE - 7;
+
+    private static final Handler sHandler = new Handler(Looper.getMainLooper());
+    private static Runnable sDemoteHeadsUpRunnable;
 
     private static boolean isGroupSummary(Notification n) {
         return (n.flags & Notification.FLAG_GROUP_SUMMARY) == Notification.FLAG_GROUP_SUMMARY;
@@ -319,10 +327,17 @@ public final class AlarmNotifications {
         PendingIntent dismissPendingIntent = PendingIntent.getService(
             context, id, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        String snoozeContentText = instance.mIsSalah
-            ? AlarmUtils.getAlarmText(localizedContext, instance, true)
-            : localizedContext.getString(R.string.alarm_alert_snooze_until,
-            AlarmUtils.getFormattedTime(localizedContext, instance.getAlarmTime()));
+        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        boolean isCompact = SettingsDAO.isCompactNotificationsEnabled(prefs);
+
+        String snoozeContentText = localizedContext.getString(
+            R.string.alarm_alert_snooze_until,
+            AlarmUtils.getFormattedTime(localizedContext, instance.getAlarmTime())
+        );
+
+        if (!isCompact && instance.mIsSalah) {
+            snoozeContentText = AlarmUtils.getAlarmText(localizedContext, instance, true);
+        }
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, ALARM_SNOOZE_NOTIFICATION_CHANNEL_ID)
             .setShowWhen(false)
@@ -385,9 +400,14 @@ public final class AlarmNotifications {
         PendingIntent contentIntent = PendingIntent.getActivity(
             context, id, viewAlarmIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        String missedContentText = instance.mIsSalah
-            ? AlarmUtils.getAlarmText(localizedContext, instance, true)
-            : (label.isEmpty() ? alarmTime : localizedContext.getString(R.string.alarm_missed_text, alarmTime, label));
+        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        boolean isCompact = SettingsDAO.isCompactNotificationsEnabled(prefs);
+
+        String missedContentText = isCompact
+            ? (label.isEmpty() ? alarmTime : localizedContext.getString(R.string.alarm_missed_text, alarmTime, label))
+            : (instance.mIsSalah
+                ? AlarmUtils.getAlarmText(localizedContext, instance, true)
+                : (label.isEmpty() ? alarmTime : localizedContext.getString(R.string.alarm_missed_text, alarmTime, label)));
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, ALARM_MISSED_NOTIFICATION_CHANNEL_ID)
             .setShowWhen(false)
@@ -422,60 +442,97 @@ public final class AlarmNotifications {
     static synchronized void showAlarmNotification(Context context, AlarmInstance instance) {
         LogUtils.v("Displaying alarm notification for alarm instance: " + instance.mId);
 
-        final Context localizedContext = Utils.getLocalizedContext(context);
+        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        boolean isCompact = SettingsDAO.isCompactNotificationsEnabled(prefs);
+        int stayDuration = isCompact ? 0 : SettingsDAO.getNotificationStayDuration(prefs);
 
-        final Alarm alarm = Alarm.getAlarm(context.getContentResolver(), instance.mAlarmId);
+        clearNotification(context, instance);
 
-        if (alarm == null) {
-            LogUtils.wtf("Failed to retrieve alarm with ID: %d", instance.mAlarmId);
+        final Notification builtNotification = buildAlarmNotification(context, instance, false);
+        if (builtNotification == null) {
             return;
         }
 
+        if (sDemoteHeadsUpRunnable != null) {
+            sHandler.removeCallbacks(sDemoteHeadsUpRunnable);
+            sDemoteHeadsUpRunnable = null;
+        }
+
+        if (context instanceof Service) {
+            int foregroundServiceType = 0;
+
+            if (SdkUtils.isAtLeastAndroid14()) {
+                foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
+            }
+
+            ServiceCompat.startForeground((Service) context, ALARM_FIRING_NOTIFICATION_ID, builtNotification, foregroundServiceType);
+        } else {
+            NotificationManagerCompat nm = NotificationManagerCompat.from(context);
+
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                // Always false, because notification activation is always checked when the application is started.
+                return;
+            }
+
+            nm.notify(ALARM_FIRING_NOTIFICATION_ID, builtNotification);
+        }
+
+        if (stayDuration > 0) {
+            final Context appContext = context.getApplicationContext();
+            sDemoteHeadsUpRunnable = () -> demoteHeadsUpNotification(appContext, instance);
+            sHandler.postDelayed(sDemoteHeadsUpRunnable, stayDuration * 1000L);
+        }
+    }
+
+    private static synchronized void demoteHeadsUpNotification(Context context, AlarmInstance instance) {
+        if (instance == null) {
+            return;
+        }
+        LogUtils.v("Demoting heads-up banner for alarm instance: " + instance.mId);
+
+        final Notification builtNotification = buildAlarmNotification(context, instance, true);
+        if (builtNotification == null) {
+            return;
+        }
+
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            NotificationManagerCompat nm = NotificationManagerCompat.from(context);
+            nm.notify(ALARM_FIRING_NOTIFICATION_ID, builtNotification);
+        }
+    }
+
+    private static Notification buildAlarmNotification(Context context, AlarmInstance instance, boolean isDemoted) {
+        final Context localizedContext = Utils.getLocalizedContext(context);
+        final Alarm alarm = Alarm.getAlarm(context.getContentResolver(), instance.mAlarmId);
+        if (alarm == null) {
+            LogUtils.wtf("Failed to retrieve alarm with ID: %d", instance.mAlarmId);
+            return null;
+        }
+
+        String alarmTitle = instance.getLabelOrDefault(localizedContext);
         String dismissActionTitle = localizedContext.getString(alarm.isDeleteAfterUse()
             ? R.string.alarm_alert_dismiss_and_delete_text
             : R.string.alarm_alert_dismiss_text);
 
-        // Setup Content Action
         Intent viewAlarmIntent = AlarmInstance.createIntent(context, AlarmActivity.class, instance.mId);
         PendingIntent contentIntent = PendingIntent.getActivity(context, ALARM_FIRING_NOTIFICATION_ID,
             viewAlarmIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        // Setup up dismiss action
         Intent dismissIntent = AlarmStateManager.createStateChangeIntent(context,
             AlarmStateManager.ALARM_DISMISS_TAG, instance, AlarmInstance.DISMISSED_STATE);
         dismissIntent.putExtra(AlarmStateManager.FROM_NOTIFICATION_EXTRA, true);
         PendingIntent dismissPendingIntent = PendingIntent.getService(context,
             ALARM_FIRING_NOTIFICATION_ID, dismissIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        String firingContentText = AlarmUtils.getAlarmText(localizedContext, instance, true);
+        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        boolean isCompact = SettingsDAO.isCompactNotificationsEnabled(prefs);
 
-        // Setup custom RemoteViews for custom expanded / heads-up notification
-        String timeOnlyStr = android.text.format.DateFormat.getTimeFormat(localizedContext).format(instance.getAlarmTime().getTime());
-        RemoteViews customNotifView = new RemoteViews(context.getPackageName(), R.layout.alarm_notification_firing);
-        customNotifView.setTextViewText(R.id.title, instance.getLabelOrDefault(localizedContext));
-        customNotifView.setTextViewText(R.id.time, timeOnlyStr);
-        customNotifView.setOnClickPendingIntent(R.id.notification_layout, contentIntent);
-
-        if (instance.mIsSalah) {
-            String nextEventInfo = SalahUtils.getNextEventInfoText(localizedContext);
-            if (nextEventInfo != null && !nextEventInfo.isEmpty()) {
-                customNotifView.setTextViewText(R.id.subtitle, nextEventInfo);
-                customNotifView.setViewVisibility(R.id.subtitle, View.VISIBLE);
-            } else {
-                customNotifView.setViewVisibility(R.id.subtitle, View.GONE);
-            }
-        } else {
-            if (instance.isLockedToTimezone()) {
-                String tzTime = AlarmUtils.formatCurrentTimeInTimezone(localizedContext, instance.mTimezoneId);
-                customNotifView.setTextViewText(R.id.subtitle, tzTime);
-                customNotifView.setViewVisibility(R.id.subtitle, View.VISIBLE);
-            } else {
-                customNotifView.setViewVisibility(R.id.subtitle, View.GONE);
-            }
-        }
+        String firingContentText = isCompact
+            ? AlarmUtils.getFormattedTime(localizedContext, instance.getAlarmTime())
+            : AlarmUtils.getAlarmText(localizedContext, instance, true);
 
         NotificationCompat.Builder notification = new NotificationCompat.Builder(context, FIRING_NOTIFICATION_CHANNEL_ID)
-            .setContentTitle(instance.getLabelOrDefault(localizedContext))
+            .setContentTitle(alarmTitle)
             .setContentText(firingContentText)
             .setContentIntent(contentIntent)
             .setDeleteIntent(dismissPendingIntent)
@@ -483,24 +540,57 @@ public final class AlarmNotifications {
             .setSmallIcon(R.drawable.ic_tab_alarm_static)
             .setOngoing(true)
             .setAutoCancel(false)
-            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setPriority(isDemoted ? NotificationCompat.PRIORITY_DEFAULT : NotificationCompat.PRIORITY_MAX)
             .setDefaults(NotificationCompat.DEFAULT_LIGHTS)
             .setWhen(0)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setLocalOnly(true);
 
+        if (isDemoted) {
+            notification.setOnlyAlertOnce(true);
+        }
+
         if (instance.isLockedToTimezone()) {
             notification.setSubText(AlarmUtils.formatCurrentTimeInTimezone(localizedContext, instance.mTimezoneId));
         }
 
-        notification.setCustomContentView(customNotifView)
-            .setCustomBigContentView(customNotifView)
-            .setCustomHeadsUpContentView(customNotifView)
-            .setStyle(new NotificationCompat.DecoratedCustomViewStyle());
+        if (!isCompact) {
+            notification.setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher));
 
-        // Setup Snooze Action only if snooze duration has NOT been set to "None" in the settings
-        // or if "Enable alarm snooze actions" is enabled in the alarm editing panel.
+            String timeOnlyStr = android.text.format.DateFormat.getTimeFormat(localizedContext).format(instance.getAlarmTime().getTime());
+            RemoteViews customNotifView = new RemoteViews(context.getPackageName(), R.layout.alarm_notification_firing);
+            customNotifView.setTextViewText(R.id.title, alarmTitle);
+            customNotifView.setTextViewText(R.id.time, timeOnlyStr);
+            customNotifView.setOnClickPendingIntent(R.id.notification_layout, contentIntent);
+
+            if (instance.mIsSalah) {
+                String nextEventInfo = SalahUtils.getNextEventInfoText(localizedContext);
+                if (nextEventInfo != null && !nextEventInfo.isEmpty()) {
+                    customNotifView.setTextViewText(R.id.subtitle, nextEventInfo);
+                    customNotifView.setViewVisibility(R.id.subtitle, View.VISIBLE);
+                } else {
+                    customNotifView.setViewVisibility(R.id.subtitle, View.GONE);
+                }
+            } else {
+                if (instance.isLockedToTimezone()) {
+                    String tzTime = AlarmUtils.formatCurrentTimeInTimezone(localizedContext, instance.mTimezoneId);
+                    customNotifView.setTextViewText(R.id.subtitle, tzTime);
+                    customNotifView.setViewVisibility(R.id.subtitle, View.VISIBLE);
+                } else {
+                    customNotifView.setViewVisibility(R.id.subtitle, View.GONE);
+                }
+            }
+
+            notification.setCustomContentView(customNotifView)
+                .setCustomBigContentView(customNotifView)
+                .setStyle(new NotificationCompat.DecoratedCustomViewStyle());
+
+            if (!isDemoted) {
+                notification.setCustomHeadsUpContentView(customNotifView);
+            }
+        }
+
         if (instance.mSnoozeDuration != ALARM_SNOOZE_DURATION_DISABLED) {
             boolean snoozeDisabled = false;
             if (instance.mDismissAfter < 0) {
@@ -533,41 +623,28 @@ public final class AlarmNotifications {
 
         notification.addAction(R.drawable.ic_alarm_off, dismissActionTitle, dismissPendingIntent);
 
-        // Setup fullscreen intent
-        Intent fullScreenIntent = AlarmInstance.createIntent(context, AlarmActivity.class, instance.mId);
-        // Set action, so we can be different from content pending intent
-        fullScreenIntent.setAction("fullscreen_activity");
-        fullScreenIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
-        notification.setFullScreenIntent(PendingIntent.getActivity(context, ALARM_FIRING_NOTIFICATION_ID, fullScreenIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE), true);
-
-        clearNotification(context, instance);
+        if (!isDemoted) {
+            Intent fullScreenIntent = AlarmInstance.createIntent(context, AlarmActivity.class, instance.mId);
+            fullScreenIntent.setAction("fullscreen_activity");
+            fullScreenIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+            notification.setFullScreenIntent(PendingIntent.getActivity(context, ALARM_FIRING_NOTIFICATION_ID, fullScreenIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE), true);
+        }
 
         final Notification builtNotification = notification.build();
-        builtNotification.flags |= Notification.FLAG_INSISTENT;
-
-        if (context instanceof Service) {
-            int foregroundServiceType = 0;
-
-            if (SdkUtils.isAtLeastAndroid14()) {
-                foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
-            }
-
-            ServiceCompat.startForeground((Service) context, ALARM_FIRING_NOTIFICATION_ID, builtNotification, foregroundServiceType);
-        } else {
-            NotificationManagerCompat nm = NotificationManagerCompat.from(context);
-
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                // Always false, because notification activation is always checked when the application is started.
-                return;
-            }
-
-            nm.notify(ALARM_FIRING_NOTIFICATION_ID, builtNotification);
+        if (!isCompact && !isDemoted) {
+            builtNotification.flags |= Notification.FLAG_INSISTENT;
         }
+
+        return builtNotification;
     }
 
     public static synchronized void clearNotification(Context context, AlarmInstance instance) {
         LogUtils.v("Clearing notifications for alarm instance: " + instance.mId);
+        if (sDemoteHeadsUpRunnable != null) {
+            sHandler.removeCallbacks(sDemoteHeadsUpRunnable);
+            sDemoteHeadsUpRunnable = null;
+        }
         NotificationManagerCompat nm = NotificationManagerCompat.from(context);
         final int id = instance.hashCode();
         nm.cancel(id);

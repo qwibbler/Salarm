@@ -1557,6 +1557,28 @@ public final class SettingsDAO {
     }
 
     /**
+     * @return {@code true} if compact notifications style is enabled.
+     */
+    public static boolean isCompactNotificationsEnabled(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_COMPACT_NOTIFICATIONS, DEFAULT_COMPACT_NOTIFICATIONS);
+    }
+
+    /**
+     * @return the stay duration in seconds for compact notifications (0 = stay indefinitely).
+     */
+    public static int getNotificationStayDuration(SharedPreferences prefs) {
+        String val = prefs.getString(KEY_NOTIFICATION_STAY_DURATION, null);
+        if (val == null || val.trim().isEmpty()) {
+            return DEFAULT_NOTIFICATION_STAY_DURATION;
+        }
+        try {
+            return Integer.parseInt(val.trim());
+        } catch (NumberFormatException e) {
+            return DEFAULT_NOTIFICATION_STAY_DURATION;
+        }
+    }
+
+    /**
      * @return {@code true} if a custom vibration pattern can be set for each alarm.
      * {@code false} otherwise.
      */
