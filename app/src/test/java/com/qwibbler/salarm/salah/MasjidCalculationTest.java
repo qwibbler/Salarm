@@ -159,6 +159,29 @@ public class MasjidCalculationTest {
         assertEquals(15, shafiCal.get(Calendar.HOUR_OF_DAY));
     }
 
+    @Test
+    public void testCustomMasjidCalcMethod() {
+        Masjid masjid = new Masjid();
+        masjid.calcMethod = "f20.8i90s";
+
+        assertEquals(CalculationMethod.OTHER, masjid.getCalculationMethod(null));
+
+        SalahUtils.CustomCalcParams custom = SalahUtils.parseCustomCalcMethod(masjid.calcMethod);
+        Assert.assertNotNull(custom);
+        assertEquals(20.8, custom.fajrAngle, 0.001);
+        assertEquals(90, custom.ishaInterval);
+
+        Masjid masjidDegree = new Masjid();
+        masjidDegree.calcMethod = "f18i18d";
+        assertEquals(CalculationMethod.OTHER, masjidDegree.getCalculationMethod(null));
+
+        SalahUtils.CustomCalcParams customDegree = SalahUtils.parseCustomCalcMethod(masjidDegree.calcMethod);
+        Assert.assertNotNull(customDegree);
+        assertEquals(18.0, customDegree.fajrAngle, 0.001);
+        assertEquals(18.0, customDegree.ishaAngle, 0.001);
+        assertEquals(0, customDegree.ishaInterval);
+    }
+
     private Date createTime(Calendar base, int minutesSinceMidnight) {
         Calendar c = (Calendar) base.clone();
         c.set(Calendar.HOUR_OF_DAY, minutesSinceMidnight / 60);

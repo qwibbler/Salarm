@@ -73,11 +73,82 @@ public class SalahUtils {
         }
     }
 
-    /**
-     * Retrieves CalculationParameters for a given method, applying custom angles if method is OTHER.
-     */
-    public static CalculationParameters getCalculationParameters(Context context, CalculationMethod method) {
+    public static class CustomCalcParams {
+        public double fajrAngle;
+        public double ishaAngle;
+        public int ishaInterval;
+
+        public CustomCalcParams(double fajrAngle, double ishaAngle, int ishaInterval) {
+            this.fajrAngle = fajrAngle;
+            this.ishaAngle = ishaAngle;
+            this.ishaInterval = ishaInterval;
+        }
+    }
+
+    public static String encodeCustomCalcMethod(double fajrAngle, double ishaAngle, int ishaInterval) {
+        String fajrStr = formatAngleValue(fajrAngle);
+        if (ishaInterval > 0) {
+            return "f" + fajrStr + "i" + ishaInterval + "s";
+        } else {
+            return "f" + fajrStr + "i" + formatAngleValue(ishaAngle) + "d";
+        }
+    }
+
+    public static CustomCalcParams parseCustomCalcMethod(String str) {
+        if (str == null || str.trim().isEmpty()) {
+            return null;
+        }
+        String s = str.trim().toLowerCase(Locale.US);
+        if (!s.startsWith("f")) {
+            return null;
+        }
+        try {
+            int iIdx = s.indexOf('i');
+            if (iIdx < 0) return null;
+
+            String fajrStr = s.substring(1, iIdx);
+            double fajr = Double.parseDouble(fajrStr);
+
+            String ishaPart = s.substring(iIdx + 1);
+            boolean isInterval = ishaPart.endsWith("s");
+            boolean isDegree = ishaPart.endsWith("d");
+
+            if (isInterval || isDegree) {
+                ishaPart = ishaPart.substring(0, ishaPart.length() - 1);
+            }
+
+            double ishaAngle = 18.0;
+            int ishaInterval = 0;
+
+            if (isInterval) {
+                ishaInterval = Integer.parseInt(ishaPart);
+            } else {
+                ishaAngle = Double.parseDouble(ishaPart);
+            }
+
+            return new CustomCalcParams(fajr, ishaAngle, ishaInterval);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static CalculationParameters getCalculationParameters(Context context, CalculationMethod method, String calcMethodStr) {
+        CustomCalcParams custom = parseCustomCalcMethod(calcMethodStr);
+        if (custom != null) {
+            CalculationParameters params = new CalculationParameters(custom.fajrAngle, custom.ishaAngle);
+            params.method = CalculationMethod.OTHER;
+            if (custom.ishaInterval > 0) {
+                params.ishaInterval = custom.ishaInterval;
+            }
+            return params;
+        }
+
         Context ctx = (context != null) ? context : SalarmApplication.getAppContext();
+        if (method == null && calcMethodStr != null) {
+            try {
+                method = CalculationMethod.valueOf(calcMethodStr);
+            } catch (Exception ignored) {}
+        }
         if (method == null) {
             method = (ctx != null) ? getCalculationMethod(ctx) : CalculationMethod.MUSLIM_WORLD_LEAGUE;
         }
@@ -122,7 +193,11 @@ public class SalahUtils {
      * Example: "Fajr: 18°, Isha: 17°" or "Fajr: 18.5°, Isha: 90 min"
      */
     public static String getAngleSummary(Context context, CalculationMethod method) {
-        CalculationParameters params = getCalculationParameters(context, method);
+        return getAngleSummary(context, method, null);
+    }
+
+    public static String getAngleSummary(Context context, CalculationMethod method, String calcMethodStr) {
+        CalculationParameters params = getCalculationParameters(context, method, calcMethodStr);
         Context ctx = (context != null) ? context : SalarmApplication.getAppContext();
 
         String fajrVal = formatAngleValue(params.fajrAngle);
@@ -150,7 +225,14 @@ public class SalahUtils {
         }
     }
 
-    public static String getCalcMethodDisplayName(Context context, CalculationMethod method) {
+    public static String getCalcMethodDisplayName(Context context, CalculationMethod method, String calcMethodStr) {
+        if (parseCustomCalcMethod(calcMethodStr) != null) {
+            String[] entries = (context != null) ? context.getResources().getStringArray(R.array.salah_calc_method_entries) : null;
+            if (entries != null && entries.length > 0) {
+                return entries[entries.length - 1];
+            }
+            return "Custom";
+        }
         if (context == null || method == null) return method != null ? method.name() : "";
         String[] entries = context.getResources().getStringArray(R.array.salah_calc_method_entries);
         String[] values = context.getResources().getStringArray(R.array.salah_calc_method_values);
@@ -163,8 +245,12 @@ public class SalahUtils {
     }
 
     public static String getCalcMethodDisplayNameWithSummary(Context context, CalculationMethod method) {
-        String name = getCalcMethodDisplayName(context, method);
-        String angles = getAngleSummary(context, method);
+        return getCalcMethodDisplayNameWithSummary(context, method, null);
+    }
+
+    public static String getCalcMethodDisplayNameWithSummary(Context context, CalculationMethod method, String calcMethodStr) {
+        String name = getCalcMethodDisplayName(context, method, calcMethodStr);
+        String angles = getAngleSummary(context, method, calcMethodStr);
         return name + " (" + angles + ")";
     }
 

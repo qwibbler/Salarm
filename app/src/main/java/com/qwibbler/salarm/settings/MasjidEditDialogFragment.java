@@ -1099,10 +1099,14 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
             if ("OTHER".equals(val)) {
                 editButton.setVisibility(View.VISIBLE);
                 editButton.setOnClickListener(v -> {
-                    SalahCustomCalcMethodDialogFragment customDialog = SalahCustomCalcMethodDialogFragment.newInstance();
-                    customDialog.setOnCustomAnglesSavedListener(() -> {
+                    SalahUtils.CustomCalcParams params = SalahUtils.parseCustomCalcMethod(mMasjid != null ? mMasjid.calcMethod : null);
+                    SalahCustomCalcMethodDialogFragment customDialog = (params != null)
+                            ? SalahCustomCalcMethodDialogFragment.newInstance(params.fajrAngle, params.ishaAngle, params.ishaInterval)
+                            : SalahCustomCalcMethodDialogFragment.newInstance();
+
+                    customDialog.setOnCustomAnglesSavedListener((fajrAngle, ishaAngle, ishaInterval, encodedCustomStr) -> {
                         if (mMasjid != null) {
-                            mMasjid.calcMethod = "OTHER";
+                            mMasjid.calcMethod = encodedCustomStr;
                             updateCalcMethodUI();
                         }
                         if (dialogHolder[0] != null) {
@@ -1121,7 +1125,14 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
 
             itemView.setOnClickListener(v -> {
                 if (mMasjid != null) {
-                    mMasjid.calcMethod = val;
+                    if ("OTHER".equals(val)) {
+                        SalahUtils.CustomCalcParams params = SalahUtils.parseCustomCalcMethod(mMasjid.calcMethod);
+                        if (params == null) {
+                            mMasjid.calcMethod = SalahUtils.encodeCustomCalcMethod(18.0, 18.0, 0);
+                        }
+                    } else {
+                        mMasjid.calcMethod = val;
+                    }
                     updateCalcMethodUI();
                 }
                 if (dialogHolder[0] != null) {

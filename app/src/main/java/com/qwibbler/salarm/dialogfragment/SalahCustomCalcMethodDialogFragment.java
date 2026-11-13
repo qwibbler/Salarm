@@ -24,6 +24,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
+import com.qwibbler.salarm.salah.SalahUtils;
 import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.utils.Utils;
@@ -35,8 +36,12 @@ public class SalahCustomCalcMethodDialogFragment extends DialogFragment {
     public static final String TAG = "salah_custom_calc_method_dialog";
     public static final String REQUEST_KEY = "salah_custom_calc_saved";
 
+    private static final String ARG_FAJR_ANGLE = "arg_fajr_angle";
+    private static final String ARG_ISHA_ANGLE = "arg_isha_angle";
+    private static final String ARG_ISHA_INTERVAL = "arg_isha_interval";
+
     public interface OnCustomAnglesSavedListener {
-        void onCustomAnglesSaved();
+        void onCustomAnglesSaved(double fajrAngle, double ishaAngle, int ishaInterval, String encodedCustomStr);
     }
 
     private OnCustomAnglesSavedListener mListener;
@@ -51,6 +56,16 @@ public class SalahCustomCalcMethodDialogFragment extends DialogFragment {
 
     public static SalahCustomCalcMethodDialogFragment newInstance() {
         return new SalahCustomCalcMethodDialogFragment();
+    }
+
+    public static SalahCustomCalcMethodDialogFragment newInstance(double fajrAngle, double ishaAngle, int ishaInterval) {
+        Bundle args = new Bundle();
+        args.putDouble(ARG_FAJR_ANGLE, fajrAngle);
+        args.putDouble(ARG_ISHA_ANGLE, ishaAngle);
+        args.putInt(ARG_ISHA_INTERVAL, ishaInterval);
+        SalahCustomCalcMethodDialogFragment frag = new SalahCustomCalcMethodDialogFragment();
+        frag.setArguments(args);
+        return frag;
     }
 
     public static void show(FragmentManager manager, SalahCustomCalcMethodDialogFragment fragment) {
@@ -79,9 +94,24 @@ public class SalahCustomCalcMethodDialogFragment extends DialogFragment {
         mIshaIntervalLayout = view.findViewById(R.id.isha_interval_layout);
         mIshaIntervalEdit = view.findViewById(R.id.isha_interval_edit);
 
-        String currentFajr = prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_FAJR_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_FAJR_ANGLE);
-        String currentIshaAngle = prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_ANGLE);
-        String currentIshaIntervalStr = prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_INTERVAL, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_INTERVAL);
+        Bundle args = getArguments();
+        String currentFajr;
+        String currentIshaAngle;
+        String currentIshaIntervalStr;
+
+        if (args != null && args.containsKey(ARG_FAJR_ANGLE)) {
+            double argFajr = args.getDouble(ARG_FAJR_ANGLE, 18.0);
+            double argIsha = args.getDouble(ARG_ISHA_ANGLE, 18.0);
+            int argInterval = args.getInt(ARG_ISHA_INTERVAL, 0);
+
+            currentFajr = String.format(Locale.US, "%.1f", argFajr);
+            currentIshaAngle = String.format(Locale.US, "%.1f", argIsha);
+            currentIshaIntervalStr = String.valueOf(argInterval);
+        } else {
+            currentFajr = prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_FAJR_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_FAJR_ANGLE);
+            currentIshaAngle = prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_ANGLE);
+            currentIshaIntervalStr = prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_INTERVAL, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_INTERVAL);
+        }
 
         int ishaInterval = 0;
         try {
@@ -185,6 +215,8 @@ public class SalahCustomCalcMethodDialogFragment extends DialogFragment {
             }
         }
 
+        String encodedStr = SalahUtils.encodeCustomCalcMethod(fajrVal, ishaAngleVal, ishaIntervalVal);
+
         prefs.edit()
                 .putString(PreferencesKeys.KEY_SALAH_CUSTOM_FAJR_ANGLE, String.format(Locale.US, "%.1f", fajrVal))
                 .putString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_ANGLE, String.format(Locale.US, "%.1f", ishaAngleVal))
@@ -194,9 +226,12 @@ public class SalahCustomCalcMethodDialogFragment extends DialogFragment {
 
         SalahAlarmSyncManager.recalculateAllActiveRules(context);
 
-        getParentFragmentManager().setFragmentResult(REQUEST_KEY, new Bundle());
+        Bundle resultBundle = new Bundle();
+        resultBundle.putString("encoded_custom_calc", encodedStr);
+        getParentFragmentManager().setFragmentResult(REQUEST_KEY, resultBundle);
+
         if (mListener != null) {
-            mListener.onCustomAnglesSaved();
+            mListener.onCustomAnglesSaved(fajrVal, ishaAngleVal, ishaIntervalVal, encodedStr);
         }
 
         return true;

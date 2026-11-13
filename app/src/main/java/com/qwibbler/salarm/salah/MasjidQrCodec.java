@@ -114,11 +114,15 @@ public class MasjidQrCodec {
         }
 
         // Calculation Method
-        CalculationMethod calcMethod = masjid.getCalculationMethod(context);
-        if (calcMethod != null) {
-            String code = CALC_TO_CODE.get(calcMethod);
-            if (code != null) {
-                params.put("c", code);
+        if (masjid.calcMethod != null && SalahUtils.parseCustomCalcMethod(masjid.calcMethod) != null) {
+            params.put("c", masjid.calcMethod.trim());
+        } else {
+            CalculationMethod calcMethod = masjid.getCalculationMethod(context);
+            if (calcMethod != null) {
+                String code = CALC_TO_CODE.get(calcMethod);
+                if (code != null) {
+                    params.put("c", code);
+                }
             }
         }
 
@@ -174,11 +178,17 @@ public class MasjidQrCodec {
             }
         }
 
-        int salarmIdx = content.toLowerCase(Locale.US).indexOf("salarm:");
-        if (salarmIdx < 0) {
+
+        if (!content.startsWith(SCHEME_PREFIX)) {
             return null;
         }
-        content = content.substring(salarmIdx);
+
+        int queryIdx = content.indexOf("?");
+        if (queryIdx < 0) {
+            return null;
+        }
+
+        content = content.substring(queryIdx + 1);
 
         Map<String, String> params = parseQueryParams(content);
         if (params.isEmpty()) {
@@ -214,8 +224,19 @@ public class MasjidQrCodec {
         }
 
         // Calculation Method
-        CalculationMethod calcEnum = CODE_TO_CALC.get(params.get("c"));
-        masjid.calcMethod = (calcEnum != null ? calcEnum : CalculationMethod.MUSLIM_WORLD_LEAGUE).name();
+        String cCode = params.get("c");
+        if (cCode != null) {
+            CalculationMethod calcEnum = CODE_TO_CALC.get(cCode);
+            if (calcEnum != null) {
+                masjid.calcMethod = calcEnum.name();
+            } else if (SalahUtils.parseCustomCalcMethod(cCode) != null) {
+                masjid.calcMethod = cCode.trim();
+            } else {
+                masjid.calcMethod = CalculationMethod.MUSLIM_WORLD_LEAGUE.name();
+            }
+        } else {
+            masjid.calcMethod = CalculationMethod.MUSLIM_WORLD_LEAGUE.name();
+        }
 
         // Madhab
         masjid.madhab = "h".equalsIgnoreCase(params.get("m")) ? Madhab.HANAFI.name() : Madhab.SHAFI.name();

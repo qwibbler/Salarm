@@ -111,4 +111,27 @@ public class SalahCalculatorTest {
         PrayerTimes customTimes = SalahCalculator.getPrayerTimes(date, 24.8607, 67.0011, Madhab.HANAFI, CalculationMethod.OTHER);
         assertNotNull(customTimes);
     }
+
+    @Test
+    public void testCustomCalcMethodEncodingAndDecoding() {
+        String encodedDegree = SalahUtils.encodeCustomCalcMethod(18.0, 18.0, 0);
+        Assert.assertEquals("f18i18d", encodedDegree);
+
+        SalahUtils.CustomCalcParams parsedDegree = SalahUtils.parseCustomCalcMethod("f18i18d");
+        assertNotNull(parsedDegree);
+        Assert.assertEquals(18.0, parsedDegree.fajrAngle, 0.001);
+        Assert.assertEquals(18.0, parsedDegree.ishaAngle, 0.001);
+        Assert.assertEquals(0, parsedDegree.ishaInterval);
+
+        String encodedInterval = SalahUtils.encodeCustomCalcMethod(20.8, 18.0, 90);
+        Assert.assertEquals("f20.8i90s", encodedInterval);
+
+        SalahUtils.CustomCalcParams parsedInterval = SalahUtils.parseCustomCalcMethod("f20.8i90s");
+        assertNotNull(parsedInterval);
+        Assert.assertEquals(20.8, parsedInterval.fajrAngle, 0.001);
+        Assert.assertEquals(90, parsedInterval.ishaInterval);
+
+        String summary = SalahUtils.getAngleSummary(null, CalculationMethod.OTHER, "f20.8i90s");
+        Assert.assertEquals("Fajr: 20.8°, Isha: 90 min", summary);
+    }
 }

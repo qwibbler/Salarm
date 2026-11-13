@@ -93,6 +93,9 @@ public class Masjid {
 
     public CalculationMethod getCalculationMethod(Context context) {
         if (calcMethod != null && !calcMethod.trim().isEmpty()) {
+            if (SalahUtils.parseCustomCalcMethod(calcMethod) != null) {
+                return CalculationMethod.OTHER;
+            }
             try {
                 return CalculationMethod.valueOf(calcMethod.trim());
             } catch (IllegalArgumentException ignored) {}

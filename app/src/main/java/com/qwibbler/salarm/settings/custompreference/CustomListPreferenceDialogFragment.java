@@ -151,7 +151,7 @@ public class CustomListPreferenceDialogFragment extends DialogFragment {
                     editButton.setVisibility(View.VISIBLE);
                     editButton.setOnClickListener(v -> {
                         SalahCustomCalcMethodDialogFragment dialog = SalahCustomCalcMethodDialogFragment.newInstance();
-                        dialog.setOnCustomAnglesSavedListener(() -> {
+                        dialog.setOnCustomAnglesSavedListener((fajrAngle, ishaAngle, ishaInterval, encodedCustomStr) -> {
                             if (preference != null && preference.callChangeListener("OTHER")) {
                                 preference.setValue("OTHER");
                             }
