@@ -34,6 +34,7 @@ import java.util.Locale;
 import com.batoulapps.adhan.CalculationMethod;
 import com.qwibbler.salarm.SalarmActivity;
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.data.WidgetDAO;
 import com.qwibbler.salarm.salah.SalahCalculator;
 import com.qwibbler.salarm.provider.AlarmInstance;
@@ -93,9 +94,9 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
     }
 
     private void relayoutWidget(Context context, AppWidgetManager wm, int widgetId, Bundle options) {
-        com.qwibbler.salarm.base.AppExecutors.getDiskIO().execute(() -> {
+        AppExecutors.getDiskIO().execute(() -> {
             Bundle finalOptions = options != null ? options : wm.getAppWidgetOptions(widgetId);
-            SharedPreferences prefs = com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences(context);
+            SharedPreferences prefs = getDefaultSharedPreferences(context);
             final List<AlarmInstance> finalInstances = WidgetDAO.isSalahWidgetShowAlarms(prefs)
                 ? AlarmInstance.getInstances(context.getContentResolver(), AlarmInstance.RELATIONAL_RULE_ID + ">0")
                 : null;
@@ -105,7 +106,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
             SalahCalculator.SalahTimes salahTimes = getSalahTimes(context, prefs, now);
             List<PrayerItem> allPrayers = salahTimes != null ? getAllPrayers(context, salahTimes, prefs, finalInstances) : new ArrayList<>();
 
-            com.qwibbler.salarm.base.AppExecutors.getMainThread().post(() -> {
+            AppExecutors.getMainThread().post(() -> {
                 final RemoteViews portrait = buildRemoteViews(context, finalOptions, true, salahTimes, allPrayers);
                 final RemoteViews landscape = buildRemoteViews(context, finalOptions, false, salahTimes, allPrayers);
 
@@ -276,7 +277,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
             if (i == activeIndex) color = activeColor;
             else if (i == nextIndex) color = nextColor;
 
-            applyItemHighlight(itemRv, prefs, i, activeIndex, nextIndex, activeColor, nextColor);
+            applyItemHighlight(itemRv, context, prefs, i, activeIndex, nextIndex, activeColor, nextColor);
 
             if (mode == MODE_WIDE) {
                 itemRv.setTextViewText(R.id.label_wide, name);
@@ -298,7 +299,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    private static void applyItemHighlight(RemoteViews itemRv, SharedPreferences prefs, int index,
+    private static void applyItemHighlight(RemoteViews itemRv, Context context, SharedPreferences prefs, int index,
                                           int activeIndex, int nextIndex, int activeColor, int nextColor) {
         if (!WidgetDAO.isItemHighlightDisplayedOnSalahWidget(prefs)) {
             itemRv.setViewVisibility(R.id.item_background, View.GONE);
@@ -317,8 +318,13 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
                         : WidgetDAO.getSalahWidgetItemNextHighlightColor(prefs);
             }
 
+            int widgetBg = WidgetDAO.isSalahWidgetDefaultBackgroundColor(prefs)
+                    ? ContextCompat.getColor(context, R.color.widget_background_color)
+                    : WidgetDAO.getSalahWidgetBackgroundColor(prefs);
+            int compositedColor = ColorUtils.compositeColors(highlightColor, widgetBg);
+
             itemRv.setViewVisibility(R.id.item_background, View.VISIBLE);
-            itemRv.setInt(R.id.item_background, "setColorFilter", highlightColor);
+            itemRv.setInt(R.id.item_background, "setColorFilter", compositedColor);
         } else {
             itemRv.setViewVisibility(R.id.item_background, View.GONE);
         }
