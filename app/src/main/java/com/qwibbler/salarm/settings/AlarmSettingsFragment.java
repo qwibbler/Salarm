@@ -53,7 +53,6 @@ import com.qwibbler.salarm.dialogfragment.VibrationStartDelayDialogFragment;
 import com.qwibbler.salarm.dialogfragment.VolumeCrescendoDurationDialogFragment;
 import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.ringtone.RingtonePickerActivity;
-import com.qwibbler.salarm.settings.custompreference.AlarmNotificationReminderPreference;
 import com.qwibbler.salarm.settings.custompreference.AlarmSnoozeDurationPreference;
 import com.qwibbler.salarm.settings.custompreference.AlarmVolumePreference;
 import com.qwibbler.salarm.settings.custompreference.AutoSilenceDurationPreference;

@@ -559,35 +559,37 @@ public final class AlarmNotifications {
             notification.setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher));
 
             String timeOnlyStr = android.text.format.DateFormat.getTimeFormat(localizedContext).format(instance.getAlarmTime().getTime());
-            RemoteViews customNotifView = new RemoteViews(context.getPackageName(), R.layout.alarm_notification_firing);
-            customNotifView.setTextViewText(R.id.title, alarmTitle);
-            customNotifView.setTextViewText(R.id.time, timeOnlyStr);
-            customNotifView.setOnClickPendingIntent(R.id.notification_layout, contentIntent);
+            RemoteViews customNotifCollapsedView = new RemoteViews(context.getPackageName(), R.layout.alarm_notification_firing_collapsed);
+            RemoteViews customNotifExpandedView = new RemoteViews(context.getPackageName(), R.layout.alarm_notification_firing);
 
+            String subtitleText = null;
             if (instance.mIsSalah) {
                 String nextEventInfo = SalahUtils.getNextEventInfoText(localizedContext);
                 if (nextEventInfo != null && !nextEventInfo.isEmpty()) {
-                    customNotifView.setTextViewText(R.id.subtitle, nextEventInfo);
-                    customNotifView.setViewVisibility(R.id.subtitle, View.VISIBLE);
-                } else {
-                    customNotifView.setViewVisibility(R.id.subtitle, View.GONE);
+                    subtitleText = nextEventInfo;
                 }
-            } else {
-                if (instance.isLockedToTimezone()) {
-                    String tzTime = AlarmUtils.formatCurrentTimeInTimezone(localizedContext, instance.mTimezoneId);
-                    customNotifView.setTextViewText(R.id.subtitle, tzTime);
-                    customNotifView.setViewVisibility(R.id.subtitle, View.VISIBLE);
+            } else if (instance.isLockedToTimezone()) {
+                subtitleText = AlarmUtils.formatCurrentTimeInTimezone(localizedContext, instance.mTimezoneId);
+            }
+
+            for (RemoteViews rv : new RemoteViews[]{customNotifCollapsedView, customNotifExpandedView}) {
+                rv.setTextViewText(R.id.title, alarmTitle);
+                rv.setTextViewText(R.id.time, timeOnlyStr);
+                rv.setOnClickPendingIntent(R.id.notification_layout, contentIntent);
+                if (subtitleText != null) {
+                    rv.setTextViewText(R.id.subtitle, subtitleText);
+                    rv.setViewVisibility(R.id.subtitle, View.VISIBLE);
                 } else {
-                    customNotifView.setViewVisibility(R.id.subtitle, View.GONE);
+                    rv.setViewVisibility(R.id.subtitle, View.GONE);
                 }
             }
 
-            notification.setCustomContentView(customNotifView)
-                .setCustomBigContentView(customNotifView)
+            notification.setCustomContentView(customNotifCollapsedView)
+                .setCustomBigContentView(customNotifExpandedView)
                 .setStyle(new NotificationCompat.DecoratedCustomViewStyle());
 
             if (!isDemoted) {
-                notification.setCustomHeadsUpContentView(customNotifView);
+                notification.setCustomHeadsUpContentView(customNotifExpandedView);
             }
         }
 
