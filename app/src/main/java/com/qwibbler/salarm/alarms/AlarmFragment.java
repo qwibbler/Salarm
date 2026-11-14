@@ -963,6 +963,7 @@ public final class AlarmFragment extends SalarmFragment
                 boolean isNewAlarm = bundle.getBoolean(AlarmEditBottomSheetFragment.ARG_IS_NEW_ALARM, false);
                 if (alarmId != Alarm.INVALID_ID) {
                     if (isNewAlarm) {
+                        UiDataModel.getUiDataModel().setSelectedTab(ALARMS);
                         AppExecutors.getDiskIO().execute(() -> {
                             Alarm alarm = Alarm.getAlarm(requireContext().getContentResolver(), alarmId);
                             if (alarm != null) {
