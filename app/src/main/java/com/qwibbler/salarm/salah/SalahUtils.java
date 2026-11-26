@@ -11,6 +11,7 @@ import android.text.format.DateFormat;
 
 import com.batoulapps.adhan.CalculationMethod;
 import com.batoulapps.adhan.CalculationParameters;
+import com.batoulapps.adhan.HighLatitudeRule;
 import com.batoulapps.adhan.Madhab;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.SalarmApplication;
@@ -133,41 +134,60 @@ public class SalahUtils {
     }
 
     public static CalculationParameters getCalculationParameters(Context context, CalculationMethod method, String calcMethodStr) {
+        return getCalculationParameters(context, method, calcMethodStr, null);
+    }
+
+    public static CalculationParameters getCalculationParameters(Context context, CalculationMethod method, String calcMethodStr, String highLatRuleStr) {
         CustomCalcParams custom = parseCustomCalcMethod(calcMethodStr);
+        CalculationParameters params;
         if (custom != null) {
-            CalculationParameters params = new CalculationParameters(custom.fajrAngle, custom.ishaAngle);
+            params = new CalculationParameters(custom.fajrAngle, custom.ishaAngle);
             params.method = CalculationMethod.OTHER;
             if (custom.ishaInterval > 0) {
                 params.ishaInterval = custom.ishaInterval;
             }
-            return params;
+        } else {
+            Context ctx = (context != null) ? context : SalarmApplication.getAppContext();
+            if (method == null && calcMethodStr != null) {
+                try {
+                    method = CalculationMethod.valueOf(calcMethodStr);
+                } catch (Exception ignored) {}
+            }
+            if (method == null) {
+                method = (ctx != null) ? getCalculationMethod(ctx) : CalculationMethod.MUSLIM_WORLD_LEAGUE;
+            }
+
+            if (method == CalculationMethod.OTHER) {
+                SharedPreferences prefs = (ctx != null) ? getDefaultSharedPreferences(ctx) : null;
+                double fajrAngle = parseDoubleOrDefault(prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_FAJR_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_FAJR_ANGLE) : null, 18.0);
+                double ishaAngle = parseDoubleOrDefault(prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_ANGLE) : null, 18.0);
+                int ishaInterval = parseIntOrDefault(prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_INTERVAL, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_INTERVAL) : null, 0);
+
+                params = new CalculationParameters(fajrAngle, ishaAngle);
+                params.method = CalculationMethod.OTHER;
+                if (ishaInterval > 0) {
+                    params.ishaInterval = ishaInterval;
+                }
+            } else {
+                params = method.getParameters();
+            }
         }
 
         Context ctx = (context != null) ? context : SalarmApplication.getAppContext();
-        if (method == null && calcMethodStr != null) {
+        if (highLatRuleStr == null || "AUTO".equalsIgnoreCase(highLatRuleStr.trim())) {
+            if (ctx != null) {
+                SharedPreferences prefs = getDefaultSharedPreferences(ctx);
+                highLatRuleStr = prefs.getString(PreferencesKeys.KEY_SALAH_HIGH_LATITUDE_RULE, PreferencesDefaultValues.DEFAULT_SALAH_HIGH_LATITUDE_RULE);
+            }
+        }
+
+        if (highLatRuleStr != null && !"AUTO".equalsIgnoreCase(highLatRuleStr.trim())) {
             try {
-                method = CalculationMethod.valueOf(calcMethodStr);
+                params.highLatitudeRule = HighLatitudeRule.valueOf(highLatRuleStr.trim());
             } catch (Exception ignored) {}
         }
-        if (method == null) {
-            method = (ctx != null) ? getCalculationMethod(ctx) : CalculationMethod.MUSLIM_WORLD_LEAGUE;
-        }
 
-        if (method == CalculationMethod.OTHER) {
-            SharedPreferences prefs = (ctx != null) ? getDefaultSharedPreferences(ctx) : null;
-            double fajrAngle = parseDoubleOrDefault(prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_FAJR_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_FAJR_ANGLE) : null, 18.0);
-            double ishaAngle = parseDoubleOrDefault(prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_ANGLE, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_ANGLE) : null, 18.0);
-            int ishaInterval = parseIntOrDefault(prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_CUSTOM_ISHA_INTERVAL, PreferencesDefaultValues.DEFAULT_SALAH_CUSTOM_ISHA_INTERVAL) : null, 0);
-
-            CalculationParameters params = new CalculationParameters(fajrAngle, ishaAngle);
-            params.method = CalculationMethod.OTHER;
-            if (ishaInterval > 0) {
-                params.ishaInterval = ishaInterval;
-            }
-            return params;
-        }
-
-        return method.getParameters();
+        return params;
     }
 
     private static double parseDoubleOrDefault(String val, double defaultVal) {
@@ -252,6 +272,72 @@ public class SalahUtils {
         String name = getCalcMethodDisplayName(context, method, calcMethodStr);
         String angles = getAngleSummary(context, method, calcMethodStr);
         return name + " (" + angles + ")";
+    }
+
+    public static String getHighLatitudeRuleDisplayName(Context context, HighLatitudeRule rule) {
+        if (rule == null) return "";
+        Context ctx = (context != null) ? context : SalarmApplication.getAppContext();
+        if (ctx == null) {
+            return switch (rule) {
+                case MIDDLE_OF_THE_NIGHT -> "Middle of the Night";
+                case SEVENTH_OF_THE_NIGHT -> "Seventh of the Night";
+                case TWILIGHT_ANGLE -> "Twilight Angle";
+            };
+        }
+        return switch (rule) {
+            case MIDDLE_OF_THE_NIGHT -> ctx.getString(R.string.salah_high_lat_rule_middle_of_the_night);
+            case SEVENTH_OF_THE_NIGHT -> ctx.getString(R.string.salah_high_lat_rule_seventh_of_the_night);
+            case TWILIGHT_ANGLE -> ctx.getString(R.string.salah_high_lat_rule_twilight_angle);
+        };
+    }
+
+    public static HighLatitudeRule getHighLatitudeRule(Context context) {
+        Context ctx = (context != null) ? context : SalarmApplication.getAppContext();
+        SharedPreferences prefs = (ctx != null) ? getDefaultSharedPreferences(ctx) : null;
+        String ruleStr = (prefs != null) ? prefs.getString(PreferencesKeys.KEY_SALAH_HIGH_LATITUDE_RULE, PreferencesDefaultValues.DEFAULT_SALAH_HIGH_LATITUDE_RULE) : PreferencesDefaultValues.DEFAULT_SALAH_HIGH_LATITUDE_RULE;
+        if (!"AUTO".equalsIgnoreCase(ruleStr.trim())) {
+            try {
+                return HighLatitudeRule.valueOf(ruleStr.trim());
+            } catch (Exception ignored) {}
+        }
+        CalculationMethod method = (ctx != null) ? getCalculationMethod(ctx) : CalculationMethod.MUSLIM_WORLD_LEAGUE;
+        CalculationParameters params = method != null ? method.getParameters() : null;
+        return (params != null) ? params.highLatitudeRule : HighLatitudeRule.MIDDLE_OF_THE_NIGHT;
+    }
+
+    public static String getHighLatitudeRuleSummary(Context context) {
+        return getHighLatitudeRuleSummary(context, null);
+    }
+
+    public static String getHighLatitudeRuleSummary(Context context, CalculationMethod method) {
+        Context ctx = (context != null) ? context : SalarmApplication.getAppContext();
+        SharedPreferences prefs = (ctx != null) ? getDefaultSharedPreferences(ctx) : null;
+        String ruleStr = (prefs != null) ? prefs.getString(PreferencesKeys.KEY_SALAH_HIGH_LATITUDE_RULE, PreferencesDefaultValues.DEFAULT_SALAH_HIGH_LATITUDE_RULE) : PreferencesDefaultValues.DEFAULT_SALAH_HIGH_LATITUDE_RULE;
+
+        if ("AUTO".equals(ruleStr)) {
+            if (method == null) {
+                method = (ctx != null) ? getCalculationMethod(ctx) : CalculationMethod.MUSLIM_WORLD_LEAGUE;
+            }
+            if (method == CalculationMethod.MOON_SIGHTING_COMMITTEE) {
+                return (ctx != null) ? ctx.getString(R.string.salah_high_lat_rule_auto_seasonal) : "Auto (Seasonal)";
+            }
+            CalculationParameters params = method != null ? method.getParameters() : null;
+            HighLatitudeRule defaultRule = (params != null) ? params.highLatitudeRule : null;
+            if (defaultRule != null && ctx != null) {
+                return ctx.getString(R.string.salah_high_lat_rule_auto_format, getHighLatitudeRuleDisplayName(ctx, defaultRule));
+            } else if (ctx != null) {
+                return ctx.getString(R.string.salah_high_lat_rule_auto_none);
+            } else {
+                return "Auto (Middle of the Night)";
+            }
+        } else {
+            try {
+                HighLatitudeRule rule = HighLatitudeRule.valueOf(ruleStr);
+                return getHighLatitudeRuleDisplayName(ctx, rule);
+            } catch (Exception e) {
+                return (ctx != null) ? ctx.getString(R.string.salah_high_lat_rule_auto_none) : "Auto (None)";
+            }
+        }
     }
 
     /**
@@ -513,20 +599,18 @@ public class SalahUtils {
             if (nextEventTime == null) {
                 cal.add(Calendar.DAY_OF_YEAR, 1);
                 times = SalahCalculator.calculateAllSalahTimes(context, cal.getTime(), coords[0], coords[1], method);
-                if (times != null) {
-                    for (RelationalRule.AnchorEvent event : events) {
-                        Date time = SalahCalculator.getEventTime(event, times);
-                        if (time != null) {
-                            if (nextEventTime == null || time.before(nextEventTime)) {
-                                nextEventTime = time;
-                                nextEvent = event;
-                            }
+                for (RelationalRule.AnchorEvent event : events) {
+                    Date time = SalahCalculator.getEventTime(event, times);
+                    if (time != null) {
+                        if (nextEventTime == null || time.before(nextEventTime)) {
+                            nextEventTime = time;
+                            nextEvent = event;
                         }
                     }
                 }
             }
 
-            if (nextEventTime == null || nextEvent == null) {
+            if (nextEventTime == null) {
                 return null;
             }
 

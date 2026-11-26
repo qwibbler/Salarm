@@ -26,11 +26,11 @@ public class SalahCalculator {
         return getPrayerTimes(null, date, latitude, longitude, madhab, method, null);
     }
 
-    public static PrayerTimes getPrayerTimes(Context context, Date date, double latitude, double longitude, Madhab madhab, CalculationMethod method) {
-        return getPrayerTimes(context, date, latitude, longitude, madhab, method, null);
+    public static PrayerTimes getPrayerTimes(Context context, Date date, double latitude, double longitude, Madhab madhab, CalculationMethod method, String calcMethodStr) {
+        return getPrayerTimes(context, date, latitude, longitude, madhab, method, calcMethodStr, null);
     }
 
-    public static PrayerTimes getPrayerTimes(Context context, Date date, double latitude, double longitude, Madhab madhab, CalculationMethod method, String calcMethodStr) {
+    public static PrayerTimes getPrayerTimes(Context context, Date date, double latitude, double longitude, Madhab madhab, CalculationMethod method, String calcMethodStr, String highLatRuleStr) {
         if (date == null) date = new Date();
         if (method == null && calcMethodStr == null) method = CalculationMethod.KARACHI;
         if (madhab == null) madhab = Madhab.SHAFI;
@@ -38,7 +38,7 @@ public class SalahCalculator {
         try {
             Coordinates coordinates = new Coordinates(latitude, longitude);
             DateComponents dateComponents = DateComponents.from(date);
-            CalculationParameters parameters = SalahUtils.getCalculationParameters(context, method, calcMethodStr);
+            CalculationParameters parameters = SalahUtils.getCalculationParameters(context, method, calcMethodStr, highLatRuleStr);
             parameters.madhab = madhab;
             return new PrayerTimes(coordinates, dateComponents, parameters);
         } catch (Exception e) {
@@ -55,6 +55,10 @@ public class SalahCalculator {
     }
 
     public static SalahTimes calculateAllSalahTimes(Context context, Date date, double latitude, double longitude, CalculationMethod method, String calcMethodStr) {
+        return calculateAllSalahTimes(context, date, latitude, longitude, method, calcMethodStr, null);
+    }
+
+    public static SalahTimes calculateAllSalahTimes(Context context, Date date, double latitude, double longitude, CalculationMethod method, String calcMethodStr, String highLatRuleStr) {
         if (context != null && ((latitude == 0.0 && longitude == 0.0) || !MapPickerDialogFragment.isValidCoordinates(latitude, longitude))) {
             double[] coords = SalahUtils.getCoordinates(context);
             latitude = coords[0];
@@ -63,8 +67,8 @@ public class SalahCalculator {
         if (context != null && method == null && calcMethodStr == null) {
             method = SalahUtils.getCalculationMethod(context);
         }
-        PrayerTimes hanafi = getPrayerTimes(context, date, latitude, longitude, Madhab.HANAFI, method, calcMethodStr);
-        PrayerTimes shafi = getPrayerTimes(context, date, latitude, longitude, Madhab.SHAFI, method, calcMethodStr);
+        PrayerTimes hanafi = getPrayerTimes(context, date, latitude, longitude, Madhab.HANAFI, method, calcMethodStr, highLatRuleStr);
+        PrayerTimes shafi = getPrayerTimes(context, date, latitude, longitude, Madhab.SHAFI, method, calcMethodStr, highLatRuleStr);
         SalahTimes times = new SalahTimes(hanafi, shafi);
         if (context != null) {
             applyRounding(context, times);

@@ -3,6 +3,8 @@ package com.qwibbler.salarm.salah;
 import static org.junit.Assert.assertNotNull;
 
 import com.batoulapps.adhan.CalculationMethod;
+import com.batoulapps.adhan.CalculationParameters;
+import com.batoulapps.adhan.HighLatitudeRule;
 import com.batoulapps.adhan.Madhab;
 import com.batoulapps.adhan.PrayerTimes;
 
@@ -133,5 +135,19 @@ public class SalahCalculatorTest {
 
         String summary = SalahUtils.getAngleSummary(null, CalculationMethod.OTHER, "f20.8i90s");
         Assert.assertEquals("Fajr: 20.8°, Isha: 90 min", summary);
+    }
+
+    @Test
+    public void testHighLatitudeRuleSummariesAndParameters() {
+        Assert.assertEquals("Middle of the Night", SalahUtils.getHighLatitudeRuleDisplayName(null, HighLatitudeRule.MIDDLE_OF_THE_NIGHT));
+        Assert.assertEquals("Seventh of the Night", SalahUtils.getHighLatitudeRuleDisplayName(null, HighLatitudeRule.SEVENTH_OF_THE_NIGHT));
+        Assert.assertEquals("Twilight Angle", SalahUtils.getHighLatitudeRuleDisplayName(null, HighLatitudeRule.TWILIGHT_ANGLE));
+
+        Assert.assertEquals("Auto (Middle of the Night)", SalahUtils.getHighLatitudeRuleSummary(null, CalculationMethod.KARACHI));
+        Assert.assertEquals("Auto (Seasonal)", SalahUtils.getHighLatitudeRuleSummary(null, CalculationMethod.MOON_SIGHTING_COMMITTEE));
+
+        CalculationParameters params = SalahUtils.getCalculationParameters(null, CalculationMethod.KARACHI, null);
+        assertNotNull(params);
+        Assert.assertEquals(HighLatitudeRule.MIDDLE_OF_THE_NIGHT, params.highLatitudeRule);
     }
 }

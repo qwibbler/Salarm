@@ -1901,6 +1901,7 @@
     <string name="masjid_select_calc_method_title">Select Calculation Method</string>
     <string name="masjid_madhab_title">Madhab</string>
     <string name="masjid_select_madhab_title">Select Madhab</string>
+    <string name="masjid_select_high_lat_rule_title">Select High Latitude Rule</string>
     <string name="masjid_manual_coords_dialog_title">Enter Manual Coordinates</string>
     <string name="masjid_latitude">Latitude (-90 to 90)</string>
     <string name="masjid_longitude">Longitude (-180 to 180)</string>
@@ -1987,4 +1988,17 @@
     <string name="salah_calc_angle_summary_format">Fajr: %1$s, Isha: %2$s</string>
     <string name="salah_calc_angle_degrees_format">%1$s°</string>
     <string name="salah_calc_angle_minutes_format">%1$d min</string>
+
+    <!-- High Latitude Rule -->
+    <string name="salah_high_lat_rule_title">High Latitude Rule</string>
+    <string name="salah_high_lat_rule_auto_format">Auto (%s)</string>
+    <string name="salah_high_lat_rule_auto_none">Auto (None)</string>
+    <string name="salah_high_lat_rule_auto_seasonal">Auto (Seasonal)</string>
+    <string name="salah_high_lat_rule_auto_desc">Automatically use the default rule specified by the calculation method</string>
+    <string name="salah_high_lat_rule_middle_of_night_desc">Fajr will not be earlier than half of the night, and Isha will not be later than half of the night</string>
+    <string name="salah_high_lat_rule_seventh_of_night_desc">Fajr will not be earlier than 1/7th of the night, and Isha will not be later than 1/7th of the night</string>
+    <string name="salah_high_lat_rule_twilight_angle_desc">Calculates Fajr and Isha using a portion of the night proportional to the twilight angle</string>
+    <string name="salah_high_lat_rule_middle_of_the_night">Middle of the Night</string>
+    <string name="salah_high_lat_rule_seventh_of_the_night">Seventh of the Night</string>
+    <string name="salah_high_lat_rule_twilight_angle">Twilight Angle</string>
 </resources>

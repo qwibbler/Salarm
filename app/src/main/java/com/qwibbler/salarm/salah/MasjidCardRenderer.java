@@ -844,7 +844,7 @@ public class MasjidCardRenderer {
 
             for (Masjid.Interval interval : masjid.getIntervals()) {
                 cal.set(Calendar.DAY_OF_MONTH, interval.startDay);
-                SalahCalculator.SalahTimes st = SalahCalculator.calculateAllSalahTimes(context, cal.getTime(), coords[0], coords[1], method);
+                SalahCalculator.SalahTimes st = SalahCalculator.calculateAllSalahTimes(context, cal.getTime(), coords[0], coords[1], method, masjid.calcMethod, masjid.highLatitudeRule);
 
                 String fajr = (fajrEvent != null)
                         ? formatTime(SalahCalculator.evaluateMasjidEvent(context, fajrEvent, st, cal.getTime()))

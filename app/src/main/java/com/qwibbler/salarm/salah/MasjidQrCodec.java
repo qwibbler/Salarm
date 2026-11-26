@@ -132,6 +132,16 @@ public class MasjidQrCodec {
             params.put("m", mCode);
         }
 
+        // High Latitude Rule
+        if (masjid.highLatitudeRule != null && !masjid.highLatitudeRule.trim().isEmpty()) {
+            String hlStr = masjid.highLatitudeRule.trim().toUpperCase(Locale.US);
+            switch (hlStr) {
+                case "MIDDLE_OF_THE_NIGHT" -> params.put("hl", "m");
+                case "SEVENTH_OF_THE_NIGHT" -> params.put("hl", "s");
+                case "TWILIGHT_ANGLE" -> params.put("hl", "t");
+            }
+        }
+
         // Intervals
         if (masjid.intervalsCount == 3) {
             params.put("i", masjid.boundary1 + "," + masjid.boundary2);
@@ -240,6 +250,18 @@ public class MasjidQrCodec {
 
         // Madhab
         masjid.madhab = "h".equalsIgnoreCase(params.get("m")) ? Madhab.HANAFI.name() : Madhab.SHAFI.name();
+
+        // High Latitude Rule
+        String hlCode = params.get("hl");
+        if ("m".equalsIgnoreCase(hlCode)) {
+            masjid.highLatitudeRule = "MIDDLE_OF_THE_NIGHT";
+        } else if ("s".equalsIgnoreCase(hlCode)) {
+            masjid.highLatitudeRule = "SEVENTH_OF_THE_NIGHT";
+        } else if ("t".equalsIgnoreCase(hlCode)) {
+            masjid.highLatitudeRule = "TWILIGHT_ANGLE";
+        } else {
+            masjid.highLatitudeRule = "AUTO";
+        }
 
         // Intervals
         if (params.get("i") != null) {

@@ -51,7 +51,6 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.radiobutton.MaterialRadioButton;
 import android.graphics.Typeface;
 import android.widget.RadioGroup;
-import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.dialogfragment.SalahCustomCalcMethodDialogFragment;
 import com.google.android.material.color.MaterialColors;
@@ -108,6 +107,8 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
     private TextView mTimezoneText;
     private View mCalcMethodRow;
     private TextView mCalcMethodText;
+    private View mHighLatRuleRow;
+    private TextView mHighLatRuleText;
     private View mMadhabRow;
     private TextView mMadhabText;
     private TextView mIntervalsSummary;
@@ -246,6 +247,8 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
         mTimezoneText = view.findViewById(R.id.masjid_timezone_text);
         mCalcMethodRow = view.findViewById(R.id.masjid_calc_method_row);
         mCalcMethodText = view.findViewById(R.id.masjid_calc_method_text);
+        mHighLatRuleRow = view.findViewById(R.id.masjid_high_lat_rule_row);
+        mHighLatRuleText = view.findViewById(R.id.masjid_high_lat_rule_text);
         mMadhabRow = view.findViewById(R.id.masjid_madhab_row);
         mMadhabText = view.findViewById(R.id.masjid_madhab_text);
         mIntervalsSummary = view.findViewById(R.id.masjid_intervals_summary);
@@ -268,6 +271,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
             selectLocationBtn,
             timezoneRow,
             mCalcMethodRow,
+            mHighLatRuleRow,
             mMadhabRow
         );
 
@@ -307,6 +311,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                         updateIconUI();
                         updateLocationUI();
                         updateCalcMethodUI();
+                        updateHighLatRuleUI();
                         updateMadhabUI();
                         setupIntervalsUI(view);
                     }
@@ -324,6 +329,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
             updateIconUI();
             updateLocationUI();
             updateCalcMethodUI();
+            updateHighLatRuleUI();
             updateMadhabUI();
             setupIntervalsUI(view);
         }
@@ -354,6 +360,10 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
 
         if (mCalcMethodRow != null) {
             mCalcMethodRow.setOnClickListener(v -> showCalcMethodPicker());
+        }
+
+        if (mHighLatRuleRow != null) {
+            mHighLatRuleRow.setOnClickListener(v -> showHighLatitudeRulePicker());
         }
 
         if (mMadhabRow != null) {
@@ -975,6 +985,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
             newMasjid.timezoneId = mMasjid.timezoneId;
             newMasjid.calcMethod = mMasjid.calcMethod;
             newMasjid.madhab = mMasjid.madhab;
+            newMasjid.highLatitudeRule = mMasjid.highLatitudeRule;
 
             long newId = db.masjidDao().insert(newMasjid);
 
@@ -1032,6 +1043,12 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
         }
     }
 
+    private void updateHighLatRuleUI() {
+        if (mMasjid != null && mHighLatRuleText != null && isAdded()) {
+            mHighLatRuleText.setText(mMasjid.getHighLatitudeRuleSummary(requireContext()));
+        }
+    }
+
     private void updateMadhabUI() {
         if (mMasjid != null && mMadhabText != null && isAdded()) {
             Madhab currentMadhab = mMasjid.getMadhab(requireContext());
@@ -1069,7 +1086,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
             }
         }
 
-        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
+        SharedPreferences prefs = getDefaultSharedPreferences(context);
         Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
 
         View listView = getLayoutInflater().inflate(R.layout.dialog_list_preference_custom, null);
@@ -1187,5 +1204,84 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
             })
             .setNegativeButton(android.R.string.cancel, null)
             .show();
+    }
+
+    private void showHighLatitudeRulePicker() {
+        Context context = requireContext();
+        String[] entries = getResources().getStringArray(R.array.salah_high_lat_rule_entries);
+        String[] values = getResources().getStringArray(R.array.salah_high_lat_rule_values);
+        String[] descriptions = getResources().getStringArray(R.array.salah_high_lat_rule_descriptions);
+
+        String currentRuleStr = mMasjid != null && mMasjid.highLatitudeRule != null ? mMasjid.highLatitudeRule : "AUTO";
+
+        int currentSelection = 0;
+        for (int i = 0; i < values.length; i++) {
+            if (values[i].equalsIgnoreCase(currentRuleStr)) {
+                currentSelection = i;
+                break;
+            }
+        }
+
+        SharedPreferences prefs = getDefaultSharedPreferences(context);
+        Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
+
+        View listView = getLayoutInflater().inflate(R.layout.dialog_list_preference_custom, null);
+        RadioGroup radioGroup = listView.findViewById(R.id.list_options);
+
+        final AlertDialog[] dialogHolder = new AlertDialog[1];
+
+        for (int i = 0; i < entries.length; i++) {
+            final String val = values[i];
+            View itemView = getLayoutInflater().inflate(R.layout.item_list_preference_with_subtitle, radioGroup, false);
+            MaterialRadioButton radioButton = itemView.findViewById(R.id.radio_button);
+            TextView titleView = itemView.findViewById(R.id.item_title);
+            TextView subtitleView = itemView.findViewById(R.id.item_subtitle);
+            ImageView editButton = itemView.findViewById(R.id.item_edit_button);
+
+            titleView.setText(entries[i]);
+            titleView.setTypeface(typeface);
+            subtitleView.setTypeface(typeface);
+            editButton.setVisibility(View.GONE);
+
+            if (i < descriptions.length) {
+                subtitleView.setText(descriptions[i]);
+            } else {
+                subtitleView.setVisibility(View.GONE);
+            }
+
+            if (i == currentSelection) {
+                radioButton.setChecked(true);
+            }
+
+            itemView.setOnClickListener(v -> {
+                if (mMasjid != null) {
+                    mMasjid.highLatitudeRule = val;
+                    updateHighLatRuleUI();
+                }
+                if (dialogHolder[0] != null) {
+                    dialogHolder[0].dismiss();
+                }
+            });
+
+            radioGroup.addView(itemView);
+        }
+
+        dialogHolder[0] = CustomDialog.create(
+                context,
+                null,
+                null,
+                getString(R.string.masjid_select_high_lat_rule_title),
+                null,
+                listView,
+                null,
+                null,
+                getString(android.R.string.cancel),
+                null,
+                null,
+                null,
+                null,
+                CustomDialog.SoftInputMode.NONE
+        );
+        dialogHolder[0].show();
     }
 }

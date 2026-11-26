@@ -63,6 +63,9 @@ public class SalahSettingsFragment extends BaseSettingsScreenFragment implements
         Preference calcMethod = findPreference(KEY_SALAH_CALC_METHOD);
         if (calcMethod != null) calcMethod.setOnPreferenceChangeListener(this);
 
+        Preference highLatRule = findPreference(KEY_SALAH_HIGH_LATITUDE_RULE);
+        if (highLatRule != null) highLatRule.setOnPreferenceChangeListener(this);
+
         Preference showBothAsr = findPreference(KEY_SALAH_SHOW_BOTH_ASR);
         if (showBothAsr != null) showBothAsr.setOnPreferenceChangeListener(this);
 
@@ -134,6 +137,11 @@ public class SalahSettingsFragment extends BaseSettingsScreenFragment implements
             CalculationMethod method = SalahUtils.getCalculationMethod(requireContext());
             calcMethod.setSummary(SalahUtils.getCalcMethodDisplayNameWithSummary(requireContext(), method));
         }
+
+        Preference highLatRule = findPreference(KEY_SALAH_HIGH_LATITUDE_RULE);
+        if (highLatRule != null && isAdded()) {
+            highLatRule.setSummary(SalahUtils.getHighLatitudeRuleSummary(requireContext()));
+        }
     }
 
     @Override
@@ -156,7 +164,7 @@ public class SalahSettingsFragment extends BaseSettingsScreenFragment implements
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         if (KEY_SALAH_CITY_NAME.equals(key)) {
             updateSummaries();
-        } else if (KEY_SALAH_MADHAB.equals(key) || KEY_SALAH_CALC_METHOD.equals(key)
+        } else if (KEY_SALAH_MADHAB.equals(key) || KEY_SALAH_CALC_METHOD.equals(key) || KEY_SALAH_HIGH_LATITUDE_RULE.equals(key)
                 || KEY_SALAH_CUSTOM_FAJR_ANGLE.equals(key) || KEY_SALAH_CUSTOM_ISHA_ANGLE.equals(key) || KEY_SALAH_CUSTOM_ISHA_INTERVAL.equals(key)) {
             updateSummaries();
             SalahAlarmSyncManager.recalculateAllActiveRules(requireContext());

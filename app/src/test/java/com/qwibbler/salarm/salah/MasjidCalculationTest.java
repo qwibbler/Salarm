@@ -3,6 +3,7 @@ package com.qwibbler.salarm.salah;
 import static org.junit.Assert.assertEquals;
 
 import com.batoulapps.adhan.CalculationMethod;
+import com.batoulapps.adhan.HighLatitudeRule;
 import com.batoulapps.adhan.Madhab;
 
 import org.junit.Assert;
@@ -114,13 +115,16 @@ public class MasjidCalculationTest {
         // Initially null/unset
         Assert.assertNull(masjid.calcMethod);
         Assert.assertNull(masjid.madhab);
+        Assert.assertNull(masjid.highLatitudeRule);
 
         // Explicit override
         masjid.calcMethod = "NORTH_AMERICA";
         masjid.madhab = "SHAFI";
+        masjid.highLatitudeRule = "SEVENTH_OF_THE_NIGHT";
 
         assertEquals(CalculationMethod.NORTH_AMERICA, masjid.getCalculationMethod(null));
         assertEquals(Madhab.SHAFI, masjid.getMadhab(null));
+        assertEquals(HighLatitudeRule.SEVENTH_OF_THE_NIGHT, masjid.getHighLatitudeRule(null));
     }
 
     @Test

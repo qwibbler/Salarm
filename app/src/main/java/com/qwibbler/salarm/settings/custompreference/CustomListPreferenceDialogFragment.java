@@ -125,11 +125,16 @@ public class CustomListPreferenceDialogFragment extends DialogFragment {
         }
 
         boolean isCalcMethodPref = PreferencesKeys.KEY_SALAH_CALC_METHOD.equals(prefKey);
+        boolean isHighLatRulePref = PreferencesKeys.KEY_SALAH_HIGH_LATITUDE_RULE.equals(prefKey);
+        String[] highLatDescriptions = null;
+        if (isHighLatRulePref) {
+            highLatDescriptions = getResources().getStringArray(R.array.salah_high_lat_rule_descriptions);
+        }
 
         for (int i = 0; i < Objects.requireNonNull(entries).length; i++) {
             final String val = entryValues[i].toString();
 
-            if (isCalcMethodPref) {
+            if (isCalcMethodPref || isHighLatRulePref) {
                 View itemView = getLayoutInflater().inflate(R.layout.item_list_preference_with_subtitle, radioGroup, false);
                 MaterialRadioButton radioButton = itemView.findViewById(R.id.radio_button);
                 TextView titleView = itemView.findViewById(R.id.item_title);
@@ -140,27 +145,36 @@ public class CustomListPreferenceDialogFragment extends DialogFragment {
                 titleView.setTypeface(typeface);
                 subtitleView.setTypeface(typeface);
 
-                try {
-                    CalculationMethod m = CalculationMethod.valueOf(val);
-                    subtitleView.setText(SalahUtils.getAngleSummary(context, m));
-                } catch (Exception e) {
-                    subtitleView.setVisibility(View.GONE);
-                }
+                if (isCalcMethodPref) {
+                    try {
+                        CalculationMethod m = CalculationMethod.valueOf(val);
+                        subtitleView.setText(SalahUtils.getAngleSummary(context, m));
+                    } catch (Exception e) {
+                        subtitleView.setVisibility(View.GONE);
+                    }
 
-                if ("OTHER".equals(val)) {
-                    editButton.setVisibility(View.VISIBLE);
-                    editButton.setOnClickListener(v -> {
-                        SalahCustomCalcMethodDialogFragment dialog = SalahCustomCalcMethodDialogFragment.newInstance();
-                        dialog.setOnCustomAnglesSavedListener((fajrAngle, ishaAngle, ishaInterval, encodedCustomStr) -> {
-                            if (preference != null && preference.callChangeListener("OTHER")) {
-                                preference.setValue("OTHER");
-                            }
-                            dismiss();
+                    if ("OTHER".equals(val)) {
+                        editButton.setVisibility(View.VISIBLE);
+                        editButton.setOnClickListener(v -> {
+                            SalahCustomCalcMethodDialogFragment dialog = SalahCustomCalcMethodDialogFragment.newInstance();
+                            dialog.setOnCustomAnglesSavedListener((fajrAngle, ishaAngle, ishaInterval, encodedCustomStr) -> {
+                                if (preference != null && preference.callChangeListener("OTHER")) {
+                                    preference.setValue("OTHER");
+                                }
+                                dismiss();
+                            });
+                            SalahCustomCalcMethodDialogFragment.show(getParentFragmentManager(), dialog);
                         });
-                        SalahCustomCalcMethodDialogFragment.show(getParentFragmentManager(), dialog);
-                    });
+                    } else {
+                        editButton.setVisibility(View.GONE);
+                    }
                 } else {
                     editButton.setVisibility(View.GONE);
+                    if (highLatDescriptions != null && i < highLatDescriptions.length) {
+                        subtitleView.setText(highLatDescriptions[i]);
+                    } else {
+                        subtitleView.setVisibility(View.GONE);
+                    }
                 }
 
                 if (i == currentIndex) {
