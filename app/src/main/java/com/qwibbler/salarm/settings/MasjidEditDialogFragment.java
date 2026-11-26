@@ -986,6 +986,9 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
             newMasjid.calcMethod = mMasjid.calcMethod;
             newMasjid.madhab = mMasjid.madhab;
             newMasjid.highLatitudeRule = mMasjid.highLatitudeRule;
+            newMasjid.subtitle = mMasjid.subtitle;
+            newMasjid.footerTextFront = mMasjid.footerTextFront;
+            newMasjid.footerTextBack = mMasjid.footerTextBack;
 
             long newId = db.masjidDao().insert(newMasjid);
 

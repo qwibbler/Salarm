@@ -771,9 +771,15 @@ public class MasjidCardRenderer {
 
     public MasjidCardData generateData(Masjid masjid) {
         MasjidCardData data = new MasjidCardData();
-        data.masjidName = masjid.name;
+        if (masjid.displayName != null && !masjid.displayName.trim().isEmpty()) {
+            data.masjidName = masjid.displayName;
+        } else {
+            data.masjidName = masjid.name;
+        }
 
-        if (masjid.address != null && !masjid.address.trim().isEmpty()) {
+        if (masjid.subtitle != null) {
+            data.subtitle = masjid.subtitle;
+        } else if (masjid.address != null && !masjid.address.trim().isEmpty()) {
             data.subtitle = masjid.address.trim();
         } else if (masjid.cityName != null && !masjid.cityName.trim().isEmpty()) {
             if (masjid.countryName != null && !masjid.countryName.trim().isEmpty()) {
@@ -783,6 +789,18 @@ public class MasjidCardRenderer {
             }
         } else {
             data.subtitle = "";
+        }
+
+        if (masjid.footerTextFront != null) {
+            data.footerTextFront = masjid.footerTextFront;
+        } else {
+            data.footerTextFront = calculateDefaultFooterFront(masjid);
+        }
+
+        if (masjid.footerTextBack != null) {
+            data.footerTextBack = masjid.footerTextBack;
+        } else {
+            data.footerTextBack = calculateDefaultFooterBack(masjid);
         }
 
         data.iconUri = masjid.iconUri;
@@ -799,8 +817,6 @@ public class MasjidCardRenderer {
 
         data.isFront = true;
         data.format = MasjidCardData.PaperFormat.CARD;
-        data.footerTextFront = calculateDefaultFooterFront(masjid);
-        data.footerTextBack = calculateDefaultFooterBack(masjid);
         return data;
     }
 
@@ -875,6 +891,7 @@ public class MasjidCardRenderer {
     }
 
     private String calculateDefaultFooterFront(Masjid masjid) {
+        if (context == null) return "";
         SalahDatabase db = SalahDatabase.getDatabase(context);
         MasjidEvent dhuhrEvent = db.masjidEventDao().getMasjidEvent(masjid.id, "DHUHR");
         MasjidEvent jumaEvent = db.masjidEventDao().getMasjidEvent(masjid.id, "JUMA");
@@ -906,6 +923,7 @@ public class MasjidCardRenderer {
     }
 
     private String calculateDefaultFooterBack(Masjid masjid) {
+        if (context == null) return "";
         SalahDatabase db = SalahDatabase.getDatabase(context);
         MasjidEvent maghribEvent = db.masjidEventDao().getMasjidEvent(masjid.id, "MAGHRIB");
         if (maghribEvent != null && maghribEvent.definition.isFixedTime) {

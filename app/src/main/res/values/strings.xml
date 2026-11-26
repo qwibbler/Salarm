@@ -1966,6 +1966,8 @@
     <string name="masjid_card_export_label">Export</string>
     <string name="masjid_card_flip">Flip Card Side</string>
     <string name="masjid_card_orientation_toggle">Toggle Orientation</string>
+    <string name="masjid_card_reset_defaults">Reset to Defaults</string>
+    <string name="masjid_card_reset_defaults_toast">Reset to defaults</string>
     <string name="masjid_dnd_title">Turn on Do Not Disturb</string>
     <string name="masjid_dnd_from">From</string>
     <string name="masjid_dnd_before_jamaat">mins before Jamaat to</string>

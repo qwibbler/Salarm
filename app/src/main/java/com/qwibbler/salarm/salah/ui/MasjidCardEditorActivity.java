@@ -32,6 +32,7 @@ public class MasjidCardEditorActivity extends CollapsingToolbarBaseActivity {
     private Masjid masjid;
     private MasjidCardData cardData;
     private MasjidCardRenderer renderer;
+    private boolean isUpdatingUi = false;
 
     private MasjidCardView cardPreview;
     private FloatingActionButton btnFlipCard;
@@ -99,12 +100,14 @@ public class MasjidCardEditorActivity extends CollapsingToolbarBaseActivity {
                     if (filled) {
                         Toast.makeText(this, R.string.masjid_missing_values_defaults_toast, Toast.LENGTH_LONG).show();
                     }
+                    isUpdatingUi = true;
                     editName.setText(cardData.masjidName);
                     editSubtitle.setText(cardData.subtitle);
                     editFooter.setText(cardData.getFooterText());
                     toggleFormat.check(R.id.btn_format_card);
                     updateFloatingButtonAndFooterLabel();
                     cardPreview.setData(cardData);
+                    isUpdatingUi = false;
                 });
             }
         });
@@ -137,13 +140,25 @@ public class MasjidCardEditorActivity extends CollapsingToolbarBaseActivity {
         }
     }
 
+    private void saveMasjidToDb() {
+        if (masjid == null || masjid.id == 0) return;
+        AppExecutors.getDiskIO().execute(() -> {
+            SalahDatabase.getDatabase(MasjidCardEditorActivity.this).masjidDao().update(masjid);
+        });
+    }
+
     private void setupListeners() {
         editName.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
+                if (isUpdatingUi) return;
                 if (cardData != null) {
                     cardData.masjidName = s.toString();
+                    if (masjid != null) {
+                        masjid.displayName = cardData.masjidName;
+                        saveMasjidToDb();
+                    }
                     cardPreview.invalidate();
                 }
             }
@@ -153,8 +168,13 @@ public class MasjidCardEditorActivity extends CollapsingToolbarBaseActivity {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
+                if (isUpdatingUi) return;
                 if (cardData != null) {
                     cardData.subtitle = s.toString();
+                    if (masjid != null) {
+                        masjid.subtitle = cardData.subtitle;
+                        saveMasjidToDb();
+                    }
                     cardPreview.invalidate();
                 }
             }
@@ -164,6 +184,7 @@ public class MasjidCardEditorActivity extends CollapsingToolbarBaseActivity {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
+                if (isUpdatingUi) return;
                 if (cardData != null) {
                     if (cardData.format == MasjidCardData.PaperFormat.CARD) {
                         if (cardData.isFront) {
@@ -182,6 +203,11 @@ public class MasjidCardEditorActivity extends CollapsingToolbarBaseActivity {
                             cardData.footerTextBack = "";
                         }
                     }
+                    if (masjid != null) {
+                        masjid.footerTextFront = cardData.footerTextFront;
+                        masjid.footerTextBack = cardData.footerTextBack;
+                        saveMasjidToDb();
+                    }
                     cardPreview.invalidate();
                 }
             }
@@ -194,9 +220,11 @@ public class MasjidCardEditorActivity extends CollapsingToolbarBaseActivity {
                 AppExecutors.getDiskIO().execute(() -> {
                     renderer.populatePrayerTimes(cardData, masjid, newFront);
                     AppExecutors.getMainThread().post(() -> {
+                        isUpdatingUi = true;
                         editFooter.setText(cardData.getFooterText());
                         updateFloatingButtonAndFooterLabel();
                         cardPreview.setData(cardData);
+                        isUpdatingUi = false;
                     });
                 });
             } else {
@@ -214,9 +242,11 @@ public class MasjidCardEditorActivity extends CollapsingToolbarBaseActivity {
                     AppExecutors.getDiskIO().execute(() -> {
                         renderer.populatePrayerTimes(cardData, masjid, cardData.isFront);
                         AppExecutors.getMainThread().post(() -> {
+                            isUpdatingUi = true;
                             editFooter.setText(cardData.getFooterText());
                             updateFloatingButtonAndFooterLabel();
                             cardPreview.setData(cardData);
+                            isUpdatingUi = false;
                         });
                     });
                 } else if (checkedId == R.id.btn_format_a4) {
@@ -224,13 +254,48 @@ public class MasjidCardEditorActivity extends CollapsingToolbarBaseActivity {
                     AppExecutors.getDiskIO().execute(() -> {
                         renderer.populatePrayerTimes(cardData, masjid);
                         AppExecutors.getMainThread().post(() -> {
+                            isUpdatingUi = true;
                             editFooter.setText(cardData.getFooterText());
                             updateFloatingButtonAndFooterLabel();
                             cardPreview.setData(cardData);
+                            isUpdatingUi = false;
                         });
                     });
                 }
             }
+        });
+
+        findViewById(R.id.btn_reset_defaults).setOnClickListener(v -> {
+            if (masjid == null) return;
+
+            MasjidCardData.PaperFormat savedFormat = (cardData != null) ? cardData.format : MasjidCardData.PaperFormat.CARD;
+            boolean savedIsFront = (cardData == null) || cardData.isFront;
+
+            AppExecutors.getDiskIO().execute(() -> {
+                masjid.displayName = null;
+                masjid.subtitle = null;
+                masjid.footerTextFront = null;
+                masjid.footerTextBack = null;
+                SalahDatabase.getDatabase(MasjidCardEditorActivity.this).masjidDao().update(masjid);
+
+                MasjidCardData newCardData = renderer.generateData(masjid);
+                newCardData.format = savedFormat;
+                newCardData.isFront = savedIsFront;
+                renderer.populatePrayerTimes(newCardData, masjid);
+
+                AppExecutors.getMainThread().post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    cardData = newCardData;
+                    isUpdatingUi = true;
+                    editName.setText(cardData.masjidName);
+                    editSubtitle.setText(cardData.subtitle);
+                    editFooter.setText(cardData.getFooterText());
+                    updateFloatingButtonAndFooterLabel();
+                    cardPreview.setData(cardData);
+                    isUpdatingUi = false;
+                    Toast.makeText(this, R.string.masjid_card_reset_defaults_toast, Toast.LENGTH_SHORT).show();
+                });
+            });
         });
 
         findViewById(R.id.btn_export_png).setOnClickListener(v -> export("image/png", ".png"));

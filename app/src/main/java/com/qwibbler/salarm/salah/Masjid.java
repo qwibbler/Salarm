@@ -40,6 +40,10 @@ public class Masjid {
     public String calcMethod;
     public String madhab;
     public String highLatitudeRule;
+    public String displayName;
+    public String subtitle;
+    public String footerTextFront;
+    public String footerTextBack;
 
     public Masjid() {
         this.showMasjidEvents = true;
