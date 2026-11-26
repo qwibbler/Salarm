@@ -165,12 +165,19 @@ public class MasjidCardRenderer {
         }
 
         // Table Header
+        float tableLeft = 90f;
+        float tableRight = 540f;
         float tableHeaderY = 180f;
         float headerSize = 30f;
-        float colX_fajr = 250f;
-        float colX_asr = 350f;
-        float colX_mgrb = 450f;
-        float colX_isha = 550f;
+        float monthToDay = 40f;
+        float monthNameX = 117.5f;
+        float dayX = monthNameX + monthToDay;
+        float dayToSalah = 90f;
+        float colSalahMargin = 85f;
+        float colX_fajr = dayX + dayToSalah;
+        float colX_asr = colX_fajr + colSalahMargin;
+        float colX_mgrb = colX_asr + colSalahMargin;
+        float colX_isha = colX_mgrb + colSalahMargin;
 
         target.drawText("Fajr", colX_fajr, tableHeaderY, headerSize, Paint.Align.CENTER, colorText, true, 0);
         target.drawText("Asr", colX_asr, tableHeaderY, headerSize, Paint.Align.CENTER, colorText, true, 0);
@@ -178,12 +185,10 @@ public class MasjidCardRenderer {
         target.drawText("Isha", colX_isha, tableHeaderY, headerSize, Paint.Align.CENTER, colorText, true, 0);
 
         currentY = tableHeaderY + 15f;
-        target.drawLine(padding, currentY, CARD_WIDTH - padding, currentY, 1.5f, colorLine);
+        target.drawLine(tableLeft, currentY, tableRight, currentY, 1.5f, colorLine);
         currentY += (maxIntervals > 2 ? 30f : 40f);
 
         // Table Area
-        float monthNameX = 65f;
-        float dayX = 105f;
         float rowHeight = maxIntervals > 2 ? 33f : 44f;
         float textSize = maxIntervals > 2 ? 27f : 35f;
 
@@ -202,7 +207,7 @@ public class MasjidCardRenderer {
                 currentY += rowHeight;
             }
 
-            target.drawLine(padding, currentY - (rowHeight / 2f), CARD_WIDTH - padding, currentY - (rowHeight / 2f), 1, colorLine);
+            target.drawLine(tableLeft, currentY - (rowHeight / 2f), tableRight, currentY - (rowHeight / 2f), 1, colorLine);
             currentY += (rowHeight / 2f);
         }
 
@@ -241,7 +246,7 @@ public class MasjidCardRenderer {
         target.drawRect(0, 0, width, height, 0, colorBackground, true);
         target.drawRect(15, 15, width - 15, height - 15, 2, colorBorder, false);
 
-        float padding = 75f;
+        float padding = 50f;
         float headerTopY = padding;
 
         // 1. Icon (Top Left)
@@ -295,14 +300,20 @@ public class MasjidCardRenderer {
         }
 
         // Table Header
+        float tableLeft = 235f;
+        float tableRight = 765f;
         float tableHeaderY = headerTopY + headerHeight + 25f;
         float headerSize = 32f;
-        float monthNameX = padding + 35f;
-        float dayX = padding + 110f;
-        float colX_fajr = padding + 265f;
-        float colX_asr = padding + 425f;
-        float colX_mgrb = padding + 585f;
-        float colX_isha = padding + 745f;
+
+        float monthToDay = 35f;
+        float monthNameX = 272.5f;
+        float dayX = monthNameX + monthToDay;
+        float dayToSalah = 105f;
+        float colSalahMargin = 100f;
+        float colX_fajr = dayX + dayToSalah;
+        float colX_asr = colX_fajr + colSalahMargin;
+        float colX_mgrb = colX_asr + colSalahMargin;
+        float colX_isha = colX_mgrb + colSalahMargin;
 
         target.drawText("Fajr", colX_fajr, tableHeaderY, headerSize, Paint.Align.CENTER, colorText, true, 0);
         target.drawText("Asr", colX_asr, tableHeaderY, headerSize, Paint.Align.CENTER, colorText, true, 0);
@@ -310,7 +321,7 @@ public class MasjidCardRenderer {
         target.drawText("Isha", colX_isha, tableHeaderY, headerSize, Paint.Align.CENTER, colorText, true, 0);
 
         currentY = tableHeaderY + 18f;
-        target.drawLine(padding, currentY, width - padding, currentY, 1.5f, colorLine);
+        target.drawLine(tableLeft, currentY, tableRight, currentY, 1.5f, colorLine);
 
         int totalRows = 0;
         for (MasjidCardData.MonthGroup month : data.months) {
@@ -339,7 +350,7 @@ public class MasjidCardRenderer {
                 currentY += rowHeight;
             }
 
-            target.drawLine(padding, currentY - (rowHeight / 2f), width - padding, currentY - (rowHeight / 2f), 1f, colorLine);
+            target.drawLine(tableLeft, currentY - (rowHeight / 2f), tableRight, currentY - (rowHeight / 2f), 1f, colorLine);
             currentY += (rowHeight / 2f);
         }
 
@@ -435,25 +446,28 @@ public class MasjidCardRenderer {
         float tableHeaderY = headerTopY + headerHeight + 20f;
         float headerSize = 28f;
 
-        float tableGap = 25f;
-        float leftTableStart = paddingX;
-        float leftTableEnd = centerX - tableGap;
-        float rightTableStart = centerX + tableGap;
-        float rightTableEnd = width - paddingX;
+        float leftTableStart = 127f;
+        float leftTableEnd = 580f;
+        float rightTableStart = 834.1f;
+        float rightTableEnd = 1287.1f;
 
-        float L_monthNameX = leftTableStart + 35f;
-        float L_dayX = leftTableStart + 105f;
-        float L_fajr = leftTableStart + 215f;
-        float L_asr = leftTableStart + 315f;
-        float L_mgrb = leftTableStart + 415f;
-        float L_isha = leftTableStart + 515f;
+        float monthToDay = 35f;
+        float dayToSalah = 85f;
+        float colSalahMargin = 85f;
 
-        float R_monthNameX = rightTableStart + 35f;
-        float R_dayX = rightTableStart + 105f;
-        float R_fajr = rightTableStart + 215f;
-        float R_asr = rightTableStart + 315f;
-        float R_mgrb = rightTableStart + 415f;
-        float R_isha = rightTableStart + 515f;
+        float L_monthNameX = 158.5f;
+        float L_dayX = L_monthNameX + monthToDay;
+        float L_fajr = L_dayX + dayToSalah;
+        float L_asr = L_fajr + colSalahMargin;
+        float L_mgrb = L_asr + colSalahMargin;
+        float L_isha = L_mgrb + colSalahMargin;
+
+        float R_monthNameX = 865.6f;
+        float R_dayX = R_monthNameX + monthToDay;
+        float R_fajr = R_dayX + dayToSalah;
+        float R_asr = R_fajr + colSalahMargin;
+        float R_mgrb = R_asr + colSalahMargin;
+        float R_isha = R_mgrb + colSalahMargin;
 
         // Left Table Header
         target.drawText("Fajr", L_fajr, tableHeaderY, headerSize, Paint.Align.CENTER, colorText, true, 0);
