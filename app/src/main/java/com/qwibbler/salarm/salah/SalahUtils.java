@@ -6,8 +6,12 @@ import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_INTERNET_ACCESS_A
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.location.Address;
 import android.os.Looper;
 import android.text.format.DateFormat;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.batoulapps.adhan.CalculationMethod;
 import com.batoulapps.adhan.CalculationParameters;
@@ -391,6 +395,122 @@ public class SalahUtils {
             String fallbackName = String.format(Locale.getDefault(), "Lat: %.4f, Lon: %.4f", lat, lon);
             getDefaultSharedPreferences(appContext).edit().putString(PreferencesKeys.KEY_SALAH_CITY_NAME, fallbackName).apply();
         });
+    }
+
+    /**
+     * Extracts ONLY the street/building address component from an Address object,
+     * excluding city, state/province, postal code, and country.
+     */
+    @NonNull
+    public static String extractStreetAddress(@Nullable Address a) {
+        if (a == null) return "";
+
+        String city = a.getLocality() != null ? a.getLocality() : a.getSubAdminArea();
+        String subAdmin = a.getSubAdminArea();
+        String admin = a.getAdminArea();
+        String country = a.getCountryName();
+        String countryCode = a.getCountryCode();
+        String postal = a.getPostalCode();
+
+        String fullLine = a.getAddressLine(0);
+        if (fullLine != null && !fullLine.trim().isEmpty()) {
+            String[] parts = fullLine.split(",");
+            StringBuilder sb = new StringBuilder();
+            for (String part : parts) {
+                String trimmed = part.trim();
+                if (trimmed.isEmpty()) continue;
+
+                if (isCityOrRegionComponent(trimmed, city, subAdmin, admin, country, countryCode, postal)) {
+                    continue;
+                }
+
+                if (sb.length() > 0) sb.append(", ");
+                sb.append(trimmed);
+            }
+            String extracted = sb.toString().trim();
+            if (!extracted.isEmpty()) {
+                return extracted;
+            }
+        }
+
+        // Fallback: Try thoroughfare & subThoroughfare & featureName
+        String street = null;
+        if (a.getThoroughfare() != null && !a.getThoroughfare().trim().isEmpty()) {
+            street = (a.getSubThoroughfare() != null && !a.getSubThoroughfare().trim().isEmpty() ? a.getSubThoroughfare().trim() + " " : "") + a.getThoroughfare().trim();
+        }
+
+        String feature = a.getFeatureName();
+        if (feature != null && !feature.trim().isEmpty()) {
+            feature = feature.trim();
+            boolean isRedundant = (a.getSubThoroughfare() != null && feature.equalsIgnoreCase(a.getSubThoroughfare().trim()))
+                || (a.getThoroughfare() != null && feature.equalsIgnoreCase(a.getThoroughfare().trim()))
+                || isCityOrRegionComponent(feature, city, subAdmin, admin, country, countryCode, postal);
+
+            if (!isRedundant) {
+                if (street != null && !street.toLowerCase(Locale.ROOT).contains(feature.toLowerCase(Locale.ROOT))) {
+                    street = feature + ", " + street;
+                } else if (street == null) {
+                    street = feature;
+                }
+            }
+        }
+
+        return street != null ? street.trim() : "";
+    }
+
+    private static boolean isCityOrRegionComponent(
+        String segment,
+        @Nullable String city,
+        @Nullable String subAdmin,
+        @Nullable String admin,
+        @Nullable String country,
+        @Nullable String countryCode,
+        @Nullable String postal
+    ) {
+        if (segment == null || segment.trim().isEmpty()) return true;
+        String segLower = segment.trim().toLowerCase(Locale.ROOT);
+
+        if (city != null && !city.trim().isEmpty() && segLower.equals(city.trim().toLowerCase(Locale.ROOT))) {
+            return true;
+        }
+        if (subAdmin != null && !subAdmin.trim().isEmpty() && segLower.equals(subAdmin.trim().toLowerCase(Locale.ROOT))) {
+            return true;
+        }
+        if (admin != null && !admin.trim().isEmpty() && segLower.equals(admin.trim().toLowerCase(Locale.ROOT))) {
+            return true;
+        }
+        if (country != null && !country.trim().isEmpty() && segLower.equals(country.trim().toLowerCase(Locale.ROOT))) {
+            return true;
+        }
+        if (countryCode != null && !countryCode.trim().isEmpty() && segLower.equals(countryCode.trim().toLowerCase(Locale.ROOT))) {
+            return true;
+        }
+        if (postal != null && !postal.trim().isEmpty() && segLower.contains(postal.trim().toLowerCase(Locale.ROOT))) {
+            return true;
+        }
+
+        String cleaned = segLower;
+        if (city != null && !city.trim().isEmpty()) {
+            cleaned = cleaned.replace(city.trim().toLowerCase(Locale.ROOT), "");
+        }
+        if (subAdmin != null && !subAdmin.trim().isEmpty()) {
+            cleaned = cleaned.replace(subAdmin.trim().toLowerCase(Locale.ROOT), "");
+        }
+        if (admin != null && !admin.trim().isEmpty()) {
+            cleaned = cleaned.replace(admin.trim().toLowerCase(Locale.ROOT), "");
+        }
+        if (country != null && !country.trim().isEmpty()) {
+            cleaned = cleaned.replace(country.trim().toLowerCase(Locale.ROOT), "");
+        }
+        if (countryCode != null && !countryCode.trim().isEmpty()) {
+            cleaned = cleaned.replace(countryCode.trim().toLowerCase(Locale.ROOT), "");
+        }
+        if (postal != null && !postal.trim().isEmpty()) {
+            cleaned = cleaned.replace(postal.trim().toLowerCase(Locale.ROOT), "");
+        }
+
+        cleaned = cleaned.replaceAll("[\\s\\d\\-_,]", "");
+        return cleaned.isEmpty();
     }
 
     private static Map<String, Object[]> getBuiltInCoords(Context context) {

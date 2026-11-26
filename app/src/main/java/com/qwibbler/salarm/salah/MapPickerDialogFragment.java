@@ -46,7 +46,8 @@ public class MapPickerDialogFragment extends DialogFragment {
     private double mPickedLon = 0.0;
     private boolean mHasPickedLocation = false;
 
-    private String mPickedAddress;
+    private String mPickedStreetAddress;
+    private String mPickedFullAddress;
     private String mPickedCity;
     private String mPickedCountry;
 
@@ -95,7 +96,8 @@ public class MapPickerDialogFragment extends DialogFragment {
             mPickedLat = savedInstanceState.getDouble("state_picked_lat", 0.0);
             mPickedLon = savedInstanceState.getDouble("state_picked_lon", 0.0);
             mHasPickedLocation = savedInstanceState.getBoolean("state_has_picked_loc", false);
-            mPickedAddress = savedInstanceState.getString("state_picked_address", null);
+            mPickedStreetAddress = savedInstanceState.getString("state_picked_street_address", null);
+            mPickedFullAddress = savedInstanceState.getString("state_picked_full_address", null);
             mPickedCity = savedInstanceState.getString("state_picked_city", null);
             mPickedCountry = savedInstanceState.getString("state_picked_country", null);
         } else if (getArguments() != null) {
@@ -109,8 +111,8 @@ public class MapPickerDialogFragment extends DialogFragment {
 
         if (mHasPickedLocation && isValidCoordinates(mPickedLat, mPickedLon)) {
             updateCoordsText(mPickedLat, mPickedLon);
-            if (mPickedAddress != null && !mPickedAddress.isEmpty()) {
-                mAddressText.setText(mPickedAddress);
+            if (mPickedFullAddress != null && !mPickedFullAddress.isEmpty()) {
+                mAddressText.setText(mPickedFullAddress);
                 mAddressText.setVisibility(View.VISIBLE);
             } else {
                 reverseGeocodePickedLocation(mPickedLat, mPickedLon);
@@ -136,7 +138,8 @@ public class MapPickerDialogFragment extends DialogFragment {
         outState.putDouble("state_picked_lat", mPickedLat);
         outState.putDouble("state_picked_lon", mPickedLon);
         outState.putBoolean("state_has_picked_loc", mHasPickedLocation);
-        outState.putString("state_picked_address", mPickedAddress);
+        outState.putString("state_picked_street_address", mPickedStreetAddress);
+        outState.putString("state_picked_full_address", mPickedFullAddress);
         outState.putString("state_picked_city", mPickedCity);
         outState.putString("state_picked_country", mPickedCountry);
     }
@@ -166,7 +169,8 @@ public class MapPickerDialogFragment extends DialogFragment {
                     mPickedLat = lat;
                     mPickedLon = lng;
                     mHasPickedLocation = true;
-                    mPickedAddress = null;
+                    mPickedStreetAddress = null;
+                    mPickedFullAddress = null;
                     mPickedCity = null;
                     mPickedCountry = null;
                     mAddressText.setVisibility(View.GONE);
@@ -426,7 +430,8 @@ public class MapPickerDialogFragment extends DialogFragment {
         final Context appContext = context.getApplicationContext();
 
         AppExecutors.getNetworkIO().execute(() -> {
-            String addrStr = null;
+            String fullAddrStr = null;
+            String streetAddrStr = null;
             String city = null;
             String country = null;
 
@@ -441,17 +446,19 @@ public class MapPickerDialogFragment extends DialogFragment {
                             if (i > 0) sb.append(", ");
                             sb.append(a.getAddressLine(i));
                         }
-                        addrStr = sb.toString();
+                        fullAddrStr = sb.toString();
                         city = a.getLocality() != null ? a.getLocality() : a.getSubAdminArea();
                         country = a.getCountryName();
+                        streetAddrStr = SalahUtils.extractStreetAddress(a);
                     }
                 } catch (Exception ignored) {}
             }
 
-            if (addrStr == null && getDefaultSharedPreferences(appContext).getBoolean(KEY_INTERNET_ACCESS_ALLOWED, DEFAULT_INTERNET_ACCESS_ALLOWED)) {
+            if (fullAddrStr == null && getDefaultSharedPreferences(appContext).getBoolean(KEY_INTERNET_ACCESS_ALLOWED, DEFAULT_INTERNET_ACCESS_ALLOWED)) {
                 NominatimClient.SearchResult res = NominatimClient.reverseGeocodeFull(lat, lon);
                 if (res != null) {
-                    addrStr = res.toString();
+                    fullAddrStr = res.toString();
+                    streetAddrStr = res.streetAddress;
                     city = res.name;
                     country = res.country;
                 }
@@ -464,18 +471,27 @@ public class MapPickerDialogFragment extends DialogFragment {
                 }
             }
 
-            final String finalAddr = addrStr;
+            final String finalFullAddr;
+            if (fullAddrStr != null) {
+                finalFullAddr = fullAddrStr;
+            } else if (city != null) {
+                finalFullAddr = city + (country != null ? ", " + country : "");
+            } else {
+                finalFullAddr = "";
+            }
+            final String finalStreetAddr = streetAddrStr != null ? streetAddrStr : "";
             final String finalCity = city;
             final String finalCountry = country;
 
             AppExecutors.getMainThread().post(() -> {
                 if (isAdded()) {
-                    if (finalAddr != null) mPickedAddress = finalAddr;
+                    mPickedFullAddress = finalFullAddr;
+                    mPickedStreetAddress = finalStreetAddr;
                     if (finalCity != null) mPickedCity = finalCity;
                     if (finalCountry != null) mPickedCountry = finalCountry;
 
-                    if (mPickedAddress != null && !mPickedAddress.isEmpty()) {
-                        mAddressText.setText(mPickedAddress);
+                    if (!mPickedFullAddress.isEmpty()) {
+                        mAddressText.setText(mPickedFullAddress);
                         mAddressText.setVisibility(View.VISIBLE);
                     } else {
                         mAddressText.setVisibility(View.GONE);
@@ -495,7 +511,7 @@ public class MapPickerDialogFragment extends DialogFragment {
         result.putDouble("latitude", mPickedLat);
         result.putDouble("longitude", mPickedLon);
         result.putBoolean("has_location", true);
-        if (mPickedAddress != null) result.putString("address", mPickedAddress);
+        if (mPickedStreetAddress != null) result.putString("address", mPickedStreetAddress);
         if (mPickedCity != null) result.putString("city", mPickedCity);
         if (mPickedCountry != null) result.putString("country", mPickedCountry);
 

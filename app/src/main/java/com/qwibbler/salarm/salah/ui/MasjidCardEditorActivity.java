@@ -142,9 +142,7 @@ public class MasjidCardEditorActivity extends CollapsingToolbarBaseActivity {
 
     private void saveMasjidToDb() {
         if (masjid == null || masjid.id == 0) return;
-        AppExecutors.getDiskIO().execute(() -> {
-            SalahDatabase.getDatabase(MasjidCardEditorActivity.this).masjidDao().update(masjid);
-        });
+        AppExecutors.getDiskIO().execute(() -> SalahDatabase.getDatabase(MasjidCardEditorActivity.this).masjidDao().update(masjid));
     }
 
     private void setupListeners() {

@@ -11,6 +11,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import com.batoulapps.adhan.CalculationMethod;
@@ -779,16 +780,9 @@ public class MasjidCardRenderer {
 
         if (masjid.subtitle != null) {
             data.subtitle = masjid.subtitle;
-        } else if (masjid.address != null && !masjid.address.trim().isEmpty()) {
-            data.subtitle = masjid.address.trim();
-        } else if (masjid.cityName != null && !masjid.cityName.trim().isEmpty()) {
-            if (masjid.countryName != null && !masjid.countryName.trim().isEmpty()) {
-                data.subtitle = masjid.cityName.trim() + ", " + masjid.countryName.trim();
-            } else {
-                data.subtitle = masjid.cityName.trim();
-            }
         } else {
-            data.subtitle = "";
+            StringBuilder subSb = getStringBuilder(masjid);
+            data.subtitle = subSb.toString();
         }
 
         if (masjid.footerTextFront != null) {
@@ -818,6 +812,23 @@ public class MasjidCardRenderer {
         data.isFront = true;
         data.format = MasjidCardData.PaperFormat.CARD;
         return data;
+    }
+
+    @NonNull
+    private static StringBuilder getStringBuilder(Masjid masjid) {
+        StringBuilder subSb = new StringBuilder();
+        if (masjid.address != null && !masjid.address.trim().isEmpty()) {
+            subSb.append(masjid.address.trim());
+        }
+        if (masjid.cityName != null && !masjid.cityName.trim().isEmpty()) {
+            if (subSb.length() > 0) subSb.append(", ");
+            subSb.append(masjid.cityName.trim());
+        }
+        if (masjid.countryName != null && !masjid.countryName.trim().isEmpty()) {
+            if (subSb.length() > 0) subSb.append(", ");
+            subSb.append(masjid.countryName.trim());
+        }
+        return subSb;
     }
 
     public void populatePrayerTimes(MasjidCardData data, Masjid masjid) {

@@ -179,7 +179,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
             double lat = result.getDouble("latitude", 0.0);
             double lon = result.getDouble("longitude", 0.0);
             boolean hasLoc = result.getBoolean("has_location", true);
-            String address = result.getString("address", null);
+            String address = result.getString("address", "");
             String cityName = result.getString("city", null);
             String country = result.getString("country", null);
 
@@ -188,7 +188,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                 mMasjid.longitude = lon;
                 mHasLocation = true;
 
-                if (address != null && !address.trim().isEmpty()) {
+                if (address != null) {
                     mAddressEdit.setText(address.trim());
                 }
                 if (cityName != null && !cityName.trim().isEmpty()) {
