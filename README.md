@@ -169,7 +169,7 @@ Your privacy matters. Salarm is designed with a privacy-first approach:
 * **Optional permissions:** Location, internet-based city lookup, and camera access are optional and used only for their respective features.
 * **No data sharing:** We do not collect, sell, or share your personal information.
 
-Read our full Privacy Policy.
+Read our full [Privacy Policy](PRIVACY.md).
 
 # 🏅 Credits
 * 🖼️ **App** forked from [BlackyHawkyClock](https://github.com/BlackyHawky)/[Clock](https://github.com/BlackyHawky/Clock)
