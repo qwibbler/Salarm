@@ -45,6 +45,9 @@ import com.qwibbler.salarm.base.KeepAliveService;
 import com.qwibbler.salarm.data.DataModel;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.provider.Alarm;
+import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
+import com.qwibbler.salarm.salah.SalahDatabase;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 import com.qwibbler.salarm.tiles.AlarmTileService;
 import com.qwibbler.salarm.tiles.StopwatchTileService;
 import com.qwibbler.salarm.tiles.TimerTileService;
@@ -486,6 +489,17 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                         appendFileToZip(zipOutputStream, alarm.backgroundImage);
                     }
                 }
+
+                try {
+                    SupportSQLiteDatabase db = SalahDatabase.getDatabase(context).getOpenHelper().getWritableDatabase();
+                    db.query("PRAGMA wal_checkpoint(FULL);");
+                } catch (Exception e) {
+                    LogUtils.e("Error checkpointing salah database during backup", e);
+                }
+                File salahDbFile = context.getDatabasePath("salah_database");
+                if (salahDbFile.exists()) {
+                    appendFileToZip(zipOutputStream, salahDbFile.getAbsolutePath());
+                }
             }
         }
 
@@ -539,6 +553,8 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 while ((zipEntry = zipInputStream.getNextEntry()) != null) {
                     if (zipEntry.getName().equals(BACKUP_JSON_FILE_NAME)) {
                         BackupAndRestoreUtils.readJson(context, mPrefs, zipInputStream);
+                    } else if (zipEntry.getName().equals("salah_database")) {
+                        restoreSalahDatabase(context, zipInputStream);
                     } else {
                         restoreFileFromZip(context, zipInputStream, zipEntry.getName());
                     }
@@ -546,6 +562,36 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                     zipInputStream.closeEntry();
                 }
             }
+        }
+
+        private void restoreSalahDatabase(Context context, InputStream inputStream) throws IOException {
+            SalahDatabase.closeDatabase();
+            File dbFile = context.getDatabasePath("salah_database");
+            File shmFile = context.getDatabasePath("salah_database-shm");
+            File walFile = context.getDatabasePath("salah_database-wal");
+            if (dbFile.exists()) {
+                boolean ignored = dbFile.delete();
+            }
+            if (shmFile.exists()) {
+                boolean ignored = shmFile.delete();
+            }
+            if (walFile.exists()) {
+                boolean ignored = walFile.delete();
+            }
+            File parentDir = dbFile.getParentFile();
+            if (parentDir != null) {
+                boolean ignored = parentDir.mkdirs();
+            }
+
+            try (FileOutputStream fos = new FileOutputStream(dbFile)) {
+                byte[] buffer = new byte[4096];
+                int length;
+                while ((length = inputStream.read(buffer)) > 0) {
+                    fos.write(buffer, 0, length);
+                }
+            }
+
+            SalahAlarmSyncManager.recalculateAllActiveRules(context);
         }
 
         private void restoreFileFromZip(Context context, ZipInputStream zipInputStream, String fileName) throws IOException {

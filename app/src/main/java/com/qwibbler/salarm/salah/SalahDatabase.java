@@ -325,4 +325,15 @@ public abstract class SalahDatabase extends RoomDatabase {
         }
         return INSTANCE;
     }
+
+    public static void closeDatabase() {
+        synchronized (SalahDatabase.class) {
+            if (INSTANCE != null) {
+                try {
+                    INSTANCE.close();
+                } catch (Exception ignored) {}
+                INSTANCE = null;
+            }
+        }
+    }
 }
