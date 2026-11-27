@@ -11,6 +11,7 @@ It combines modern design, powerful features, and transparency — giving you fu
 - [Contributing](#-contributing)
 - [License](#-license)
 - [Screenshots](#-screenshots)
+- [Privacy Policy](#-privacy-policy)
 - [Credits](#-credits)
 
 # 📥 Download
@@ -157,6 +158,18 @@ See the [LICENSE](LICENSE) file for full details.
  <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/13.jpg" alt="Screenshot 13" width="200" />
  <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/14.jpg" alt="Screenshot 14" width="200" />
 </details>
+
+# 🔒 Privacy Policy
+
+Your privacy matters. Salarm is designed with a privacy-first approach:
+
+* **Minimal data:** Only the data necessary for app functionality is used.
+* **Local storage:** Your alarms, locations, settings, and other app data remain on your device.
+* **No tracking:** No advertising, analytics, or user profiling.
+* **Optional permissions:** Location, internet-based city lookup, and camera access are optional and used only for their respective features.
+* **No data sharing:** We do not collect, sell, or share your personal information.
+
+Read our full Privacy Policy.
 
 # 🏅 Credits
 * 🖼️ **App** forked from [BlackyHawkyClock](https://github.com/BlackyHawky)/[Clock](https://github.com/BlackyHawky/Clock)
