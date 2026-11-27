@@ -31,15 +31,6 @@ There are many ways to help improve Salarm: reporting issues, translating, or co
 > [!IMPORTANT]  
 > Providing logs greatly increases the chance of your issue being resolved quickly.
 
-## 🌍 Translation
-
-Translations are managed via [Weblate](https://translate.codeberg.org/projects/clock/).
-
-You can also request new languages directly on Weblate if your language is not yet available.
-
-> [!IMPORTANT]  
-> Please do not submit translation PRs directly, as they may conflict with Weblate.
-
 ## 💻 Code Contribution
 
 ### Getting Started
