@@ -17,9 +17,6 @@ It combines modern design, powerful features, and transparency — giving you fu
 # 📥 Download
 
 [<img src="/images/badge_github.png" alt="Get it on GitHub" height="80">](https://github.com/qwibbler/Salarm/releases)
-[<img src="/images/badge_f-droid.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/com.qwibbler.salarm/)
-[<img src="/images/badge_izzy_on_droid.png" alt="Get it on IzzyOnDroid" height="80">](https://apt.izzysoft.de/fdroid/index/apk/com.qwibbler.deskclock/)
-[<img src="/images/badge_obtainium.png" alt="Get it on Obtainium" height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/qwibbler/Salarm/releases)
 
 > [!NOTE]  
 > **Build variants:**
