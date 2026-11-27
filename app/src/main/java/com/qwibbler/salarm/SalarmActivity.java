@@ -63,7 +63,7 @@ import com.google.android.material.tabs.TabLayout;
 import com.qwibbler.salarm.alarms.AlarmFragment;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.base.BaseActivity;
-import com.qwibbler.salarm.base.KeepAliveService;
+
 import com.qwibbler.salarm.base.RunnableFragment;
 import com.qwibbler.salarm.base.SalarmFragment;
 import com.qwibbler.salarm.data.DataModel;
@@ -299,9 +299,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
 
         updateKeepScreenOn();
 
-        if (SettingsDAO.isForegroundServiceEnabled(mPrefs)) {
-            ContextCompat.startForegroundService(this, new Intent(this, KeepAliveService.class));
-        }
+
 
         if (SalahLocationManager.getLocationMode(this) == SalahLocationManager.LocationMode.GPS) {
             SalahLocationManager.requestGpsUpdate(this);

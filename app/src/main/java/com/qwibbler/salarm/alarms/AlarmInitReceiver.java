@@ -19,11 +19,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.PowerManager.WakeLock;
 
-import androidx.core.content.ContextCompat;
 
 import com.qwibbler.salarm.base.AlarmAlertWakeLock;
 import com.qwibbler.salarm.base.AppExecutors;
-import com.qwibbler.salarm.base.KeepAliveService;
+
 import com.qwibbler.salarm.controller.Controller;
 import com.qwibbler.salarm.data.DataModel;
 import com.qwibbler.salarm.data.SettingsDAO;
@@ -59,7 +58,6 @@ public class AlarmInitReceiver extends BroadcastReceiver {
      *
      * <ul>
      *     <li>Update timers and stopwatch data on ACTION_BOOT_COMPLETED, TIME_SET and TIMEZONE_CHANGED</li>
-     *     <li>Starts the {@link KeepAliveService} if enabled in the settings on ACTION_BOOT_COMPLETED</li>
      *     <li>Rebuild notifications on ACTION_BOOT_COMPLETED, LOCALE_CHANGED and APPLICATION_LOCALE_CHANGED</li>
      *     <li>Fix alarm states on ACTION_BOOT_COMPLETED, TIME_SET, TIMEZONE_CHANGED, LOCALE_CHANGED and APPLICATION_LOCALE_CHANGED</li>
      * </ul>
@@ -82,13 +80,7 @@ public class AlarmInitReceiver extends BroadcastReceiver {
 
         // Updates stopwatch and timer data after a device reboot so they are as accurate as
         // possible.
-        // Starts the KeepAliveService if enabled in the settings.
         if (ACTION_BOOT_COMPLETED.equals(action)) {
-            // Ensure that KeepAliveService is the first to be called after a restart
-            if (SettingsDAO.isForegroundServiceEnabled(prefs)) {
-                ContextCompat.startForegroundService(context, new Intent(context, KeepAliveService.class));
-            }
-
             DataModel.getDataModel().updateAfterReboot();
         } else if (ACTION_TIME_CHANGED.equals(action)) {
             // Stopwatch and timer data need to be updated on time change so the reboot

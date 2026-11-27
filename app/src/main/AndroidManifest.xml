@@ -14,7 +14,7 @@
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE"
         tools:ignore="ForegroundServicesPolicy" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
     <uses-permission
         android:name="android.permission.USE_FULL_SCREEN_INTENT"
         tools:ignore="FullScreenIntentPolicy" />
@@ -131,15 +131,7 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
-        <service
-            android:name="com.qwibbler.salarm.base.KeepAliveService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Used to keep the app alive" />
-        </service>
+
 
         <!-- ============================================================== -->
         <!-- AlarmClock API components.                                     -->
@@ -248,10 +240,7 @@
             android:name="com.qwibbler.salarm.alarms.AlarmService"
             android:exported="false"
             android:directBootAware="true"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Used to notify the user that alarms are running" />
+            android:foregroundServiceType="systemExempted">
         </service>
 
         <!-- ============================================================== -->
@@ -287,10 +276,7 @@
             android:description="@string/timer_service_desc"
             android:exported="false"
             android:directBootAware="true"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Used to notify the user that timers are running" />
+            android:foregroundServiceType="systemExempted">
         </service>
 
         <!-- ============================================================== -->
@@ -300,12 +286,7 @@
         <service
             android:name="com.qwibbler.salarm.stopwatch.StopwatchService"
             android:description="@string/stopwatch_service_desc"
-            android:directBootAware="true"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Used to notify the user that stopwatch is running" />
-        </service>
+            android:directBootAware="true" />
 
         <!-- ============================================================== -->
         <!-- Screen saver components.                                       -->

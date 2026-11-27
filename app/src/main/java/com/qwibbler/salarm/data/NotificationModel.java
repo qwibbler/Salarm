@@ -35,7 +35,6 @@ final class NotificationModel {
     // Used elsewhere:
     // Integer.MAX_VALUE - 4 in AlarmNotifications
     // Integer.MAX_VALUE - 5 in AlarmNotifications
-    // Integer.MAX_VALUE - 6 in KeepAliveService
     // Integer.MAX_VALUE - 7 in AlarmNotifications
     //
 

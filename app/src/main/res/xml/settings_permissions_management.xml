@@ -66,12 +66,6 @@
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
 
-        <com.qwibbler.salarm.settings.custompreference.PermissionsManagementPreference
-            android:key="key_enable_foreground_service"
-            android:layout="@layout/settings_preference_permission"
-            android:title="@string/foreground_service_title"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
 
         <com.qwibbler.salarm.settings.custompreference.PermissionsManagementPreference
             android:key="key_camera_permission"

@@ -7,7 +7,6 @@ import static android.view.View.VISIBLE;
 import static com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_CAMERA_PERMISSION;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_DND_PERMISSION;
-import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_ENABLE_FOREGROUND_SERVICE;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_FULL_SCREEN_NOTIFICATION_PERMISSION;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_IGNORE_BATTERY_OPTIMIZATIONS;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_INTERNET_ACCESS_ALLOWED;
@@ -72,8 +71,6 @@ public class PermissionsManagementPreference extends Preference {
             recommendationTextRes = R.string.permission_not_recommended;
         } else if (isDndPermissionPreference() || isInternetAccessPreference()) {
             recommendationTextRes = R.string.permission_optional;
-        } else if (isEnableForegroundServicePreference()) {
-            recommendationTextRes = R.string.permission_conditional;
         } else {
             recommendationTextRes = R.string.permission_highly_recommended;
             alertColor = true;
@@ -106,8 +103,7 @@ public class PermissionsManagementPreference extends Preference {
                 setStatusText(PermissionUtils.isDndPermissionGranted(getContext()));
             } else if (isInternetAccessPreference()) {
                 setStatusText(getDefaultSharedPreferences(getContext()).getBoolean(KEY_INTERNET_ACCESS_ALLOWED, false));
-            } else if (isEnableForegroundServicePreference()) {
-                setStatusText(getDefaultSharedPreferences(getContext()).getBoolean(KEY_ENABLE_FOREGROUND_SERVICE, false));
+
             }
 
             mBinding.statusState.setVisibility(VISIBLE);
@@ -222,13 +218,6 @@ public class PermissionsManagementPreference extends Preference {
         return getKey().equals(KEY_INTERNET_ACCESS_ALLOWED);
     }
 
-    /**
-     * @return {@code true} if the current preference is related to the foreground service setting;
-     * {@code false} otherwise.
-     */
-    private boolean isEnableForegroundServicePreference() {
-        return getKey().equals(KEY_ENABLE_FOREGROUND_SERVICE);
-    }
 
     /**
      * @return {@code true} if the current preference is related to the "Show lockscreen" permission
@@ -274,10 +263,7 @@ public class PermissionsManagementPreference extends Preference {
             iconId = R.drawable.ic_search;
             titleId = R.string.internet_access_title;
             messageId = R.string.internet_access_summary;
-        } else if (isEnableForegroundServicePreference()) {
-            iconId = R.drawable.ic_notifications;
-            titleId = R.string.foreground_service_title;
-            messageId = R.string.foreground_service_dialog_message;
+
         } else {
             iconId = R.drawable.ic_screen_lock;
             titleId = R.string.show_lockscreen_dialog_title;

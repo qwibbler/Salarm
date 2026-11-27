@@ -462,7 +462,7 @@ public final class AlarmNotifications {
             int foregroundServiceType = 0;
 
             if (SdkUtils.isAtLeastAndroid14()) {
-                foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
+                foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED;
             }
 
             ServiceCompat.startForeground((Service) context, ALARM_FIRING_NOTIFICATION_ID, builtNotification, foregroundServiceType);

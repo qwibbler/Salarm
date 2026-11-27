@@ -73,13 +73,6 @@ public final class SettingsDAO {
         prefs.edit().putInt(KEY_ALARM_GLOBAL_ID, globalId).apply();
     }
 
-    /**
-     * @return {@code true} if the foreground service is enabled to display a persistent notification.
-     * {@code false} otherwise.
-     */
-    public static boolean isForegroundServiceEnabled(SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_ENABLE_FOREGROUND_SERVICE, DEFAULT_ENABLE_FOREGROUND_SERVICE);
-    }
 
     /**
      * @return an enumerated value indicating the order in which cities are ordered

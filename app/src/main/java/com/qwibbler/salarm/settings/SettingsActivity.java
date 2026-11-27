@@ -41,7 +41,7 @@ import com.qwibbler.salarm.SalarmActivity;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
-import com.qwibbler.salarm.base.KeepAliveService;
+
 import com.qwibbler.salarm.data.DataModel;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.provider.Alarm;
@@ -630,12 +630,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.values()[tabToDisplay]);
             }
 
-            // Required to start/stop the foreground notification
-            if (SettingsDAO.isForegroundServiceEnabled(mPrefs)) {
-                ContextCompat.startForegroundService(context, new Intent(context, KeepAliveService.class));
-            } else {
-                Utils.stopService(context, KeepAliveService.class);
-            }
+
 
             // Required to update the tiles
             if (SdkUtils.isAtLeastAndroid7()) {

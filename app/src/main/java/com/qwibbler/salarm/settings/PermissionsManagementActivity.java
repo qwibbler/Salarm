@@ -12,7 +12,7 @@ import static android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTI
 import static android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT;
 import static android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS;
 import static android.provider.Settings.EXTRA_APP_PACKAGE;
-import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_ENABLE_FOREGROUND_SERVICE;
+
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_ESSENTIAL_PERMISSIONS_GRANTED;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_FULL_SCREEN_NOTIFICATION_PERMISSION;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_IGNORE_BATTERY_OPTIMIZATIONS;
@@ -33,13 +33,10 @@ import android.provider.Settings;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
-import androidx.core.content.ContextCompat;
-import androidx.core.view.HapticFeedbackConstantsCompat;
 import androidx.preference.Preference;
-import androidx.preference.SwitchPreferenceCompat;
 
 import com.qwibbler.salarm.R;
-import com.qwibbler.salarm.base.KeepAliveService;
+
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
 import com.qwibbler.salarm.settings.custompreference.PermissionsManagementPreference;
 import com.qwibbler.salarm.uicomponents.CollapsingToolbarBaseActivity;
@@ -75,12 +72,10 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
     public static class PermissionsManagementFragment extends BaseSettingsScreenFragment
         implements Preference.OnPreferenceClickListener {
 
-        private static final String KEY_SHOW_FOREGROUND_SERVICE_DIALOG = "show_foreground_service_dialog";
         private static final String KEY_SHOW_NOTIF_RATIONALE = "show_notif_rationale";
         private static final String KEY_SHOW_LOCATION_RATIONALE = "show_location_rationale";
         private static final String KEY_PENDING_REVOCATION_PREF = "pending_revocation_pref";
 
-        private boolean mShowForegroundServiceDialog = false;
         private boolean mShowNotificationRationaleDialog = false;
         private boolean mShowLocationRationaleDialog = false;
         private String mPendingRevocationPrefKey = null;
@@ -93,7 +88,6 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
             KEY_CAMERA_PERMISSION,
             KEY_DND_PERMISSION,
             KEY_INTERNET_ACCESS_ALLOWED,
-            KEY_ENABLE_FOREGROUND_SERVICE,
         };
 
         PermissionsManagementPreference mIgnoreBatteryOptimizationsPref;
@@ -103,7 +97,6 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
         PermissionsManagementPreference mCameraPermissionPref;
         PermissionsManagementPreference mDndPermissionPref;
         PermissionsManagementPreference mShowLockScreenPref;
-        PermissionsManagementPreference mEnableForegroundServicePref;
         PermissionsManagementPreference mInternetAccessPref;
 
         @Override
@@ -124,11 +117,9 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
             mCameraPermissionPref = findPreference(KEY_CAMERA_PERMISSION);
             mDndPermissionPref = findPreference(KEY_DND_PERMISSION);
             mShowLockScreenPref = findPreference(KEY_SHOW_LOCKSCREEN_PERMISSION);
-            mEnableForegroundServicePref = findPreference(KEY_ENABLE_FOREGROUND_SERVICE);
             mInternetAccessPref = findPreference(KEY_INTERNET_ACCESS_ALLOWED);
 
             if (savedInstanceState != null) {
-                mShowForegroundServiceDialog = savedInstanceState.getBoolean(KEY_SHOW_FOREGROUND_SERVICE_DIALOG, false);
                 mShowNotificationRationaleDialog = savedInstanceState.getBoolean(KEY_SHOW_NOTIF_RATIONALE, false);
                 mShowLocationRationaleDialog = savedInstanceState.getBoolean(KEY_SHOW_LOCATION_RATIONALE, false);
                 mPendingRevocationPrefKey = savedInstanceState.getString(KEY_PENDING_REVOCATION_PREF);
@@ -141,7 +132,6 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
         public void onSaveInstanceState(@NonNull Bundle outState) {
             super.onSaveInstanceState(outState);
 
-            outState.putBoolean(KEY_SHOW_FOREGROUND_SERVICE_DIALOG, mShowForegroundServiceDialog);
             outState.putBoolean(KEY_SHOW_NOTIF_RATIONALE, mShowNotificationRationaleDialog);
             outState.putBoolean(KEY_SHOW_LOCATION_RATIONALE, mShowLocationRationaleDialog);
             outState.putString(KEY_PENDING_REVOCATION_PREF, mPendingRevocationPrefKey);
@@ -151,9 +141,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
         public void onResume() {
             super.onResume();
 
-            if (mShowForegroundServiceDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
-                showForegroundServiceDialog();
-            } else if (mShowNotificationRationaleDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
+            if (mShowNotificationRationaleDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
                 showNotificationRationaleDialog();
             } else if (mShowLocationRationaleDialog && (mActiveDialog == null || !mActiveDialog.isShowing())) {
                 showLocationRationaleDialog();
@@ -185,7 +173,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
         @Override
         public void onDestroy() {
             nullifyPreferenceListeners(mIgnoreBatteryOptimizationsPref, mNotificationPermissionPref, mFullScreenNotificationPref,
-                mLocationPermissionPref, mCameraPermissionPref, mDndPermissionPref, mShowLockScreenPref, mEnableForegroundServicePref, mInternetAccessPref);
+                mLocationPermissionPref, mCameraPermissionPref, mDndPermissionPref, mShowLockScreenPref, mInternetAccessPref);
 
             nullifyAllPrefs();
 
@@ -207,7 +195,6 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
                 case KEY_CAMERA_PERMISSION -> grantOrRevokeCameraPermission();
                 case KEY_DND_PERMISSION -> grantOrRevokeDndPermission();
                 case KEY_INTERNET_ACCESS_ALLOWED -> toggleInternetAccess();
-                case KEY_ENABLE_FOREGROUND_SERVICE -> toggleOrShowForegroundService();
                 case KEY_SHOW_LOCKSCREEN_PERMISSION -> grantShowOnLockScreenPermissionXiaomi();
             }
 
@@ -233,37 +220,10 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
 
             mInternetAccessPref.setOnPreferenceClickListener(this);
 
-            mEnableForegroundServicePref.setOnPreferenceClickListener(this);
-
             PermissionUtils.grantPowerOffAlarmPermission(requireActivity());
         }
 
-        private void showForegroundServiceDialog() {
-            mShowForegroundServiceDialog = true;
 
-            mActiveDialog = CustomDialog.create(
-                requireContext(),
-                null,
-                AppCompatResources.getDrawable(requireContext(), R.drawable.ic_notifications),
-                getString(R.string.foreground_service_title),
-                getString(R.string.foreground_service_dialog_message),
-                null,
-                getString(android.R.string.ok),
-                (d, w) -> {
-                    mPrefs.edit().putBoolean(KEY_ENABLE_FOREGROUND_SERVICE, true).apply();
-                    mEnableForegroundServicePref.refreshState();
-                    ContextCompat.startForegroundService(requireContext(), new Intent(requireContext(), KeepAliveService.class));
-                },
-                getString(android.R.string.cancel),
-                null,
-                null,
-                null,
-                (alertDialog -> alertDialog.setOnDismissListener(d -> mShowForegroundServiceDialog = false)),
-                CustomDialog.SoftInputMode.NONE
-            );
-
-            mActiveDialog.show();
-        }
 
         /**
          * Grant or revoke Ignore Battery Optimizations permission.
@@ -446,19 +406,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
             updateSinglePreference(KEY_INTERNET_ACCESS_ALLOWED);
         }
 
-        /**
-         * Toggle or show foreground service dialog.
-         */
-        private void toggleOrShowForegroundService() {
-            boolean current = mPrefs.getBoolean(KEY_ENABLE_FOREGROUND_SERVICE, false);
-            if (!current) {
-                showForegroundServiceDialog();
-            } else {
-                mPrefs.edit().putBoolean(KEY_ENABLE_FOREGROUND_SERVICE, false).apply();
-                Utils.stopService(requireContext(), KeepAliveService.class);
-                updateSinglePreference(KEY_ENABLE_FOREGROUND_SERVICE);
-            }
-        }
+
 
         private Intent getAppInfoIntent() {
             return new Intent(ACTION_APPLICATION_DETAILS_SETTINGS)
@@ -538,7 +486,6 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
             mCameraPermissionPref = null;
             mDndPermissionPref = null;
             mShowLockScreenPref = null;
-            mEnableForegroundServicePref = null;
             mInternetAccessPref = null;
         }
 

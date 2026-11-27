@@ -294,7 +294,6 @@ public class PreferencesDefaultValues {
     public static final String VIBRATION_PATTERN_TICK_TOCK = "tick_tock";
 
     // Permission management
-    public static final boolean DEFAULT_ENABLE_FOREGROUND_SERVICE = false;
     public static final boolean DEFAULT_INTERNET_ACCESS_ALLOWED = false;
 
     // **************
