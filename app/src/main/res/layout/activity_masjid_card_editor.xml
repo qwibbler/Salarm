@@ -27,6 +27,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
+                app:endIconMode="clear_text"
                 android:hint="@string/masjid_card_name_label">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -44,6 +45,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
+                app:endIconMode="clear_text"
                 android:hint="@string/masjid_card_subtitle_label">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -64,6 +66,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
+                app:endIconMode="clear_text"
                 android:hint="@string/masjid_card_footer_label">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -75,6 +78,15 @@
                     android:minLines="1"
                     android:scrollbars="vertical" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_reset_defaults"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/masjid_card_reset_defaults" />
         </LinearLayout>
 
         <!-- Preview Section -->

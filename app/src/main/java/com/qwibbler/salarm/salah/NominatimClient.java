@@ -24,6 +24,7 @@ public class NominatimClient {
     private static final String REVERSE_URL = "https://nominatim.openstreetmap.org/reverse?lat=%f&lon=%f&format=json&accept-language=%s";
 
     public static class SearchResult {
+        public String streetAddress;
         public String name;
         public String province;
         public String country;
@@ -34,7 +35,23 @@ public class NominatimClient {
         @NonNull
         @Override
         public String toString() {
-            return name + (province != null ? ", " + province : "") + (country != null ? ", " + country : "");
+            StringBuilder sb = new StringBuilder();
+            if (streetAddress != null && !streetAddress.trim().isEmpty()) {
+                sb.append(streetAddress.trim());
+            }
+            if (name != null && !name.trim().isEmpty()) {
+                if (sb.length() > 0) sb.append(", ");
+                sb.append(name.trim());
+            }
+            if (province != null && !province.trim().isEmpty() && !province.equalsIgnoreCase(name)) {
+                if (sb.length() > 0) sb.append(", ");
+                sb.append(province.trim());
+            }
+            if (country != null && !country.trim().isEmpty()) {
+                if (sb.length() > 0) sb.append(", ");
+                sb.append(country.trim());
+            }
+            return sb.toString();
         }
     }
 
@@ -132,6 +149,30 @@ public class NominatimClient {
                         res.latitude = obj.optDouble("lat", lat);
                         res.longitude = obj.optDouble("lon", lon);
                         res.name = address.optString("city", address.optString("town", address.optString("village", address.optString("hamlet", address.optString("municipality", "")))));
+
+                        String houseNumber = address.optString("house_number", "");
+                        String road = address.optString("road", address.optString("pedestrian", address.optString("footway", address.optString("street", ""))));
+                        String amenity = address.optString("amenity", address.optString("building", address.optString("historic", "")));
+                        String suburb = address.optString("suburb", address.optString("neighbourhood", address.optString("quarter", address.optString("residential", ""))));
+
+                        StringBuilder streetSb = new StringBuilder();
+                        if (!houseNumber.isEmpty()) {
+                            streetSb.append(houseNumber);
+                        }
+                        if (!amenity.isEmpty() && !amenity.equalsIgnoreCase(res.name)) {
+                            if (streetSb.length() > 0) streetSb.append(" ");
+                            streetSb.append(amenity);
+                        }
+                        if (!road.isEmpty()) {
+                            if (streetSb.length() > 0) streetSb.append(", ");
+                            streetSb.append(road);
+                        }
+                        if (!suburb.isEmpty() && !suburb.equalsIgnoreCase(res.name)) {
+                            if (streetSb.length() > 0) streetSb.append(", ");
+                            streetSb.append(suburb);
+                        }
+                        res.streetAddress = streetSb.toString().trim();
+
                         res.province = address.optString("state", address.optString("region", ""));
                         res.country = address.optString("country", "");
                         res.countryCode = address.optString("country_code", "");

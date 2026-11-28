@@ -53,7 +53,7 @@ public final class StopwatchTextController {
         // last layout pass.
         if ((mLastTime / SECOND_IN_MILLIS) != (accumulatedTime / SECOND_IN_MILLIS)) {
             final Context context = mMainTextView.getContext();
-            final String time = FormattedTextUtils.getTimeString(context, hours, minutes, seconds);
+            final CharSequence time = FormattedTextUtils.getTimeString(context, hours, minutes, seconds);
             mMainTextView.setText(time);
         }
         mLastTime = accumulatedTime;

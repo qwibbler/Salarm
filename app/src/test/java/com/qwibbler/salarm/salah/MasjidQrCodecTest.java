@@ -272,6 +272,19 @@ public class MasjidQrCodecTest {
     }
 
     @Test
+    public void testCustomCalcMethodQrEncoding() {
+        Masjid masjid = new Masjid();
+        masjid.name = "Custom Calc Masjid";
+        masjid.latitude = 37.7749;
+        masjid.longitude = -122.4194;
+        masjid.calcMethod = "f20.8i90s";
+
+        String encoded = MasjidQrCodec.encode(null, masjid, new ArrayList<>());
+        assertNotNull(encoded);
+        assertTrue(encoded.contains("c=f20.8i90s"));
+    }
+
+    @Test
     public void testPayloadWithNoEvents() {
         String qr = "https://salarm.meafar.com/mc?n=No%20Events%20Masjid&loc=30.0,70.0";
         MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(null, qr);
@@ -279,5 +292,23 @@ public class MasjidQrCodecTest {
         assertNotNull(result.masjid);
         assertEquals("No Events Masjid", result.masjid.name);
         assertTrue(result.events.isEmpty());
+    }
+
+    @Test
+    public void testHighLatitudeRuleQrEncodingAndDecoding() {
+        Masjid masjid = new Masjid();
+        masjid.name = "High Lat Masjid";
+        masjid.latitude = 60.0;
+        masjid.longitude = 10.0;
+        masjid.highLatitudeRule = "SEVENTH_OF_THE_NIGHT";
+
+        String encoded = MasjidQrCodec.encode(null, masjid, new ArrayList<>());
+        assertNotNull(encoded);
+        assertTrue(encoded.contains("hl=s"));
+
+        MasjidQrCodec.ParsedMasjidResult decoded = MasjidQrCodec.decode(null, encoded);
+        assertNotNull(decoded);
+        assertNotNull(decoded.masjid);
+        assertEquals("SEVENTH_OF_THE_NIGHT", decoded.masjid.highLatitudeRule);
     }
 }

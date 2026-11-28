@@ -9,7 +9,7 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(entities = {RelationalRule.class, CityCoordinate.class, Masjid.class, MasjidEvent.class}, version = 19)
+@Database(entities = {RelationalRule.class, CityCoordinate.class, Masjid.class, MasjidEvent.class}, version = 21)
 public abstract class SalahDatabase extends RoomDatabase {
 
     private static volatile SalahDatabase INSTANCE;
@@ -293,6 +293,23 @@ public abstract class SalahDatabase extends RoomDatabase {
         }
     };
 
+    static final Migration MIGRATION_19_20 = new Migration(19, 20) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE `masjids` ADD COLUMN `highLatitudeRule` TEXT");
+        }
+    };
+
+    static final Migration MIGRATION_20_21 = new Migration(20, 21) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE `masjids` ADD COLUMN `displayName` TEXT");
+            database.execSQL("ALTER TABLE `masjids` ADD COLUMN `subtitle` TEXT");
+            database.execSQL("ALTER TABLE `masjids` ADD COLUMN `footerTextFront` TEXT");
+            database.execSQL("ALTER TABLE `masjids` ADD COLUMN `footerTextBack` TEXT");
+        }
+    };
+
 
     public static SalahDatabase getDatabase(final Context context) {
         if (INSTANCE == null) {
@@ -300,12 +317,23 @@ public abstract class SalahDatabase extends RoomDatabase {
                 if (INSTANCE == null) {
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     SalahDatabase.class, "salah_database")
-                            .addMigrations(MIGRATION_6_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19)
+                            .addMigrations(MIGRATION_6_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21)
                             .fallbackToDestructiveMigration()
                             .build();
                 }
             }
         }
         return INSTANCE;
+    }
+
+    public static void closeDatabase() {
+        synchronized (SalahDatabase.class) {
+            if (INSTANCE != null) {
+                try {
+                    INSTANCE.close();
+                } catch (Exception ignored) {}
+                INSTANCE = null;
+            }
+        }
     }
 }

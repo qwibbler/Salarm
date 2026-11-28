@@ -41,10 +41,14 @@ import com.qwibbler.salarm.SalarmActivity;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
-import com.qwibbler.salarm.base.KeepAliveService;
+
 import com.qwibbler.salarm.data.DataModel;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.provider.Alarm;
+import com.qwibbler.salarm.salah.Masjid;
+import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
+import com.qwibbler.salarm.salah.SalahDatabase;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 import com.qwibbler.salarm.tiles.AlarmTileService;
 import com.qwibbler.salarm.tiles.StopwatchTileService;
 import com.qwibbler.salarm.tiles.TimerTileService;
@@ -134,6 +138,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         Preference mInterfaceCustomizationPref;
         Preference mClockSettingsPref;
         Preference mAlarmSettingsPref;
+        Preference mNotificationSettingsPref;
         Preference mTimerSettingsPref;
         Preference mStopwatchSettingsPref;
         Preference mSalahSettingsPref;
@@ -252,6 +257,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mInterfaceCustomizationPref = findPreference(KEY_INTERFACE_CUSTOMIZATION);
             mClockSettingsPref = findPreference(KEY_CLOCK_SETTINGS);
             mAlarmSettingsPref = findPreference(KEY_ALARM_SETTINGS);
+            mNotificationSettingsPref = findPreference(KEY_NOTIFICATION_SETTINGS);
             mTimerSettingsPref = findPreference(KEY_TIMER_SETTINGS);
             mStopwatchSettingsPref = findPreference(KEY_STOPWATCH_SETTINGS);
             mSalahSettingsPref = findPreference(KEY_SALAH_SETTINGS);
@@ -319,9 +325,9 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
 
         @Override
         public void onDestroy() {
-            nullifyPreferenceListeners(mInterfaceCustomizationPref, mClockSettingsPref, mAlarmSettingsPref, mTimerSettingsPref,
-                mStopwatchSettingsPref, mScreensaverSettings, mWidgetsSettings, mPermissionsManagement, mPermissionMessage,
-                mBackupRestorePref);
+            nullifyPreferenceListeners(mInterfaceCustomizationPref, mClockSettingsPref, mAlarmSettingsPref, mNotificationSettingsPref,
+                mTimerSettingsPref, mStopwatchSettingsPref, mScreensaverSettings, mWidgetsSettings, mPermissionsManagement,
+                mPermissionMessage, mBackupRestorePref);
 
             nullifyAllPrefs();
 
@@ -336,6 +342,8 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 case KEY_CLOCK_SETTINGS -> animateAndShowFragment(new ClockSettingsFragment());
 
                 case KEY_ALARM_SETTINGS -> animateAndShowFragment(new AlarmSettingsFragment());
+
+                case KEY_NOTIFICATION_SETTINGS -> animateAndShowFragment(new NotificationSettingsFragment());
 
                 case KEY_TIMER_SETTINGS -> animateAndShowFragment(new TimerSettingsFragment());
 
@@ -368,6 +376,10 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mClockSettingsPref.setOnPreferenceClickListener(this);
 
             mAlarmSettingsPref.setOnPreferenceClickListener(this);
+
+            if (mNotificationSettingsPref != null) {
+                mNotificationSettingsPref.setOnPreferenceClickListener(this);
+            }
 
             mTimerSettingsPref.setOnPreferenceClickListener(this);
 
@@ -478,6 +490,34 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                         appendFileToZip(zipOutputStream, alarm.backgroundImage);
                     }
                 }
+
+                try {
+                    List<Masjid> masjids = SalahDatabase.getDatabase(context).masjidDao().getAll();
+                    for (Masjid masjid : masjids) {
+                        if (!TextUtils.isEmpty(masjid.iconUri)) {
+                            try {
+                                String path = Uri.parse(masjid.iconUri).getPath();
+                                if (!TextUtils.isEmpty(path)) {
+                                    appendFileToZip(zipOutputStream, path);
+                                }
+                            } catch (Exception e) {
+                                LogUtils.e("Error appending masjid icon to zip", e);
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    LogUtils.e("Error querying masjids during backup", e);
+                }
+
+                try {
+                    SalahDatabase.closeDatabase();
+                } catch (Exception e) {
+                    LogUtils.e("Error closing salah database before backup", e);
+                }
+                File salahDbFile = context.getDatabasePath("salah_database");
+                if (salahDbFile.exists()) {
+                    appendFileToZip(zipOutputStream, salahDbFile.getAbsolutePath());
+                }
             }
         }
 
@@ -531,6 +571,8 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 while ((zipEntry = zipInputStream.getNextEntry()) != null) {
                     if (zipEntry.getName().equals(BACKUP_JSON_FILE_NAME)) {
                         BackupAndRestoreUtils.readJson(context, mPrefs, zipInputStream);
+                    } else if (zipEntry.getName().equals("salah_database")) {
+                        restoreSalahDatabase(context, zipInputStream);
                     } else {
                         restoreFileFromZip(context, zipInputStream, zipEntry.getName());
                     }
@@ -538,12 +580,74 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                     zipInputStream.closeEntry();
                 }
             }
+
+            // Update masjid icon URIs to point to the restored files location
+            try {
+                SalahDatabase db = SalahDatabase.getDatabase(context);
+                List<Masjid> masjids = db.masjidDao().getAll();
+                File iconDir = new File(Utils.getSafeStorageContext(context).getFilesDir(), "masjid_icons");
+                for (Masjid masjid : masjids) {
+                    if (!TextUtils.isEmpty(masjid.iconUri)) {
+                        try {
+                            String fileName = new File(Uri.parse(masjid.iconUri).getPath()).getName();
+                            File restoredFile = new File(iconDir, fileName);
+                            if (restoredFile.exists()) {
+                                masjid.iconUri = Uri.fromFile(restoredFile).toString();
+                                db.masjidDao().update(masjid);
+                            }
+                        } catch (Exception e) {
+                            LogUtils.e("Error updating restored masjid icon URI", e);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                LogUtils.e("Error updating masjid icon URIs after restore", e);
+            }
+        }
+
+        private void restoreSalahDatabase(Context context, InputStream inputStream) throws IOException {
+            SalahDatabase.closeDatabase();
+            File dbFile = context.getDatabasePath("salah_database");
+            File shmFile = context.getDatabasePath("salah_database-shm");
+            File walFile = context.getDatabasePath("salah_database-wal");
+            if (dbFile.exists()) {
+                boolean ignored = dbFile.delete();
+            }
+            if (shmFile.exists()) {
+                boolean ignored = shmFile.delete();
+            }
+            if (walFile.exists()) {
+                boolean ignored = walFile.delete();
+            }
+            File parentDir = dbFile.getParentFile();
+            if (parentDir != null) {
+                boolean ignored = parentDir.mkdirs();
+            }
+
+            try (FileOutputStream fos = new FileOutputStream(dbFile)) {
+                byte[] buffer = new byte[4096];
+                int length;
+                while ((length = inputStream.read(buffer)) > 0) {
+                    fos.write(buffer, 0, length);
+                }
+            }
+
+            SalahAlarmSyncManager.recalculateAllActiveRules(context);
         }
 
         private void restoreFileFromZip(Context context, ZipInputStream zipInputStream, String fileName) throws IOException {
 
             final Context safeContext = Utils.getSafeStorageContext(context);
-            File outputFile = new File(safeContext.getFilesDir(), fileName);
+            File outputFile;
+            if (fileName.startsWith("masjid_icon_")) {
+                File iconDir = new File(safeContext.getFilesDir(), "masjid_icons");
+                if (!iconDir.exists()) {
+                    boolean ignored = iconDir.mkdirs();
+                }
+                outputFile = new File(iconDir, fileName);
+            } else {
+                outputFile = new File(safeContext.getFilesDir(), fileName);
+            }
 
             try (FileOutputStream fos = new FileOutputStream(outputFile)) {
                 byte[] buffer = new byte[4096];
@@ -576,12 +680,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.values()[tabToDisplay]);
             }
 
-            // Required to start/stop the foreground notification
-            if (SettingsDAO.isForegroundServiceEnabled(mPrefs)) {
-                ContextCompat.startForegroundService(context, new Intent(context, KeepAliveService.class));
-            } else {
-                Utils.stopService(context, KeepAliveService.class);
-            }
+
 
             // Required to update the tiles
             if (SdkUtils.isAtLeastAndroid7()) {
@@ -595,6 +694,7 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
             mInterfaceCustomizationPref = null;
             mClockSettingsPref = null;
             mAlarmSettingsPref = null;
+            mNotificationSettingsPref = null;
             mTimerSettingsPref = null;
             mStopwatchSettingsPref = null;
             mSalahSettingsPref = null;

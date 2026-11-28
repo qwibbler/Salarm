@@ -961,7 +961,7 @@ final class TimerModel {
         int foregroundServiceType = 0;
 
         if (SdkUtils.isAtLeastAndroid14()) {
-            foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
+            foregroundServiceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED;
         }
 
         ServiceCompat.startForeground(mService, notificationId, notification, foregroundServiceType);

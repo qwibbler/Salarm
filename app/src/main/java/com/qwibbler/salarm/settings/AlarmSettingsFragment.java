@@ -45,7 +45,6 @@ import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
 import com.qwibbler.salarm.data.DataModel;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.data.Weekdays;
-import com.qwibbler.salarm.dialogfragment.AlarmNotificationReminderDialogFragment;
 import com.qwibbler.salarm.dialogfragment.AlarmSnoozeDurationDialogFragment;
 import com.qwibbler.salarm.dialogfragment.AutoSilenceDurationDialogFragment;
 import com.qwibbler.salarm.dialogfragment.DismissAfterDialogFragment;
@@ -54,7 +53,6 @@ import com.qwibbler.salarm.dialogfragment.VibrationStartDelayDialogFragment;
 import com.qwibbler.salarm.dialogfragment.VolumeCrescendoDurationDialogFragment;
 import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.ringtone.RingtonePickerActivity;
-import com.qwibbler.salarm.settings.custompreference.AlarmNotificationReminderPreference;
 import com.qwibbler.salarm.settings.custompreference.AlarmSnoozeDurationPreference;
 import com.qwibbler.salarm.settings.custompreference.AlarmVolumePreference;
 import com.qwibbler.salarm.settings.custompreference.AutoSilenceDurationPreference;
@@ -642,11 +640,6 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
             VibrationStartDelayDialogFragment dialogFragment = VibrationStartDelayDialogFragment.newInstance(pref.getKey(), currentValue,
                 currentValue == DEFAULT_VIBRATION_START_DELAY);
             VibrationStartDelayDialogFragment.show(getParentFragmentManager(), dialogFragment);
-        } else if (pref instanceof AlarmNotificationReminderPreference alarmNotificationReminderPreference) {
-            int currentValue = alarmNotificationReminderPreference.getAlarmNotificationReminderTime();
-            AlarmNotificationReminderDialogFragment dialogFragment =
-                AlarmNotificationReminderDialogFragment.newInstance(pref.getKey(), currentValue);
-            AlarmNotificationReminderDialogFragment.show(getParentFragmentManager(), dialogFragment);
         } else {
             super.onDisplayPreferenceDialog(pref);
         }
@@ -924,29 +917,6 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                     VibrationStartDelayPreference pref = findPreference(key);
                     if (pref != null) {
                         pref.setVibrationStartDelay(newValue);
-                    }
-                }
-            });
-
-        // Notification reminder preference
-        parentFragmentManager.setFragmentResultListener(AlarmNotificationReminderDialogFragment.REQUEST_KEY, viewLifecycleOwner,
-            (requestKey, bundle) -> {
-                String key = bundle.getString(AlarmNotificationReminderDialogFragment.RESULT_PREF_KEY);
-                int newValue = bundle.getInt(AlarmNotificationReminderDialogFragment.ALARM_NOTIFICATION_REMINDER_VALUE);
-
-                if (key != null) {
-                    AlarmNotificationReminderPreference pref = findPreference(key);
-                    if (pref != null) {
-                        pref.setAlarmNotificationReminderTime(newValue);
-
-                        AppExecutors.getDiskIO().execute(() -> {
-                            List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                            for (Alarm alarm : currentAlarms) {
-                                if (alarm.enabled) {
-                                    mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, false);
-                                }
-                            }
-                        });
                     }
                 }
             });

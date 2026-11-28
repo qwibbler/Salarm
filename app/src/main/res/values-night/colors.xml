@@ -63,7 +63,7 @@
     <color name="widget_text_color">#E6E1E8</color>
     <color name="vertical_widget_hour_color">#DCE2F9</color>
     <color name="vertical_widget_minute_color">#D9E2FF</color>
-    <color name="next_alarm_widget_title_color">#DCE2F9</color>
+    <color name="next_alarm_widget_title_color">#C0C6DC</color>
     <color name="next_alarm_widget_alarm_color">#D9E2FF</color>
 
     <!--

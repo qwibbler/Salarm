@@ -41,6 +41,7 @@ public class SalahAlarmDialogFragment extends DialogFragment {
     public static final String TAG = "SalahAlarmDialogFragment";
     public static final String REQUEST_KEY = "relational_rule_saved";
     private static final String ARG_RULE_ID = "arg_rule_id";
+    private static final String ARG_PREFILLED_EVENT = "arg_prefilled_event";
 
     private static final String KEY_PRIMARY_VALUE = "primary_value";
     private static final String KEY_PRIMARY_OFFSET_IDX = "primary_offset_idx";
@@ -97,12 +98,24 @@ public class SalahAlarmDialogFragment extends DialogFragment {
         return fragment;
     }
 
+    public static SalahAlarmDialogFragment newInstanceForEvent(String eventName) {
+        SalahAlarmDialogFragment fragment = new SalahAlarmDialogFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_PREFILLED_EVENT, eventName);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
     public static void show(FragmentManager manager) {
         Utils.showDialogFragment(manager, newInstance(), TAG);
     }
 
     public static void show(FragmentManager manager, long ruleId) {
         Utils.showDialogFragment(manager, newInstance(ruleId), TAG);
+    }
+
+    public static void showForEvent(FragmentManager manager, String eventName) {
+        Utils.showDialogFragment(manager, newInstanceForEvent(eventName), TAG);
     }
 
     @NonNull
@@ -284,8 +297,12 @@ public class SalahAlarmDialogFragment extends DialogFragment {
                 } else {
                     setInitialDefaults();
 
-                    // Re-populate if editing
                     Bundle args = getArguments();
+                    if (args != null && args.containsKey(ARG_PREFILLED_EVENT)) {
+                        applyPrefilledEvent(args.getString(ARG_PREFILLED_EVENT));
+                    }
+
+                    // Re-populate if editing
                     if (args != null && args.containsKey(ARG_RULE_ID)) {
                         long ruleId = args.getLong(ARG_RULE_ID);
                         AppExecutors.getDiskIO().execute(() -> {
@@ -339,6 +356,25 @@ public class SalahAlarmDialogFragment extends DialogFragment {
         if (!mSelectableEvents.isEmpty()) {
             mBinding.primaryEvent.setText(mSelectableEvents.get(0).label, false);
             updateAutostopEvent(0);
+            mBinding.safetyEvent.setText(mBinding.autostopEvent.getText().toString(), false);
+        }
+    }
+
+    private void applyPrefilledEvent(String prefilledEvent) {
+        if (prefilledEvent == null || mSelectableEvents.isEmpty() || mBinding == null) return;
+        int targetPos = -1;
+        for (int i = 0; i < mSelectableEvents.size(); i++) {
+            SelectableEvent se = mSelectableEvents.get(i);
+            if (!se.isBasic) continue; // Ensure it is prefilled with a basic EVENT, not a masjid event
+            String label = se.label;
+            if (label.equalsIgnoreCase(prefilledEvent) || label.startsWith(prefilledEvent) || prefilledEvent.startsWith(label)) {
+                targetPos = i;
+                break;
+            }
+        }
+        if (targetPos >= 0) {
+            mBinding.primaryEvent.setText(mSelectableEvents.get(targetPos).label, false);
+            updateAutostopEvent(targetPos);
             mBinding.safetyEvent.setText(mBinding.autostopEvent.getText().toString(), false);
         }
     }
@@ -628,7 +664,7 @@ public class SalahAlarmDialogFragment extends DialogFragment {
             }
 
             SalahAlarmSyncManager.saveRule(requireContext().getApplicationContext(), rule, defaultRingtone, syncedAlarm -> {
-                if (isAdded() && syncedAlarm != null) {
+                if (syncedAlarm != null) {
                     Bundle result = new Bundle();
                     result.putLong(AlarmEditBottomSheetFragment.ARG_ALARM_ID, syncedAlarm.id);
                     result.putBoolean(AlarmEditBottomSheetFragment.ARG_IS_NEW_ALARM, isNewRule);

@@ -28,7 +28,7 @@ import androidx.preference.SwitchPreferenceCompat;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
-import com.qwibbler.salarm.base.KeepAliveService;
+
 import com.qwibbler.salarm.controller.Controller;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.data.WidgetDAO;
@@ -180,7 +180,7 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
             WidgetUtils.updateAllDigitalWidgets(requireContext());
             Controller.getController().updateShortcuts();
             NotificationUtils.updateAlarmNotifications(requireContext().getApplicationContext());
-            KeepAliveService.updateKeepAliveServiceNotification(requireContext().getApplicationContext());
+
             isLanguageChanged = false;
         }
     }

@@ -7,6 +7,8 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 import com.batoulapps.adhan.CalculationMethod;
+import com.batoulapps.adhan.CalculationParameters;
+import com.batoulapps.adhan.HighLatitudeRule;
 import com.batoulapps.adhan.Madhab;
 import com.qwibbler.salarm.R;
 
@@ -37,6 +39,11 @@ public class Masjid {
     public String timezoneId;
     public String calcMethod;
     public String madhab;
+    public String highLatitudeRule;
+    public String displayName;
+    public String subtitle;
+    public String footerTextFront;
+    public String footerTextBack;
 
     public Masjid() {
         this.showMasjidEvents = true;
@@ -81,6 +88,11 @@ public class Masjid {
             modified = true;
         }
 
+        if (highLatitudeRule == null || highLatitudeRule.trim().isEmpty()) {
+            highLatitudeRule = "AUTO";
+            modified = true;
+        }
+
         if (intervalsCount != 2 && intervalsCount != 3) {
             intervalsCount = 2;
             boundary1 = 16;
@@ -93,6 +105,9 @@ public class Masjid {
 
     public CalculationMethod getCalculationMethod(Context context) {
         if (calcMethod != null && !calcMethod.trim().isEmpty()) {
+            if (SalahUtils.parseCustomCalcMethod(calcMethod) != null) {
+                return CalculationMethod.OTHER;
+            }
             try {
                 return CalculationMethod.valueOf(calcMethod.trim());
             } catch (IllegalArgumentException ignored) {}
@@ -109,6 +124,42 @@ public class Masjid {
         }
         Madhab m = (context != null) ? SalahUtils.getMadhab(context) : null;
         return m != null ? m : Madhab.SHAFI;
+    }
+
+    public HighLatitudeRule getHighLatitudeRule(Context context) {
+        if (highLatitudeRule != null && !highLatitudeRule.trim().isEmpty()) {
+            if (!"AUTO".equalsIgnoreCase(highLatitudeRule.trim())) {
+                try {
+                    return HighLatitudeRule.valueOf(highLatitudeRule.trim());
+                } catch (IllegalArgumentException ignored) {}
+            }
+        }
+        return (context != null) ? SalahUtils.getHighLatitudeRule(context) : HighLatitudeRule.MIDDLE_OF_THE_NIGHT;
+    }
+
+    public String getHighLatitudeRuleSummary(Context context) {
+        if (highLatitudeRule == null || highLatitudeRule.trim().isEmpty() || "AUTO".equalsIgnoreCase(highLatitudeRule.trim())) {
+            CalculationMethod method = getCalculationMethod(context);
+            if (method == CalculationMethod.MOON_SIGHTING_COMMITTEE) {
+                return (context != null) ? context.getString(R.string.salah_high_lat_rule_auto_seasonal) : "Auto (Seasonal)";
+            }
+            CalculationParameters params = method != null ? method.getParameters() : null;
+            HighLatitudeRule defaultRule = (params != null) ? params.highLatitudeRule : null;
+            if (defaultRule != null && context != null) {
+                return context.getString(R.string.salah_high_lat_rule_auto_format, SalahUtils.getHighLatitudeRuleDisplayName(context, defaultRule));
+            } else if (context != null) {
+                return context.getString(R.string.salah_high_lat_rule_auto_none);
+            } else {
+                return "Auto (Middle of the Night)";
+            }
+        } else {
+            try {
+                HighLatitudeRule rule = HighLatitudeRule.valueOf(highLatitudeRule.trim());
+                return SalahUtils.getHighLatitudeRuleDisplayName(context, rule);
+            } catch (Exception e) {
+                return (context != null) ? context.getString(R.string.salah_high_lat_rule_auto_none) : "Auto (None)";
+            }
+        }
     }
 
     public List<Interval> getIntervals() {

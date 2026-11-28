@@ -674,6 +674,12 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                     mAlarm.day = reloadedAlarm.day;
                     mAlarm.autoSilenceDuration = reloadedAlarm.autoSilenceDuration;
                     mAlarm.tags = reloadedAlarm.tags;
+                    mAlarm.label = reloadedAlarm.label;
+                    mAlarm.syncByLabel = reloadedAlarm.syncByLabel;
+                    if (mOriginalAlarm != null) {
+                        mOriginalAlarm.label = reloadedAlarm.label;
+                        mOriginalAlarm.syncByLabel = reloadedAlarm.syncByLabel;
+                    }
                 }
 
                 String description = mSalahRule.getRuleDescription(requireContext());
@@ -683,11 +689,21 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                     mBinding.salahRuleDescription.setVisibility(VISIBLE);
                     mBinding.salahRuleDescription.setTypeface(mGeneralTypeface);
                     mBinding.salahRuleDescription.setText(description);
-                    mBinding.salahRuleDescription.setOnClickListener(v ->
-                        SalahAlarmDialogFragment.show(getChildFragmentManager(), mAlarm.relationalRuleId)
-                    );
+                    mBinding.salahRuleDescription.setOnClickListener(v -> {
+                        if (mAlarm != null) {
+                            AppExecutors.getDiskIO().execute(() -> {
+                                mAlarm.updateAlarm(appContext.getContentResolver());
+                                AppExecutors.getMainThread().post(() -> {
+                                    if (isAdded()) {
+                                        SalahAlarmDialogFragment.show(getChildFragmentManager(), mAlarm.relationalRuleId);
+                                    }
+                                });
+                            });
+                        }
+                    });
 
                     bindClock();
+                    bindLabel();
                     bindTags();
                     bindAutoSilenceValue();
                     bindDismissAfterValue();
@@ -1277,6 +1293,10 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 mAlarm.label = bundle.getString(LabelDialogFragment.RESULT_LABEL);
                 mAlarm.syncByLabel = bundle.getBoolean(LabelDialogFragment.RESULT_SYNC, false);
                 bindLabel();
+                if (mAlarm != null && mAlarm.relationalRuleId > 0) {
+                    final Context appContext = requireContext().getApplicationContext();
+                    AppExecutors.getDiskIO().execute(() -> mAlarm.updateAlarm(appContext.getContentResolver()));
+                }
             });
 
         childFragmentManager.setFragmentResultListener(TagSelectionDialogFragment.REQUEST_KEY, this,
@@ -1332,7 +1352,24 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             });
 
         childFragmentManager.setFragmentResultListener(SalahAlarmDialogFragment.REQUEST_KEY, this,
-            (requestKey, bundle) -> bindSalahRule());
+            (requestKey, bundle) -> {
+                long alarmId = bundle.getLong(ARG_ALARM_ID, -1);
+                if (alarmId > 0) {
+                    final Context appContext = requireContext().getApplicationContext();
+                    AppExecutors.getDiskIO().execute(() -> {
+                        Alarm reloaded = Alarm.getAlarm(appContext.getContentResolver(), alarmId);
+                        if (reloaded != null) {
+                            mAlarm = reloaded;
+                            if (mOriginalAlarm != null) {
+                                mOriginalAlarm.label = reloaded.label;
+                            }
+                        }
+                        AppExecutors.getMainThread().post(this::bindSalahRule);
+                    });
+                } else {
+                    bindSalahRule();
+                }
+            });
 
         childFragmentManager.setFragmentResultListener(BlurIntensityDialogFragment.REQUEST_KEY, this,
             (requestKey, bundle) -> {

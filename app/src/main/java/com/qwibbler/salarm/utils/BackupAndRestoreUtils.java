@@ -49,6 +49,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
@@ -196,6 +197,9 @@ public class BackupAndRestoreUtils {
             alarmObject.put("blurIntensity", alarm.blurIntensity);
             alarmObject.put("dismissAfter", alarm.dismissAfter);
             alarmObject.put("timezoneId", alarm.timezoneId);
+            if (alarm.tags != null && !alarm.tags.isEmpty()) {
+                alarmObject.put("tags", new JSONArray(alarm.tags));
+            }
 
             if (alarm.daysOfWeek.isRepeating() || !alarm.isSpecifiedDate()) {
                 alarmsArray.put(alarmObject);
@@ -454,12 +458,20 @@ public class BackupAndRestoreUtils {
         }
 
         String timezoneId = alarmObject.has("timezoneId") && !alarmObject.isNull("timezoneId") ? alarmObject.optString("timezoneId") : null;
+        List<String> tags = new ArrayList<>();
+        if (alarmObject.has("tags")) {
+            JSONArray tagsArray = alarmObject.getJSONArray("tags");
+            for (int j = 0; j < tagsArray.length(); j++) {
+                tags.add(tagsArray.getString(j));
+            }
+        }
 
         restoredAlarm = new Alarm(id, enabled, year, month, day, hour, minutes, vibrate, vibrationPattern, flash,
             Weekdays.fromBits(daysOfWeek), label, syncAlarmByLabel, alarmRingtone, deleteAfterUse, autoSilenceDuration, snoozeDuration,
             missedAlarmRepeatLimit, crescendoDuration, alarmVolume, manualSortOrder, pauseStartDate, pauseEndDate,
             relationalRuleId, newBackgroundImage, blurIntensity, dismissAfter);
         restoredAlarm.timezoneId = timezoneId;
+        restoredAlarm.tags = tags;
 
         restoredAlarm.addAlarm(contentResolver);
 

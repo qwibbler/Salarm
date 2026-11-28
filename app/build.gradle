@@ -9,8 +9,8 @@ android {
         applicationId = "com.qwibbler.salarm"
         minSdk = 23
         targetSdk = 37
-        versionCode = 2037
-        versionName = 'v0.3.0-alpha.2'
+        versionCode = 2041
+        versionName = 'v0.3.0-beta.5'
         ndk {
             abiFilters = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
         }
@@ -151,7 +151,7 @@ dependencies {
     implementation "androidx.camera:camera-lifecycle:$camerax_version"
     implementation "androidx.camera:camera-view:$camerax_version"
 
-    // Room
+    //ot Room
     def room_version = "2.6.1"
     implementation "androidx.room:room-runtime:$room_version"
     annotationProcessor "androidx.room:room-compiler:$room_version"

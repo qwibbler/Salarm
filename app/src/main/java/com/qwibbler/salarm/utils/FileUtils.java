@@ -223,6 +223,15 @@ public class FileUtils {
                         }
                     }
                 }
+                File iconDir = new File(dir, "masjid_icons");
+                if (iconDir.exists() && iconDir.isDirectory()) {
+                    File[] iconFiles = iconDir.listFiles();
+                    if (iconFiles != null) {
+                        for (File file : iconFiles) {
+                            clearFile(file.getAbsolutePath());
+                        }
+                    }
+                }
             }
         }
     }

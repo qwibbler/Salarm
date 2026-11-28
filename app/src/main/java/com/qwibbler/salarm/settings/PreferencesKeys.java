@@ -221,6 +221,9 @@ public class PreferencesKeys {
     public static final String KEY_WEEK_START = "key_week_start";
     public static final String KEY_DISPLAY_DISMISS_BUTTON = "key_display_dismiss_button";
     public static final String KEY_ALARM_NOTIFICATION_REMINDER = "key_alarm_notification_reminder";
+    public static final String KEY_NOTIFICATION_SETTINGS = "key_notification_settings";
+    public static final String KEY_COMPACT_NOTIFICATIONS = "key_compact_notifications";
+    public static final String KEY_NOTIFICATION_STAY_DURATION = "key_notification_stay_duration";
     public static final String KEY_ENABLE_PER_ALARM_VIBRATION_PATTERN = "key_enable_per_alarm_vibration_pattern";
     public static final String KEY_VIBRATION_PATTERN = "key_vibration_pattern";
     public static final String KEY_VIBRATION_START_DELAY = "key_vibration_start_delay";
@@ -236,6 +239,10 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_LONGITUDE = "key_salah_longitude";
     public static final String KEY_SALAH_MADHAB = "key_salah_madhab";
     public static final String KEY_SALAH_CALC_METHOD = "key_salah_calc_method";
+    public static final String KEY_SALAH_HIGH_LATITUDE_RULE = "key_salah_high_latitude_rule";
+    public static final String KEY_SALAH_CUSTOM_FAJR_ANGLE = "key_salah_custom_fajr_angle";
+    public static final String KEY_SALAH_CUSTOM_ISHA_ANGLE = "key_salah_custom_isha_angle";
+    public static final String KEY_SALAH_CUSTOM_ISHA_INTERVAL = "key_salah_custom_isha_interval";
     public static final String KEY_SALAH_LOCATION_MODE = "key_salah_location_mode";
     public static final String KEY_SALAH_CITY_NAME = "key_salah_city_name";
     public static final String KEY_SALAH_TIME_ROUNDING_SETTINGS = "key_salah_time_rounding_settings";
@@ -517,7 +524,8 @@ public class PreferencesKeys {
     public static final String KEY_LOCATION_PERMISSION = "key_location_permission";
     public static final String KEY_INTERNET_ACCESS_ALLOWED = "key_internet_access_allowed";
     public static final String KEY_SHOW_LOCKSCREEN_PERMISSION = "key_show_lockscreen_permission";
-    public static final String KEY_ENABLE_FOREGROUND_SERVICE = "key_enable_foreground_service";
+    public static final String KEY_CAMERA_PERMISSION = "key_camera_permission";
+    public static final String KEY_DND_PERMISSION = "key_dnd_permission";
 
     // ****************
     // ** FILE NAMES **

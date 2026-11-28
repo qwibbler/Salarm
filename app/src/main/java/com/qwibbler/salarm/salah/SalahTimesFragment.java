@@ -21,6 +21,7 @@ import android.widget.TextView;
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -438,7 +439,7 @@ public class SalahTimesFragment extends SalarmFragment {
         void setItems(final List<PrayerItem> items) {
             final List<PrayerItem> oldItems = mItems;
             mItems = items;
-            androidx.recyclerview.widget.DiffUtil.calculateDiff(new androidx.recyclerview.widget.DiffUtil.Callback() {
+            DiffUtil.calculateDiff(new DiffUtil.Callback() {
                 @Override
                 public int getOldListSize() {
                     return oldItems.size();
@@ -475,13 +476,23 @@ public class SalahTimesFragment extends SalarmFragment {
             holder.name.setText(item.name);
             holder.itemView.setOnClickListener(v -> { /* Just to trigger ripple */ });
 
+            holder.itemView.setOnLongClickListener(v -> {
+                int currentPos = holder.getBindingAdapterPosition();
+                if (currentPos != RecyclerView.NO_POSITION) {
+                    PrayerItem itemToEdit = mItems.get(currentPos);
+                    SalahAlarmDialogFragment.showForEvent(getParentFragmentManager(), itemToEdit.name);
+                    return true;
+                }
+                return false;
+            });
+
             Context context = getContext();
             if (context == null) return;
 
             SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
             String tzId = prefs.getString(PreferencesKeys.KEY_SALAH_DISPLAY_TIMEZONE, TimeZone.getDefault().getID());
             TimeZone tz = TimeZone.getTimeZone(tzId);
-            java.text.DateFormat format = android.text.format.DateFormat.getTimeFormat(context);
+            DateFormat format = android.text.format.DateFormat.getTimeFormat(context);
             format.setTimeZone(tz);
             holder.time.setText(format.format(item.time));
 

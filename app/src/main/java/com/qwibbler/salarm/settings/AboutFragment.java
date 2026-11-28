@@ -44,7 +44,7 @@ import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.alarms.AlarmStateManager;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
-import com.qwibbler.salarm.base.KeepAliveService;
+
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.settings.custompreference.CustomAboutTitlePreference;
@@ -492,7 +492,7 @@ public class AboutFragment extends BaseSettingsScreenFragment implements Prefere
             editor.commit();
 
             AppExecutors.getMainThread().post(() -> {
-                Utils.stopService(appContext, KeepAliveService.class);
+
 
                 if (SdkUtils.isAtLeastAndroid7()) {
                     TileService.requestListeningState(appContext, new ComponentName(appContext, AlarmTileService.class));

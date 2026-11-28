@@ -50,6 +50,17 @@
             app:singleLineTitle="false" />
 
         <ListPreference
+            android:key="key_salah_high_latitude_rule"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/salah_high_lat_rule_title"
+            android:summary="%s"
+            android:entries="@array/salah_high_lat_rule_entries"
+            android:entryValues="@array/salah_high_lat_rule_values"
+            android:defaultValue="AUTO"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <ListPreference
             android:key="key_salah_madhab"
             android:layout="@layout/settings_preference_layout"
             android:title="Madhab"

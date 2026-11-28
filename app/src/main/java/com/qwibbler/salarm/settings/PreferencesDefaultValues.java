@@ -139,6 +139,8 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_WEEK_START = String.valueOf(Calendar.getInstance().getFirstDayOfWeek());
     public static final boolean DEFAULT_DISPLAY_DISMISS_BUTTON = true;
     public static final int DEFAULT_ALARM_NOTIFICATION_REMINDER = 30;
+    public static final boolean DEFAULT_COMPACT_NOTIFICATIONS = false;
+    public static final int DEFAULT_NOTIFICATION_STAY_DURATION = 0;
     public static final boolean DEFAULT_DISPLAY_TIMER_RINGTONE_TITLE = false;
     public static final boolean DEFAULT_ENABLE_PER_ALARM_VIBRATION_PATTERN = false;
     public static final int DEFAULT_VIBRATION_START_DELAY = 0;
@@ -154,6 +156,10 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_SALAH_LONGITUDE = "0.0";
     public static final String DEFAULT_SALAH_MADHAB = "HANAFI";
     public static final String DEFAULT_SALAH_CALC_METHOD = "KARACHI";
+    public static final String DEFAULT_SALAH_HIGH_LATITUDE_RULE = "AUTO";
+    public static final String DEFAULT_SALAH_CUSTOM_FAJR_ANGLE = "18.0";
+    public static final String DEFAULT_SALAH_CUSTOM_ISHA_ANGLE = "18.0";
+    public static final String DEFAULT_SALAH_CUSTOM_ISHA_INTERVAL = "0";
     public static final String DEFAULT_SALAH_LOCATION_MODE = "GPS";
     public static final String DEFAULT_SALAH_CITY_NAME = "Unknown";
     public static final boolean DEFAULT_SALAH_SHOW_BOTH_ASR = false;
@@ -169,7 +175,6 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_SALAH_ROUNDING_MAGHRIB = ROUNDING_UP;
     public static final String DEFAULT_SALAH_ROUNDING_ISHA = ROUNDING_UP;
 
-    public static final boolean DEFAULT_SALAH_ALARM_SHOW_ROUNDING = false;
     public static final boolean DEFAULT_SALAH_AUTODISMISS_BY_DEFAULT = true;
     public static final boolean DEFAULT_SALAH_ADJUST_ALARM_AFTER_ROUNDING = false;
     public static final String DEFAULT_SALAH_DISPLAY_NEXT_EVENT_INFO = "countdown";
@@ -289,7 +294,6 @@ public class PreferencesDefaultValues {
     public static final String VIBRATION_PATTERN_TICK_TOCK = "tick_tock";
 
     // Permission management
-    public static final boolean DEFAULT_ENABLE_FOREGROUND_SERVICE = false;
     public static final boolean DEFAULT_INTERNET_ACCESS_ALLOWED = false;
 
     // **************

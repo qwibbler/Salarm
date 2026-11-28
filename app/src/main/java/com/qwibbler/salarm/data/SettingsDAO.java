@@ -73,13 +73,6 @@ public final class SettingsDAO {
         prefs.edit().putInt(KEY_ALARM_GLOBAL_ID, globalId).apply();
     }
 
-    /**
-     * @return {@code true} if the foreground service is enabled to display a persistent notification.
-     * {@code false} otherwise.
-     */
-    public static boolean isForegroundServiceEnabled(SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_ENABLE_FOREGROUND_SERVICE, DEFAULT_ENABLE_FOREGROUND_SERVICE);
-    }
 
     /**
      * @return an enumerated value indicating the order in which cities are ordered
@@ -1554,6 +1547,28 @@ public final class SettingsDAO {
     public static int getAlarmNotificationReminderTime(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmMiscOverrideEnabled(prefs),
                 KEY_SALAH_ALARM_NOTIFICATION_REMINDER, KEY_ALARM_NOTIFICATION_REMINDER, DEFAULT_ALARM_NOTIFICATION_REMINDER);
+    }
+
+    /**
+     * @return {@code true} if compact notifications style is enabled.
+     */
+    public static boolean isCompactNotificationsEnabled(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_COMPACT_NOTIFICATIONS, DEFAULT_COMPACT_NOTIFICATIONS);
+    }
+
+    /**
+     * @return the stay duration in seconds for compact notifications (0 = stay indefinitely).
+     */
+    public static int getNotificationStayDuration(SharedPreferences prefs) {
+        String val = prefs.getString(KEY_NOTIFICATION_STAY_DURATION, null);
+        if (val == null || val.trim().isEmpty()) {
+            return DEFAULT_NOTIFICATION_STAY_DURATION;
+        }
+        try {
+            return Integer.parseInt(val.trim());
+        } catch (NumberFormatException e) {
+            return DEFAULT_NOTIFICATION_STAY_DURATION;
+        }
     }
 
     /**

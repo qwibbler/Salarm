@@ -10,7 +10,9 @@ import static org.mockito.Mockito.when;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 
+import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 
@@ -18,6 +20,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class SalahAlarmSyncManagerTest {
 
@@ -29,12 +32,25 @@ public class SalahAlarmSyncManagerTest {
         mContext = mock(Context.class);
         mPrefs = mock(SharedPreferences.class);
 
+        ApplicationInfo appInfo = new ApplicationInfo();
+        appInfo.dataDir = "/tmp";
+
         when(mContext.getApplicationContext()).thenReturn(mContext);
+        when(mContext.getApplicationInfo()).thenReturn(appInfo);
         when(mContext.getSharedPreferences(anyString(), anyInt())).thenReturn(mPrefs);
         when(mPrefs.getBoolean(PreferencesKeys.KEY_AUTO_TAG_ALARMS, true)).thenReturn(true);
         when(mPrefs.getString(PreferencesKeys.KEY_AUTO_TAG_SALAH_NAME, "Salah")).thenReturn("Salah");
         when(mPrefs.getString(PreferencesKeys.KEY_AUTO_TAG_MASJID_NAME, "Masjid")).thenReturn("Masjid");
         when(mPrefs.getString(PreferencesKeys.KEY_AUTO_TAG_INTERNATIONAL_NAME, "International")).thenReturn("International");
+
+        when(mContext.getString(R.string.fajr_label)).thenReturn("Fajr");
+        when(mContext.getString(R.string.sunrise_label)).thenReturn("Sunrise");
+        when(mContext.getString(R.string.dhuhr_label)).thenReturn("Dhuhr");
+        when(mContext.getString(R.string.asr_label)).thenReturn("Asr");
+        when(mContext.getString(R.string.asr_shafii_label)).thenReturn("Asr");
+        when(mContext.getString(R.string.asr_hanafi_label)).thenReturn("Asr");
+        when(mContext.getString(R.string.maghrib_label)).thenReturn("Maghrib");
+        when(mContext.getString(R.string.isha_label)).thenReturn("Isha");
     }
 
     @Test
@@ -125,5 +141,58 @@ public class SalahAlarmSyncManagerTest {
         boolean autoTagEnabled = mPrefs.getBoolean(PreferencesKeys.KEY_AUTO_TAG_ALARMS, true);
         assertFalse("Autotag should be disabled", autoTagEnabled);
         assertTrue("Alarm tags should remain empty when autotag is disabled", alarm.tags.isEmpty());
+    }
+
+    @Test
+    public void testLabelUpdate_multiStepEditsInARow_updatesToLatestDefaultLabel() {
+        Alarm alarm = new Alarm();
+        alarm.label = "🔔 Fajr";
+
+        // Step 1: Fajr -> Dhuhr
+        RelationalRule previousRule1 = new RelationalRule();
+        previousRule1.definition.anchor.basicEvent = RelationalRule.AnchorEvent.FAJR;
+
+        RelationalRule newRule1 = new RelationalRule();
+        newRule1.definition.anchor.basicEvent = RelationalRule.AnchorEvent.DHUHR;
+
+        boolean isDefault1 = SalahAlarmSyncManager.isDefaultSalahLabel(mContext, alarm.label, previousRule1, newRule1, null);
+        assertTrue("Fajr label should be recognized as default label", isDefault1);
+        if (isDefault1) {
+            alarm.label = SalahAlarmSyncManager.getDefaultLabelForRule(mContext, newRule1, null);
+        }
+        assertEquals("🔔 Dhuhr", alarm.label);
+
+        // Step 2: Dhuhr -> Asr (edited in a row without reset)
+        RelationalRule previousRule2 = newRule1; // Dhuhr
+        RelationalRule newRule2 = new RelationalRule();
+        newRule2.definition.anchor.basicEvent = RelationalRule.AnchorEvent.ASR_SHAFI;
+
+        boolean isDefault2 = SalahAlarmSyncManager.isDefaultSalahLabel(mContext, alarm.label, previousRule2, newRule2, null);
+        assertTrue("Dhuhr label should be recognized as default label during 2nd edit in a row", isDefault2);
+        if (isDefault2) {
+            alarm.label = SalahAlarmSyncManager.getDefaultLabelForRule(mContext, newRule2, null);
+        }
+        assertEquals("🔔 Asr", alarm.label);
+    }
+
+    @Test
+    public void testLabelUpdate_whenCustomLabel_preservesCustomLabel() {
+        Alarm alarm = new Alarm();
+        alarm.label = "My Custom Fajr Alarm";
+
+        RelationalRule previousRule = new RelationalRule();
+        previousRule.definition.anchor.basicEvent = RelationalRule.AnchorEvent.FAJR;
+
+        RelationalRule newRule = new RelationalRule();
+        newRule.definition.anchor.basicEvent = RelationalRule.AnchorEvent.DHUHR;
+
+        boolean isDefault = SalahAlarmSyncManager.isDefaultSalahLabel(mContext, alarm.label, previousRule, newRule, null);
+        assertFalse("Custom label should not be recognized as default label", isDefault);
+
+        if (isDefault) {
+            alarm.label = SalahAlarmSyncManager.getDefaultLabelForRule(mContext, newRule, null);
+        }
+
+        assertEquals("Custom label should be preserved", "My Custom Fajr Alarm", alarm.label);
     }
 }

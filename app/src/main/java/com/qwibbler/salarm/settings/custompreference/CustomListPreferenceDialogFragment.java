@@ -13,8 +13,10 @@ import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
@@ -24,12 +26,16 @@ import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
+import com.batoulapps.adhan.CalculationMethod;
+import com.google.android.material.radiobutton.MaterialRadioButton;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.data.SettingsDAO;
+import com.qwibbler.salarm.dialogfragment.SalahCustomCalcMethodDialogFragment;
+import com.qwibbler.salarm.salah.SalahUtils;
+import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.uicomponents.CustomDialog;
 import com.qwibbler.salarm.utils.ThemeUtils;
 import com.qwibbler.salarm.utils.Utils;
-import com.google.android.material.radiobutton.MaterialRadioButton;
 
 import java.util.Objects;
 
@@ -96,6 +102,7 @@ public class CustomListPreferenceDialogFragment extends DialogFragment {
         resolvePreferenceIfNeeded();
 
         Bundle args = requireArguments();
+        String prefKey = args.getString(ARG_PREF_KEY);
         CharSequence title = args.getCharSequence(ARG_TITLE);
         CharSequence[] entries = args.getCharSequenceArray(ARG_ENTRIES);
         CharSequence[] entryValues = args.getCharSequenceArray(ARG_ENTRY_VALUES);
@@ -117,33 +124,99 @@ public class CustomListPreferenceDialogFragment extends DialogFragment {
             }
         }
 
+        boolean isCalcMethodPref = PreferencesKeys.KEY_SALAH_CALC_METHOD.equals(prefKey);
+        boolean isHighLatRulePref = PreferencesKeys.KEY_SALAH_HIGH_LATITUDE_RULE.equals(prefKey);
+        String[] highLatDescriptions = null;
+        if (isHighLatRulePref) {
+            highLatDescriptions = getResources().getStringArray(R.array.salah_high_lat_rule_descriptions);
+        }
+
         for (int i = 0; i < Objects.requireNonNull(entries).length; i++) {
-            MaterialRadioButton radioButton = new MaterialRadioButton(context);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            radioButton.setLayoutParams(params);
-            radioButton.setText(entries[i]);
-            radioButton.setTag(i);
-            radioButton.setPadding((int) dpToPx(20, getResources().getDisplayMetrics()), 0, 0, 0);
-            radioButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            radioButton.setTypeface(typeface);
+            final String val = entryValues[i].toString();
 
-            if (i == currentIndex) {
-                radioButton.setChecked(true);
-            }
+            if (isCalcMethodPref || isHighLatRulePref) {
+                View itemView = getLayoutInflater().inflate(R.layout.item_list_preference_with_subtitle, radioGroup, false);
+                MaterialRadioButton radioButton = itemView.findViewById(R.id.radio_button);
+                TextView titleView = itemView.findViewById(R.id.item_title);
+                TextView subtitleView = itemView.findViewById(R.id.item_subtitle);
+                ImageView editButton = itemView.findViewById(R.id.item_edit_button);
 
-            radioButton.setOnClickListener(v -> {
-                int index = (int) v.getTag();
-                String newValue = entryValues[index].toString();
+                titleView.setText(entries[i]);
+                titleView.setTypeface(typeface);
+                subtitleView.setTypeface(typeface);
 
-                if (preference.callChangeListener(newValue)) {
-                    preference.setValue(newValue);
+                if (isCalcMethodPref) {
+                    try {
+                        CalculationMethod m = CalculationMethod.valueOf(val);
+                        subtitleView.setText(SalahUtils.getAngleSummary(context, m));
+                    } catch (Exception e) {
+                        subtitleView.setVisibility(View.GONE);
+                    }
+
+                    if ("OTHER".equals(val)) {
+                        editButton.setVisibility(View.VISIBLE);
+                        editButton.setOnClickListener(v -> {
+                            SalahCustomCalcMethodDialogFragment dialog = SalahCustomCalcMethodDialogFragment.newInstance();
+                            dialog.setOnCustomAnglesSavedListener((fajrAngle, ishaAngle, ishaInterval, encodedCustomStr) -> {
+                                if (preference != null && preference.callChangeListener("OTHER")) {
+                                    preference.setValue("OTHER");
+                                }
+                                dismiss();
+                            });
+                            SalahCustomCalcMethodDialogFragment.show(getParentFragmentManager(), dialog);
+                        });
+                    } else {
+                        editButton.setVisibility(View.GONE);
+                    }
+                } else {
+                    editButton.setVisibility(View.GONE);
+                    if (highLatDescriptions != null && i < highLatDescriptions.length) {
+                        subtitleView.setText(highLatDescriptions[i]);
+                    } else {
+                        subtitleView.setVisibility(View.GONE);
+                    }
                 }
 
-                dismiss();
-            });
+                if (i == currentIndex) {
+                    radioButton.setChecked(true);
+                }
 
-            radioGroup.addView(radioButton);
+                itemView.setOnClickListener(v -> {
+                    if (preference != null && preference.callChangeListener(val)) {
+                        preference.setValue(val);
+                    }
+                    dismiss();
+                });
+
+                radioGroup.addView(itemView);
+            } else {
+                MaterialRadioButton radioButton = new MaterialRadioButton(context);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                radioButton.setLayoutParams(params);
+                radioButton.setText(entries[i]);
+                radioButton.setTag(i);
+                radioButton.setPadding((int) dpToPx(20, getResources().getDisplayMetrics()), 0, 0, 0);
+                radioButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+                radioButton.setTypeface(typeface);
+
+                if (i == currentIndex) {
+                    radioButton.setChecked(true);
+                }
+
+                radioButton.setOnClickListener(v -> {
+                    int index = (int) v.getTag();
+                    String newValue = entryValues[index].toString();
+
+                    if (preference != null && preference.callChangeListener(newValue)) {
+                        preference.setValue(newValue);
+                    }
+
+                    dismiss();
+                });
+
+                radioGroup.addView(radioButton);
+            }
         }
 
         return CustomDialog.create(

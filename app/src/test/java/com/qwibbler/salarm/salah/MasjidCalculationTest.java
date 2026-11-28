@@ -3,6 +3,7 @@ package com.qwibbler.salarm.salah;
 import static org.junit.Assert.assertEquals;
 
 import com.batoulapps.adhan.CalculationMethod;
+import com.batoulapps.adhan.HighLatitudeRule;
 import com.batoulapps.adhan.Madhab;
 
 import org.junit.Assert;
@@ -114,13 +115,16 @@ public class MasjidCalculationTest {
         // Initially null/unset
         Assert.assertNull(masjid.calcMethod);
         Assert.assertNull(masjid.madhab);
+        Assert.assertNull(masjid.highLatitudeRule);
 
         // Explicit override
         masjid.calcMethod = "NORTH_AMERICA";
         masjid.madhab = "SHAFI";
+        masjid.highLatitudeRule = "SEVENTH_OF_THE_NIGHT";
 
         assertEquals(CalculationMethod.NORTH_AMERICA, masjid.getCalculationMethod(null));
         assertEquals(Madhab.SHAFI, masjid.getMadhab(null));
+        assertEquals(HighLatitudeRule.SEVENTH_OF_THE_NIGHT, masjid.getHighLatitudeRule(null));
     }
 
     @Test
@@ -157,6 +161,29 @@ public class MasjidCalculationTest {
         Calendar shafiCal = Calendar.getInstance();
         shafiCal.setTime(shafiExtreme);
         assertEquals(15, shafiCal.get(Calendar.HOUR_OF_DAY));
+    }
+
+    @Test
+    public void testCustomMasjidCalcMethod() {
+        Masjid masjid = new Masjid();
+        masjid.calcMethod = "f20.8i90s";
+
+        assertEquals(CalculationMethod.OTHER, masjid.getCalculationMethod(null));
+
+        SalahUtils.CustomCalcParams custom = SalahUtils.parseCustomCalcMethod(masjid.calcMethod);
+        Assert.assertNotNull(custom);
+        assertEquals(20.8, custom.fajrAngle, 0.001);
+        assertEquals(90, custom.ishaInterval);
+
+        Masjid masjidDegree = new Masjid();
+        masjidDegree.calcMethod = "f18i18d";
+        assertEquals(CalculationMethod.OTHER, masjidDegree.getCalculationMethod(null));
+
+        SalahUtils.CustomCalcParams customDegree = SalahUtils.parseCustomCalcMethod(masjidDegree.calcMethod);
+        Assert.assertNotNull(customDegree);
+        assertEquals(18.0, customDegree.fajrAngle, 0.001);
+        assertEquals(18.0, customDegree.ishaAngle, 0.001);
+        assertEquals(0, customDegree.ishaInterval);
     }
 
     private Date createTime(Calendar base, int minutesSinceMidnight) {

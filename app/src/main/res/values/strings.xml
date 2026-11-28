@@ -943,6 +943,14 @@
     <string name="missed_alarm_repeat_limit_10_times">10 times</string>
     <!-- Setting title for changing the notification reminder. -->
     <string name="alarm_notification_reminder_title">Notification reminder</string>
+    <!-- Notification settings -->
+    <string name="notification_settings">Notifications</string>
+    <string name="notification_settings_summary">Notification reminder, compact style, and stay duration</string>
+    <string name="compact_notifications_title">Compact notifications</string>
+    <string name="compact_notifications_summary">Use standard system style for notifications</string>
+    <string name="notification_stay_duration_title">Notification stay duration</string>
+    <string name="notification_stay_duration_indefinite">Indefinite</string>
+    <string name="notification_stay_duration_blank_hint">Leave blank to keep the top popup active indefinitely. Enter duration in seconds.</string>
     <!-- Setting title to enable advanced audio playback. -->
     <string name="advanced_audio_playback_title">Use advanced audio playback</string>
     <!-- Setting summary to clarify what the "Use advanced audio playback" setting implies -->
@@ -1383,6 +1391,9 @@
     <string name="permissions_category_title">Permissions</string>
     <string name="permission_requirement_title">Requirement: </string>
     <string name="permission_highly_recommended">Highly recommended</string>
+    <string name="permission_conditional">Conditional</string>
+    <string name="permission_optional">Optional</string>
+    <string name="permission_not_recommended">Not recommended</string>
     <string name="permission_status_title">Status: </string>
     <string name="permission_info_title">For Xiaomi devices only</string>
     <string name="permission_granted">Granted</string>
@@ -1415,12 +1426,20 @@
     <string name="location_dialog_title">Location</string>
     <string name="location_dialog_text">This app uses location to automatically calculate salah times based on your current geographical position.
         \n\nIf you prefer not to grant this permission, you can still use the app by manually selecting your city in the Salah Settings.</string>
+    <!-- Camera Permission -->
+    <string name="camera_permission_title">ENABLE CAMERA</string>
+    <string name="camera_dialog_title">Camera</string>
+    <string name="camera_dialog_text">Camera access is optional and only used if you are using the masjid features, for scanning QR codes to import masjids.\n\nYou can keep this permission off and only turn it on while you are scanning for a code, on a one-time use basis.</string>
+    <!-- DND Permission -->
+    <string name="dnd_permission_title">DO NOT DISTURB ACCESS</string>
+    <string name="dnd_dialog_title">Do Not Disturb</string>
+    <string name="dnd_dialog_text">Do Not Disturb access is optional and only used if you are using masjid features, to automatically turn on Do Not Disturb mode during jamaat times.</string>
     <!-- Foreground service -->
     <string name="foreground_service_title">Display a foreground notification</string>
     <string name="foreground_service_dialog_message">To prevent your device from aggressively closing the app and missing alarms, this will display a persistent, silent notification.\n\nThis ensures the app stays in memory, though it may slightly increase battery usage.\n\nNote: Enabling this setting is not necessary for most devices. Only enable it if you experience missed alarms.</string>
 
     <!-- Internet -->
-    <string name="internet_access_title">Internet access</string>
+    <string name="internet_access_title">ENABLE INTERNET ACCESS</string>
     <string name="internet_access_summary">Allow the app to access the internet for online city search and timezone resolution.</string>
     <string name="internet_access_category_title">Internet</string>
     <string name="online_search_refine">Refine search online</string>
@@ -1882,6 +1901,7 @@
     <string name="masjid_select_calc_method_title">Select Calculation Method</string>
     <string name="masjid_madhab_title">Madhab</string>
     <string name="masjid_select_madhab_title">Select Madhab</string>
+    <string name="masjid_select_high_lat_rule_title">Select High Latitude Rule</string>
     <string name="masjid_manual_coords_dialog_title">Enter Manual Coordinates</string>
     <string name="masjid_latitude">Latitude (-90 to 90)</string>
     <string name="masjid_longitude">Longitude (-180 to 180)</string>
@@ -1946,10 +1966,41 @@
     <string name="masjid_card_export_label">Export</string>
     <string name="masjid_card_flip">Flip Card Side</string>
     <string name="masjid_card_orientation_toggle">Toggle Orientation</string>
+    <string name="masjid_card_reset_defaults">Reset to Defaults</string>
+    <string name="masjid_card_reset_defaults_toast">Reset to defaults</string>
     <string name="masjid_dnd_title">Turn on Do Not Disturb</string>
     <string name="masjid_dnd_from">From</string>
     <string name="masjid_dnd_before_jamaat">mins before Jamaat to</string>
     <string name="masjid_dnd_after_jamaat">mins after Jamaat</string>
     <string name="masjid_jamaat_time">Jamaat Time</string>
     <string name="dnd_permission_required">Do Not Disturb access permission is required to turn on Do Not Disturb automatically.</string>
+
+    <!-- Custom Calculation Method -->
+    <string name="custom_calc_method_dialog_title">Custom Calculation Angles</string>
+    <string name="custom_calc_fajr_angle_label">Fajr Angle (between 0° to 30°)</string>
+    <string name="custom_calc_isha_mode_label">Isha Calculation Method</string>
+    <string name="custom_calc_isha_use_angle">Use Isha Angle (between 0° to 30°)</string>
+    <string name="custom_calc_isha_use_interval">Use Fixed Interval (minutes after Maghrib)</string>
+    <string name="custom_calc_isha_angle_label">Isha Angle (°)</string>
+    <string name="custom_calc_isha_interval_label">Isha Interval (minutes)</string>
+    <string name="custom_calc_invalid_fajr_angle">Invalid Fajr angle (must be between 0 and 30)</string>
+    <string name="custom_calc_invalid_isha_angle">Invalid Isha angle (must be between 0 and 30)</string>
+    <string name="custom_calc_invalid_isha_interval">Invalid Isha interval (must be greater than 0)</string>
+    <string name="custom_calc_edit_title">Edit Angles</string>
+    <string name="salah_calc_angle_summary_format">Fajr: %1$s, Isha: %2$s</string>
+    <string name="salah_calc_angle_degrees_format">%1$s°</string>
+    <string name="salah_calc_angle_minutes_format">%1$d min</string>
+
+    <!-- High Latitude Rule -->
+    <string name="salah_high_lat_rule_title">High Latitude Rule</string>
+    <string name="salah_high_lat_rule_auto_format">Auto (%s)</string>
+    <string name="salah_high_lat_rule_auto_none">Auto (None)</string>
+    <string name="salah_high_lat_rule_auto_seasonal">Auto (Seasonal)</string>
+    <string name="salah_high_lat_rule_auto_desc">Automatically use the default rule specified by the calculation method</string>
+    <string name="salah_high_lat_rule_middle_of_night_desc">Fajr will not be earlier than half of the night, and Isha will not be later than half of the night</string>
+    <string name="salah_high_lat_rule_seventh_of_night_desc">Fajr will not be earlier than 1/7th of the night, and Isha will not be later than 1/7th of the night</string>
+    <string name="salah_high_lat_rule_twilight_angle_desc">Calculates Fajr and Isha using a portion of the night proportional to the twilight angle</string>
+    <string name="salah_high_lat_rule_middle_of_the_night">Middle of the Night</string>
+    <string name="salah_high_lat_rule_seventh_of_the_night">Seventh of the Night</string>
+    <string name="salah_high_lat_rule_twilight_angle">Twilight Angle</string>
 </resources>
