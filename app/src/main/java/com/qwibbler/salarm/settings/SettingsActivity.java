@@ -45,6 +45,7 @@ import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
 import com.qwibbler.salarm.data.DataModel;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.provider.Alarm;
+import com.qwibbler.salarm.salah.Masjid;
 import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
 import com.qwibbler.salarm.salah.SalahDatabase;
 import androidx.sqlite.db.SupportSQLiteDatabase;
@@ -491,10 +492,27 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                 }
 
                 try {
-                    SupportSQLiteDatabase db = SalahDatabase.getDatabase(context).getOpenHelper().getWritableDatabase();
-                    db.query("PRAGMA wal_checkpoint(FULL);");
+                    List<Masjid> masjids = SalahDatabase.getDatabase(context).masjidDao().getAll();
+                    for (Masjid masjid : masjids) {
+                        if (!TextUtils.isEmpty(masjid.iconUri)) {
+                            try {
+                                String path = Uri.parse(masjid.iconUri).getPath();
+                                if (!TextUtils.isEmpty(path)) {
+                                    appendFileToZip(zipOutputStream, path);
+                                }
+                            } catch (Exception e) {
+                                LogUtils.e("Error appending masjid icon to zip", e);
+                            }
+                        }
+                    }
                 } catch (Exception e) {
-                    LogUtils.e("Error checkpointing salah database during backup", e);
+                    LogUtils.e("Error querying masjids during backup", e);
+                }
+
+                try {
+                    SalahDatabase.closeDatabase();
+                } catch (Exception e) {
+                    LogUtils.e("Error closing salah database before backup", e);
                 }
                 File salahDbFile = context.getDatabasePath("salah_database");
                 if (salahDbFile.exists()) {
@@ -562,6 +580,29 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
                     zipInputStream.closeEntry();
                 }
             }
+
+            // Update masjid icon URIs to point to the restored files location
+            try {
+                SalahDatabase db = SalahDatabase.getDatabase(context);
+                List<Masjid> masjids = db.masjidDao().getAll();
+                File iconDir = new File(Utils.getSafeStorageContext(context).getFilesDir(), "masjid_icons");
+                for (Masjid masjid : masjids) {
+                    if (!TextUtils.isEmpty(masjid.iconUri)) {
+                        try {
+                            String fileName = new File(Uri.parse(masjid.iconUri).getPath()).getName();
+                            File restoredFile = new File(iconDir, fileName);
+                            if (restoredFile.exists()) {
+                                masjid.iconUri = Uri.fromFile(restoredFile).toString();
+                                db.masjidDao().update(masjid);
+                            }
+                        } catch (Exception e) {
+                            LogUtils.e("Error updating restored masjid icon URI", e);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                LogUtils.e("Error updating masjid icon URIs after restore", e);
+            }
         }
 
         private void restoreSalahDatabase(Context context, InputStream inputStream) throws IOException {
@@ -597,7 +638,16 @@ public final class SettingsActivity extends CollapsingToolbarBaseActivity {
         private void restoreFileFromZip(Context context, ZipInputStream zipInputStream, String fileName) throws IOException {
 
             final Context safeContext = Utils.getSafeStorageContext(context);
-            File outputFile = new File(safeContext.getFilesDir(), fileName);
+            File outputFile;
+            if (fileName.startsWith("masjid_icon_")) {
+                File iconDir = new File(safeContext.getFilesDir(), "masjid_icons");
+                if (!iconDir.exists()) {
+                    boolean ignored = iconDir.mkdirs();
+                }
+                outputFile = new File(iconDir, fileName);
+            } else {
+                outputFile = new File(safeContext.getFilesDir(), fileName);
+            }
 
             try (FileOutputStream fos = new FileOutputStream(outputFile)) {
                 byte[] buffer = new byte[4096];
