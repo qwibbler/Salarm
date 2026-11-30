@@ -65,6 +65,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
+            <com.qwibbler.salarm.salah.QiblaGridOverlayView
+                android:id="@+id/qibla_grid_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clickable="false"
+                android:focusable="false" />
+
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Return to Current Location FAB -->
