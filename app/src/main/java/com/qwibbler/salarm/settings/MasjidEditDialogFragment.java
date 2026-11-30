@@ -446,7 +446,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
         }
         if (mMasjid.intervalsCount == 2) {
             if (mMasjid.boundary1 <= 0 || mMasjid.boundary1 >= 30) {
-                mMasjid.boundary1 = 16;
+                mMasjid.boundary1 = 15;
             }
             mMasjid.boundary2 = 31;
         } else {
@@ -468,7 +468,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                 boolean is2 = (checkedButtonId == R.id.button_2_intervals);
                 mMasjid.intervalsCount = is2 ? 2 : 3;
                 if (is2) {
-                    mMasjid.boundary1 = 16;
+                    mMasjid.boundary1 = 15;
                     mMasjid.boundary2 = 31;
                 } else {
                     mMasjid.boundary1 = 10;

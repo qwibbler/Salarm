@@ -146,7 +146,7 @@ public class MasjidQrCodec {
         if (masjid.intervalsCount == 3) {
             params.put("i", masjid.boundary1 + "," + masjid.boundary2);
         } else {
-            params.put("i", String.valueOf(masjid.boundary1 > 0 ? masjid.boundary1 : 16));
+            params.put("i", String.valueOf(masjid.boundary1 > 0 ? masjid.boundary1 : 15));
         }
 
         // Events
@@ -283,14 +283,14 @@ public class MasjidQrCodec {
                         masjid.boundary1 = Integer.parseInt(iStr.trim());
                         masjid.boundary2 = 31;
                     } catch (NumberFormatException e) {
-                        masjid.boundary1 = 16;
+                        masjid.boundary1 = 15;
                         masjid.boundary2 = 31;
                     }
                 }
             }
         } else {
             masjid.intervalsCount = 2;
-            masjid.boundary1 = 16;
+            masjid.boundary1 = 15;
             masjid.boundary2 = 31;
         }
 
