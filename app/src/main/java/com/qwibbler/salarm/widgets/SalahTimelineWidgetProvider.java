@@ -187,12 +187,33 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
     private static void updateCountdown(RemoteViews rv, Context context, SharedPreferences prefs, PrayerItem next, float timeFontSize, float labelFontSize) {
         if (next == null) return;
 
-        if (SdkUtils.isAtLeastAndroid7()) {
-            long base = SystemClock.elapsedRealtime() + (next.time.getTime() - System.currentTimeMillis());
-            rv.setChronometer(R.id.countdown_time, base, null, true);
-            rv.setChronometerCountDown(R.id.countdown_time, true);
+        boolean showSeconds = WidgetDAO.isSalahWidgetShowSeconds(prefs);
+        if (showSeconds) {
+            if (SdkUtils.isAtLeastAndroid7()) {
+                long base = SystemClock.elapsedRealtime() + (next.time.getTime() - System.currentTimeMillis());
+                rv.setChronometer(R.id.countdown_time, base, null, true);
+                rv.setChronometerCountDown(R.id.countdown_time, true);
+            } else {
+                long diff = next.time.getTime() - System.currentTimeMillis();
+                if (diff < 0) diff = 0;
+                long hours = TimeUnit.MILLISECONDS.toHours(diff);
+                long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
+                long seconds = TimeUnit.MILLISECONDS.toSeconds(diff) % 60;
+
+                String raw = hours > 0
+                    ? String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+                    : String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds);
+
+                SpannableString ss = new SpannableString(raw);
+                int lastColon = raw.lastIndexOf(':');
+                if (lastColon != -1 && lastColon + 1 < raw.length()) {
+                    ss.setSpan(new RelativeSizeSpan(3f / 4f), lastColon + 1, raw.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+                rv.setTextViewText(R.id.countdown_time, ss);
+            }
         } else {
             long diff = next.time.getTime() - System.currentTimeMillis();
+            if (diff < 0) diff = 0;
             long hours = TimeUnit.MILLISECONDS.toHours(diff);
             long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
 

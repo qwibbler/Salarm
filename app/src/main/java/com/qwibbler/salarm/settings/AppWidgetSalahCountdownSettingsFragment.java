@@ -31,6 +31,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
 
     SwitchPreferenceCompat mDisplayTextUppercasePref;
     SwitchPreferenceCompat mShowSymbolsPref;
+    SwitchPreferenceCompat mShowSecondsPref;
     SwitchPreferenceCompat mDisplayTextShadowPref;
     SwitchPreferenceCompat mShowBackgroundPref;
     SwitchPreferenceCompat mCustomizeBackgroundCornerRadiusPref;
@@ -57,6 +58,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
 
         mDisplayTextUppercasePref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_UPPERCASE);
         mShowSymbolsPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS);
+        mShowSecondsPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SECONDS);
         mDisplayTextShadowPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_SHADOW);
         mShowBackgroundPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_BACKGROUND);
         mCustomizeBackgroundCornerRadiusPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_CUSTOMIZE_BACKGROUND_CORNER_RADIUS);
@@ -94,7 +96,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
 
     @Override
     public void onDestroy() {
-        nullifyPreferenceListeners(mDisplayTextUppercasePref, mShowSymbolsPref, mDisplayTextShadowPref, mShowBackgroundPref,
+        nullifyPreferenceListeners(mDisplayTextUppercasePref, mShowSymbolsPref, mShowSecondsPref, mDisplayTextShadowPref, mShowBackgroundPref,
             mCustomizeBackgroundCornerRadiusPref, mBackgroundCornerRadiusPref, mApplyHorizontalPaddingPref,
             mDefaultBackgroundColorPref, mCustomBackgroundColorPref, mDefaultTimeColorPref, mCustomTimeColorPref,
             mDefaultLabelColorPref, mCustomLabelColorPref, mMaxFontSizePref);
@@ -107,7 +109,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
         String key = pref.getKey();
         switch (key) {
             case KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_UPPERCASE, KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS,
-                 KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_SHADOW,
+                 KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SECONDS, KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_SHADOW,
                  KEY_SALAH_COUNTDOWN_WIDGET_APPLY_HORIZONTAL_PADDING ->
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
@@ -164,6 +166,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
     private void setupPreferences() {
         mDisplayTextUppercasePref.setOnPreferenceChangeListener(this);
         mShowSymbolsPref.setOnPreferenceChangeListener(this);
+        if (mShowSecondsPref != null) mShowSecondsPref.setOnPreferenceChangeListener(this);
         mDisplayTextShadowPref.setOnPreferenceChangeListener(this);
         mShowBackgroundPref.setOnPreferenceChangeListener(this);
 
@@ -200,6 +203,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
     private void saveCheckedPreferenceStates() {
         mDisplayTextUppercasePref.setChecked(WidgetDAO.isTextUppercaseDisplayedOnSalahCountdownWidget(mPrefs));
         mShowSymbolsPref.setChecked(WidgetDAO.isSalahCountdownWidgetSymbolsVisible(mPrefs));
+        if (mShowSecondsPref != null) mShowSecondsPref.setChecked(WidgetDAO.isSalahCountdownWidgetShowSeconds(mPrefs));
         mDisplayTextShadowPref.setChecked(WidgetDAO.isTextShadowDisplayedOnSalahCountdownWidget(mPrefs));
         mShowBackgroundPref.setChecked(WidgetDAO.isBackgroundDisplayedOnSalahCountdownWidget(mPrefs));
         mCustomizeBackgroundCornerRadiusPref.setChecked(WidgetDAO.isSalahCountdownWidgetBackgroundCornerRadiusCustomizable(mPrefs));
@@ -220,6 +224,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
     private void nullifyAllPrefs() {
         mDisplayTextUppercasePref = null;
         mShowSymbolsPref = null;
+        mShowSecondsPref = null;
         mDisplayTextShadowPref = null;
         mShowBackgroundPref = null;
         mCustomizeBackgroundCornerRadiusPref = null;
