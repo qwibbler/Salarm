@@ -282,6 +282,10 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             initOrUpdateMap();
             rotateCompassToNorth();
         } else {
+            if (mCompassBackground != null) {
+                mCompassBackground.animate().cancel();
+                mCompassBackground.animate().setUpdateListener(null);
+            }
             mMapCardFrame.setVisibility(View.GONE);
             if (mAdvancedControlsLayout != null) {
                 mAdvancedControlsLayout.setVisibility(View.GONE);
@@ -302,13 +306,21 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         }
     }
 
+    private static float getShortestAngleDelta(float currentRotation, float targetAngle) {
+        float diff = (targetAngle - currentRotation) % 360f;
+        if (diff > 180f) {
+            diff -= 360f;
+        } else if (diff < -180f) {
+            diff += 360f;
+        }
+        return diff;
+    }
+
     private void rotateCompassToNorth() {
         if (mCompassBackground == null) return;
 
         float currentRotation = mCompassBackground.getRotation();
-        float delta = mOrientationAngle - (currentRotation % 360);
-        if (delta > 180) delta -= 360;
-        else if (delta < -180) delta += 360;
+        float delta = getShortestAngleDelta(currentRotation, mOrientationAngle);
 
         float targetCompassRotation = currentRotation + delta;
         mCompassBackground.animate()
@@ -320,6 +332,11 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
                         mMapView.setMapOrientation(currentAnimRotation);
                     }
                     updateNeedleRotation();
+                })
+                .withEndAction(() -> {
+                    if (mCompassBackground != null) {
+                        mCompassBackground.animate().setUpdateListener(null);
+                    }
                 })
                 .start();
     }
@@ -472,9 +489,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
                 mQiblaNeedle.setRotation(needleTarget);
             } else {
                 float currentNeedleRotation = mQiblaNeedle.getRotation();
-                float needleDelta = needleTarget - (currentNeedleRotation % 360);
-                if (needleDelta > 180) needleDelta -= 360;
-                else if (needleDelta < -180) needleDelta += 360;
+                float needleDelta = getShortestAngleDelta(currentNeedleRotation, needleTarget);
                 mQiblaNeedle.animate().rotation(currentNeedleRotation + needleDelta).setDuration(150).start();
             }
         } else if (mQiblaNeedle != null) {
@@ -498,21 +513,20 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     private void rotateCompass(float azimuth) {
         float degree = -azimuth;
 
-        float currentRotation = mCompassBackground.getRotation();
-        float delta = degree - (currentRotation % 360);
-        if (delta > 180) delta -= 360;
-        else if (delta < -180) delta += 360;
-        mCompassBackground.animate().rotation(currentRotation + delta).setDuration(150).start();
+        if (mCompassBackground != null) {
+            mCompassBackground.animate().setUpdateListener(null);
+            float currentRotation = mCompassBackground.getRotation();
+            float delta = getShortestAngleDelta(currentRotation, degree);
+            mCompassBackground.animate().rotation(currentRotation + delta).setDuration(150).start();
+        }
 
-        if (mQiblaDegree != -1) {
+        if (mQiblaDegree != -1 && mQiblaNeedle != null) {
             mQiblaNeedle.setVisibility(View.VISIBLE);
             float needleTarget = (float) (degree + mQiblaDegree);
             float currentNeedleRotation = mQiblaNeedle.getRotation();
-            float needleDelta = needleTarget - (currentNeedleRotation % 360);
-            if (needleDelta > 180) needleDelta -= 360;
-            else if (needleDelta < -180) needleDelta += 360;
+            float needleDelta = getShortestAngleDelta(currentNeedleRotation, needleTarget);
             mQiblaNeedle.animate().rotation(currentNeedleRotation + needleDelta).setDuration(150).start();
-        } else {
+        } else if (mQiblaNeedle != null) {
             mQiblaNeedle.setVisibility(View.INVISIBLE);
         }
     }

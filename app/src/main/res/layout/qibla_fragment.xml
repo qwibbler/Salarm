@@ -51,14 +51,14 @@
             android:visibility="gone"
             app:cardCornerRadius="1000dp"
             app:cardElevation="6dp"
-            app:strokeWidth="0dp"
-            app:layout_constraintDimensionRatio="1:1"
-            app:layout_constraintWidth_default="percent"
-            app:layout_constraintWidth_percent="0.6"
             app:layout_constraintBottom_toBottomOf="@+id/compass_background"
+            app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="@+id/compass_background"
             app:layout_constraintStart_toStartOf="@+id/compass_background"
-            app:layout_constraintTop_toTopOf="@+id/compass_background">
+            app:layout_constraintTop_toTopOf="@+id/compass_background"
+            app:layout_constraintWidth_default="percent"
+            app:layout_constraintWidth_percent="0.6"
+            app:strokeWidth="0dp">
 
             <org.osmdroid.views.MapView
                 android:id="@+id/qibla_map_view"
@@ -116,7 +116,6 @@
         android:id="@+id/qibla_advanced_controls"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
         android:orientation="vertical"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@+id/bottom_buttons_layout"
@@ -127,6 +126,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:layout_marginBottom="-24dp"
             android:orientation="horizontal"
             android:paddingHorizontal="4dp">
 
