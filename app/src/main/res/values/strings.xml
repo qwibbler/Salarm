@@ -1820,6 +1820,7 @@
     <string name="qibla_mode_standard">Standard</string>
     <string name="qibla_return_to_location">Return to current location</string>
     <string name="qibla_map_tip">Pan map to check Qibla direction from any location</string>
+    <string name="qibla_map_orientation">Map orientation</string>
     <string name="qibla_north">N</string>
 
     <!-- Pass 1 Refactor Extracted Strings -->

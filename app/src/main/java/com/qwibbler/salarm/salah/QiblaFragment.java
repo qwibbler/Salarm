@@ -9,6 +9,8 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -26,6 +28,8 @@ import com.batoulapps.adhan.Qibla;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.slider.Slider;
+import com.google.android.material.textfield.TextInputEditText;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.SalarmFragment;
 import com.qwibbler.salarm.utils.Utils;
@@ -40,6 +44,8 @@ import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Marker;
 
+import java.util.Locale;
+
 public class QiblaFragment extends SalarmFragment implements SensorEventListener {
 
     private ImageView mCompassBackground;
@@ -53,11 +59,18 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     private Button mSetLocationButton;
     private MaterialButton mBtnModeSwitch;
 
+    private View mAdvancedControlsLayout;
+    private Slider mOrientationSlider;
+    private TextInputEditText mEtOrientationInput;
+
     private SensorManager mSensorManager;
     private Sensor mRotationVectorSensor;
 
     private double mQiblaDegree = -1;
     private boolean mIsAdvancedMode = false;
+    private float mOrientationAngle = 0f;
+    private boolean mIsUpdatingFromSlider = false;
+    private boolean mIsUpdatingFromText = false;
     private GeoPoint mUserGeoPoint;
     private Marker mUserMarker;
     private boolean mIsMapInitialized = false;
@@ -84,8 +97,13 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         mSetLocationButton = view.findViewById(R.id.btn_set_location);
         mBtnModeSwitch = view.findViewById(R.id.btn_mode_switch);
 
+        mAdvancedControlsLayout = view.findViewById(R.id.qibla_advanced_controls);
+        mOrientationSlider = view.findViewById(R.id.slider_orientation);
+        mEtOrientationInput = view.findViewById(R.id.et_orientation_input);
+
         if (savedInstanceState != null) {
             mIsAdvancedMode = savedInstanceState.getBoolean("is_advanced_mode", false);
+            mOrientationAngle = savedInstanceState.getFloat("orientation_angle", 0f);
         }
 
         mSetLocationButton.setOnClickListener(v -> Utils.showDialogFragment(getParentFragmentManager(), new SalahSettingsDialog(), "salah_settings"));
@@ -98,6 +116,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         mRotationVectorSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
 
         setupMapView();
+        setupAdvancedControls(view);
         updateModeVisibility();
 
         return view;
@@ -107,6 +126,104 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean("is_advanced_mode", mIsAdvancedMode);
+        outState.putFloat("orientation_angle", mOrientationAngle);
+    }
+
+    private void setupAdvancedControls(View view) {
+        if (mOrientationSlider != null) {
+            mOrientationSlider.setLabelFormatter(value -> String.format(Locale.US, "%.0f°", value));
+            mOrientationSlider.setValue(mOrientationAngle);
+            mOrientationSlider.addOnChangeListener((slider, value, fromUser) -> {
+                if (mIsUpdatingFromText) return;
+                mIsUpdatingFromSlider = true;
+                mOrientationAngle = value;
+                applyOrientation(mOrientationAngle);
+                if (mEtOrientationInput != null) {
+                    mEtOrientationInput.setText(String.format(Locale.US, "%.0f", value));
+                }
+                mIsUpdatingFromSlider = false;
+            });
+        }
+
+        if (mEtOrientationInput != null) {
+            mEtOrientationInput.setText(String.format(Locale.US, "%.0f", mOrientationAngle));
+            mEtOrientationInput.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+                @Override
+                public void afterTextChanged(Editable s) {
+                    if (mIsUpdatingFromSlider) return;
+                    if (s == null || s.length() == 0) return;
+                    try {
+                        float rawAngle = Float.parseFloat(s.toString().trim());
+                        float angle = Math.max(-180f, Math.min(180f, rawAngle));
+
+                        mIsUpdatingFromText = true;
+                        mOrientationAngle = angle;
+                        if (mOrientationSlider != null && Math.abs(mOrientationSlider.getValue() - angle) > 0.01f) {
+                            mOrientationSlider.setValue(angle);
+                        }
+                        applyOrientation(mOrientationAngle);
+                        mIsUpdatingFromText = false;
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            });
+        }
+
+        View btnMinus = view.findViewById(R.id.btn_orientation_minus);
+        if (btnMinus != null) {
+            btnMinus.setOnClickListener(v -> setOrientationAngle(Math.max(-180f, Math.round(mOrientationAngle) - 1f)));
+        }
+
+        View btnPlus = view.findViewById(R.id.btn_orientation_plus);
+        if (btnPlus != null) {
+            btnPlus.setOnClickListener(v -> setOrientationAngle(Math.min(180f, Math.round(mOrientationAngle) + 1f)));
+        }
+
+        setupMarkerClick(view, R.id.marker_n180, -180f);
+        setupMarkerClick(view, R.id.marker_n135, -135f);
+        setupMarkerClick(view, R.id.marker_n90, -90f);
+        setupMarkerClick(view, R.id.marker_n45, -45f);
+        setupMarkerClick(view, R.id.marker_0, 0f);
+        setupMarkerClick(view, R.id.marker_p45, 45f);
+        setupMarkerClick(view, R.id.marker_p90, 90f);
+        setupMarkerClick(view, R.id.marker_p135, 135f);
+        setupMarkerClick(view, R.id.marker_p180, 180f);
+    }
+
+    private void setupMarkerClick(View parent, int resId, float targetAngle) {
+        View marker = parent.findViewById(resId);
+        if (marker != null) {
+            marker.setOnClickListener(v -> setOrientationAngle(targetAngle));
+        }
+    }
+
+    private void setOrientationAngle(float targetAngle) {
+        mOrientationAngle = targetAngle;
+        if (mOrientationSlider != null) {
+            mOrientationSlider.setValue(targetAngle);
+        }
+        if (mEtOrientationInput != null) {
+            mEtOrientationInput.setText(String.format(Locale.US, "%.0f", targetAngle));
+        }
+        applyOrientation(mOrientationAngle);
+    }
+
+    private void applyOrientation(float orientationAngle) {
+        if (!mIsAdvancedMode) return;
+        if (mCompassBackground != null) {
+            mCompassBackground.animate().cancel();
+            mCompassBackground.setRotation(orientationAngle);
+        }
+        if (mMapView != null) {
+            mMapView.setMapOrientation(orientationAngle);
+        }
+        updateNeedleRotation();
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -152,6 +269,10 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     private void updateModeVisibility() {
         if (mIsAdvancedMode) {
             mMapCardFrame.setVisibility(View.VISIBLE);
+            mStatusText.setVisibility(View.GONE);
+            if (mAdvancedControlsLayout != null) {
+                mAdvancedControlsLayout.setVisibility(View.VISIBLE);
+            }
             mBtnModeSwitch.setText(R.string.qibla_mode_standard);
 
             if (mRotationVectorSensor != null) {
@@ -162,8 +283,16 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             rotateCompassToNorth();
         } else {
             mMapCardFrame.setVisibility(View.GONE);
+            if (mAdvancedControlsLayout != null) {
+                mAdvancedControlsLayout.setVisibility(View.GONE);
+            }
+            mStatusText.setVisibility(View.VISIBLE);
             mBtnReturnLocation.setVisibility(View.GONE);
             mBtnModeSwitch.setText(R.string.qibla_mode_advanced);
+
+            if (mMapView != null) {
+                mMapView.setMapOrientation(0);
+            }
 
             if (mRotationVectorSensor != null && isResumed()) {
                 mSensorManager.registerListener(this, mRotationVectorSensor, SensorManager.SENSOR_DELAY_UI);
@@ -177,14 +306,22 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         if (mCompassBackground == null) return;
 
         float currentRotation = mCompassBackground.getRotation();
-        float delta = 0f - (currentRotation % 360);
+        float delta = mOrientationAngle - (currentRotation % 360);
         if (delta > 180) delta -= 360;
         else if (delta < -180) delta += 360;
 
         float targetCompassRotation = currentRotation + delta;
-        mCompassBackground.animate().rotation(targetCompassRotation).setDuration(300).start();
-
-        updateNeedleRotation();
+        mCompassBackground.animate()
+                .rotation(targetCompassRotation)
+                .setDuration(300)
+                .setUpdateListener(animation -> {
+                    float currentAnimRotation = mCompassBackground.getRotation();
+                    if (mMapView != null) {
+                        mMapView.setMapOrientation(currentAnimRotation);
+                    }
+                    updateNeedleRotation();
+                })
+                .start();
     }
 
     private void initOrUpdateMap() {
@@ -328,13 +465,18 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     private void updateNeedleRotation() {
         if (mQiblaDegree != -1 && mQiblaNeedle != null) {
             mQiblaNeedle.setVisibility(View.VISIBLE);
-            float degree = mIsAdvancedMode ? 0f : mCompassBackground.getRotation();
+            float degree = mCompassBackground.getRotation();
             float needleTarget = (float) (degree + mQiblaDegree);
-            float currentNeedleRotation = mQiblaNeedle.getRotation();
-            float needleDelta = needleTarget - (currentNeedleRotation % 360);
-            if (needleDelta > 180) needleDelta -= 360;
-            else if (needleDelta < -180) needleDelta += 360;
-            mQiblaNeedle.animate().rotation(currentNeedleRotation + needleDelta).setDuration(150).start();
+            if (mIsAdvancedMode) {
+                mQiblaNeedle.animate().cancel();
+                mQiblaNeedle.setRotation(needleTarget);
+            } else {
+                float currentNeedleRotation = mQiblaNeedle.getRotation();
+                float needleDelta = needleTarget - (currentNeedleRotation % 360);
+                if (needleDelta > 180) needleDelta -= 360;
+                else if (needleDelta < -180) needleDelta += 360;
+                mQiblaNeedle.animate().rotation(currentNeedleRotation + needleDelta).setDuration(150).start();
+            }
         } else if (mQiblaNeedle != null) {
             mQiblaNeedle.setVisibility(View.INVISIBLE);
         }
