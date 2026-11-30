@@ -5,55 +5,126 @@
     android:layout_height="match_parent"
     android:padding="16dp">
 
-    <ImageView
-        android:id="@+id/compass_background"
+    <!-- Main Circular Compass / Map Container -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/qibla_main_container"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/compass_bg"
-        android:contentDescription="@null"
         app:layout_constraintBottom_toTopOf="@+id/qibla_status"
-        app:layout_constraintDimensionRatio="1:1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintTop_toTopOf="parent">
 
-    <ImageView
-        android:id="@+id/qibla_needle"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:scaleType="fitCenter"
-        android:contentDescription="@null"
-        app:layout_constraintBottom_toBottomOf="@+id/compass_background"
-        app:layout_constraintEnd_toEndOf="@+id/compass_background"
-        app:layout_constraintStart_toStartOf="@+id/compass_background"
-        app:layout_constraintTop_toTopOf="@+id/compass_background"
-        app:srcCompat="@drawable/qibla_needle" />
+        <!-- 1. Bottom Layer: Existing Compass Rose SVG -->
+        <ImageView
+            android:id="@+id/compass_background"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/compass_bg"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- 2. Middle Layer: Standard Qibla Needle (behind the map layer) -->
+        <ImageView
+            android:id="@+id/qibla_needle"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            app:layout_constraintBottom_toBottomOf="@+id/compass_background"
+            app:layout_constraintEnd_toEndOf="@+id/compass_background"
+            app:layout_constraintStart_toStartOf="@+id/compass_background"
+            app:layout_constraintTop_toTopOf="@+id/compass_background"
+            app:srcCompat="@drawable/qibla_needle" />
+
+        <!-- 3. Top Layer: Interactive Map Frame (ON TOP OF Qibla Needle, sized to compass inner circle) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/map_card_frame"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:elevation="6dp"
+            android:visibility="gone"
+            app:cardCornerRadius="1000dp"
+            app:cardElevation="6dp"
+            app:strokeWidth="0dp"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintWidth_default="percent"
+            app:layout_constraintWidth_percent="0.6"
+            app:layout_constraintBottom_toBottomOf="@+id/compass_background"
+            app:layout_constraintEnd_toEndOf="@+id/compass_background"
+            app:layout_constraintStart_toStartOf="@+id/compass_background"
+            app:layout_constraintTop_toTopOf="@+id/compass_background">
+
+            <org.osmdroid.views.MapView
+                android:id="@+id/qibla_map_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Return to Current Location FAB -->
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/btn_return_location"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:layout_marginBottom="4dp"
+            android:contentDescription="@string/qibla_return_to_location"
+            android:elevation="10dp"
+            android:visibility="gone"
+            app:fabSize="mini"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:srcCompat="@drawable/ic_my_location" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Status Text -->
     <TextView
         android:id="@+id/qibla_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="16dp"
         android:gravity="center"
         android:textAlignment="center"
         android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-        app:layout_constraintBottom_toTopOf="@+id/btn_set_location"
+        app:layout_constraintBottom_toTopOf="@+id/bottom_buttons_layout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/compass_background" />
+        app:layout_constraintTop_toBottomOf="@+id/qibla_main_container" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_set_location"
+    <!-- Bottom Buttons Layout -->
+    <LinearLayout
+        android:id="@+id/bottom_buttons_layout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/label_set_location"
-        android:visibility="gone"
+        android:orientation="horizontal"
+        android:layout_marginTop="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/qibla_status" />
+        app:layout_constraintTop_toBottomOf="@+id/qibla_status">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_set_location"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@string/label_set_location"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_mode_switch"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/qibla_mode_advanced" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

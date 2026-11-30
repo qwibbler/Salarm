@@ -142,6 +142,7 @@ dependencies {
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'com.github.martin-stone:hsv-alpha-color-picker-android:3.1.0'
     implementation 'com.batoulapps.adhan:adhan:1.2.1'
+    implementation 'org.osmdroid:osmdroid-android:6.1.20'
     implementation 'com.google.android.flexbox:flexbox:3.0.0'
     implementation 'com.google.zxing:core:3.5.4'
 
