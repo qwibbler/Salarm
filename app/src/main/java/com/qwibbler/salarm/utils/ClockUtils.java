@@ -194,42 +194,51 @@ public class ClockUtils {
             }
         }
 
-        // Build a spannable so that the am/pm will be formatted
+        // Build a spannable so that the am/pm and seconds will be formatted
         int amPmPos = pattern.indexOf('a');
-        if (amPmPos == -1) {
+        int firstS = includeSeconds ? pattern.indexOf('s') : -1;
+
+        if (amPmPos == -1 && firstS == -1) {
             return pattern;
         }
 
         final Spannable sp = new SpannableString(pattern);
-        sp.setSpan(new RelativeSizeSpan(amPmRatio), amPmPos, amPmPos + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        sp.setSpan(new StyleSpan(Typeface.NORMAL), amPmPos, amPmPos + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (firstS != -1) {
+            int lastS = pattern.lastIndexOf('s');
+            sp.setSpan(new RelativeSizeSpan(3f / 4f), firstS, lastS + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
 
-        TypefaceSpan defaultSpan = new TypefaceSpan(isTimer ? "sans-serif" : "sans-serif-bold");
+        if (amPmPos != -1) {
+            sp.setSpan(new RelativeSizeSpan(amPmRatio), amPmPos, amPmPos + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sp.setSpan(new StyleSpan(Typeface.NORMAL), amPmPos, amPmPos + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
 
-        if (isAlarm) {
-            applyTypefaceSpan(sp, amPmPos, ThemeUtils.loadFont(SettingsDAO.getAlarmFont(prefs)), defaultSpan, Typeface.BOLD);
-        } else if (isClockTab) {
-            applyTypefaceSpan(sp, amPmPos, ThemeUtils.loadFont(SettingsDAO.getDigitalClockFont(prefs)), defaultSpan, Typeface.BOLD);
-        } else if (isTimer) {
-            applyTypefaceSpan(sp, amPmPos, ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs)), defaultSpan, Typeface.ITALIC);
-        } else if (isScreensaver) {
-            Typeface baseTypeface = ThemeUtils.loadFont(SettingsDAO.getScreensaverDigitalClockFont(prefs));
-            boolean isItalic = SettingsDAO.isScreensaverDigitalClockInItalic(prefs);
-            int style = isItalic ? Typeface.BOLD_ITALIC : Typeface.BOLD;
+            TypefaceSpan defaultSpan = new TypefaceSpan(isTimer ? "sans-serif" : "sans-serif-bold");
 
-            if (baseTypeface == null) {
-                baseTypeface = Typeface.create("sans-serif", style);
-            }
+            if (isAlarm) {
+                applyTypefaceSpan(sp, amPmPos, ThemeUtils.loadFont(SettingsDAO.getAlarmFont(prefs)), defaultSpan, Typeface.BOLD);
+            } else if (isClockTab) {
+                applyTypefaceSpan(sp, amPmPos, ThemeUtils.loadFont(SettingsDAO.getDigitalClockFont(prefs)), defaultSpan, Typeface.BOLD);
+            } else if (isTimer) {
+                applyTypefaceSpan(sp, amPmPos, ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs)), defaultSpan, Typeface.ITALIC);
+            } else if (isScreensaver) {
+                Typeface baseTypeface = ThemeUtils.loadFont(SettingsDAO.getScreensaverDigitalClockFont(prefs));
+                boolean isItalic = SettingsDAO.isScreensaverDigitalClockInItalic(prefs);
+                int style = isItalic ? Typeface.BOLD_ITALIC : Typeface.BOLD;
 
-            Typeface styledTypeface = Typeface.create(baseTypeface, style);
+                if (baseTypeface == null) {
+                    baseTypeface = Typeface.create("sans-serif", style);
+                }
 
-            if (SdkUtils.isAtLeastAndroid9()) {
-                sp.setSpan(new TypefaceSpan(styledTypeface), amPmPos, amPmPos + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                Typeface styledTypeface = Typeface.create(baseTypeface, style);
+
+                if (SdkUtils.isAtLeastAndroid9()) {
+                    sp.setSpan(new TypefaceSpan(styledTypeface), amPmPos, amPmPos + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                } else {
+                    sp.setSpan(new CustomTypefaceSpan(styledTypeface), amPmPos, amPmPos + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
             } else {
-                sp.setSpan(new CustomTypefaceSpan(styledTypeface), amPmPos, amPmPos + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                sp.setSpan(defaultSpan, amPmPos, amPmPos + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
-        } else {
-            sp.setSpan(defaultSpan, amPmPos, amPmPos + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
 
         return sp;
@@ -254,17 +263,30 @@ public class ClockUtils {
     }
 
     public static CharSequence get24ModeFormat(boolean includeSeconds, boolean isScreensaver) {
+        String pattern;
         if (isScreensaver) {
             // For screensaver, add a "Thin Space" (\u2009) at the end of the time to prevent
             // its display from being cut off on some devices.
             // A "Thin Space" (\u2009) is also added at the beginning to correctly center the date,
             // alarm icon and next alarm.
-            return "\u2009"
+            pattern = "\u2009"
                 + DateFormat.getBestDateTimePattern(Locale.getDefault(), includeSeconds ? "Hms" : "Hm")
                 + "\u2009";
         } else {
-            return DateFormat.getBestDateTimePattern(Locale.getDefault(), includeSeconds ? "Hms" : "Hm");
+            pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), includeSeconds ? "Hms" : "Hm");
         }
+
+        if (includeSeconds) {
+            int firstS = pattern.indexOf('s');
+            if (firstS != -1) {
+                int lastS = pattern.lastIndexOf('s');
+                Spannable sp = new SpannableString(pattern);
+                sp.setSpan(new RelativeSizeSpan(2f / 3f), firstS, lastS + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                return sp;
+            }
+        }
+
+        return pattern;
     }
 
     /**

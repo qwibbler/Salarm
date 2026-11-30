@@ -9,6 +9,7 @@ package com.qwibbler.salarm.utils;
 import android.content.Context;
 import android.text.Spannable;
 import android.text.SpannableString;
+import android.text.style.RelativeSizeSpan;
 
 import com.qwibbler.salarm.R;
 
@@ -79,15 +80,22 @@ public class FormattedTextUtils {
      * @param hours   Hours to display (if any)
      * @param minutes Minutes to display (if any)
      * @param seconds Seconds to display
-     * @return Provided time formatted as a String
+     * @return Provided time formatted as a CharSequence with seconds styled at 3/4 size if hours or minutes are present.
      */
-    public static String getTimeString(Context context, int hours, int minutes, int seconds) {
+    public static CharSequence getTimeString(Context context, int hours, int minutes, int seconds) {
+        String raw;
         if (hours != 0) {
-            return context.getString(R.string.hours_minutes_seconds, hours, minutes, seconds);
+            raw = context.getString(R.string.hours_minutes_seconds, hours, minutes, seconds);
+        } else if (minutes != 0) {
+            raw = context.getString(R.string.minutes_seconds, minutes, seconds);
+        } else {
+            return context.getString(R.string.seconds_only, seconds);
         }
-        if (minutes != 0) {
-            return context.getString(R.string.minutes_seconds, minutes, seconds);
+        SpannableString ss = new SpannableString(raw);
+        int lastColon = raw.lastIndexOf(':');
+        if (lastColon != -1 && lastColon + 1 < raw.length()) {
+            ss.setSpan(new RelativeSizeSpan(3f / 4f), lastColon + 1, raw.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
-        return context.getString(R.string.seconds_only, seconds);
+        return ss;
     }
 }

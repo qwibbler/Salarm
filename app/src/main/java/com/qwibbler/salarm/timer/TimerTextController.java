@@ -10,6 +10,7 @@ import static android.text.format.DateUtils.HOUR_IN_MILLIS;
 import static android.text.format.DateUtils.MINUTE_IN_MILLIS;
 import static android.text.format.DateUtils.SECOND_IN_MILLIS;
 
+import android.text.TextUtils;
 import android.widget.TextView;
 
 import com.qwibbler.salarm.utils.FormattedTextUtils;
@@ -48,9 +49,9 @@ public record TimerTextController(TextView mTextView) {
             }
         }
 
-        String time = FormattedTextUtils.getTimeString(mTextView.getContext(), hours, minutes, seconds);
+        CharSequence time = FormattedTextUtils.getTimeString(mTextView.getContext(), hours, minutes, seconds);
         if (isNegative && !(hours == 0 && minutes == 0 && seconds == 0)) {
-            time = "−" + time;
+            time = TextUtils.concat("−", time);
         }
 
         mTextView.setText(time);
