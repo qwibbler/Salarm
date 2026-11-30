@@ -551,6 +551,10 @@
 
     <!-- Title of default ringtone played when an alarm triggers [CHAR LIMIT=30] -->
     <string name="default_alarm_ringtone_title">Default alarm sound</string>
+    <!-- Label for downloading Adhan audio [CHAR LIMIT=30] -->
+    <string name="download_adhan">Download Adhan</string>
+    <!-- Subtitle for downloading Adhan audio -->
+    <string name="download_adhan_subtitle">assabile.com/adhan-call-prayer</string>
     <!-- Label for adding a new ringtone sound [CHAR LIMIT=30]-->
     <string name="add_new_sound">Add new</string>
     <!-- Tip for the "+" button in the ringtone picker -->

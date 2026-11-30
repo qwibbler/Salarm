@@ -355,6 +355,17 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
             public void onRemoveRingtoneClick(RingtoneHolder toRemove) {
                 ConfirmRemoveCustomRingtoneDialogFragment.show(mFragmentManager, toRemove.getUri());
             }
+
+            @Override
+            public void onDownloadAdhanClick() {
+                stopPlayingRingtone(getSelectedRingtoneHolder(), false);
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.assabile.com/adhan-call-prayer"));
+                    startActivity(intent);
+                } catch (Exception e) {
+                    LogUtils.e("Could not open Adhan download URL", e);
+                }
+            }
         });
 
         mRingtonePickerBinding.ringtoneContent.setAdapter(mRingtoneAdapter);
