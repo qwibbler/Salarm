@@ -695,15 +695,7 @@ public class MasjidCardRenderer {
             paint.setTextSize(currentSize);
             float lineSpacing = currentSize * 1.2f;
 
-            List<String> allWrappedLines = new ArrayList<>();
-            String[] paragraphs = footer.split("\n");
-            for (String para : paragraphs) {
-                if (para.trim().isEmpty()) {
-                    allWrappedLines.add("");
-                } else {
-                    allWrappedLines.addAll(wrapText(para.trim(), paint, maxWidth));
-                }
-            }
+            List<String> allWrappedLines = wrapText(footer.trim(), paint, maxWidth);
 
             float totalHeight = allWrappedLines.size() * lineSpacing;
             if (totalHeight <= maxHeight) {
@@ -713,15 +705,7 @@ public class MasjidCardRenderer {
 
         paint.setTextSize(minSize);
         float lineSpacing = minSize * 1.2f;
-        List<String> allWrappedLines = new ArrayList<>();
-        String[] paragraphs = footer.split("\n");
-        for (String para : paragraphs) {
-            if (para.trim().isEmpty()) {
-                allWrappedLines.add("");
-            } else {
-                allWrappedLines.addAll(wrapText(para.trim(), paint, maxWidth));
-            }
-        }
+        List<String> allWrappedLines = wrapText(footer.trim(), paint, maxWidth);
         float totalHeight = allWrappedLines.size() * lineSpacing;
         return new TextLayout(allWrappedLines, minSize, lineSpacing, totalHeight);
     }
@@ -733,33 +717,18 @@ public class MasjidCardRenderer {
             return result;
         }
 
-        String[] words = text.trim().split("\\s+");
-        StringBuilder currentLine = new StringBuilder();
+        String[] lines = text.trim().split("\r?\n");
+        for (String line : lines) {
+            if (line.trim().isEmpty()) {
+                result.add("");
+                continue;
+            }
 
-        for (String word : words) {
-            if (currentLine.length() == 0) {
-                if (paint.measureText(word) <= maxWidth) {
-                    currentLine.append(word);
-                } else {
-                    StringBuilder sb = new StringBuilder();
-                    for (char c : word.toCharArray()) {
-                        if (paint.measureText(sb.toString() + c) <= maxWidth) {
-                            sb.append(c);
-                        } else {
-                            if (sb.length() > 0) result.add(sb.toString());
-                            sb = new StringBuilder();
-                            sb.append(c);
-                        }
-                    }
-                    if (sb.length() > 0) currentLine.append(sb);
-                }
-            } else {
-                String candidate = currentLine + " " + word;
-                if (paint.measureText(candidate) <= maxWidth) {
-                    currentLine.append(" ").append(word);
-                } else {
-                    result.add(currentLine.toString());
-                    currentLine = new StringBuilder();
+            String[] words = line.trim().split("[ \\t]+");
+            StringBuilder currentLine = new StringBuilder();
+
+            for (String word : words) {
+                if (currentLine.length() == 0) {
                     if (paint.measureText(word) <= maxWidth) {
                         currentLine.append(word);
                     } else {
@@ -775,11 +744,34 @@ public class MasjidCardRenderer {
                         }
                         if (sb.length() > 0) currentLine.append(sb);
                     }
+                } else {
+                    String candidate = currentLine + " " + word;
+                    if (paint.measureText(candidate) <= maxWidth) {
+                        currentLine.append(" ").append(word);
+                    } else {
+                        result.add(currentLine.toString());
+                        currentLine = new StringBuilder();
+                        if (paint.measureText(word) <= maxWidth) {
+                            currentLine.append(word);
+                        } else {
+                            StringBuilder sb = new StringBuilder();
+                            for (char c : word.toCharArray()) {
+                                if (paint.measureText(sb.toString() + c) <= maxWidth) {
+                                    sb.append(c);
+                                } else {
+                                    if (sb.length() > 0) result.add(sb.toString());
+                                    sb = new StringBuilder();
+                                    sb.append(c);
+                                }
+                            }
+                            if (sb.length() > 0) currentLine.append(sb);
+                        }
+                    }
                 }
             }
-        }
-        if (currentLine.length() > 0) {
-            result.add(currentLine.toString());
+            if (currentLine.length() > 0) {
+                result.add(currentLine.toString());
+            }
         }
         return result;
     }
