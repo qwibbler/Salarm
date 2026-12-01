@@ -508,7 +508,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         mUserMarker.setPosition(mUserGeoPoint);
 
         if (!mIsMapInitialized) {
-            mMapView.getController().setZoom(15.0);
+            mMapView.getController().setZoom(18.5);
             mMapView.getController().setCenter(mUserGeoPoint);
             mIsMapInitialized = true;
         }
