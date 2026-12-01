@@ -9,9 +9,11 @@ package com.qwibbler.salarm.provider;
 import static com.qwibbler.salarm.provider.ClockContract.AlarmsColumns;
 import static com.qwibbler.salarm.provider.ClockContract.InstancesColumns;
 import static com.qwibbler.salarm.provider.ClockContract.AlarmLogColumns;
+import static com.qwibbler.salarm.provider.ClockContract.TagLogColumns;
 import static com.qwibbler.salarm.provider.ClockDatabaseHelper.ALARMS_TABLE_NAME;
 import static com.qwibbler.salarm.provider.ClockDatabaseHelper.INSTANCES_TABLE_NAME;
 import static com.qwibbler.salarm.provider.ClockDatabaseHelper.ALARM_LOG_TABLE_NAME;
+import static com.qwibbler.salarm.provider.ClockDatabaseHelper.TAG_LOG_TABLE_NAME;
 
 import android.content.ContentProvider;
 import android.content.ContentResolver;
@@ -28,6 +30,7 @@ import android.util.ArrayMap;
 
 import androidx.annotation.NonNull;
 
+import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
 import com.qwibbler.salarm.utils.LogUtils;
 import com.qwibbler.salarm.utils.SdkUtils;
 
@@ -43,6 +46,8 @@ public class ClockProvider extends ContentProvider {
     private static final int ALARMS_WITH_INSTANCES = 5;
     private static final int ALARM_LOG = 6;
     private static final int ALARM_LOG_ID = 7;
+    private static final int TAG_LOG = 8;
+    private static final int TAG_LOG_ID = 9;
     /**
      * Projection map used by query for snoozed alarms.
      */
@@ -180,6 +185,8 @@ public class ClockProvider extends ContentProvider {
         sURIMatcher.addURI(ClockContract.AUTHORITY, "alarms_with_instances", ALARMS_WITH_INSTANCES);
         sURIMatcher.addURI(ClockContract.AUTHORITY, "alarm_log", ALARM_LOG);
         sURIMatcher.addURI(ClockContract.AUTHORITY, "alarm_log/#", ALARM_LOG_ID);
+        sURIMatcher.addURI(ClockContract.AUTHORITY, "tag_log", TAG_LOG);
+        sURIMatcher.addURI(ClockContract.AUTHORITY, "tag_log/#", TAG_LOG_ID);
     }
 
     private ClockDatabaseHelper mOpenHelper;
@@ -244,6 +251,12 @@ public class ClockProvider extends ContentProvider {
                 qb.appendWhere(AlarmLogColumns._ID + "=");
                 qb.appendWhere(Objects.requireNonNull(uri.getLastPathSegment()));
             }
+            case TAG_LOG -> qb.setTables(TAG_LOG_TABLE_NAME);
+            case TAG_LOG_ID -> {
+                qb.setTables(TAG_LOG_TABLE_NAME);
+                qb.appendWhere(TagLogColumns._ID + "=");
+                qb.appendWhere(Objects.requireNonNull(uri.getLastPathSegment()));
+            }
             default -> throw new IllegalArgumentException("Unknown URI " + uri);
         }
 
@@ -268,6 +281,8 @@ public class ClockProvider extends ContentProvider {
             case INSTANCES_ID -> "vnd.android.cursor.item/instances";
             case ALARM_LOG -> "vnd.android.cursor.dir/alarm_log";
             case ALARM_LOG_ID -> "vnd.android.cursor.item/alarm_log";
+            case TAG_LOG -> "vnd.android.cursor.dir/tag_log";
+            case TAG_LOG_ID -> "vnd.android.cursor.item/tag_log";
             default -> throw new IllegalArgumentException("Unknown URI");
         };
     }
@@ -275,9 +290,11 @@ public class ClockProvider extends ContentProvider {
     @Override
     public int update(@NonNull Uri uri, ContentValues values, String where, String[] whereArgs) {
         int count;
-        String alarmId;
+        String alarmId = "";
         SQLiteDatabase db = mOpenHelper.getWritableDatabase();
-        switch (sURIMatcher.match(uri)) {
+        int match = sURIMatcher.match(uri);
+        switch (match) {
+            case ALARMS -> count = db.update(ALARMS_TABLE_NAME, values, where, whereArgs);
             case ALARMS_ID -> {
                 alarmId = uri.getLastPathSegment();
                 count = db.update(ALARMS_TABLE_NAME, values, AlarmsColumns._ID + "=" + alarmId, null);
@@ -289,6 +306,10 @@ public class ClockProvider extends ContentProvider {
             case ALARM_LOG_ID -> {
                 alarmId = uri.getLastPathSegment();
                 count = db.update(ALARM_LOG_TABLE_NAME, values, AlarmLogColumns._ID + "=" + alarmId, null);
+            }
+            case TAG_LOG_ID -> {
+                alarmId = uri.getLastPathSegment();
+                count = db.update(TAG_LOG_TABLE_NAME, values, TagLogColumns._ID + "=" + alarmId, null);
             }
             default -> throw new UnsupportedOperationException("Cannot update URI: " + uri);
         }
@@ -302,10 +323,12 @@ public class ClockProvider extends ContentProvider {
     public Uri insert(@NonNull Uri uri, ContentValues initialValues) {
         long rowId;
         SQLiteDatabase db = mOpenHelper.getWritableDatabase();
-        rowId = switch (sURIMatcher.match(uri)) {
+        int match = sURIMatcher.match(uri);
+        rowId = switch (match) {
             case ALARMS -> mOpenHelper.fixAlarmInsert(initialValues);
             case INSTANCES -> db.insert(INSTANCES_TABLE_NAME, null, initialValues);
             case ALARM_LOG -> db.insert(ALARM_LOG_TABLE_NAME, null, initialValues);
+            case TAG_LOG -> db.insert(TAG_LOG_TABLE_NAME, null, initialValues);
             default -> throw new IllegalArgumentException("Cannot insert from URI: " + uri);
         };
 
@@ -319,7 +342,8 @@ public class ClockProvider extends ContentProvider {
         int count;
         String primaryKey;
         SQLiteDatabase db = mOpenHelper.getWritableDatabase();
-        switch (sURIMatcher.match(uri)) {
+        int match = sURIMatcher.match(uri);
+        switch (match) {
             case ALARMS -> {
                 deleteAssociatedRelationalRules(db, where, whereArgs);
                 count = db.delete(ALARMS_TABLE_NAME, where, whereArgs);
@@ -354,6 +378,16 @@ public class ClockProvider extends ContentProvider {
                 }
                 count = db.delete(ALARM_LOG_TABLE_NAME, where, whereArgs);
             }
+            case TAG_LOG -> count = db.delete(TAG_LOG_TABLE_NAME, where, whereArgs);
+            case TAG_LOG_ID -> {
+                primaryKey = uri.getLastPathSegment();
+                if (TextUtils.isEmpty(where)) {
+                    where = TagLogColumns._ID + "=" + primaryKey;
+                } else {
+                    where = TagLogColumns._ID + "=" + primaryKey + " AND (" + where + ")";
+                }
+                count = db.delete(TAG_LOG_TABLE_NAME, where, whereArgs);
+            }
             default -> throw new IllegalArgumentException("Cannot delete from URI: " + uri);
         }
 
@@ -370,7 +404,7 @@ public class ClockProvider extends ContentProvider {
                     if (ruleId > 0) {
                         Context context = getContext();
                         if (context != null) {
-                            com.qwibbler.salarm.salah.SalahAlarmSyncManager.deleteRule(context, ruleId);
+                            SalahAlarmSyncManager.deleteRule(context, ruleId);
                         }
                     }
                 } while (cursor.moveToNext());

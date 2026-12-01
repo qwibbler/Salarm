@@ -448,4 +448,35 @@ public final class ClockContract {
          */
         String EXTRA_INFO = "extra_info";
     }
+
+    /**
+     * Constants for the tag log table.
+     */
+    public interface TagLogColumns extends BaseColumns {
+        /**
+         * The content:// style URL for this table.
+         */
+        Uri CONTENT_URI = Uri.parse("content://" + AUTHORITY + "/tag_log");
+
+        /**
+         * Tag name.
+         * <p>Type: TEXT</p>
+         */
+        String TAG_NAME = "tag_name";
+
+        /**
+         * Event type (0 for OFF, 1 for ON).
+         * <p>Type: INTEGER</p>
+         */
+        String EVENT_TYPE = "event_type";
+
+        /**
+         * Time the state changed.
+         * <p>Type: LONG</p>
+         */
+        String EVENT_TIME = "event_time";
+
+        int EVENT_SWITCHED_OFF = 0;
+        int EVENT_SWITCHED_ON = 1;
+    }
 }

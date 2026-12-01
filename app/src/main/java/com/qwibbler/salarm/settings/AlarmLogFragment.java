@@ -6,7 +6,10 @@
 
 package com.qwibbler.salarm.settings;
 
+import static com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences;
+
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.text.format.DateUtils;
@@ -15,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -25,13 +29,17 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.tabs.TabLayout;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
+import com.qwibbler.salarm.dialogfragment.TrackTagSelectionDialogFragment;
 import com.qwibbler.salarm.provider.ClockContract.AlarmLogColumns;
+import com.qwibbler.salarm.provider.ClockContract.TagLogColumns;
 import com.qwibbler.salarm.uicomponents.CollapsingToolbarBaseActivity;
 import com.qwibbler.salarm.uicomponents.CustomDialog;
 import com.qwibbler.salarm.utils.AlarmUtils;
 
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -40,9 +48,18 @@ import java.util.Locale;
 
 public class AlarmLogFragment extends BaseSettingsScreenFragment {
 
-    private LogAdapter mAdapter;
+    private LogAdapter mAlarmAdapter;
+    private TagLogAdapter mTagAdapter;
     private Spinner mWindowSpinner;
+    private TabLayout mTabLayout;
+    private View mAlarmLogControls;
+    private View mTagLogContainer;
+    private RecyclerView mAlarmRecyclerView;
+    private RecyclerView mTagRecyclerView;
+    private TextView mTagLogEmptyText;
+
     private long mWindowMillis = 24 * 60 * 60 * 1000L;
+    private String mTrackedTag;
 
     @Override
     protected String getFragmentTitle() {
@@ -54,29 +71,61 @@ public class AlarmLogFragment extends BaseSettingsScreenFragment {
         // No-op for this fragment as it doesn't use standard preferences
     }
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getChildFragmentManager().setFragmentResultListener(
+            TrackTagSelectionDialogFragment.REQUEST_KEY,
+            this,
+            (requestKey, bundle) -> {
+                String selectedTag = bundle.getString(TrackTagSelectionDialogFragment.RESULT_SELECTED_TAG);
+                setTrackedTag(selectedTag);
+            }
+        );
+    }
+
     @NonNull
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_alarm_log, container, false);
 
-        RecyclerView recyclerView = view.findViewById(R.id.log_recycler_view);
-        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        mAdapter = new LogAdapter();
-        recyclerView.setAdapter(mAdapter);
+        SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+        mTrackedTag = prefs.getString(PreferencesKeys.KEY_TRACKED_TAG, null);
 
+        mAlarmRecyclerView = view.findViewById(R.id.log_recycler_view);
+        mAlarmRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        mAlarmAdapter = new LogAdapter();
+        mAlarmRecyclerView.setAdapter(mAlarmAdapter);
+
+        mTagLogContainer = view.findViewById(R.id.tag_log_container);
+        mTagRecyclerView = view.findViewById(R.id.tag_log_recycler_view);
+        mTagRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        mTagAdapter = new TagLogAdapter();
+        mTagRecyclerView.setAdapter(mTagAdapter);
+
+        mTagLogEmptyText = view.findViewById(R.id.tag_log_empty_text);
+        mAlarmLogControls = view.findViewById(R.id.alarm_log_controls);
         mWindowSpinner = view.findViewById(R.id.window_spinner);
-        setupSpinner();
+        Button trackTagButton = view.findViewById(R.id.track_tag_button);
+        Button clearTagButton = view.findViewById(R.id.clear_tag_button);
+        mTabLayout = view.findViewById(R.id.tab_layout);
 
+        trackTagButton.setOnClickListener(v -> showTrackTagSelectionDialog());
+        clearTagButton.setOnClickListener(v -> showClearTagConfirmDialog());
         view.findViewById(R.id.clear_button).setOnClickListener(v -> showClearConfirmDialog());
 
+        setupSpinner();
+        setupTabs();
+
+        updateTabVisibility();
         loadLogs();
+
         return view;
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // Ensure the toolbar title is set correctly
         CollapsingToolbarBaseActivity activity = (CollapsingToolbarBaseActivity) requireActivity();
         if (activity.getBaseBinding() != null) {
             activity.getBaseBinding().collapsingToolbar.setTitle(getFragmentTitle());
@@ -111,6 +160,71 @@ public class AlarmLogFragment extends BaseSettingsScreenFragment {
         });
     }
 
+    private void setupTabs() {
+        mTabLayout.removeAllTabs();
+        mTabLayout.addTab(mTabLayout.newTab().setText(R.string.alarm_log_title));
+        mTabLayout.addTab(mTabLayout.newTab().setText(R.string.tag_history_title));
+
+        mTabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                switchTabContent(tab.getPosition());
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {}
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {}
+        });
+    }
+
+    private void updateTabVisibility() {
+        if (mTrackedTag == null || mTrackedTag.trim().isEmpty()) {
+            mTabLayout.setVisibility(View.GONE);
+            switchTabContent(0);
+        } else {
+            mTabLayout.setVisibility(View.VISIBLE);
+            int selectedTab = mTabLayout.getSelectedTabPosition();
+            if (selectedTab < 0) selectedTab = 0;
+            switchTabContent(selectedTab);
+        }
+    }
+
+    private void switchTabContent(int position) {
+        if (position == 0) {
+            // Alarm History Tab
+            mAlarmLogControls.setVisibility(View.VISIBLE);
+            mAlarmRecyclerView.setVisibility(View.VISIBLE);
+            mTagLogContainer.setVisibility(View.GONE);
+            loadLogs();
+        } else {
+            // Tag History Tab
+            mAlarmLogControls.setVisibility(View.GONE);
+            mAlarmRecyclerView.setVisibility(View.GONE);
+            mTagLogContainer.setVisibility(View.VISIBLE);
+            loadTagLogs();
+        }
+    }
+
+    private void showTrackTagSelectionDialog() {
+        TrackTagSelectionDialogFragment dialog = TrackTagSelectionDialogFragment.newInstance(mTrackedTag);
+        dialog.show(getChildFragmentManager(), "TrackTagSelectionDialog");
+    }
+
+    private void setTrackedTag(@Nullable String tag) {
+        mTrackedTag = tag;
+        SharedPreferences.Editor editor = getDefaultSharedPreferences(requireContext()).edit();
+        if (tag == null || tag.trim().isEmpty()) {
+            editor.remove(PreferencesKeys.KEY_TRACKED_TAG);
+        } else {
+            editor.putString(PreferencesKeys.KEY_TRACKED_TAG, tag);
+        }
+        editor.apply();
+
+        updateTabVisibility();
+    }
+
     private void showClearConfirmDialog() {
         CustomDialog.create(
                 requireContext(),
@@ -130,9 +244,37 @@ public class AlarmLogFragment extends BaseSettingsScreenFragment {
         ).show();
     }
 
+    private void showClearTagConfirmDialog() {
+        if (mTrackedTag == null) return;
+        CustomDialog.create(
+                requireContext(),
+                null,
+                null,
+                getString(R.string.warning),
+                getString(R.string.clear_tag_history_confirm),
+                null,
+                getString(R.string.delete),
+                (dialog, which) -> clearTagLogs(),
+                getString(android.R.string.cancel),
+                null,
+                null,
+                null,
+                null,
+                CustomDialog.SoftInputMode.NONE
+        ).show();
+    }
+
     private void clearLogs() {
         requireContext().getContentResolver().delete(AlarmLogColumns.CONTENT_URI, null, null);
         loadLogs();
+    }
+
+    private void clearTagLogs() {
+        if (mTrackedTag == null || mTrackedTag.trim().isEmpty()) return;
+        String selection = TagLogColumns.TAG_NAME + " = ?";
+        String[] selectionArgs = {mTrackedTag.trim()};
+        requireContext().getContentResolver().delete(TagLogColumns.CONTENT_URI, selection, selectionArgs);
+        loadTagLogs();
     }
 
     private void loadLogs() {
@@ -160,7 +302,61 @@ public class AlarmLogFragment extends BaseSettingsScreenFragment {
                 } while (cursor.moveToNext());
             }
         }
-        mAdapter.setItems(items);
+        mAlarmAdapter.setItems(items);
+    }
+
+    private void loadTagLogs() {
+        if (mTrackedTag == null || mTrackedTag.trim().isEmpty()) {
+            mTagAdapter.setItems(new ArrayList<>());
+            mTagRecyclerView.setVisibility(View.GONE);
+            mTagLogEmptyText.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        Context context = getContext();
+        if (context == null) return;
+
+        String selection = TagLogColumns.TAG_NAME + " = ?";
+        String[] selectionArgs = {mTrackedTag.trim()};
+        String sortOrder = TagLogColumns.EVENT_TIME + " DESC";
+
+        List<TagLogEntry> entries = new ArrayList<>();
+
+        try (Cursor cursor = context.getContentResolver().query(
+                TagLogColumns.CONTENT_URI, null, selection, selectionArgs, sortOrder)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                do {
+                    long eventTime = cursor.getLong(cursor.getColumnIndexOrThrow(TagLogColumns.EVENT_TIME));
+                    int eventType = cursor.getInt(cursor.getColumnIndexOrThrow(TagLogColumns.EVENT_TYPE));
+
+                    DateFormat df = android.text.format.DateFormat.getMediumDateFormat(context);
+                    DateFormat tf = android.text.format.DateFormat.getTimeFormat(context);
+                    Date eventDate = new Date(eventTime);
+                    String dateTimeStr = df.format(eventDate) + ", " + tf.format(eventDate);
+
+                    String text;
+                    int iconRes;
+                    if (eventType == TagLogColumns.EVENT_SWITCHED_ON) {
+                        text = getString(R.string.tag_switched_on, mTrackedTag.trim(), dateTimeStr);
+                        iconRes = R.drawable.ic_check;
+                    } else {
+                        text = getString(R.string.tag_switched_off, mTrackedTag.trim(), dateTimeStr);
+                        iconRes = R.drawable.ic_alarm_off;
+                    }
+
+                    entries.add(new TagLogEntry(text, iconRes));
+                } while (cursor.moveToNext());
+            }
+        }
+
+        mTagAdapter.setItems(entries);
+        if (entries.isEmpty()) {
+            mTagRecyclerView.setVisibility(View.GONE);
+            mTagLogEmptyText.setVisibility(View.VISIBLE);
+        } else {
+            mTagRecyclerView.setVisibility(View.VISIBLE);
+            mTagLogEmptyText.setVisibility(View.GONE);
+        }
     }
 
     private String getDayString(long timeMillis) {
@@ -174,6 +370,9 @@ public class AlarmLogFragment extends BaseSettingsScreenFragment {
     }
 
     private record HeaderItem(String title) {
+    }
+
+    private record TagLogEntry(String text, int iconRes) {
     }
 
     private static class LogEntry {
@@ -238,7 +437,6 @@ public class AlarmLogFragment extends BaseSettingsScreenFragment {
                 alarmName = context.getString(R.string.default_label) + " (" + label + ")";
             }
 
-            // Integrate alarm name into the event string if it starts with "Alarm"
             if (eventStr.startsWith(context.getString(R.string.default_label))) {
                 this.text = eventStr.replaceFirst(context.getString(R.string.default_label), alarmName);
             } else {
@@ -332,6 +530,59 @@ public class AlarmLogFragment extends BaseSettingsScreenFragment {
                 logHolder.text.setText(entry.text);
                 logHolder.icon.setImageResource(entry.iconRes);
             }
+        }
+
+        @Override
+        public int getItemCount() {
+            return mItems.size();
+        }
+    }
+
+    private static class TagLogAdapter extends RecyclerView.Adapter<LogViewHolder> {
+        private final List<TagLogEntry> mItems = new ArrayList<>();
+
+        void setItems(final List<TagLogEntry> items) {
+            final List<TagLogEntry> oldItems = new ArrayList<>(mItems);
+            mItems.clear();
+            if (items != null) {
+                mItems.addAll(items);
+            }
+            DiffUtil.calculateDiff(new DiffUtil.Callback() {
+                @Override
+                public int getOldListSize() {
+                    return oldItems.size();
+                }
+
+                @Override
+                public int getNewListSize() {
+                    return mItems.size();
+                }
+
+                @Override
+                public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                    return oldItems.get(oldItemPosition).equals(mItems.get(newItemPosition));
+                }
+
+                @Override
+                public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                    return oldItems.get(oldItemPosition).equals(mItems.get(newItemPosition));
+                }
+            }).dispatchUpdatesTo(this);
+        }
+
+        @NonNull
+        @Override
+        public LogViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_alarm_log, parent, false);
+            return new LogViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull LogViewHolder holder, int position) {
+            TagLogEntry entry = mItems.get(position);
+            holder.time.setVisibility(View.GONE);
+            holder.text.setText(entry.text);
+            holder.icon.setImageResource(entry.iconRes);
         }
 
         @Override

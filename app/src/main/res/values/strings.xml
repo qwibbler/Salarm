@@ -97,6 +97,17 @@
     <string name="alarm_log_clear_confirm">Are you sure you want to clear the alarm history?</string>
     <string name="alarm_log_view_timeline">Timeline</string>
     <string name="alarm_log_view_grouped">Grouped</string>
+    <string name="track_a_tag">Track a Tag</string>
+    <string name="none">None</string>
+    <string name="tag_history_title">Tag History</string>
+    <string name="tag_switched_on">Tag #%1$s switched on — %2$s</string>
+    <string name="tag_switched_off">Tag #%1$s switched off — %2$s</string>
+    <string name="select_tag_to_track">Select a tag to track</string>
+    <string name="no_tags_available">No tags available</string>
+    <string name="no_tag_history_events">No history for this tag</string>
+    <string name="tag_history_explanation">Track a Tag will only monitor the tag toggle button when a tag is filtered, if it is being turned on or off.</string>
+    <string name="clear_tag_history">Clear tag history</string>
+    <string name="clear_tag_history_confirm">Are you sure you want to clear history for this tag?</string>
     <string name="today">Today</string>
     <string name="all_alarms_filter">All</string>
     <string name="yesterday">Yesterday</string>

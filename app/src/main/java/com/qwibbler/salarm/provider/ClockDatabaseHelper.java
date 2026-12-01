@@ -27,6 +27,7 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
     static final String ALARMS_TABLE_NAME = "alarm_templates";
     static final String INSTANCES_TABLE_NAME = "alarm_instances";
     static final String ALARM_LOG_TABLE_NAME = "alarm_log";
+    static final String TAG_LOG_TABLE_NAME = "tag_log";
 
     private static final int DATABASE_VERSION = 40;
     private static final int MINIMUM_SUPPORTED_VERSION = 15;
@@ -123,11 +124,28 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
         LogUtils.i("Alarm log table created");
     }
 
+    private static void createTagLogTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + ClockDatabaseHelper.TAG_LOG_TABLE_NAME + " (" +
+            ClockContract.TagLogColumns._ID + " INTEGER PRIMARY KEY AUTOINCREMENT," +
+            ClockContract.TagLogColumns.TAG_NAME + " TEXT NOT NULL, " +
+            ClockContract.TagLogColumns.EVENT_TYPE + " INTEGER NOT NULL, " +
+            ClockContract.TagLogColumns.EVENT_TIME + " INTEGER NOT NULL);");
+
+        LogUtils.i("Tag log table created");
+    }
+
     @Override
     public void onCreate(SQLiteDatabase db) {
         createAlarmsTable(db, ALARMS_TABLE_NAME);
         createInstanceTable(db, INSTANCES_TABLE_NAME);
         createAlarmLogTable(db);
+        createTagLogTable(db);
+    }
+
+    @Override
+    public void onOpen(SQLiteDatabase db) {
+        super.onOpen(db);
+        createTagLogTable(db);
     }
 
     @Override
