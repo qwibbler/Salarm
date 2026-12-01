@@ -1832,7 +1832,6 @@
     <string name="qibla_mode_standard">Standard</string>
     <string name="qibla_return_to_location">Return to current location</string>
     <string name="qibla_map_tip">Pan map to check Qibla direction from any location</string>
-    <string name="qibla_map_orientation">Map orientation</string>
     <string name="qibla_north">N</string>
     <string name="qibla_precise_location_dialog_title">Precise Location Recommended</string>
     <string name="qibla_precise_location_dialog_text">Advanced Qibla Map will provide more accurate results with precise location. Would you like to enable precise location?</string>

@@ -117,7 +117,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:visibility="gone"
+        android:visibility="visible"
         app:layout_constraintBottom_toTopOf="@+id/bottom_buttons_layout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -135,19 +135,34 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="-24dp"
+            android:baselineAligned="false"
             android:elevation="2dp"
             android:gravity="center_vertical"
-            android:layout_marginBottom="-24dp"
             android:orientation="horizontal"
             android:paddingHorizontal="4dp">
 
-            <TextView
-                android:id="@+id/lbl_orientation"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_zoom_out"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                app:cornerRadius="20dp"
+                app:icon="@drawable/ic_map_zoom_out"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="20dp"
+                app:iconTint="?attr/colorOnSurface" />
+
+            <Space
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/qibla_map_orientation"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
+                android:layout_weight="1" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_orientation_minus"
@@ -170,17 +185,22 @@
                 android:id="@+id/til_orientation_input"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
                 android:layout_width="72dp"
-                android:layout_height="wrap_content"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
                 android:layout_marginHorizontal="4dp"
+                app:hintEnabled="false"
                 app:suffixText="°">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_orientation_input"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:gravity="center"
                     android:inputType="numberSigned|numberDecimal"
                     android:maxLength="6"
+                    android:paddingVertical="0dp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="8dp"
                     android:text="0"
                     android:textSize="13sp" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -197,6 +217,28 @@
                 android:padding="0dp"
                 app:cornerRadius="20dp"
                 app:icon="@drawable/ic_rotate_cw"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="20dp"
+                app:iconTint="?attr/colorOnSurface" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_zoom_in"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:insetLeft="0dp"
+                android:insetTop="0dp"
+                android:insetRight="0dp"
+                android:insetBottom="0dp"
+                android:padding="0dp"
+                app:cornerRadius="20dp"
+                app:icon="@drawable/ic_map_zoom_in"
                 app:iconGravity="textStart"
                 app:iconPadding="0dp"
                 app:iconSize="20dp"

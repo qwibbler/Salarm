@@ -53,6 +53,7 @@ import org.osmdroid.events.ScrollEvent;
 import org.osmdroid.events.ZoomEvent;
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.CustomZoomButtonsController;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Marker;
 
@@ -238,6 +239,24 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             btnPlus.setOnClickListener(v -> setOrientationAngle(Math.min(180f, Math.round(mOrientationAngle) + 1f)));
         }
 
+        View btnZoomOut = view.findViewById(R.id.btn_zoom_out);
+        if (btnZoomOut != null) {
+            btnZoomOut.setOnClickListener(v -> {
+                if (mMapView != null) {
+                    mMapView.getController().zoomOut();
+                }
+            });
+        }
+
+        View btnZoomIn = view.findViewById(R.id.btn_zoom_in);
+        if (btnZoomIn != null) {
+            btnZoomIn.setOnClickListener(v -> {
+                if (mMapView != null) {
+                    mMapView.getController().zoomIn();
+                }
+            });
+        }
+
         setupMarkerClick(view, R.id.marker_n180, -180f);
         setupMarkerClick(view, R.id.marker_n135, -135f);
         setupMarkerClick(view, R.id.marker_n90, -90f);
@@ -286,6 +305,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         mMapView.setTileSource(TileSourceFactory.MAPNIK);
         mMapView.setMultiTouchControls(true);
         mMapView.setMapOrientation(0, false);
+        mMapView.getZoomController().setVisibility(CustomZoomButtonsController.Visibility.NEVER);
 
         mMapView.setOnTouchListener((v, event) -> {
             if (v.getParent() != null) {
@@ -502,7 +522,8 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             mUserMarker = new Marker(mMapView);
             mUserMarker.setIcon(ContextCompat.getDrawable(context, R.drawable.ic_map_user_location));
             mUserMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
-            mUserMarker.setTitle(getString(R.string.menu_qibla));
+            mUserMarker.setInfoWindow(null);
+            mUserMarker.setOnMarkerClickListener((marker, mapView) -> true);
             mMapView.getOverlays().add(mUserMarker);
         }
         mUserMarker.setPosition(mUserGeoPoint);
