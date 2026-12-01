@@ -1440,11 +1440,12 @@
     <string name="location_permission_title">ENABLE LOCATION</string>
     <string name="location_dialog_title">Location</string>
     <string name="location_dialog_text">This app uses location to automatically calculate salah times based on your current geographical position.
-        \n\nIf you prefer not to grant this permission, you can still use the app by manually selecting your city in the Salah Settings.</string>
+        \n\nIf you prefer not to grant this permission, you can still use the app by manually selecting your city in the Salah Settings.
+        \n\nApproximate position is sufficient for most processes.</string>
     <!-- Camera Permission -->
     <string name="camera_permission_title">ENABLE CAMERA</string>
     <string name="camera_dialog_title">Camera</string>
-    <string name="camera_dialog_text">Camera access is optional and only used if you are using the masjid features, for scanning QR codes to import masjids.\n\nYou can keep this permission off and only turn it on while you are scanning for a code, on a one-time use basis.</string>
+    <string name="camera_dialog_text">Camera access is optional and only used for scanning QR codes to import masjids.\n\nYou can keep this permission off and only turn it on while you are scanning for a code, on a one-time use basis.</string>
     <!-- DND Permission -->
     <string name="dnd_permission_title">DO NOT DISTURB ACCESS</string>
     <string name="dnd_dialog_title">Do Not Disturb</string>
@@ -1833,6 +1834,11 @@
     <string name="qibla_map_tip">Pan map to check Qibla direction from any location</string>
     <string name="qibla_map_orientation">Map orientation</string>
     <string name="qibla_north">N</string>
+    <string name="qibla_precise_location_dialog_title">Precise Location Recommended</string>
+    <string name="qibla_precise_location_dialog_text">Advanced Qibla Map will provide more accurate results with precise location. Would you like to enable precise location?</string>
+    <string name="qibla_precise_location_action_enable">Enable</string>
+    <string name="qibla_precise_location_action_continue">Continue</string>
+    <string name="qibla_precise_location_upgrade_button">Enable precise location for map</string>
 
     <!-- Pass 1 Refactor Extracted Strings -->
     <string name="salarm_today_prefix">Today, </string>

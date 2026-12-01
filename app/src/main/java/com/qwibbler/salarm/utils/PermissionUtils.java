@@ -2,6 +2,7 @@
 
 package com.qwibbler.salarm.utils;
 
+import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 import static android.Manifest.permission.CAMERA;
 import static android.Manifest.permission.POST_NOTIFICATIONS;
@@ -16,6 +17,12 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
 public class PermissionUtils {
+
+    public enum LocationPermissionState {
+        NONE,
+        COARSE_ONLY,
+        FINE
+    }
 
     private static final String PERMISSION_POWER_OFF_ALARM = "org.codeaurora.permission.POWER_OFF_ALARM";
 
@@ -53,10 +60,37 @@ public class PermissionUtils {
     }
 
     /**
-     * @return {@code true} when Location permission is granted; {@code false} otherwise.
+     * @return {@code true} when Fine Location permission is granted; {@code false} otherwise.
+     */
+    public static boolean isFineLocationGranted(Context context) {
+        return ContextCompat.checkSelfPermission(context, ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /**
+     * @return {@code true} when Coarse Location permission is granted; {@code false} otherwise.
+     */
+    public static boolean isCoarseLocationGranted(Context context) {
+        return ContextCompat.checkSelfPermission(context, ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /**
+     * @return {@code true} when any location permission (Coarse or Fine) is granted; {@code false} otherwise.
      */
     public static boolean isLocationPermissionGranted(Context context) {
-        return ContextCompat.checkSelfPermission(context, ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        return isCoarseLocationGranted(context) || isFineLocationGranted(context);
+    }
+
+    /**
+     * @return the detailed {@link LocationPermissionState} (NONE, COARSE_ONLY, or FINE).
+     */
+    public static LocationPermissionState getLocationPermissionState(Context context) {
+        if (isFineLocationGranted(context)) {
+            return LocationPermissionState.FINE;
+        } else if (isCoarseLocationGranted(context)) {
+            return LocationPermissionState.COARSE_ONLY;
+        } else {
+            return LocationPermissionState.NONE;
+        }
     }
 
     /**

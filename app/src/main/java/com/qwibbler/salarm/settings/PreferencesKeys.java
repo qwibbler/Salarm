@@ -236,6 +236,7 @@ public class PreferencesKeys {
     public static final String KEY_DISPLAY_ALARM_TAGS = "key_display_alarm_tags";
 
     // Salah
+    public static final String KEY_QIBLA_MAP_COARSE_DISMISSED = "key_qibla_map_coarse_dismissed";
     public static final String KEY_SALAH_LATITUDE = "key_salah_latitude";
     public static final String KEY_SALAH_LONGITUDE = "key_salah_longitude";
     public static final String KEY_SALAH_MADHAB = "key_salah_madhab";

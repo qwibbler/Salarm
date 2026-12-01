@@ -122,6 +122,16 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_request_precise_location"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="@string/qibla_precise_location_upgrade_button"
+            android:visibility="gone"
+            app:icon="@drawable/ic_search" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

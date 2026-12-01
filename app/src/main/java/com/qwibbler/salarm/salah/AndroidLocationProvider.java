@@ -16,6 +16,7 @@ import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 
 import com.qwibbler.salarm.utils.LogUtils;
+import com.qwibbler.salarm.utils.PermissionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -177,8 +178,7 @@ public class AndroidLocationProvider {
     }
 
     private static boolean missingLocationPermission(Context context) {
-        return ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
-                && ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED;
+        return !PermissionUtils.isLocationPermissionGranted(context);
     }
 
     /**
