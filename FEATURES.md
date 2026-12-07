@@ -16,7 +16,7 @@ Set quick one-time alarms for $X$ minutes from now without manually calculating 
 <img src="fastlane/metadata/android/en-US/gifs/new_alarm_after.gif" alt="New Alarm After" />
 
 ### Dynamic Relational Salah Alarms *(Salarm Exclusive)*
-Set alarms dynamically linked to Islamic prayer times (e.g., 15 minutes before Fajr, 30 minutes after Dhuhr, or halfway between Fajr and Dhuhr).
+Set alarms dynamically linked to Islamic prayer times (e.g., 15 minutes before Fajr, 30 minutes after Dhuhr).
 * **Year-Round Single Rule:** A single alarm rule automatically adjusts as seasons change and daytime lengths shift throughout the year.
 * **Automatic Background Recalculation:** Alarm timings update dynamically when location or coordinates change via GPS or city selection.
 * **Window Caps:** Configure "no earlier than" or "no later than" time limits to prevent dynamic alarms from shifting into unwanted hours.
@@ -110,7 +110,7 @@ Manage community mosques, congregational *(jama'at)* timings, and automated quie
 
 ### Features & Capabilities
 * **Custom Jama'at Schedules:** Configure 2 to 3 date intervals per month (e.g., 1st–15th and 16th–31st) to accurately match changing congregational times.
-* **Flexible Calculation Rules:** Supports both fixed jama'at times (e.g., Dhuhr/Juma) and relational offsets (e.g., 10 minutes after Adhan).
+* **Flexible Calculation Rules:** Supports both fixed jama'at times (e.g., Dhuhr/Juma) and relational offsets (e.g., 10 minutes after prayer start).
 * **Automated Device DND:** Automatically enables Do Not Disturb (DND) mode on device during jama'at times with customizable pre- and post-buffer minutes.
 * **Masjid Alarm Synchronization:** Select which masjid events sync directly into active alarms. All synced masjid events integrate seamlessly with the alarm suite like standard prayer events.
 

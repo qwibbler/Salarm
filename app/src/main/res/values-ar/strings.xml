@@ -3,184 +3,339 @@
     Copyright (C) 2016 The Android Open Source Project
     modified
     SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
---><resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="app_label" msgid="6674495003718166674">"الساعة"</string>
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2" xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2"><string name="app_label" msgid="6674495003718166674">الصلارم</string>
     <string name="default_label" msgid="5590025289805630372">"المنبّه"</string>
-    <string name="alarm_vibrate" msgid="3476686921490362230">"اهتزاز"</string>
     <string name="time_picker_dialog_title">اختيار الوقت</string>
-    <string name="date_picker_dialog_title">حدِّد التاريخ</string>
-    <string name="delete" msgid="5732434972457000541">احذف</string>
-    <string name="default_alarm_ringtone_title" msgid="2916376768509623643">"صوت التنبيه التلقائي"</string>
-    <string name="alarm_sound" msgid="8754499591391638405">"صوت المنبِّه"</string>
-    <string name="timer_sound" msgid="896163086604894735">"صوت الموقّت"</string>
-    <string name="add_new_sound" msgid="2546936797351540244">أضف جديد</string>
-    <string name="remove_sound" msgid="2064643204455734239">"إزالة"</string>
-    <string name="confirm_remove_custom_ringtone" msgid="1724111242265208553">"ستعمل المنبهات والمؤقتات التي تستخدم هذا الصوت بالصوت التلقائي بدلاً منه."</string>
-    <string name="your_sounds" msgid="1672779351352629681">"أصواتك"</string>
-    <string name="device_sounds" msgid="1584894148222639823">"أصوات الجهاز"</string>
-    <string name="custom_ringtone_lost_permissions" msgid="3406310054255354331">"لا يمكن الوصول إلى محتوى الصوت."</string>
-    <string name="default_timer_ringtone_title" msgid="1370799536406862317">"انتهت صلاحية الموقِّت"</string>
-    <string name="alarm_tomorrow" msgid="131356848787643420">"غدًا"</string>
-    <string name="alarm_today" msgid="7873594221106531654">"اليوم"</string>
-    <string name="alarm_alert_dismiss_text" msgid="4942914605480888820">أهمِل</string>
-    <string name="alarm_missed_title" msgid="3828345099754063392">"تنبيه فائت"</string>
-    <string name="alarm_missed_text" msgid="6585658367289194023"><xliff:g id="alarm_time">%1$s</xliff:g> - <xliff:g id="alarm_label">%2$s</xliff:g></string>
-    <string name="alarm_alert_snoozed_text" msgid="7064642998528766113">أُجيل</string>
-    <string name="alarm_alert_off_text" msgid="4472073417593915002">"تم إيقاف المنبّه"</string>
-    <string name="alarm_alert_snooze_text" msgid="1774416052207651584">تأجيل</string>
-    <plurals name="alarm_alert_snooze_set" formatted="false" msgid="3212729193036041768">
-        <item quantity="zero">لا تأجيل</item>
-        <item quantity="one">تأجيل لمدة دقيقة واحدة.</item>
-        <item quantity="two">تأجيل لمدة دقيقتين (<xliff:g id="minutes">%d</xliff:g>).</item>
-        <item quantity="few">تأجيل لمدة <xliff:g id="minutes">%d</xliff:g> دقائق.</item>
-        <item quantity="many">تأجيل لمدة <xliff:g id="minutes">%d</xliff:g> دقيقة.</item>
-        <item quantity="other">تأجيل لمدة <xliff:g id="minutes">%d</xliff:g> دقيقة.</item>
-    </plurals>
-    <string name="alarm_alert_snooze_until" msgid="6958013659168344550">تأجيل حتى <xliff:g id="time">%s</xliff:g></string>
-    <string name="alarm_alert_predismiss_title" msgid="5723945586913705445">التنبيه الآتي</string>
-    <string name="missed_alarm_has_been_deleted" msgid="5295473204045979335">"تم حذف التنبيه المفقود"</string>
-    <string name="timer_notifications_less_min" msgid="5481375048976427255">"يتبقى أقل من دقيقة"</string>
-    <string name="timer_notifications_hours" msgid="1613266446037145138"><xliff:g example="2 hours" id="HOURS">%1$s</xliff:g><xliff:g example="remaining" id="REMAINING"> %3$s</xliff:g></string>
-    <string name="timer_notifications_minutes" msgid="8543138714519498893"><xliff:g example="2 minutes" id="MINUTES">%2$s</xliff:g><xliff:g example="remaining" id="REMAINING"> %3$s</xliff:g></string>
-    <string name="timer_notifications_hours_minutes" msgid="4788475350933275505">تبقى <xliff:g example="2 hours" id="HOURS">%1$s</xliff:g><xliff:g example="2 minutes" id="MINUTES"> %2$s</xliff:g></string>
-    <string name="timer_notifications_seconds" msgid="122102514929728907"><xliff:g example="2 seconds" id="SECONDS">%4$s</xliff:g><xliff:g example="remaining" id="REMAINING"> %3$s</xliff:g></string>
-    <string name="timer_notifications_minutes_seconds" msgid="7059651926379491350"><xliff:g example="2 minutes" id="MINUTES">%2$s</xliff:g> <xliff:g example="2 seconds" id="SECONDS"> %4$s</xliff:g><xliff:g example="remaining" id="REMAINING"> %3$s</xliff:g></string>
-    <string name="timer_notifications_hours_seconds" msgid="8168090805113197804"><xliff:g example="2 hours" id="HOURS">%1$s</xliff:g> <xliff:g example="2 seconds" id="SECONDS"> %4$s</xliff:g><xliff:g example="remaining" id="REMAINING"> %3$s</xliff:g></string>
-    <string name="timer_notifications_hours_minutes_seconds" msgid="4666176878038730417"><xliff:g example="2 hours" id="HOURS">%1$s</xliff:g><xliff:g example="2 minutes" id="MINUTES"> %2$s</xliff:g><xliff:g example="2 seconds" id="SECONDS"> %4$s</xliff:g><xliff:g example="remaining" id="REMAINING"> %3$s</xliff:g></string>
-    <string name="timer_accessibility_custom_time_added" msgid="6096646178998456004">أُضيفت %1$s دقيقة إلى الموقّت، <xliff:g example="5 hours remaining" id="TIME">%2$s</xliff:g></string>
-    <string name="timer_remaining_single" msgid="6782851171906765864">"تتبقى"</string>
-    <string name="timer_remaining_multiple" msgid="6052775962092160851">"تتبقى"</string>
-    <string name="alarm_confirmation_toast_1">"ضبط المنبّه :أقل من دقيقة واحدة من الآن."</string>
-    <string name="alarm_confirmation_toast_2">ضبط المنبّه: <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_3">ضبط المنبّه: <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_4">ضبط المنبّه: <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> and <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_5">ضبط المنبّه: <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_6">ضبط المنبّه: <xliff:g example="2 days" id="DAYS">%1$s</xliff:g> and <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_7">ضبط المنبّه: <xliff:g example="2 hours" id="HOURS">%2$s</xliff:g> and <xliff:g example="2 minutes" id="MINUTES">%3$s</xliff:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_8">"ضبط المنبّه: <xliff:g id="DAYS">%1$s</xliff:g> و<xliff:g id="HOURS">%2$s</xliff:g> و<xliff:g id="MINUTES">%3$s</xliff:g> من الآن."</string>
-    <plurals name="days" formatted="false" msgid="3706846447285206235">
-        <item quantity="zero"><xliff:g id="number">%s</xliff:g> من الأيام</item>
-        <item quantity="one">يوم واحد</item>
-        <item quantity="two">يومان (<xliff:g id="number">%s</xliff:g>)</item>
-        <item quantity="few"><xliff:g id="number">%s</xliff:g> أيام</item>
-        <item quantity="many"><xliff:g id="number">%s</xliff:g> يومًا</item>
-        <item quantity="other"><xliff:g id="number">%s</xliff:g> يوم</item>
-    </plurals>
-    <plurals name="hours" formatted="false" msgid="3871283109767171655">
-        <item quantity="zero"><xliff:g id="number">%s</xliff:g> من الساعات</item>
-        <item quantity="one">ساعة واحدة</item>
-        <item quantity="two">ساعتان (<xliff:g id="number">%s</xliff:g>)</item>
-        <item quantity="few"><xliff:g id="number">%s</xliff:g> ساعات</item>
-        <item quantity="many"><xliff:g id="number">%s</xliff:g> ساعةً</item>
-        <item quantity="other"><xliff:g id="number">%s</xliff:g> ساعة</item>
-    </plurals>
-    <plurals name="hours_short" formatted="false" msgid="3709250715691092925">
-        <item quantity="zero"><xliff:g id="number">%s</xliff:g> ساعة</item>
-        <item quantity="one">ساعة واحدة</item>
-        <item quantity="two">ساعتان (<xliff:g id="number">%s</xliff:g>)</item>
-        <item quantity="few"><xliff:g id="number">%s</xliff:g> ساعات</item>
-        <item quantity="many"><xliff:g id="number">%s</xliff:g> ساعةً</item>
-        <item quantity="other"><xliff:g id="number">%s</xliff:g> ساعة</item>
-    </plurals>
-    <plurals name="minutes" formatted="false" msgid="5484431721696058697">
-        <item quantity="zero"><xliff:g id="number">%s</xliff:g> من الدقائق</item>
-        <item quantity="one">دقيقة واحدة</item>
-        <item quantity="two">دقيقتان (<xliff:g id="number">%s</xliff:g>)</item>
-        <item quantity="few"><xliff:g id="number">%s</xliff:g> دقائق</item>
-        <item quantity="many"><xliff:g id="number">%s</xliff:g> دقيقة</item>
-        <item quantity="other"><xliff:g id="number">%s</xliff:g> دقيقة</item>
-    </plurals>
-    <plurals name="minutes_short" formatted="false" msgid="6397328304369080233">
-        <item quantity="zero"><xliff:g example="7" id="number">%s</xliff:g> دقيقة</item>
-        <item quantity="one">دقيقة واحدة</item>
-        <item quantity="two">دقيقتان <xliff:g example="7" id="number">%s</xliff:g></item>
-        <item quantity="few"><xliff:g example="7" id="number">%s</xliff:g> دقائق</item>
-        <item quantity="many"><xliff:g example="7" id="number">%s</xliff:g> دقيقة</item>
-        <item quantity="other"><xliff:g example="7" id="number">%s</xliff:g> دقيقة</item>
-    </plurals>
-    <plurals name="seconds" formatted="false" msgid="670343577734266047">
-        <item quantity="zero"><xliff:g example="7" id="number">%s</xliff:g> ثانية</item>
-        <item quantity="one">ثانية واحدة</item>
-        <item quantity="two">ثانيتان <xliff:g example="7" id="number">%s</xliff:g></item>
-        <item quantity="few"><xliff:g example="7" id="number">%s</xliff:g> ثوانٍ</item>
-        <item quantity="many"><xliff:g example="7" id="number">%s</xliff:g> ثانية</item>
-        <item quantity="other"><xliff:g example="7" id="number">%s</xliff:g> ثانية</item>
-    </plurals>
-    <string name="every_day" msgid="4100909974923444602">"كل يوم"</string>
-    <string name="day_concat" msgid="971998564991636532">"، "</string>
-    <string name="loading_widget" msgid="5306242862476796500">"جارٍ التحميل…"</string>
-    <string name="analog_widget" msgid="1670505720837152766">"ساعة عادية"</string>
-    <string name="digital_widget" msgid="2326954556720571358">"ساعة رقمية"</string>
-    <string name="settings" msgid="5849739030579520686">"الإعدادات"</string>
-    <string name="snooze_duration_title" msgid="1097309861110780483">"مدّة التأجيل"</string>
-    <string name="crescendo_duration_title" msgid="8606408542726189528">"رفع مستوى الصوت تدريجيًا"</string>
-    <string name="auto_silence_title" msgid="2012754009554434544">"صامت بعد"</string>
-    <string name="label_never" msgid="4821982647348750809">"أبدًا"</string>
+    <string name="label_default">إفتراضي</string>
     <string name="label_off">إيقاف</string>
-    <string name="week_start_title" msgid="4268917518596832096">"بداية الأسبوع يوم"</string>
-    <string name="week_start_saturday">السبت</string>
-    <string name="week_start_sunday">الأحد</string>
-    <string name="week_start_monday">الاثنين</string>
-    <string name="alarm_volume_title" msgid="8506245173912428522">"مستوى صوت المنبّه"</string>
-    <string name="silent_ringtone_title" msgid="6177287302898634765">"صامت"</string>
-    <string name="unknown_ringtone_title" msgid="6637522029614550112">"غير معروف"</string>
-    <string name="silent_default_alarm_ringtone" msgid="6012855475009670997">"نغمة رنين التنبيه التلقائية صامتة"</string>
-    <string name="change_setting_action" msgid="1224356633832430160">"تغيير"</string>
-    <string name="alarms_blocked_by_dnd" msgid="6089433757505898969">عُيِّن الجهاز إلى الوضع الصامت كليًا</string>
-    <string name="volume_button_setting_title" msgid="6937131248843413357">"أزرار مستوى الصوت"</string>
-    <string name="button_action_snooze">تأجيل</string>
-    <string name="button_action_dismiss">أهمِل</string>
-    <string name="button_action_control_volume">التحكم في مستوى الصوت</string>
-    <string name="button_action_nothing">لا شيء</string>
+    <string name="label_never" msgid="4821982647348750809">"أبدًا"</string>
+    <string name="label_none">عادي</string>
+    <string name="label_indefinitely">إلى الأبد</string>
+    <string name="delete" msgid="5732434972457000541">احذف</string>
+    <string name="reset" msgid="6616804728322906117">"إعادة ضبط"</string>
+    <string name="label_new_image">صورة جديدة</string>
+    <string name="label_new_font">خط جديد</string>
+    <string name="warning">تحذير</string>
+    <string name="label_hours">الساعات</string>
+    <string name="label_minutes">الدقائق</string>
+    <string name="label_snoozes">التأجيلات</string>
+
+    <string name="label_seconds">الثواني</string>
+    <string name="hours_minutes_seconds" msgid="5680088738059791288"><ns0:g example="2" id="hours">%1$d</ns0:g>:<ns0:g example="3" id="minutes">%2$02d</ns0:g>:<ns0:g example="44" id="seconds">%3$02d</ns0:g></string>
+    <string name="minutes_seconds" msgid="6189446107009577914"><ns0:g example="3" id="minutes">%1$d</ns0:g>:<ns0:g example="44" id="seconds">%2$02d</ns0:g></string>
+    <string name="seconds_only" translatable="false"><ns0:g example="44" id="seconds">%1$02d</ns0:g></string>
+
+    <string name="hours_label" msgid="3393478155635368097">"س"</string>
+    <string name="minutes_label" msgid="3568098128251438588">"د"</string>
+    <string name="seconds_label" msgid="124655952824003246">"ث"</string>
+    <string name="confirm_action_prompt">\n\nهل تريد الاستمرار؟</string>
+    <string name="add_label">أضف تسمية</string>
     <string name="label_description" msgid="8736179296142915727">تسمية</string>
-    <string name="ringtone_description" msgid="7580922112921069925">"نغمة الرنين"</string>
     <string name="menu_alarm" msgid="4772010125376647519">"المنبّه"</string>
     <string name="menu_timer" msgid="6459070074762877114">"موقت"</string>
     <string name="menu_clock" msgid="5612760670606829805">"الساعة"</string>
     <string name="menu_stopwatch" msgid="3396117705293574701">"ساعة توقيف"</string>
+    <string name="timer_button_time_minutes_warning_box_text">أدخل قيمة من 0 إلى 60 دقيقة</string>
+    <string name="timer_button_time_seconds_warning_box_text">أدخل قيمة من 0 إلى 59 ثانية</string>
+    <string name="timer_time_warning_box_title">تم إدخال قيمة غير صحيحة</string>
+    <string name="no_label_specified" msgid="2008482054428460626">لم يتم تحديد تسمية</string>
+    <string name="alarm_log_title">سجل التنبيهات</string>
+    <string name="alarm_log_window_24h">آخر 24 ساعة</string>
+    <string name="alarm_log_window_3d">آخر 3 أيام</string>
+    <string name="alarm_log_window_7d">آخر 7 أيام</string>
+    <string name="alarm_log_window_14d">آخر 14 يومًا</string>
+    <string name="alarm_log_details_volume">مستوى صوت التنبيه</string>
+    <string name="alarm_log_details_ringer">وضع الرنين</string>
+    <string name="alarm_log_details_dnd">عدم الإزعاج</string>
+    <string name="alarm_log_details_playback">حالة التشغيل</string>
+    <string name="alarm_log_details_trigger">تم تلقي التنبيه</string>
+    <string name="alarm_log_details_dnd_on_allowed">مفعل (التنبيهات مسموحة)</string>
+    <string name="alarm_log_details_dnd_on_blocked">مفعل (التنبيهات محظورة)</string>
+    <string name="alarm_log_details_dnd_on">مفعل</string>
+    <string name="alarm_log_details_dnd_off">متوقف</string>
+    <string name="alarm_log_details_ringer_normal">عادي</string>
+    <string name="alarm_log_details_ringer_vibrate">اهتزاز</string>
+    <string name="alarm_log_details_ringer_silent">صامت</string>
+    <string name="alarm_log_details_playback_played">تم التشغيل</string>
+    <string name="alarm_log_details_playback_failed">فشل</string>
+    <string name="alarm_log_details_playback_not_started">لم يبدأ</string>
+    <string name="alarm_log_details_playback_unknown">غير معروف</string>
+    <string name="alarm_log_details_unknown">غير معروف</string>
+    <string name="alarm_log_details_no_diagnostics">بيانات التشخيص غير متوفرة</string>
+    <string name="alarm_log_no_events">لا توجد أحداث تنبيه حديثة</string>
+    <string name="alarm_log_entry_format">%1$s - %2$s</string>
+    <string name="alarm_log_snoozed_count">تم تأجيله %1$d مرة</string>
+    <string name="alarm_log_dismissed">تم إيقاف التنبيه</string>
+    <string name="alarm_log_missed">فاتها وقت التنبيه</string>
+    <string name="alarm_log_timed_out">انتهت مهلة التنبيه</string>
+    <string name="alarm_log_fired">رن التنبيه</string>
+    <string name="alarm_log_snoozed">تم تأجيل التنبيه</string>
+    <string name="alarm_log_snoozed_until">تم تأجيل التنبيه حتى %1$s</string>
+    <string name="alarm_log_clear">محو السجل</string>
+    <string name="alarm_log_clear_confirm">هل أنت متأكد من رغبتك في مسح سجل التنبيهات؟</string>
+    <string name="alarm_log_view_timeline">الخط الزمني</string>
+    <string name="alarm_log_view_grouped">مجمع</string>
+    <string name="track_a_tag">تتبع وسم</string>
+    <string name="none">بلا</string>
+    <string name="tag_history_title">سجل الوسوم</string>
+    <string name="tag_switched_on">تم تشغيل الوسم #%1$s — %2$s</string>
+    <string name="tag_switched_off">تم إيقاف الوسم #%1$s — %2$s</string>
+    <string name="select_tag_to_track">اختر وسمًا لتتبعه</string>
+    <string name="no_tags_available">لا توجد وسوم متاحة</string>
+    <string name="no_tag_history_events">لا يوجد سجل لهذا الوسم</string>
+    <string name="tag_history_explanation">ستراقب ميزة تتبع الوسم زر تبديل الوسم فقط عند تصفية وسم معين، سواء تم تشغيله أو إيقافه.</string>
+    <string name="clear_tag_history">مسح سجل الوسوم</string>
+    <string name="clear_tag_history_confirm">هل أنت متأكد من رغبتك في مسح السجل لهذا الوسم؟</string>
+    <string name="today">اليوم</string>
+    <string name="all_alarms_filter">الكل</string>
+    <string name="yesterday">أمس</string>
+
+
+
+
+
+
+    <string name="no_alarms" msgid="6429431324842022917">لا منبّهات</string>
     <string name="button_alarms" msgid="3907838219512538763">أضف منبه</string>
+    <string name="schedule_alarm_title">منبه مجدول</string>
+    <string name="pause_alarm_title">إيقاف المنبه مؤقتًا</string>
+    <string name="pause_alarm_range">متوقف مؤقتًا: %1$s</string>
+    <string name="lock_to_timezone">القفل على المنطقة الزمنية</string>
+
+    <string name="locked_to_timezone">مقفل على %1$s</string>
+
+    <string name="locked_timezone_set_time_and_offset">%1$s %2$s</string>
+
+    <string name="select_timezone_dialog_title">القفل على المنطقة الزمنية</string>
+
+    <string name="search_timezone_hint">البحث في المنطقة الزمنية…</string>
+    <string name="lock_emoji" translatable="false">🔒</string>
+
+    <string name="alarm_tomorrow" msgid="131356848787643420">"غدًا"</string>
+    <string name="alarm_today" msgid="7873594221106531654">"اليوم"</string>
+    <string name="alarm_scheduled_for">من المقرر أن %s</string>
+    <string name="alarm_alert_off_text" msgid="4472073417593915002">"تم إيقاف المنبّه"</string>
+    <string name="alarm_alert_off_and_deleted_text">إيقاف المنبه وحذفه</string>
+    <string name="alarm_alert_dismiss_text" msgid="4942914605480888820">أهمِل</string>
+    <string name="alarm_alert_dismiss_and_delete_text">أهمِل واحذف</string>
+    <string name="alarm_alert_dismiss_and_delete_text_button">أهمِل و\nاحذف</string>
+    <string name="alarm_missed_title" msgid="3828345099754063392">"تنبيه فائت"</string>
+    <string name="alarm_missed_text" msgid="6585658367289194023"><ns0:g id="alarm_time">%1$s</ns0:g> - <ns0:g id="alarm_label">%2$s</ns0:g></string>
+    <string name="alarm_alert_snoozed_text" msgid="7064642998528766113">أُجيل</string>
+    <string name="alarm_alert_snooze_text" msgid="1774416052207651584">تأجيل</string>
+    <plurals name="alarm_alert_snooze_set" formatted="false" msgid="3212729193036041768">
+        <item quantity="zero">لا تأجيل</item>
+        <item quantity="one">تأجيل لمدة دقيقة واحدة.</item>
+        <item quantity="two">تأجيل لمدة دقيقتين (<ns0:g id="minutes">%d</ns0:g>).</item>
+        <item quantity="few">تأجيل لمدة <ns0:g id="minutes">%d</ns0:g> دقائق.</item>
+        <item quantity="many">تأجيل لمدة <ns0:g id="minutes">%d</ns0:g> دقيقة.</item>
+        <item quantity="other">تأجيل لمدة <ns0:g id="minutes">%d</ns0:g> دقيقة.</item>
+    </plurals>
+    <string name="alarm_sound" msgid="8754499591391638405">"صوت المنبِّه"</string>
+    <string name="alarm_vibrate" msgid="3476686921490362230">"اهتزاز"</string>
+    <string name="alarm_flash">الكشاف</string>
+    <string name="delete_occasional_alarm_after_use_title">احذف المنبه بمجرد إهمال المنبه</string>
+    <string name="alarm_undo" msgid="5710042601177655254">"تراجع"</string>
+    <string name="alarm_deleted" msgid="6131529309389084785">حُذف المنبّه</string>
+    <string name="delay_picker_dialog_title">المنبه في…</string>
+    <string name="date_picker_dialog_title">حدِّد التاريخ</string>
+    <string name="alarm_label_box_title">تسمية المنبه</string>
+    <string name="sync_alarm_by_label_title">زامن التنبيهات التي تحمل نفس التسمية</string>
+    <string name="alarm_alert_snooze_until" msgid="6958013659168344550">تأجيل حتى <ns0:g id="time">%s</ns0:g></string>
+    <string name="alarm_alert_predismiss_title" msgid="5723945586913705445">التنبيه الآتي</string>
+    <string name="occasional_alarm_alert_predismiss_title">منبه عرضي آتي</string>
+    <string name="missed_alarm_has_been_deleted" msgid="5295473204045979335">"تم حذف التنبيه المفقود"</string>
+    <string name="alarm_confirmation_toast_1">"ضبط المنبّه :أقل من دقيقة واحدة من الآن."</string>
+    <string name="alarm_confirmation_toast_2">ضبط المنبّه: <ns0:g example="2 days" id="DAYS">%1$s</ns0:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_3">ضبط المنبّه: <ns0:g example="2 hours" id="HOURS">%2$s</ns0:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_4">ضبط المنبّه: <ns0:g example="2 days" id="DAYS">%1$s</ns0:g> and <ns0:g example="2 hours" id="HOURS">%2$s</ns0:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_5">ضبط المنبّه: <ns0:g example="2 minutes" id="MINUTES">%3$s</ns0:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_6">ضبط المنبّه: <ns0:g example="2 days" id="DAYS">%1$s</ns0:g> and <ns0:g example="2 minutes" id="MINUTES">%3$s</ns0:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_7">ضبط المنبّه: <ns0:g example="2 hours" id="HOURS">%2$s</ns0:g> and <ns0:g example="2 minutes" id="MINUTES">%3$s</ns0:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_8">"ضبط المنبّه: <ns0:g id="DAYS">%1$s</ns0:g> و<ns0:g id="HOURS">%2$s</ns0:g> و<ns0:g id="MINUTES">%3$s</ns0:g> من الآن."</string>
+    <plurals name="days" formatted="false" msgid="3706846447285206235">
+        <item quantity="zero"><ns0:g id="number">%s</ns0:g> من الأيام</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان (<ns0:g id="number">%s</ns0:g>)</item>
+        <item quantity="few"><ns0:g id="number">%s</ns0:g> أيام</item>
+        <item quantity="many"><ns0:g id="number">%s</ns0:g> يومًا</item>
+        <item quantity="other"><ns0:g id="number">%s</ns0:g> يوم</item>
+    </plurals>
+    <plurals name="hours" formatted="false" msgid="3871283109767171655">
+        <item quantity="zero"><ns0:g id="number">%s</ns0:g> من الساعات</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتان (<ns0:g id="number">%s</ns0:g>)</item>
+        <item quantity="few"><ns0:g id="number">%s</ns0:g> ساعات</item>
+        <item quantity="many"><ns0:g id="number">%s</ns0:g> ساعةً</item>
+        <item quantity="other"><ns0:g id="number">%s</ns0:g> ساعة</item>
+    </plurals>
+    <plurals name="hours_short" formatted="false" msgid="3709250715691092925">
+        <item quantity="zero"><ns0:g id="number">%s</ns0:g> ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتان (<ns0:g id="number">%s</ns0:g>)</item>
+        <item quantity="few"><ns0:g id="number">%s</ns0:g> ساعات</item>
+        <item quantity="many"><ns0:g id="number">%s</ns0:g> ساعةً</item>
+        <item quantity="other"><ns0:g id="number">%s</ns0:g> ساعة</item>
+    </plurals>
+    <plurals name="minutes" formatted="false" msgid="5484431721696058697">
+        <item quantity="zero"><ns0:g id="number">%s</ns0:g> من الدقائق</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان (<ns0:g id="number">%s</ns0:g>)</item>
+        <item quantity="few"><ns0:g id="number">%s</ns0:g> دقائق</item>
+        <item quantity="many"><ns0:g id="number">%s</ns0:g> دقيقة</item>
+        <item quantity="other"><ns0:g id="number">%s</ns0:g> دقيقة</item>
+    </plurals>
+    <plurals name="minutes_short" formatted="false" msgid="6397328304369080233">
+        <item quantity="zero"><ns0:g example="7" id="number">%s</ns0:g> دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان <ns0:g example="7" id="number">%s</ns0:g></item>
+        <item quantity="few"><ns0:g example="7" id="number">%s</ns0:g> دقائق</item>
+        <item quantity="many"><ns0:g example="7" id="number">%s</ns0:g> دقيقة</item>
+        <item quantity="other"><ns0:g example="7" id="number">%s</ns0:g> دقيقة</item>
+    </plurals>
+    <string name="every_day" msgid="4100909974923444602">"كل يوم"</string>
+    <string name="day_concat" msgid="971998564991636532">"، "</string>
+    <string name="alarm_volume_low">صوت المنبه منخفض</string>
+    <string name="fix_alarm_volume">أصلح</string>
+    <string name="alarms_blocked_by_dnd" msgid="6089433757505898969">عُيِّن الجهاز إلى الوضع الصامت كليًا</string>
+    <string name="alarm_hours_warning_box_text">أدخل قيمة من 0 إلى 24 ساعة</string>
+    <string name="alarm_minutes_warning_box_text">أدخل قيمة من 0 إلى 59 دقيقة</string>
+    <string name="description_direction_both" msgid="1841309486023845685">مرّر يسارًا للتأجيل أو يمينًا لإهمال</string>
+    <string name="description_direction_both_for_occasional_alarm">اسحب لليسار لتأجيل المنبه أو لليمين لإهماله وحذفه</string>
+    <string name="description_direction_both_for_non_repeatable_alarm">اسحب لليسار أو لليمين لإهماله</string>
+    <string name="description_direction_both_for_occasional_non_repeatable_alarm">اسحب لليسار أو لليمين لإهمال المنبه وحذفه</string>
+    <string name="description_snooze_button">انقر لتأجيل المنبه</string>
+    <string name="description_dismiss_button">انقر لإهمال التنبيه</string>
+    <string name="description_dismiss_button_for_occasional_alarm">انقر لإهمال وحذف التنبيه</string>
+    <string name="next_alarm_description" msgid="2650244835760747046">التنبيه التالي: <ns0:g example="Wed 8:00am" id="alarm_time">%s</ns0:g></string>
+    <string name="invalid_time" msgid="2782334750243998633">"الوقت غير صالح <ns0:g id="INVALID_HOUR">%1$d</ns0:g>:<ns0:g id="INVALID_MINUTES">%2$d</ns0:g> <ns0:g id="INVALID_AMPM">%3$s</ns0:g>"</string>
+    <string name="no_alarm_at" msgid="8140632482969193119">لم يتم تعيين منبّه للوقت <ns0:g example="14" id="alarm_time_hour">%1$d</ns0:g>:<ns0:g example="23" id="alarm_time_minutes"> %2$d</ns0:g></string>
+    <string name="no_scheduled_alarms" msgid="2115420148192753534">لا منبّهات مجدولة</string>
+    <string name="no_alarms_with_label" msgid="6250998794542941665">لا توجد منبّهات تتضمن التسمية</string>
+    <string name="no_alarm_scheduled_for_this_time" msgid="4463069177414482818">"لم يتم تعيين منبه لهذا الوقت"</string>
+    <string name="alarm_is_dismissed" msgid="5509897230565826642">أُهمِل المنبّه <ns0:g id="alarm_time">%s</ns0:g></string>
+    <string name="repetitive_alarm_is_dismissed">أُهمِل المنبه. <ns0:g example="المنبه التالي يوم الاثنين." id="alarm_day">أُعيدت الجدولة إلى %s.</ns0:g></string>
+    <string name="alarm_is_dismissed_and_deleted">أُهمِل وحُذف المنبه <ns0:g example="14:20" id="alarm_time">%s</ns0:g></string>
+    <string name="alarm_is_set" msgid="5503226382620011088">عُيِّن المنبّه على <ns0:g id="alarm_time">%s</ns0:g></string>
+    <string name="alarm_cant_be_dismissed_still_more_than_24_hours_away" msgid="8810520940995307437">لا يمكن إهمال المنبّه <ns0:g id="alarm_time">%s</ns0:g> في الوقت الحالي، لأن موعده لا يزال يبعد أكثر من 24 ساعة</string>
+    <string name="dismiss_alarm" msgid="7204593078688533541">أهمِل التنبيه</string>
+    <string name="pick_alarm_to_dismiss" msgid="5408769235866082896">اختر المنبّه المراد إهماله</string>
+    <string name="no_firing_alarms" msgid="4986161963178722289">ليس هناك أي منبّهات نشطة الآن</string>
+    <string name="alarm_is_snoozed" msgid="7044644119744928846">أُجيل المنبّه <ns0:g id="alarm_time">%s</ns0:g> لمدة 10 دقائق</string>
     <string name="button_cities" msgid="4555761857494501363">"المدن"</string>
-    <string name="screensaver_settings_title" msgid="2930695838866189483">"شاشة التوقف"</string>
+    <string name="cities_activity_title" msgid="8552462751129256730">"مدن"</string>
+    <string name="home_label" msgid="4436139365695453870">"الوقت المحلي"</string>
     <string name="menu_item_sort_by_gmt_offset" msgid="3120860422682721706">"تصنيف بحسب الوقت"</string>
     <string name="menu_item_sort_by_name" msgid="1762931290495104106">"تصنيف بحسب الاسم"</string>
+    <string name="city_search_hint">ابحث عن مدينة</string>
     <string name="selected_cities_label" msgid="3607479399424246605">"المدن المحددة"</string>
-    <string name="sw_resume_button" msgid="2569360966002022248">"استئناف"</string>
-    <string name="reset" msgid="6616804728322906117">"إعادة ضبط"</string>
-    <string name="sw_start_button" msgid="8373422516681242270">"بدء"</string>
-    <string name="sw_pause_button" msgid="2422084453454138042">"إيقاف مؤقت"</string>
-    <string name="sw_lap_button" msgid="6992264696039004233">"الدورة"</string>
-    <string name="sw_share_button" msgid="4478648110382859382">"مشاركة"</string>
-    <string name="hours_label" msgid="3393478155635368097">"س"</string>
-    <string name="minutes_label" msgid="3568098128251438588">"د"</string>
-    <string name="seconds_label" msgid="124655952824003246">"ث"</string>
-    <string name="timer_setup_description" msgid="2488277921227564704"><xliff:g id="1 hour">%1$s</xliff:g>، <xliff:g id="15 minutes">%2$s</xliff:g>، <xliff:g id="30 seconds">%3$s</xliff:g></string>
-    <string name="lap_number_single_digit" msgid="1051159504304610877">الدورة <xliff:g id="lapNumber">%d</xliff:g></string>
-    <string name="lap_number_double_digit" msgid="2138536756534362037">الدورة <xliff:g id="lapNumber">%02d</xliff:g></string>
-    <string name="sw_share_main" msgid="7703563468204234405">وقتي هو <xliff:g id="time">%s</xliff:g></string>
-    <string name="sw_share_laps" msgid="614390674795945007">"عدد مرات الدورة:"</string>
-    <string name="sw_notification_lap_number" msgid="3535420316052647126">الدورة <xliff:g id="time">%d</xliff:g></string>
+    <string name="city_checked" msgid="616847871968019"><ns0:g id="city_name">%s</ns0:g> حُدِّد</string>
+    <string name="city_unchecked" msgid="710212932781145918">ألغِيَ تحديد <ns0:g id="city_name">%s</ns0:g></string>
+    <string name="city_note_dialog_title">ملاحظة لـ %s</string>
+    <string name="world_time_ahead" msgid="625559988238637652">متقدم بمقدار <ns0:g example="6 hours" id="time">%1$s</ns0:g></string>
+    <string name="world_time_behind" msgid="5395771290726167865">متأخر بمقدار <ns0:g example="4 hours" id="time">%1$s</ns0:g></string>
+    <string name="world_hours_minutes_ahead" msgid="5132012793021696377">متقدم بمقدار <ns0:g example="6 hr" id="hours">%1$s</ns0:g> <ns0:g example="30 min" id="minutes"> %2$s</ns0:g></string>
+    <string name="world_hours_minutes_behind" msgid="8978567362140923698">متأخر بمقدار <ns0:g example="4 hr" id="hours">%1$s</ns0:g> <ns0:g example="30 min" id="minutes"> %2$s</ns0:g></string>
+    <string name="world_hours_tomorrow" msgid="2504465609269004794">غدًا، <ns0:g example="6 hours ahead" id="time">%1$s</ns0:g></string>
+    <string name="world_hours_yesterday" msgid="4425086322610882745">أمس، <ns0:g example="4 hours behind" id="time">%1$s</ns0:g></string>
+    <string name="timer_sound" msgid="896163086604894735">"صوت الموقّت"</string>
+    <string name="default_timer_ringtone_title" msgid="1370799536406862317">"انتهت صلاحية الموقِّت"</string>
+    <string name="timer_notifications_less_min" msgid="5481375048976427255">"يتبقى أقل من دقيقة"</string>
+    <string name="timer_notifications_hours" msgid="1613266446037145138"><ns0:g example="2 hours" id="HOURS">%1$s</ns0:g><ns0:g example="remaining" id="REMAINING"> %3$s</ns0:g></string>
+    <string name="timer_notifications_minutes" msgid="8543138714519498893"><ns0:g example="2 minutes" id="MINUTES">%2$s</ns0:g><ns0:g example="remaining" id="REMAINING"> %3$s</ns0:g></string>
+    <string name="timer_notifications_hours_minutes" msgid="4788475350933275505">تبقى <ns0:g example="2 hours" id="HOURS">%1$s</ns0:g><ns0:g example="2 minutes" id="MINUTES"> %2$s</ns0:g></string>
+    <string name="timer_notifications_seconds" msgid="122102514929728907"><ns0:g example="2 seconds" id="SECONDS">%4$s</ns0:g><ns0:g example="remaining" id="REMAINING"> %3$s</ns0:g></string>
+    <string name="timer_notifications_minutes_seconds" msgid="7059651926379491350"><ns0:g example="2 minutes" id="MINUTES">%2$s</ns0:g> <ns0:g example="2 seconds" id="SECONDS"> %4$s</ns0:g><ns0:g example="remaining" id="REMAINING"> %3$s</ns0:g></string>
+    <string name="timer_notifications_hours_seconds" msgid="8168090805113197804"><ns0:g example="2 hours" id="HOURS">%1$s</ns0:g> <ns0:g example="2 seconds" id="SECONDS"> %4$s</ns0:g><ns0:g example="remaining" id="REMAINING"> %3$s</ns0:g></string>
+    <string name="timer_notifications_hours_minutes_seconds" msgid="4666176878038730417"><ns0:g example="2 hours" id="HOURS">%1$s</ns0:g><ns0:g example="2 minutes" id="MINUTES"> %2$s</ns0:g><ns0:g example="2 seconds" id="SECONDS"> %4$s</ns0:g><ns0:g example="remaining" id="REMAINING"> %3$s</ns0:g></string>
+    <string name="timer_accessibility_custom_time_added" msgid="6096646178998456004">أُضيفت %1$s دقيقة إلى الموقّت، <ns0:g example="5 hours remaining" id="TIME">%2$s</ns0:g></string>
+    <string name="timer_remaining_single" msgid="6782851171906765864">"تتبقى"</string>
+    <string name="timer_remaining_multiple" msgid="6052775962092160851">"تتبقى"</string>
+    <plurals name="seconds" formatted="false" msgid="670343577734266047">
+        <item quantity="zero"><ns0:g example="7" id="number">%s</ns0:g> ثانية</item>
+        <item quantity="one">ثانية واحدة</item>
+        <item quantity="two">ثانيتان <ns0:g example="7" id="number">%s</ns0:g></item>
+        <item quantity="few"><ns0:g example="7" id="number">%s</ns0:g> ثوانٍ</item>
+        <item quantity="many"><ns0:g example="7" id="number">%s</ns0:g> ثانية</item>
+        <item quantity="other"><ns0:g example="7" id="number">%s</ns0:g> ثانية</item>
+    </plurals>
+    <string name="timer_setup_description" msgid="2488277921227564704"><ns0:g id="1 hour">%1$s</ns0:g>، <ns0:g id="15 minutes">%2$s</ns0:g>، <ns0:g id="30 seconds">%3$s</ns0:g></string>
+    <string name="timer_label_default"><ns0:g example="30s" id="TIMER_LABEL_DEFAULT">%s</ns0:g> المؤقت</string>
+    <string name="timer_label_box_title">تسمية المؤقت</string>
+    <string name="add_time_button_title">\"Add time\" button</string>
+
+    <string name="timer_time_box_title">المؤقت الجديد</string>
+    <string name="delete_timer_after_use_title">Delete timer once expired</string>
+
+    <string name="turn_off_media_title">Stop media once expired</string>
+
+    <string name="timer_button_time_box_title">إضافة دقائق إلى المؤقت</string>
     <string name="timer_add_timer" msgid="862733633862574752">أضف موقت</string>
     <string name="timer_start" msgid="6158486445614356442">"بدء"</string>
-    <string name="timer_descriptive_delete" msgid="8794915342760383536">احذف <xliff:g id="number_string">%s</xliff:g></string>
+    <string name="timer_descriptive_delete" msgid="8794915342760383536">احذف <ns0:g id="number_string">%s</ns0:g></string>
     <string name="timer_add_custom_time_description" msgid="6631211310420106116">أضف %s دقيقة</string>
+    <string name="timer_add_custom_time_with_seconds_description">أضف %1$s دقائق و %2$s ثواني</string>
     <string name="timer_add_custom_time_for_notification" msgid="8645224089494875062">أضف %s د</string>
+    <string name="timer_add_custom_time_with_seconds_for_notification">أضف %1$s د %2$s ث</string>
+    <string name="timer_add_custom_time">+ %s</string>
+    <string name="timer_end_time_label">وقت الانتهاء: <ns0:g example="8:30 a.m." id="END_TIME">^1</ns0:g></string>
     <string name="timer_stop" msgid="3361154678667736722">"إيقاف"</string>
     <string name="timer_stop_all" msgid="9080780442843034376">"إيقاف كل الموقِّتات"</string>
     <string name="timer_canceled" msgid="7327923392567128060">أُلغِيَ الموقِّت</string>
     <string name="timer_times_up" msgid="9190440395938519009">"انتهى الوقت"</string>
     <plurals name="timer_multi_times_up" msgid="1239104626836080409">
-        <item quantity="zero">"انتهت صلاحية <xliff:g id="NUM_TIMERS">%d</xliff:g> من الموقِّتات"</item>
+        <item quantity="zero">"انتهت صلاحية <ns0:g id="NUM_TIMERS">%d</ns0:g> من الموقِّتات"</item>
         <item quantity="one">"انتهت صلاحية موقِّت واحد"</item>
         <item quantity="two">"انتهت صلاحية موقِّتين"</item>
-        <item quantity="few">"انتهت صلاحية <xliff:g id="NUM_TIMERS">%d</xliff:g> موقِّتات"</item>
-        <item quantity="many">"انتهت صلاحية <xliff:g id="NUM_TIMERS">%d</xliff:g> موقِّتًا"</item>
-        <item quantity="other">"انتهت صلاحية <xliff:g id="NUM_TIMERS">%d</xliff:g> موقِّت"</item>
+        <item quantity="few">"انتهت صلاحية <ns0:g id="NUM_TIMERS">%d</ns0:g> موقِّتات"</item>
+        <item quantity="many">"انتهت صلاحية <ns0:g id="NUM_TIMERS">%d</ns0:g> موقِّتًا"</item>
+        <item quantity="other">"انتهت صلاحية <ns0:g id="NUM_TIMERS">%d</ns0:g> موقِّت"</item>
     </plurals>
     <string name="timer_notification_label" msgid="4933184831583137249">"مؤقت"</string>
-    <string name="missed_named_timer_notification_label" msgid="665604640028289175">الموقِّت الفائت: <xliff:g example="Pick up kids" id="name">%s</xliff:g></string>
+    <string name="missed_named_timer_notification_label" msgid="665604640028289175">الموقِّت الفائت: <ns0:g example="Pick up kids" id="name">%s</ns0:g></string>
+    <string name="timer_paused" msgid="5941160896040771462">"تم إيقاف الموقِّت مؤقتًا"</string>
+    <plurals name="timers_in_use" msgid="5570729467344408506">
+        <item quantity="zero">"لا توجد موقِّتات قيد الاستخدام"</item>
+        <item quantity="one">"موقِّت واحد قيد الاستخدام"</item>
+        <item quantity="two">"موقِّتان قيد الاستخدام"</item>
+        <item quantity="few">"<ns0:g id="NUMBER">%d</ns0:g> موقِّتات قيد الاستخدام"</item>
+        <item quantity="many">"<ns0:g id="NUMBER">%d</ns0:g> موقِّتًا قيد الاستخدام"</item>
+        <item quantity="other">"<ns0:g id="NUMBER">%d</ns0:g> موقِّت قيد الاستخدام"</item>
+    </plurals>
     <string name="timer_pause" msgid="3748323712728398743">أوقف مؤقتًا</string>
-    <string name="hours_minutes_seconds" msgid="5680088738059791288"><xliff:g example="2" id="hours">%1$d</xliff:g>:<xliff:g example="3" id="minutes">%2$02d</xliff:g>:<xliff:g example="44" id="seconds">%3$02d</xliff:g></string>
-    <string name="minutes_seconds" msgid="6189446107009577914"><xliff:g example="3" id="minutes">%1$d</xliff:g>:<xliff:g example="44" id="seconds">%2$02d</xliff:g></string>
+    <string name="timer_service_desc" msgid="2256002649882602433">"لمعالجة الإجراءات من إشعارات الموقِّت."</string>
+    <string name="timer_created" msgid="4381027137335885547">"تم إنشاء الموقت"</string>
+    <plurals name="expired_timers_dismissed" formatted="false" msgid="1294953410988488149">
+        <item quantity="zero">أُهمِل <ns0:g id="number">%d</ns0:g> موقِّت</item>
+        <item quantity="one">أُهمِل موقِّت واحد</item>
+        <item quantity="two">أُهمِل موقِّتين (<ns0:g id="number">%d</ns0:g>)</item>
+        <item quantity="few">أُهمِل <ns0:g id="number">%d</ns0:g> موقِّتات</item>
+        <item quantity="many">أُهمِل <ns0:g id="number">%d</ns0:g> موقِّتًا</item>
+        <item quantity="other">أُهمِل <ns0:g id="number">%d</ns0:g> موقِّت</item>
+    </plurals>
+    <plurals name="expired_timers_deleted">
+        <item quantity="one" />
+        <item quantity="other" />
+    </plurals>
+
+    <string name="invalid_timer_length" msgid="3104567893212932487">"مدة الموقت غير صالحة"</string>
+    <string name="invalid_timer" msgid="900957020728335675">"تم اختيار موقِّت غير صالح"</string>
+    <string name="no_expired_timers" msgid="4624192298397846876">"لا يمكن تنفيذ الإجراء على الموقِّتات المنتهية"</string>
+    <string name="sw_start_button" msgid="8373422516681242270">"بدء"</string>
+    <string name="sw_resume_button" msgid="2569360966002022248">"استئناف"</string>
+    <string name="sw_pause_button" msgid="2422084453454138042">"إيقاف مؤقت"</string>
+    <string name="sw_lap_button" msgid="6992264696039004233">"الدورة"</string>
+    <string name="sw_share_button" msgid="4478648110382859382">"مشاركة"</string>
+    <string name="sw_laps_title">لفات</string>
+    <string name="sw_split_title">ينقسم</string>
+    <string name="sw_total_title">المجموع</string>
+    <string name="swn_paused" msgid="6364358842808263589">"تم الإيقاف مؤقتًا"</string>
+    <string name="lap_number_single_digit" msgid="1051159504304610877">الدورة <ns0:g id="lapNumber">%d</ns0:g></string>
+    <string name="lap_number_double_digit" msgid="2138536756534362037">الدورة <ns0:g id="lapNumber">%02d</ns0:g></string>
+    <string name="sw_share_main" msgid="7703563468204234405">وقتي هو <ns0:g id="time">%s</ns0:g></string>
+    <string name="sw_share_laps" msgid="614390674795945007">"عدد مرات الدورة:"</string>
+    <string name="sw_notification_lap_number" msgid="3535420316052647126">الدورة <ns0:g id="time">%d</ns0:g></string>
     <string name="jocular_content_message_1">"يمكنك إجراء كل شيء بسرعة البرق."</string>
     <string name="jocular_content_message_2">"استمتع بحصاد ثمار تعبك."</string>
     <string name="jocular_content_message_3">"‏مشهور أن أجهزة Android سريعة، لكن ليس بسرعتك!"</string>
@@ -191,122 +346,102 @@
     <string name="jocular_content_message_8">"الانتقال إلى اليمين."</string>
     <string name="jocular_content_message_9">"لديك لوحة للإسراع."</string>
     <string name="jocular_content_message_10">السرعة الضوئية.</string>
-    <string name="home_label" msgid="4436139365695453870">"الوقت المحلي"</string>
-    <string name="cities_activity_title" msgid="8552462751129256730">"مدن"</string>
-    <string name="clock_settings" msgid="8317286807280600391">"الساعة"</string>
-    <string name="clock_style" msgid="2265011060429742344">"النمط"</string>
-    <string name="display_clock_seconds_pref" msgid="691506643469501643">عرض الوقت بالثواني</string>
-    <string name="open_date_settings" msgid="7712226973337806152">"تغيير التاريخ والوقت"</string>
-    <string name="clock_style_analog">تناظري</string>
-    <string name="clock_style_digital">رقمي</string>
-    <string name="automatic_home_clock" msgid="6274174710735449252">"ساعة آلية للبلد الأم"</string>
-    <string name="automatic_home_clock_summary" msgid="6020476321040807273">"تتيح لك هذه الميزة إضافة ساعة بتوقيت بلدك الأم عند السفر إلى مكان بمنطقة زمنية مختلفة"</string>
-    <string name="home_time_zone" msgid="9199730676287974501">"المنطقة الزمنية للبلد الأم"</string>
-    <string name="city_checked" msgid="616847871968019"><xliff:g id="city_name">%s</xliff:g> حُدِّد</string>
-    <string name="city_unchecked" msgid="710212932781145918">ألغِيَ تحديد <xliff:g id="city_name">%s</xliff:g></string>
-    <string name="shortcut_new_alarm_short" msgid="3490418929139725538">"منبه جديد"</string>
-    <string name="shortcut_new_alarm_long" msgid="4778064830147981089">"إنشاء منبه جديد"</string>
-    <string name="shortcut_new_timer_short" msgid="3793414543219297884">"موقِّت جديد"</string>
-    <string name="shortcut_new_timer_long" msgid="5194092459678096067">"إنشاء موقِّت جديد"</string>
-    <string name="shortcut_start_stopwatch_short" msgid="5469715764277476796">"بدء"</string>
-    <string name="shortcut_start_stopwatch_long" msgid="9183061797046030376">"بدء ساعة الإيقاف"</string>
-    <string name="shortcut_pause_stopwatch_short" msgid="4022667323693785830">"إيقاف مؤقت"</string>
-    <string name="shortcut_pause_stopwatch_long" msgid="435026905074898334">"إيقاف مؤقت لساعة الإيقاف"</string>
-    <string name="shortcut_start_screensaver_short" msgid="3414762073311954753">"شاشة التوقف"</string>
-    <string name="shortcut_start_screensaver_long" msgid="6134275671119484907">"بدء شاشة التوقف"</string>
-    <string name="alarm_settings" msgid="2947147071388290814">"التنبيهات"</string>
-    <string name="timer_service_desc" msgid="2256002649882602433">"لمعالجة الإجراءات من إشعارات الموقِّت."</string>
     <string name="stopwatch_service_desc" msgid="9220132827343760767">"لمعالجة الإجراءات من إشعارات ساعة الإيقاف."</string>
-    <string name="swn_paused" msgid="6364358842808263589">"تم الإيقاف مؤقتًا"</string>
-    <string name="description_direction_both" msgid="1841309486023845685">مرّر يسارًا للتأجيل أو يمينًا لإهمال</string>
-    <string name="timer_settings" msgid="7955522143086154795">"الموقتات"</string>
-    <string name="timer_vibrate_title" msgid="7788920024785587518">"اهتزاز الموقت"</string>
-    <string name="timer_paused" msgid="5941160896040771462">"تم إيقاف الموقِّت مؤقتًا"</string>
-    <plurals name="timers_in_use" msgid="5570729467344408506">
-        <item quantity="zero">"لا توجد موقِّتات قيد الاستخدام"</item>
-        <item quantity="one">"موقِّت واحد قيد الاستخدام"</item>
-        <item quantity="two">"موقِّتان قيد الاستخدام"</item>
-        <item quantity="few">"<xliff:g id="NUMBER">%d</xliff:g> موقِّتات قيد الاستخدام"</item>
-        <item quantity="many">"<xliff:g id="NUMBER">%d</xliff:g> موقِّتًا قيد الاستخدام"</item>
-        <item quantity="other">"<xliff:g id="NUMBER">%d</xliff:g> موقِّت قيد الاستخدام"</item>
-    </plurals>
-    <string name="alarm_undo" msgid="5710042601177655254">"تراجع"</string>
-    <string name="alarm_deleted" msgid="6131529309389084785">حُذف المنبّه</string>
-    <string name="world_day_of_week_label" msgid="5911196322328341288">/ <xliff:g id="label">%s</xliff:g></string>
-    <string name="world_time_ahead" msgid="625559988238637652">متقدم بمقدار <xliff:g example="6 hours" id="time">%1$s</xliff:g></string>
-    <string name="world_time_behind" msgid="5395771290726167865">متأخر بمقدار <xliff:g example="4 hours" id="time">%1$s</xliff:g></string>
-    <string name="world_hours_minutes_ahead" msgid="5132012793021696377">متقدم بمقدار <xliff:g example="6 hr" id="hours">%1$s</xliff:g> <xliff:g example="30 min" id="minutes"> %2$s</xliff:g></string>
-    <string name="world_hours_minutes_behind" msgid="8978567362140923698">متأخر بمقدار <xliff:g example="4 hr" id="hours">%1$s</xliff:g> <xliff:g example="30 min" id="minutes"> %2$s</xliff:g></string>
-    <string name="world_hours_tomorrow" msgid="2504465609269004794">غدًا، <xliff:g example="6 hours ahead" id="time">%1$s</xliff:g></string>
-    <string name="world_hours_yesterday" msgid="4425086322610882745">أمس، <xliff:g example="4 hours behind" id="time">%1$s</xliff:g></string>
-    <string name="next_alarm_description" msgid="2650244835760747046">التنبيه التالي: <xliff:g example="Wed 8:00am" id="alarm_time">%s</xliff:g></string>
-    <string name="no_alarms" msgid="6429431324842022917">لا منبّهات</string>
-    <string name="invalid_time" msgid="2782334750243998633">"الوقت غير صالح <xliff:g id="INVALID_HOUR">%1$d</xliff:g>:<xliff:g id="INVALID_MINUTES">%2$d</xliff:g> <xliff:g id="INVALID_AMPM">%3$s</xliff:g>"</string>
-    <string name="no_alarm_at" msgid="8140632482969193119">لم يتم تعيين منبّه للوقت <xliff:g example="14" id="alarm_time_hour">%1$d</xliff:g>:<xliff:g example="23" id="alarm_time_minutes"> %2$d</xliff:g></string>
-    <string name="no_scheduled_alarms" msgid="2115420148192753534">لا منبّهات مجدولة</string>
-    <string name="no_label_specified" msgid="2008482054428460626">لم يتم تحديد تسمية</string>
-    <string name="no_alarms_with_label" msgid="6250998794542941665">لا توجد منبّهات تتضمن التسمية</string>
-    <string name="no_alarm_scheduled_for_this_time" msgid="4463069177414482818">"لم يتم تعيين منبه لهذا الوقت"</string>
-    <string name="alarm_is_dismissed" msgid="5509897230565826642">أُهمِل المنبّه <xliff:g id="alarm_time">%s</xliff:g></string>
-    <string name="alarm_is_set" msgid="5503226382620011088">عُيِّن المنبّه على <xliff:g id="alarm_time">%s</xliff:g></string>
-    <string name="timer_created" msgid="4381027137335885547">"تم إنشاء الموقت"</string>
-    <plurals name="expired_timers_dismissed" formatted="false" msgid="1294953410988488149">
-        <item quantity="zero">أُهمِل <xliff:g id="number">%d</xliff:g> موقِّت</item>
-        <item quantity="one">أُهمِل موقِّت واحد</item>
-        <item quantity="two">أُهمِل موقِّتين (<xliff:g id="number">%d</xliff:g>)</item>
-        <item quantity="few">أُهمِل <xliff:g id="number">%d</xliff:g> موقِّتات</item>
-        <item quantity="many">أُهمِل <xliff:g id="number">%d</xliff:g> موقِّتًا</item>
-        <item quantity="other">أُهمِل <xliff:g id="number">%d</xliff:g> موقِّت</item>
-    </plurals>
-    <string name="invalid_timer_length" msgid="3104567893212932487">"مدة الموقت غير صالحة"</string>
-    <string name="invalid_timer" msgid="900957020728335675">"تم اختيار موقِّت غير صالح"</string>
-    <string name="no_expired_timers" msgid="4624192298397846876">"لا يمكن تنفيذ الإجراء على الموقِّتات المنتهية"</string>
-    <string name="alarm_cant_be_dismissed_still_more_than_24_hours_away" msgid="8810520940995307437">لا يمكن إهمال المنبّه <xliff:g id="alarm_time">%s</xliff:g> في الوقت الحالي، لأن موعده لا يزال يبعد أكثر من 24 ساعة</string>
-    <string name="dismiss_alarm" msgid="7204593078688533541">أهمِل التنبيه</string>
-    <string name="pick_alarm_to_dismiss" msgid="5408769235866082896">اختر المنبّه المراد إهماله</string>
-    <string name="no_firing_alarms" msgid="4986161963178722289">ليس هناك أي منبّهات نشطة الآن</string>
-    <string name="alarm_is_snoozed" msgid="7044644119744928846">أُجيل المنبّه <xliff:g id="alarm_time">%s</xliff:g> لمدة 10 دقائق</string>
-    <string name="flip_action_title">تأثير قلب الجهاز</string>
-    <string name="shake_action_title">تأثير هز الجهاز</string>
-    <string name="schedule_alarm_title">منبه مجدول</string>
-    <string name="alarm_flash">الكشاف</string>
-    <string name="delete_occasional_alarm_after_use_title">احذف المنبه بمجرد إهمال المنبه</string>
-    <string name="delay_picker_dialog_title">المنبه في…</string>
-    <string name="alarm_label_box_title">تسمية المنبه</string>
-    <string name="label_default">إفتراضي</string>
-    <string name="label_new_image">صورة جديدة</string>
-    <string name="label_new_font">خط جديد</string>
-    <string name="warning">تحذير</string>
-    <string name="label_hours">الساعات</string>
-    <string name="label_minutes">الدقائق</string>
-    <string name="label_seconds">الثواني</string>
-    <string name="confirm_action_prompt">\n\nهل تريد الاستمرار؟</string>
+    <string name="default_alarm_ringtone_title" msgid="2916376768509623643">"صوت التنبيه التلقائي"</string>
+    <string name="download_adhan">Download Adhan</string>
+
+    <string name="download_adhan_subtitle">assabile.com/adhan-call-prayer</string>
+
+    <string name="add_new_sound" msgid="2546936797351540244">أضف جديد</string>
+    <string name="button_tip_title">اضغط مطولاً على زر \"+\" لإضافة مجلد</string>
+    <string name="remove_sound" msgid="2064643204455734239">"إزالة"</string>
     <string name="selected">محدد</string>
     <string name="more_options">خيارات إضافية</string>
+    <string name="confirm_remove_custom_ringtone" msgid="1724111242265208553">"ستعمل المنبهات والمؤقتات التي تستخدم هذا الصوت بالصوت التلقائي بدلاً منه."</string>
     <string name="progress_ringtones">إضافة نغمات الرنين… (%1$d/%2$d)</string>
-    <string name="alarm_scheduled_for">من المقرر أن %s</string>
-    <string name="alarm_alert_dismiss_and_delete_text">أهمِل واحذف</string>
-    <string name="alarm_alert_off_and_deleted_text">إيقاف المنبه وحذفه</string>
-    <string name="occasional_alarm_alert_predismiss_title">منبه عرضي آتي</string>
-    <string name="vertical_widget">ساعة رقمية عمودية</string>
+    <string name="your_sounds" msgid="1672779351352629681">"أصواتك"</string>
+    <string name="device_sounds" msgid="1584894148222639823">"أصوات الجهاز"</string>
+    <string name="custom_ringtone_lost_permissions" msgid="3406310054255354331">"لا يمكن الوصول إلى محتوى الصوت."</string>
+    <string name="silent_ringtone_title" msgid="6177287302898634765">"صامت"</string>
+    <string name="random_ringtone_title">نغمة رنين عشوائية</string>
+    <string name="unknown_ringtone_title" msgid="6637522029614550112">"غير معروف"</string>
+    <string name="ringtone_description" msgid="7580922112921069925">"نغمة الرنين"</string>
+    <string name="silent_default_alarm_ringtone" msgid="6012855475009670997">"نغمة رنين التنبيه التلقائية صامتة"</string>
+    <string name="change_setting_action" msgid="1224356633832430160">"تغيير"</string>
+    <string name="loading_widget" msgid="5306242862476796500">"جارٍ التحميل…"</string>
+    <string name="world_day_of_week_label" msgid="5911196322328341288">/ <ns0:g id="label">%s</ns0:g></string>
+    <string name="settings" msgid="5849739030579520686">"الإعدادات"</string>
+    <string name="settings_permission_message">تم رفض واحد أو أكثر من الأذونات الأساسية. قد يؤدي عدم منحها إلى حدوث أعطال.</string>
+    <string name="settings_permission_summary">انقر هنا لعرض صفحة إدارة الأذونات.</string>
     <string name="style_category_title">أسلوب</string>
     <string name="colors_category_title">الألوان</string>
     <string name="font_category_title">الخط</string>
     <string name="miscellaneous_category_title">متنوع</string>
+    <string name="background_image_category_title">Background image</string>
+
     <string name="custom_font_title">أختيار خط مخصص</string>
     <string name="custom_font_title_variant">تغيير أو حذف الخط المخصص</string>
     <string name="custom_font_dialog_title">الخط</string>
+    <string name="custom_font_dialog_message">Change or delete the custom font.</string>
+
     <string name="custom_font_toast_message_selected">طُبق الخط بنجاح</string>
     <string name="custom_font_toast_message_deleted">حُذف الخط بنجاح</string>
-    <string name="next_alarm_widget">المنبه القادم</string>
-    <string name="settings_permission_message">تم رفض واحد أو أكثر من الأذونات الأساسية. قد يؤدي عدم منحها إلى حدوث أعطال.</string>
-    <string name="settings_permission_summary">انقر هنا لعرض صفحة إدارة الأذونات.</string>
     <string name="ringtone_category_title">نغمة رنين</string>
+    <string name="advanced_audio_playback_category_title">Advanced audio playback</string>
+
     <string name="vibration_category_title">الإهتزاز</string>
     <string name="actions_category_title">الإجراءات</string>
+    <string name="display_settings_title">إعدادات العرض</string>
+    <string name="sort_name">بالاسم</string>
+    <string name="show_country_title">Show country</string>
+
+    <string name="sort_manually">يدوياً (عن طريق السحب)</string>
+    <string name="clock_color_title">لون الميقاتة</string>
+    <string name="clock_default_color_title">استخدم اللون الافتراضي للساعة الرئيسية</string>
+    <string name="display_text_shadow_title">عرض ظل النص</string>
+    <string name="shadow_color_title">لون الظل</string>
+    <string name="shadow_offset_title">إزاحة الظل</string>
+    <string name="display_ringtone_title">عرض عنوان نغمة الرنين</string>
+    <string name="ringtone_title_color">لون عنوان نغمة الرنين</string>
+    <string name="blur_intensity_title">شدة التمويه</string>
+    <string name="background_image_title">اختر صورة خلفية</string>
+    <string name="background_image_title_variant">حدد أو احذف الخلفية</string>
+    <string name="background_image_dialog_title">صورة الخلفية</string>
+    <string name="background_image_dialog_message">Change or delete the background image.</string>
+
+    <string name="background_image_toast_message_selected">تم اختيار الصورة بنجاح</string>
+    <string name="background_image_toast_message_deleted">تم حذف الصورة بنجاح</string>
+    <string name="crescendo_duration_title" msgid="8606408542726189528">"رفع مستوى الصوت تدريجيًا"</string>
+    <string name="enable_per_alarm_crescendo_duration_dialog_message">ستتم إعادة ضبط مدة زيادة مستوى صوت التنبيه المخصص.%s</string>
+    <string name="auto_silence_title" msgid="2012754009554434544">"صامت بعد"</string>
+    <string name="auto_silence_end_of_ringtone">نهاية نغمة الرنين</string>
+    <string name="enable_per_alarm_auto_silence_dialog_message">سيتم إعادة ضبط مدة إيقاف الإنذار المخصصة.%s</string>
+    <string name="clock_style" msgid="2265011060429742344">"النمط"</string>
+    <string name="display_clock_seconds_pref" msgid="691506643469501643">عرض الوقت بالثواني</string>
+    <string name="clock_style_analog">تناظري</string>
+    <string name="clock_dial_with_numbers">بالأرقام</string>
+    <string name="clock_dial_without_numbers">بدون أرقام</string>
+    <string name="clock_dial_with_roman_numbers">بالأرقام الرومانية</string>
+    <string name="clock_second_hand_title">عقرب الثواني</string>
+    <string name="clock_second_hand_vintage">كلاسيكي</string>
+    <string name="clock_second_hand_lollipop">مصاصة</string>
+    <string name="clock_style_analog_material">التناظري (ماتيريال)</string>
+    <string name="clock_dial_title">اتصل</string>
+    <string name="clock_dial_sun">مشمس</string>
+    <string name="clock_dial_flower">وردة</string>
+    <string name="clock_style_digital">رقمي</string>
+    <string name="clock_style_spinner">سبينر</string>
+    <string name="analog_clock_size_title">حجم الساعة التناظرية</string>
+    <string name="shake_intensity_title">شدة الاهتزاز</string>
+    <string name="display_text_uppercase_title">اعرض النص بأحرف كبيرة</string>
+    <string name="vibration_pattern_title">نمط الاهتزاز</string>
+    <string name="vibration_pattern_soft">ناعم</string>
+    <string name="vibration_pattern_strong">قوي</string>
+    <string name="vibration_pattern_heartbeat">نبض القلب</string>
+    <string name="vibration_pattern_escalating">تصاعد الوضع</string>
+    <string name="vibration_pattern_tick_tock">تك-توك</string>
     <string name="interface_customization_settings">واجهة المستخدم</string>
     <string name="interface_customization_summary">قم بتخصيص نمط التطبيق ونوع الخط واللغة واللون</string>
-    <string name="display_settings_title">إعدادات العرض</string>
     <string name="title_theme">الثيم</string>
     <string name="system_theme">النظام</string>
     <string name="light_theme">فاتح</string>
@@ -353,22 +488,59 @@
     <string name="settings_language_chinese_traditional_tw">الصينية التقليدية (تايوان)</string>
     <string name="settings_language_bulgarian">البلغارية</string>
     <string name="settings_language_tamil">التاميل</string>
+    <string name="settings_language_arabic">العربية</string>
+    <string name="settings_language_hungarian">المجرية</string>
+    <string name="settings_language_hebrew">العبرية</string>
+    <string name="tabs_category_title">علامات التبويب</string>
+    <string name="visible_tabs_title">علامات تبويب مرئية</string>
     <string name="settings_tab_to_display">تبويب للعرض عند فتح التطبيق</string>
     <string name="last_tab_used_title">آخر علامة تبويب مستخدمة</string>
     <string name="settings_vibration_title">فعّل الاهتزاز</string>
     <string name="settings_vibration_summary">تتأثر بعض أزرار واجهة المستخدم فقط (على سبيل المثال: زر تشغيل/إيقاف المؤقت أو المفاتيح)</string>
+    <string name="settings_vibration_disabled_summary">ميزة الاهتزاز معطّلة في إعدادات الجهاز</string>
     <string name="settings_toolbar_title">اعرض العنوان في شريط الأدوات</string>
     <string name="settings_tab_title_visibility_title">عرض عناوين علامات التبويب</string>
     <string name="tab_title_visibility_always">دائماً</string>
     <string name="tab_title_visibility_when_selected">عند التحديد</string>
     <string name="settings_tab_indicator_title">اعرض مؤشر علامة التبويب في قائمة التنقل السفلية</string>
+    <string name="settings_tab_animation_title">الرسوم المتحركة عند التبديل بين علامات التبويب</string>
+    <string name="tab_animation_cube">مكعب</string>
+    <string name="tab_animation_depth">العُمق</string>
+    <string name="tab_animation_flip">قلب</string>
+    <string name="tab_animation_gate">بوابة</string>
+    <string name="tab_animation_zoom_out">تبعيد</string>
     <string name="settings_fade_transitions_title">قم بتمكين تأثيرات التلاشي عند التبديل بين الشاشات</string>
     <string name="settings_keep_screen_on_title">أبقِ الشاشة قيد التشغيل</string>
     <string name="settings_keep_screen_on_summary">ملاحظة: ستظل الشاشة مضاءة دائمًا إذا كان المؤقت أو ساعة الإيقاف قيد التشغيل ويتم عرض علامة التبويب المقابلة، بغض النظر عن حالة هذا الإعداد</string>
+    <string name="alarm_settings" msgid="2947147071388290814">"التنبيهات"</string>
+    <string name="alarm_settings_summary">يمكنك تخصيص النمط والخط ونغمة الرنين الافتراضية ومستوى الصوت والإجراءات اللازمة لإيقاف التنبيهات أو تأجيلها، بالإضافة إلى أول يوم في الأسبوع ووقت إشعار التذكير</string>
     <string name="enable_per_alarm_snooze_duration_title">استخدم مدة تأجيل مخصّصة لكل منبه</string>
     <string name="enable_per_alarm_snooze_duration_dialog_message">سيتم تصفير مدّة تأجيل المنبه المخصّصة.%s</string>
+    <string name="enable_per_alarm_dismiss_after_title">Use a custom dismiss duration for each alarm</string>
+
+    <string name="enable_per_alarm_dismiss_after_dialog_message">Custom alarm dismiss durations will be reset.%s</string>
+
+    <string name="snooze_duration_title" msgid="1097309861110780483">"مدّة التأجيل"</string>
+    <string name="dismiss_after_title">Dismiss after</string>
+
+    <string name="dismiss_after_never">Never</string>
+
+    <plurals name="dismiss_after_minutes">
+        <item quantity="one" />
+        <item quantity="other" />
+    </plurals>
+
+    <plurals name="dismiss_after_snoozing">
+        <item quantity="one">Snoozing </item>
+        <item quantity="other">Snoozing </item>
+    </plurals>
+
+
+    <string name="snooze_duration_none">أفتراضي</string>
     <string name="enable_per_alarm_volume_title">استخدم مستوى صوت مخصص لكل منبه</string>
     <string name="enable_per_alarm_volume_dialog_message">سيتم إعادة ضبط مستويات صوت المنبه المخصصة.%s</string>
+    <string name="enable_per_alarm_crescendo_duration_title">استخدم مدة زيادة مستوى الصوت المخصصة لكل منبه</string>
+    <string name="enable_per_alarm_auto_silence_title">استخدم مدة إيقاف المنبه مخصصة لكل منبه</string>
     <string name="display_dismiss_button_title">اعرض زر \"أهمِل\" بمجرد تفعيل التنبيه</string>
     <string name="display_dismiss_button_summary">في حال تعطيله، سيظهر الزر في نفس وقت ظهور تذكير الإشعارات</string>
     <string name="enable_per_alarm_missed_repeat_limit_title">استخدم عدد مرات تكرار مخصصة لكل إنذار فائت</string>
@@ -379,47 +551,39 @@
     <string name="missed_alarm_repeat_limit_5_times">٥ مرات</string>
     <string name="missed_alarm_repeat_limit_10_times">١٠ مرات</string>
     <string name="alarm_notification_reminder_title">تذكير بالإشعارات</string>
+    <string name="notification_settings">Notifications</string>
+    <string name="notification_settings_summary">Notification reminder, compact style, and stay duration</string>
+    <string name="compact_notifications_title">Compact notifications</string>
+    <string name="compact_notifications_summary">Use standard system style for notifications</string>
+    <string name="notification_stay_duration_title">Notification stay duration</string>
+    <string name="notification_stay_duration_indefinite">Indefinite</string>
+    <string name="notification_stay_duration_blank_hint">Leave blank to keep the top popup active indefinitely. Enter duration in seconds.</string>
+
     <string name="advanced_audio_playback_title">استخدم تشغيل الصوت المتقدم</string>
     <string name="advanced_audio_playback_summary">يحسّن التوافق مع جهاز الصوت الخارجي ويمنع انقطاع الصوت أثناء التكرار.\n\nملاحظة: قد تحتوي بعض نغمات الرنين على تشويش صوتي طفيف</string>
+    <string name="auto_routing_to_external_audio_device_title">فعِّل التوجيه التلقائي لنغمات الرنين إلى أجهزة الصوت الخارجية</string>
     <string name="system_media_volume_title">استخدم مستوى صوت وسائط النظام</string>
     <string name="system_media_volume_summary">يعمل فقط إذا كان جهاز الصوت الخارجي متصلاً</string>
+    <string name="external_audio_device_volume_title">مستوى صوت المنبه لأجهزة الصوت الخارجية</string>
+    <string name="connect_external_audio_device_title">صل جهاز صوت خارجي للوصول إلى هذا الإعداد</string>
+    <string name="disconnect_external_audio_device_title">افصل جهاز الصوت الخارجي للوصول إلى هذا الإعداد</string>
     <string name="enable_alarm_vibrations_by_default_setting_title">فعِّل الاهتزاز عند انطلاق المنبه</string>
+    <string name="enable_alarm_vibrations_by_default_dialog_message">سيتم إيقاف تشغيل الاهتزاز لجميع التنبيهات.%s</string>
     <string name="enable_per_alarm_vibration_pattern_title">استخدم نمط اهتزاز مخصص لكل منبه</string>
     <string name="enable_per_alarm_vibration_pattern_dialog_message">سيتم إعادة ضبط أنماط الاهتزاز المخصصة.%s</string>
-    <string name="vibration_pattern_title">نمط الاهتزاز</string>
-    <string name="vibration_pattern_soft">ناعم</string>
-    <string name="vibration_pattern_strong">قوي</string>
-    <string name="vibration_pattern_heartbeat">نبض القلب</string>
-    <string name="vibration_pattern_escalating">تصاعد الوضع</string>
-    <string name="vibration_pattern_tick_tock">تك-توك</string>
     <string name="vibration_start_delay_title">تأخير قبل بدء الاهتزاز</string>
-    <string name="label_none">عادي</string>
     <string name="vibration_start_delay_warning_box_text">أدخل قيمة من 0 إلى 10 دقائق</string>
     <string name="enable_snoozed_or_dismissed_alarm_vibrations_title">فعِّل الاهتزازات عند تأجيل المنبه أو إهماله</string>
     <string name="enable_snoozed_or_dismissed_alarm_vibrations_summary">اهتزاز مزدوج عند تأجيل المنبه واهتزاز واحد عند إهماله</string>
-    <string name="sort_timer_ascending_duration">حسب المدة (ترتيب تصاعدي)</string>
-    <string name="sort_timer_descending_duration">حسب المدة (ترتيب تنازلي)</string>
-    <string name="default_time_to_add_to_timer_title">الوقت الافتراضي للإضافة إلى المؤقتات</string>
-    <string name="screensaver_settings_summary">قم بتخصيص نمط شاشة التوقف ونوع الخط ولونه</string>
-    <string name="screensaver_daydream_settings">حدِّد/فعِّل شاشة التوقف</string>
-    <string name="screensaver_daydream_settings_summary">يفتح إعدادات شاشة التوقف الرئيسية لنظام أندرويد</string>
-    <string name="screensaver_clock_dynamic_colors_title">ألوان الساعة الديناميكية</string>
-    <string name="clock_color_title">لون الميقاتة</string>
-    <string name="clock_default_color_title">استخدم اللون الافتراضي للساعة الرئيسية</string>
-    <string name="hour_color_title">لون الساعة</string>
-    <string name="hour_default_color_title">استخدم اللون الافتراضي للساعات</string>
-    <string name="minute_color_title">لون الدقيقة</string>
-    <string name="minute_default_color_title">استخدم اللون الافتراضي للدقائق</string>
-    <string name="dial_color_title">لون القرص</string>
-    <string name="dial_default_color_title">استخدم اللون الافتراضي للقرص</string>
     <string name="turn_on_back_flash_for_triggered_alarm_title">قم بتشغيل الفلاش الخلفي عند بدء المنبه</string>
     <string name="enable_delete_occasional_alarm_by_default_setting_title">تفعيل الحذف التلقائي للتنبيهات العرضية افتراضياً</string>
+    <string name="enable_delete_occasional_alarm_by_default_dialog_message">سيتم إيقاف ميزة \"احذف المنبه بمجرد إهمال المنبه\" لجميع المنبهات.%s</string>
+    <string name="display_low_alarm_volume_warning_title">أظهر تحذير عندما يتم ضبط مستوى صوت المنبه على الحد الأدنى</string>
     <string name="material_time_picker_style_title">نمط منتقي الوقت</string>
     <string name="date_picker_style_title">نمط منتقي التاريخ</string>
     <string name="sort_alarm_title">فرز المنبهات</string>
     <string name="sort_alarm_time">بحلول وقت التنبيه</string>
     <string name="sort_next_alarm_time">بحلول وقت المنبه التالي</string>
-    <string name="sort_name">بالاسم</string>
     <string name="sort_descending_creation_order">حسب ترتيب الإنشاء (الأقدم في النهاية)</string>
     <string name="sort_ascending_creation_order">حسب ترتيب المنشأ (الأقدم أولاً)</string>
     <string name="display_enabled_alarms_first_title">عرض التنبيهات المفعلة أولاً</string>
@@ -428,115 +592,173 @@
     <string name="date_picker_style_calendar">التقويم</string>
     <string name="date_picker_style_text">نص</string>
     <string name="alarm_settings_general_summary">يمكن تغيير هذا الإعداد لكل منبه في لوحة تحرير المنبهات</string>
+    <string name="week_start_title" msgid="4268917518596832096">"بداية الأسبوع يوم"</string>
+    <string name="week_start_saturday">السبت</string>
+    <string name="week_start_sunday">الأحد</string>
+    <string name="week_start_monday">الاثنين</string>
+    <string name="alarm_volume_title" msgid="8506245173912428522">"مستوى صوت المنبّه"</string>
+    <string name="volume_button_setting_title" msgid="6937131248843413357">"أزرار مستوى الصوت"</string>
+    <string name="button_action_snooze">تأجيل</string>
+    <string name="button_action_dismiss">أهمِل</string>
+    <string name="button_action_control_volume">التحكم في مستوى الصوت</string>
+    <string name="button_action_nothing">لا شيء</string>
+    <string name="power_button_title">زر التشغيل</string>
+    <string name="headphones_button_title">Headphones Play/Pause button</string>
+
+    <string name="flip_action_title">تأثير قلب الجهاز</string>
+    <string name="shake_action_title">تأثير هز الجهاز</string>
     <string name="slide_zone_color_title">لون منطقة الانزلاق</string>
     <string name="snooze_title_color">لون عنوان \"تأجيل\"</string>
     <string name="snooze_button_color">لون زر \"تأجيل\"</string>
     <string name="dismiss_title_color">لون عنوان \"أهمِل\"</string>
     <string name="dismiss_button_color">لون زر \"أهمِل\"</string>
     <string name="alarm_button_color">لون زر المنبه</string>
+    <string name="snooze_zone_color_title">لون منطقة التأجيل</string>
+    <string name="snooze_minus_button_color_title">لون زر \"-\"</string>
+    <string name="snooze_plus_button_color_title">لون زر \"+\"</string>
+    <string name="snooze_selector_text_color_title">لون نص محدد التأجيل</string>
+    <string name="snooze_minus_symbol_color_title">لون رمز \"-\"</string>
+    <string name="snooze_plus_symbol_color_title">لون رمز \"+\"</string>
     <string name="clock_font_size">حجم خط الساعة</string>
     <string name="alarm_title_font_size">حجم خط عنوان المنبه</string>
-    <string name="display_text_shadow_title">عرض ظل النص</string>
-    <string name="shadow_color_title">لون الظل</string>
-    <string name="shadow_offset_title">إزاحة الظل</string>
-    <string name="display_ringtone_title">عرض عنوان نغمة الرنين</string>
-    <string name="ringtone_title_color">لون عنوان نغمة الرنين</string>
-    <string name="blur_intensity_title">شدة التمويه</string>
-    <string name="background_image_title">اختر صورة خلفية</string>
-    <string name="background_image_title_variant">حدد أو احذف الخلفية</string>
-    <string name="background_image_dialog_title">صورة الخلفية</string>
-    <string name="background_image_toast_message_selected">تم اختيار الصورة بنجاح</string>
-    <string name="background_image_toast_message_deleted">تم حذف الصورة بنجاح</string>
-    <string name="enable_per_alarm_crescendo_duration_title">استخدم مدة زيادة مستوى الصوت المخصصة لكل منبه</string>
-    <string name="enable_per_alarm_crescendo_duration_dialog_message">ستتم إعادة ضبط مدة زيادة مستوى صوت التنبيه المخصص.%s</string>
-    <string name="enable_per_alarm_auto_silence_title">استخدم مدة إيقاف المنبه مخصصة لكل منبه</string>
-    <string name="enable_per_alarm_auto_silence_dialog_message">سيتم إعادة ضبط مدة إيقاف الإنذار المخصصة.%s</string>
-    <string name="auto_silence_end_of_ringtone">نهاية نغمة الرنين</string>
-    <string name="snooze_duration_none">أفتراضي</string>
-    <string name="random_ringtone_title">نغمة رنين عشوائية</string>
+    <string name="display_alarm_action_message_title">عرض رسالة بعد تأجيل المنبه أو إيقافه</string>
+    <string name="display_alarm_title_on_single_line_title">Display the alarm title on a single line</string>
+
     <string name="swipe_action_title">اسحب لإغلاق المنبهات أو تأجيلها</string>
-    <string name="power_button_title">زر التشغيل</string>
-    <string name="add_label">أضف تسمية</string>
-    <string name="city_search_hint">ابحث عن مدينة</string>
+    <string name="display_snooze_selector_title">اعرض محدد وقت التأجيل</string>
+    <string name="enable_per_alarm_background_image_title">Use a custom background image for each alarm</string>
+
+    <string name="enable_per_alarm_background_image_dialog_message">Custom background images will be deleted.%1$s%2$s</string>
+
+    <string name="blur_intensity_dialog_message_1">\n\nCustom blur intensity values will also be reset.</string>
+
+    <string name="blur_intensity_dialog_message_2">Custom blur intensity values will be reset.%s</string>
+
+
+
+
+
+
+    <string name="clock_settings" msgid="8317286807280600391">"الساعة"</string>
+    <string name="clock_settings_summary">قم بتخصيص النمط والخط والمنطقة الزمنية وتاريخ ووقت الجهاز</string>
+    <string name="sort_cities_title">فرز المدن</string>
+    <string name="sort_cities_ascending_time_zone">حسب المنطقة الزمنية (ترتيب تصاعدي)</string>
+    <string name="sort_cities_descending_time_zone">حسب المنطقة الزمنية (ترتيب تنازلي)</string>
+    <string name="automatic_home_clock" msgid="6274174710735449252">"ساعة آلية للبلد الأم"</string>
+    <string name="automatic_home_clock_summary" msgid="6020476321040807273">"تتيح لك هذه الميزة إضافة ساعة بتوقيت بلدك الأم عند السفر إلى مكان بمنطقة زمنية مختلفة"</string>
+    <string name="home_time_zone" msgid="9199730676287974501">"المنطقة الزمنية للبلد الأم"</string>
+    <string name="timezone_baker_howland">جزيرتا بيكر وهولاند</string>
+    <string name="timezone_marquesas">جزر ماركيز</string>
+    <string name="timezone_chatham">جزر تشاتام</string>
+    <string name="timezone_gambier">جزر غامبير</string>
+    <string name="timezone_pitcairn">جزر بيتكيرن</string>
+    <string name="timezone_easter_island">جزيرة الفصح</string>
+    <string name="timezone_miquelon">سان بيير وميكلون</string>
+    <string name="timezone_noronha">فرناندو دي نورونيا</string>
+    <string name="timezone_lord_howe">جزيرة لورد هاو</string>
+    <string name="timezone_norfolk">جزيرة نورفولك</string>
+    <string name="timezone_macquarie">جزيرة ماكواري</string>
+    <string name="enable_city_note_title">أضف ملاحظة شخصية إلى المدن</string>
+    <string name="enable_city_note_summary">انقر على مدينة لإضافة أو تعديل ملاحظتها الشخصية</string>
+    <string name="open_date_settings" msgid="7712226973337806152">"تغيير التاريخ والوقت"</string>
+    <string name="timer_settings" msgid="7955522143086154795">"الموقتات"</string>
+    <string name="timer_settings_summary">يمكنك تخصيص النمط والخط ونغمة الرنين الافتراضية والإجراء لإيقاف المؤقتات وترتيب المؤقتات</string>
+    <string name="timer_settings_general_summary">This setting can be changed for each timer in the timer editing panel</string>
+
+    <string name="timer_creation_view_style_title">نمط عرض إنشاء المؤقت</string>
+    <string name="timer_creation_view_style_keypad">لوحة المفاتيح</string>
+    <string name="enable_per_timer_auto_silence_title">Use a custom stop duration for each timer</string>
+
+    <string name="enable_per_timer_crescendo_duration_title">Use a custom volume increase duration for each timer</string>
+
+    <string name="timer_vibrate_title" msgid="7788920024785587518">"اهتزاز الموقت"</string>
+    <string name="timer_vibrate_dialog_message">Vibrations will be disabled for all timers.%s</string>
+
+    <string name="enable_per_timer_vibration_pattern_title">Use a custom vibration pattern for each timer</string>
+
+    <string name="timer_volume_buttons_action_title">أعد ضبط المؤقتات المنتهية باستخدام أزرار الصوت</string>
+    <string name="timer_power_button_action_title">أعد ضبط المؤقتات المنتهية باستخدام زر الطاقة</string>
+    <string name="timer_headphones_button_action_title">Reset the expired timers with the headphones Play/Pause button</string>
+
+    <string name="timer_buttons_action_summary">يعمل فقط على شاشة القفل</string>
+    <string name="timer_flip_action_title">اقلب الجهاز لإيقاف المنبه</string>
+    <string name="timer_shake_action_title">قم بهز الجهاز لإيقاف المنبه</string>
+    <string name="single_timer_mode_title">وضع المؤقت الفردي</string>
+    <string name="single_timer_mode_summary">احتفظ بمؤقت واحد فقط، والذي يُحذف تلقائيًا بمجرد إعادة ضبطه</string>
+    <string name="single_timer_mode_warning_message">سيتم إزالة المؤقتات. %s</string>
+    <string name="sort_timer_title">فرز مؤقتات</string>
+    <string name="sort_timer_ascending_duration">حسب المدة (ترتيب تصاعدي)</string>
+    <string name="sort_timer_descending_duration">حسب المدة (ترتيب تنازلي)</string>
+    <string name="default_time_to_add_to_timer_title">الوقت الافتراضي للإضافة إلى المؤقتات</string>
+    <string name="turn_on_back_flash_for_expired_timer_title">Turn on back flash when timer is expired</string>
+
+
+
+
+
+
+    <string name="invert_timer_button_positions_title">اعكس موضع أزرار المؤقت</string>
+    <string name="display_compact_timers_title">اعرض المؤقتات النشطة في الوضع المصغر</string>
+    <string name="display_timer_end_time_title">اعرض وقت انتهاء المؤقت</string>
+    <string name="transparent_background_for_expired_timer_title">خلفية شفافة عند انتهاء المؤقتات</string>
+    <string name="display_timer_state_indicator_title">اعرض مؤشرات حالة المؤقت</string>
+    <string name="running_timer_indicator_color_title">لون مؤشر مؤقت التشغيل</string>
+    <string name="paused_timer_indicator_color_title">لون مؤشر المؤقت المتوقف</string>
+    <string name="expired_timer_indicator_color_title">لون مؤشر انتهاء صلاحية المؤقت</string>
+    <string name="missed_timer_indicator_color_title">لون مؤشر المؤقت الفائت</string>
     <string name="sw_settings_summary">قم بتخصيص الخط والإجراءات الخاصة بأزرار الصوت</string>
     <string name="sw_volume_up_action_title">زر رفع الصوت</string>
     <string name="sw_long_press_volume_up_action_title">الضغط المطول على زر رفع الصوت</string>
     <string name="sw_volume_down_action_title">زر خفض الصوت</string>
     <string name="sw_long_press_volume_down_action_title">الضغط المطول على زر خفض الصوت</string>
     <string name="sw_start_pause_action">بدء / إيقاف مؤقت</string>
-    <string name="sw_laps_title">لفات</string>
-    <string name="sw_split_title">ينقسم</string>
-    <string name="sw_total_title">المجموع</string>
-    <string name="timer_label_box_title">تسمية المؤقت</string>
-    <string name="timer_time_box_title">المؤقت الجديد</string>
-    <string name="alarm_hours_warning_box_text">أدخل قيمة من 0 إلى 24 ساعة</string>
-    <string name="timer_button_time_box_title">إضافة دقائق إلى المؤقت</string>
-    <string name="timer_button_time_minutes_warning_box_text">أدخل قيمة من 0 إلى 60 دقيقة</string>
-    <string name="timer_button_time_seconds_warning_box_text">أدخل قيمة من 0 إلى 59 ثانية</string>
-    <string name="timer_time_warning_box_title">تم إدخال قيمة غير صحيحة</string>
-    <string name="timer_add_custom_time_with_seconds_description">أضف %1$s دقائق و %2$s ثواني</string>
-    <string name="timer_add_custom_time_with_seconds_for_notification">أضف %1$s د %2$s ث</string>
-    <string name="timer_add_custom_time">+ %s</string>
-    <string name="clock_settings_summary">قم بتخصيص النمط والخط والمنطقة الزمنية وتاريخ ووقت الجهاز</string>
+    <string name="screensaver_settings_title" msgid="2930695838866189483">"شاشة التوقف"</string>
+    <string name="screensaver_settings_summary">قم بتخصيص نمط شاشة التوقف ونوع الخط ولونه</string>
+    <string name="screensaver_daydream_settings">حدِّد/فعِّل شاشة التوقف</string>
+    <string name="screensaver_daydream_settings_summary">يفتح إعدادات شاشة التوقف الرئيسية لنظام أندرويد</string>
+    <string name="screensaver_clock_dynamic_colors_title">ألوان الساعة الديناميكية</string>
+    <string name="screensaver_brightness_title">السطوع</string>
+    <string name="screensaver_bold_digital_clock_title">الساعة الرقمية بخط عريض</string>
+    <string name="screensaver_italic_digital_clock_title">الساعة الرقمية بخط مائل</string>
+    <string name="screensaver_bold_battery_title">مستوى البطارية بخط عريض</string>
+    <string name="screensaver_italic_battery_title">مستوى البطارية بخط مائل</string>
+    <string name="screensaver_bold_date_title">التاريخ بخط عريض</string>
+    <string name="screensaver_italic_date_title">التاريخ بخط مائل</string>
+    <string name="screensaver_bold_next_alarm_title">المنبه التالي بخط عريض</string>
+    <string name="screensaver_italic_next_alarm_title">المنبه التالي بخط مائل</string>
+    <string name="preview_title">معاينة</string>
+    <string name="screensaver_preview_summary">أبدأ تشغيل شاشة التوقف فوراً</string>
+    <string name="widgets_settings">ويدجات</string>
+    <string name="widgets_settings_summary">قم بتخصيص نمط وألوان وحجم خط الويدجيت</string>
+    <string name="analog_widget" msgid="1670505720837152766">"ساعة عادية"</string>
+    <string name="digital_widget" msgid="2326954556720571358">"ساعة رقمية"</string>
+    <string name="vertical_widget">ساعة رقمية عمودية</string>
+    <string name="next_alarm_widget">المنبه القادم</string>
+    <string name="widget_background_title">عرض الخلفية</string>
+    <string name="customize_background_corner_radius_title">تخصيص نصف قطر زاوية الخلفية</string>
+    <string name="customize_background_corner_radius_summary">يتيح لك هذا الخيار تقريب زوايا الويدجيت إذا كانت شاشتك الرئيسية لا تدعم ذلك</string>
+    <string name="background_corner_radius_title">نصف قطر زاوية الخلفية</string>
+    <string name="background_color_title">لون الخلفية</string>
+    <string name="background_default_color_title">استخدم اللون الافتراضي للخلفية</string>
+    <string name="display_city_title">عرض المدن</string>
+    <string name="display_date_title">عرض التاريخ</string>
+    <string name="display_top_date_title">اعرض التاريخ فوق الوقت</string>
+    <string name="display_next_alarm_title">عرض المنبه التالي</string>
+    <string name="display_next_alarm_title_setting_title">اعرض عنوان المنبه التالي</string>
+    <string name="max_clock_font_size_title">أقصى حجم لخط الساعة الرئيسية</string>
+    <string name="digital_widget_message_summary">يجب تعطيل خيار \"عرض المدن\" للوصول إلى هذا الإعداد</string>
+    <string name="widget_apply_horizontal_padding_title">قم بتطبيق مسافة بادئة على جوانب الويدجيت</string>
+    <string name="next_alarm_no_upcoming_alarm_titles_default_color">استخدم اللون الافتراضي لعنوان \"لا توجد منبهات قادمة\"</string>
+    <string name="next_alarm_no_upcoming_alarm_titles_color">لون عنوان \"لا توجد منبهات قادمة\"</string>
+    <string name="widget_max_font_size_title">الحد الأقصى لحجم خط widget</string>
+    <string name="next_alarm_widget_title_no_alarm">لا توجد منبهات قادمة</string>
     <string name="hide_clock_am_pm_pref">إخفاء نص \"ص/م\"</string>
-    <string name="clock_dial_with_numbers">بالأرقام</string>
-    <string name="clock_dial_without_numbers">بدون أرقام</string>
-    <string name="clock_second_hand_vintage">كلاسيكي</string>
-    <string name="clock_style_analog_material">التناظري (ماتيريال)</string>
-    <string name="clock_dial_title">اتصل</string>
-    <string name="clock_dial_sun">مشمس</string>
-    <string name="clock_dial_flower">وردة</string>
-    <string name="clock_style_spinner">سبينر</string>
-    <string name="analog_clock_size_title">حجم الساعة التناظرية</string>
-    <string name="sort_cities_title">فرز المدن</string>
-    <string name="enable_city_note_title">أضف ملاحظة شخصية إلى المدن</string>
-    <string name="enable_city_note_summary">انقر على مدينة لإضافة أو تعديل ملاحظتها الشخصية</string>
-    <string name="city_note_dialog_title">ملاحظة لـ %s</string>
-    <string name="sort_manually">يدوياً (عن طريق السحب)</string>
-    <string name="sort_cities_ascending_time_zone">حسب المنطقة الزمنية (ترتيب تصاعدي)</string>
-    <string name="sort_cities_descending_time_zone">حسب المنطقة الزمنية (ترتيب تنازلي)</string>
-    <string name="about_title">عن البرنامج</string>
-    <string name="app_slogan">ساعة مفتوحة المصدر بنسبة 100%، مبنية على نظام أندرويد مفتوح المصدر</string>
-    <string name="version">إصدار</string>
-    <string name="version_text">إصدار <xliff:g id="VERSION_NUMBER" example="1.0">%1$s</xliff:g></string>
-    <string name="whats_new_title">ما الجديد</string>
-    <string name="whats_new_dialog_message">اكتشف الجديد:\n\n%s</string>
-    <string name="features_title">الميزات الرئيسية</string>
-    <string name="features_dialog_message">تفضل بزيارة صفحة الميزات الرئيسية:\n\n%s</string>
-    <string name="about_github_link">عرض على GitHub</string>
-    <string name="github_dialog_message">تفضل بزيارة صفحة المشروع على GitHub:\n\n%s</string>
-    <string name="about_translate_link">ترجمة على Codeberg</string>
-    <string name="translate_dialog_message">تفضل بزيارة صفحة Codeberg:\n\n%s</string>
-    <string name="license">رخصة المصادر المفتوحة</string>
-    <string name="license_dialog_message">اقرأ الترخيص:\n\n%s</string>
-    <string name="gnu_gpl">رخصة جنو العمومية العامة الإصدار 3.0</string>
-    <string name="reset_settings_title">إعادة ضبط الإعدادات</string>
-    <string name="reset_settings_message">هل أنت متأكد من رغبتك في إعادة ضبط جميع إعدادات التطبيق؟</string>
-    <string name="restart_app_dialog_title_for_reset">اكتملت عملية إعادة الضبط</string>
-    <string name="dialog_close">إغلاق</string>
-    <string name="alarm_settings_summary">يمكنك تخصيص النمط والخط ونغمة الرنين الافتراضية ومستوى الصوت والإجراءات اللازمة لإيقاف التنبيهات أو تأجيلها، بالإضافة إلى أول يوم في الأسبوع ووقت إشعار التذكير</string>
-    <string name="description_direction_both_for_occasional_alarm">اسحب لليسار لتأجيل المنبه أو لليمين لإهماله وحذفه</string>
-    <string name="description_direction_both_for_non_repeatable_alarm">اسحب لليسار أو لليمين لإهماله</string>
-    <string name="description_direction_both_for_occasional_non_repeatable_alarm">اسحب لليسار أو لليمين لإهمال المنبه وحذفه</string>
-    <string name="description_snooze_button">انقر لتأجيل المنبه</string>
-    <string name="description_dismiss_button">انقر لإهمال التنبيه</string>
-    <string name="description_dismiss_button_for_occasional_alarm">انقر لإهمال وحذف التنبيه</string>
-    <string name="timer_settings_summary">يمكنك تخصيص النمط والخط ونغمة الرنين الافتراضية والإجراء لإيقاف المؤقتات وترتيب المؤقتات</string>
-    <string name="timer_creation_view_style_title">نمط عرض إنشاء المؤقت</string>
-    <string name="timer_creation_view_style_keypad">لوحة المفاتيح</string>
-    <string name="display_compact_timers_title">اعرض المؤقتات النشطة في الوضع المصغر</string>
-    <string name="transparent_background_for_expired_timer_title">خلفية شفافة عند انتهاء المؤقتات</string>
-    <string name="display_timer_state_indicator_title">اعرض مؤشرات حالة المؤقت</string>
-    <string name="running_timer_indicator_color_title">لون مؤشر مؤقت التشغيل</string>
-    <string name="paused_timer_indicator_color_title">لون مؤشر المؤقت المتوقف</string>
-    <string name="expired_timer_indicator_color_title">لون مؤشر انتهاء صلاحية المؤقت</string>
-    <string name="clock_second_hand_title">عقرب الثواني</string>
-    <string name="timer_volume_buttons_action_title">أعد ضبط المؤقتات المنتهية باستخدام أزرار الصوت</string>
-    <string name="timer_power_button_action_title">أعد ضبط المؤقتات المنتهية باستخدام زر الطاقة</string>
-    <string name="timer_buttons_action_summary">يعمل فقط على شاشة القفل</string>
-    <string name="timer_flip_action_title">اقلب الجهاز لإيقاف المنبه</string>
-    <string name="timer_shake_action_title">قم بهز الجهاز لإيقاف المنبه</string>
-    <string name="sort_timer_title">فرز مؤقتات</string>
+    <string name="hour_color_title">لون الساعة</string>
+    <string name="hour_default_color_title">استخدم اللون الافتراضي للساعات</string>
+    <string name="minute_color_title">لون الدقيقة</string>
+    <string name="minute_default_color_title">استخدم اللون الافتراضي للدقائق</string>
+    <string name="dial_color_title">لون القرص</string>
+    <string name="dial_default_color_title">استخدم اللون الافتراضي للقرص</string>
     <string name="hour_hand_color_title">لون عقرب الساعة</string>
     <string name="hour_hand_default_color_title">استخدم اللون الافتراضي لعقرب الساعة</string>
     <string name="minute_hand_color_title">لون عقرب الدقائق</string>
@@ -549,49 +771,26 @@
     <string name="date_default_color_title">استخدم اللون الافتراضي للتاريخ</string>
     <string name="next_alarm_color_title">لون المنبه التالي</string>
     <string name="next_alarm_default_color_title">استخدم اللون الافتراضي للمنبه التالي</string>
+    <string name="next_alarm_title_color_title">لون مؤشر المؤقت التالي</string>
+    <string name="next_alarm_title_default_color_title">استخدم اللون الافتراضي لعنوان المنبه التالي</string>
     <string name="city_clock_color_title">لون ساعة المدينة</string>
     <string name="city_clock_default_color_title">استخدم اللون الافتراضي لساعة المدينة</string>
     <string name="city_name_color_title">لون اسم المدينة</string>
+    <string name="city_note_color_title">لون ملاحظة المدينة</string>
     <string name="city_name_default_color_title">استخدم اللون الافتراضي لاسم المدينة</string>
+    <string name="city_note_default_color_title">استخدم اللون الافتراضي لملاحظة المدينة</string>
     <string name="alarm_title_color">لون عنوان المنبه</string>
     <string name="alarm_title_default_color">استخدم اللون الافتراضي لعنوان المنبه</string>
-    <string name="screensaver_brightness_title">السطوع</string>
-    <string name="screensaver_bold_digital_clock_title">الساعة الرقمية بخط عريض</string>
-    <string name="screensaver_italic_digital_clock_title">الساعة الرقمية بخط مائل</string>
-    <string name="screensaver_bold_battery_title">مستوى البطارية بخط عريض</string>
-    <string name="screensaver_italic_battery_title">مستوى البطارية بخط مائل</string>
-    <string name="screensaver_bold_date_title">التاريخ بخط عريض</string>
-    <string name="screensaver_italic_date_title">التاريخ بخط مائل</string>
-    <string name="screensaver_bold_next_alarm_title">المنبه التالي بخط عريض</string>
-    <string name="screensaver_italic_next_alarm_title">المنبه التالي بخط مائل</string>
-    <string name="preview_title">معاينة</string>
-    <string name="screensaver_preview_summary">أبدأ تشغيل شاشة التوقف فوراً</string>
-    <string name="repetitive_alarm_is_dismissed">أُهمِل المنبه. <xliff:g example="المنبه التالي يوم الاثنين." id="alarm_day">أُعيدت الجدولة إلى %s.</xliff:g></string>
-    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;إشعارات بملء الشاشة;&lt;/b&gt; &lt;br&gt; &lt;br&gt;</string>
-    <string name="first_launch_dialog_title">اخرج</string>
-    <string name="first_launch_dialog_message">أمتأكد أنك تريد مغادرة التطبيق؟</string>
-    <string name="widgets_settings">ويدجات</string>
-    <string name="widgets_settings_summary">قم بتخصيص نمط وألوان وحجم خط الويدجيت</string>
-    <string name="display_text_uppercase_title">اعرض النص بأحرف كبيرة</string>
-    <string name="widget_background_title">عرض الخلفية</string>
-    <string name="customize_background_corner_radius_title">تخصيص نصف قطر زاوية الخلفية</string>
-    <string name="customize_background_corner_radius_summary">يتيح لك هذا الخيار تقريب زوايا الويدجيت إذا كانت شاشتك الرئيسية لا تدعم ذلك</string>
-    <string name="background_corner_radius_title">نصف قطر زاوية الخلفية</string>
-    <string name="background_color_title">لون الخلفية</string>
-    <string name="background_default_color_title">استخدم اللون الافتراضي للخلفية</string>
-    <string name="first_launch_version">الإصدار %s</string>
-    <string name="first_launch_main_feature_title">الميزات الرئيسية</string>
-    <string name="first_launch_button_now">الآن</string>
-    <string name="first_launch_button_later">لاحقًا</string>
-    <string name="first_launch_main_feature_message">◄ مظهر فاتح، داكن أو مظهر النظام؛ &lt;br&gt; &lt;br&gt; ◄ شاشة توقف قابلة للتخصيص؛ &lt;br&gt; &lt;br&gt; ◄ أدوات (widgets) قابلة للتخصيص؛ &lt;br&gt; &lt;br&gt; ◄ دعم المربعات في الإعدادات السريعة (لإصدار أندرويد 7 فما فوق)؛ &lt;br&gt; &lt;br&gt; ◄ نسخ. احتياطي واستعادة بيانات التطبيق (باستثناء نغمات الرنين المخصَّصة)؛ &lt;br&gt; &lt;br&gt; ◄ تصميم \"ماتيريال\" وألوان ديناميكية؛ &lt;br&gt; &lt;br&gt; ◄ ضبط التنبيهات لتاريخ محدّد؛ &lt;br&gt; &lt;br&gt; ◄ السحب لحذف التنبيه؛ &lt;br&gt; &lt;br&gt; ◄ تكرار التنبيه؛ &lt;br&gt; &lt;br&gt; ◄ خاصية القلب والهز لإهمال/تأجيل التنبيه؛ &lt;br&gt; &lt;br&gt; ◄ إيقاف/تأجيل التنبيه باستخدام زر الطاقة أو أزرار الصوت؛ &lt;br&gt; &lt;br&gt; ◄ %s</string>
-    <string name="first_launch_main_feature_link">… وأكثر من ذلك بكثير!</string>
-    <string name="first_launch_important_info_title">معلومات هامة</string>
-    <string name="first_launch_important_info_message">لضمان عمل التطبيق بشكل صحيح، &lt;b&gt;يجب تغيير بعض إعدادات جهازك:&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;تحسين البطارية؛&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;الإشعارات؛&lt;/b&gt; &lt;br&gt; &lt;br&gt; %s *اعتمادًا على إصدار الأندرويد الخاص بجهازك، قد تكون بعض هذه الإعدادات محسنة بالفعل (مثل الإشعارات).* &lt;br&gt; &lt;br&gt; يمكنك تغييرها الآن أو لاحقًا من خلال إعدادات إدارة الأذونات:</string>
-    <string name="display_city_title">عرض المدن</string>
-    <string name="display_date_title">عرض التاريخ</string>
-    <string name="display_next_alarm_title">عرض المنبه التالي</string>
-    <string name="max_clock_font_size_title">أقصى حجم لخط الساعة الرئيسية</string>
-    <string name="digital_widget_message_summary">يجب تعطيل خيار \"عرض المدن\" للوصول إلى هذا الإعداد</string>
+    <string name="permission_management_settings">إدارة الأذونات</string>
+    <string name="permission_management_summary">اعرض الأذونات اللازمة لكي يعمل التطبيق بشكل صحيح</string>
+    <string name="permissions_category_title">الإذونات</string>
+    <string name="permission_requirement_title">المتطلب:</string>
+    <string name="permission_highly_recommended">موصى به بشدة</string>
+    <string name="permission_conditional">Conditional</string>
+    <string name="permission_optional">Optional</string>
+    <string name="permission_not_recommended">Not recommended</string>
+    <string name="permission_status_title">الحالة:</string>
+    <string name="permission_info_title">لأجهزة شاومي فقط</string>
     <string name="permission_granted">مُنح</string>
     <string name="permission_denied">رُفض</string>
     <string name="denied_permission_label">رُفض الإذن</string>
@@ -609,103 +808,500 @@
     <string name="show_lockscreen_permission_title">إظهار على شاشة القفل</string>
     <string name="show_lockscreen_dialog_title">أظهر على شاشة القفل</string>
     <string name="show_lockscreen_dialog_text">في أجهزة شاومي، يجب عليك تفعيل إذن \"العرض على شاشة القفل\" يدويًا من إعدادات الجهاز لكي يعمل التطبيق بشكل صحيح.</string>
+    <string name="location_permission_title">ENABLE LOCATION</string>
+    <string name="location_dialog_title">Location</string>
+    <string name="location_dialog_text">This app uses location to automatically calculate salah times based on your current geographical position.
+        \n\nIf you prefer not to grant this permission, you can still use the app by manually selecting your city in the Salah Settings.
+        \n\nApproximate position is sufficient for most processes.</string>
+
+    <string name="camera_permission_title">ENABLE CAMERA</string>
+    <string name="camera_dialog_title">Camera</string>
+    <string name="camera_dialog_text">Camera access is optional and only used for scanning QR codes to import masjids.\n\nYou can keep this permission off and only turn it on while you are scanning for a code, on a one-time use basis.</string>
+
+    <string name="dnd_permission_title">DO NOT DISTURB ACCESS</string>
+    <string name="dnd_dialog_title">Do Not Disturb</string>
+    <string name="dnd_dialog_text">Do Not Disturb access is optional and only used if you are using masjid features, to automatically turn on Do Not Disturb mode during jamaat times.</string>
+
+    <string name="foreground_service_title">اعرض إشعار المقدمة</string>
+    <string name="foreground_service_dialog_message">لمنع جهازك من إغلاق التطبيق بشكل مفاجئ وتفويت المنبهات، سيقوم هذا الخيار بعرض إشعار صامت ومستمر.\n\nيضمن ذلك بقاء التطبيق في الذاكرة، على الرغم من أنه قد يزيد من استهلاك البطارية قليلاً.\n\nملاحظة: تفعيل هذا الإعداد ليس ضروريًا لمعظم الأجهزة. لا تفعله إلا إذا كنت تواجه مشكلة في تفويت المنبهات.</string>
+    <string name="internet_access_title">ENABLE INTERNET ACCESS</string>
+    <string name="internet_access_summary">Allow the app to access the internet for online city search and timezone resolution.</string>
+    <string name="internet_access_category_title">Internet</string>
+    <string name="online_search_refine">Refine search online</string>
+    <string name="online_search_internet_disabled_title">Internet access disabled</string>
+    <string name="online_search_internet_disabled_message">Internet access is required to search for cities online. Please enable it in the permission management settings.</string>
+    <string name="online_search_internet_settings_button">Settings</string>
+    <string name="no_results">No results found</string>
+
+    <string name="dialog_close">إغلاق</string>
+    <string name="about_title">عن البرنامج</string>
+    <string name="app_slogan">ساعة مفتوحة المصدر بنسبة 100%، مبنية على نظام أندرويد مفتوح المصدر</string>
+    <string name="version">إصدار</string>
+    <string name="version_text">إصدار <ns0:g id="VERSION_NUMBER" example="1.0">%1$s</ns0:g></string>
+    <string name="whats_new_title">ما الجديد</string>
+    <string name="whats_new_dialog_message">اكتشف الجديد:\n\n%s</string>
+    <string name="features_title">الميزات الرئيسية</string>
+    <string name="features_dialog_message">تفضل بزيارة صفحة الميزات الرئيسية:\n\n%s</string>
+    <string name="about_github_link">عرض على GitHub</string>
+    <string name="github_dialog_message">تفضل بزيارة صفحة المشروع على GitHub:\n\n%s</string>
+    <string name="about_translate_link">ترجمة على Codeberg</string>
+    <string name="translate_dialog_message">تفضل بزيارة صفحة Codeberg:\n\n%s</string>
+    <string name="license">رخصة المصادر المفتوحة</string>
+    <string name="license_dialog_message">اقرأ الترخيص:\n\n%s</string>
+    <string name="gnu_gpl">رخصة جنو العمومية العامة الإصدار 3.0</string>
+    <string name="reset_settings_title">إعادة ضبط الإعدادات</string>
+    <string name="reset_settings_message">هل أنت متأكد من رغبتك في إعادة ضبط جميع إعدادات التطبيق؟</string>
+    <string name="restart_app_dialog_title_for_reset">اكتملت عملية إعادة الضبط</string>
+    <string name="restart_app_dialog_title_for_restore">اكتملت الاستعادة</string>
+    <string name="restart_app_dialog_message">يجب إعادة تشغيل التطبيق حتى تسري التغييرات.</string>
+    <string name="shortcut_disabled">علامة تبويب مخفية</string>
+    <string name="shortcut_new_alarm_short" msgid="3490418929139725538">"منبه جديد"</string>
+    <string name="shortcut_new_alarm_long" msgid="4778064830147981089">"إنشاء منبه جديد"</string>
+    <string name="shortcut_new_timer_short" msgid="3793414543219297884">"موقِّت جديد"</string>
+    <string name="shortcut_new_timer_long" msgid="5194092459678096067">"إنشاء موقِّت جديد"</string>
+    <string name="shortcut_start_stopwatch_short" msgid="5469715764277476796">"بدء"</string>
+    <string name="shortcut_start_stopwatch_long" msgid="9183061797046030376">"بدء ساعة الإيقاف"</string>
+    <string name="shortcut_pause_stopwatch_short" msgid="4022667323693785830">"إيقاف مؤقت"</string>
+    <string name="shortcut_pause_stopwatch_long" msgid="435026905074898334">"إيقاف مؤقت لساعة الإيقاف"</string>
+    <string name="shortcut_start_screensaver_short" msgid="3414762073311954753">"شاشة التوقف"</string>
+    <string name="shortcut_start_screensaver_long" msgid="6134275671119484907">"بدء شاشة التوقف"</string>
+    <string name="foreground_service_channel">إشعار المقدمة</string>
+    <string name="foreground_service_message">يعمل في الخلفية</string>
+    <string name="firing_alarms_timers_channel">تشغيل المنبّهات والمؤقتات</string>
+    <string name="alarm_missed_channel">تنبّيهات فائتة</string>
+    <string name="alarm_snooze_channel">تنبّيهات مؤجلة</string>
+    <string name="alarm_upcoming_channel">المنبّهات الآتية</string>
+    <string name="stopwatch_channel">مؤقت</string>
+    <string name="timer_channel">المؤقت</string>
+    <string name="timer_missed_channel">المؤقتات الفائتة</string>
+<string name="first_launch_version">الإصدار %s</string>
+    <string name="first_launch_main_feature_title">الميزات الرئيسية</string>
+    <string name="first_launch_button_now">الآن</string>
+    <string name="first_launch_button_later">لاحقًا</string>
+    <string name="first_launch_main_feature_message">◄ مظهر فاتح، داكن أو مظهر النظام؛ &lt;br&gt; &lt;br&gt; ◄ شاشة توقف قابلة للتخصيص؛ &lt;br&gt; &lt;br&gt; ◄ أدوات (widgets) قابلة للتخصيص؛ &lt;br&gt; &lt;br&gt; ◄ دعم المربعات في الإعدادات السريعة (لإصدار أندرويد 7 فما فوق)؛ &lt;br&gt; &lt;br&gt; ◄ نسخ. احتياطي واستعادة بيانات التطبيق (باستثناء نغمات الرنين المخصَّصة)؛ &lt;br&gt; &lt;br&gt; ◄ تصميم \"ماتيريال\" وألوان ديناميكية؛ &lt;br&gt; &lt;br&gt; ◄ ضبط التنبيهات لتاريخ محدّد؛ &lt;br&gt; &lt;br&gt; ◄ السحب لحذف التنبيه؛ &lt;br&gt; &lt;br&gt; ◄ تكرار التنبيه؛ &lt;br&gt; &lt;br&gt; ◄ خاصية القلب والهز لإهمال/تأجيل التنبيه؛ &lt;br&gt; &lt;br&gt; ◄ إيقاف/تأجيل التنبيه باستخدام زر الطاقة أو أزرار الصوت؛ &lt;br&gt; &lt;br&gt; ◄ %s</string>
+    <string name="first_launch_main_feature_link">… وأكثر من ذلك بكثير!</string>
+    <string name="first_launch_important_info_title">معلومات هامة</string>
+    <string name="first_launch_important_info_message">لضمان عمل التطبيق بشكل صحيح، &lt;b&gt;يجب تغيير بعض إعدادات جهازك:&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;تحسين البطارية؛&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;الإشعارات؛&lt;/b&gt; &lt;br&gt; &lt;br&gt; %s *اعتمادًا على إصدار الأندرويد الخاص بجهازك، قد تكون بعض هذه الإعدادات محسنة بالفعل (مثل الإشعارات).* &lt;br&gt; &lt;br&gt; يمكنك تغييرها الآن أو لاحقًا من خلال إعدادات إدارة الأذونات:</string>
+    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;إشعارات بملء الشاشة;&lt;/b&gt; &lt;br&gt; &lt;br&gt;</string>
+    <string name="first_launch_dialog_title">اخرج</string>
+    <string name="first_launch_dialog_message">أمتأكد أنك تريد مغادرة التطبيق؟</string>
     <string name="backup_restore_title">النسخ الاحتياطي والاستعادة</string>
     <string name="backup_restore_summary">انسخ بيانات التطبيق احتياطيًا أو استعادتها باستثناء نغمات الرنين المخصَّصة</string>
     <string name="backup_restore_dialog_message">أتريد إجراء نسخة احتياطية لبيانات التطبيق أم استعادتها؟</string>
     <string name="backup_button_title">انسخ . احتياطيًا</string>
     <string name="restore_button_title">استعِد</string>
     <string name="toast_message_for_backup">اكتمل النسخ الاحتياطي</string>
-    <string name="restart_app_dialog_title_for_restore">اكتملت الاستعادة</string>
-    <string name="alarm_is_dismissed_and_deleted">أُهمِل وحُذف المنبه <xliff:g example="14:20" id="alarm_time">%s</xliff:g></string>
-    <string name="shake_intensity_title">شدة الاهتزاز</string>
-    <string name="firing_alarms_timers_channel">تشغيل المنبّهات والمؤقتات</string>
-    <string name="alarm_missed_channel">تنبّيهات فائتة</string>
-    <string name="alarm_snooze_channel">تنبّيهات مؤجلة</string>
-    <string name="alarm_upcoming_channel">المنبّهات الآتية</string>
-    <string name="stopwatch_channel">مؤقت</string>
-    <string name="widget_apply_horizontal_padding_title">قم بتطبيق مسافة بادئة على جوانب الويدجيت</string>
-    <string name="next_alarm_no_upcoming_alarm_titles_default_color">استخدم اللون الافتراضي لعنوان \"لا توجد منبهات قادمة\"</string>
-    <string name="next_alarm_no_upcoming_alarm_titles_color">لون عنوان \"لا توجد منبهات قادمة\"</string>
-    <string name="widget_max_font_size_title">الحد الأقصى لحجم خط widget</string>
-    <string name="next_alarm_widget_title_no_alarm">لا توجد منبهات قادمة</string>
-    <string name="permission_management_settings">إدارة الأذونات</string>
-    <string name="permission_management_summary">اعرض الأذونات اللازمة لكي يعمل التطبيق بشكل صحيح</string>
-    <string name="permission_requirement_title">المتطلب:</string>
-    <string name="permission_highly_recommended">موصى به بشدة</string>
-    <string name="permission_status_title">الحالة:</string>
-    <string name="permission_info_title">لأجهزة شاومي فقط</string>
-    <string name="timer_channel">المؤقت</string>
-    <string name="permissions_category_title">الإذونات</string>
-    <string name="settings_language_arabic">العربية</string>
-    <string name="settings_language_hungarian">المجرية</string>
-    <string name="auto_routing_to_external_audio_device_title">فعِّل التوجيه التلقائي لنغمات الرنين إلى أجهزة الصوت الخارجية</string>
-    <string name="external_audio_device_volume_title">مستوى صوت المنبه لأجهزة الصوت الخارجية</string>
-    <string name="connect_external_audio_device_title">صل جهاز صوت خارجي للوصول إلى هذا الإعداد</string>
-    <string name="disconnect_external_audio_device_title">افصل جهاز الصوت الخارجي للوصول إلى هذا الإعداد</string>
-    <string name="enable_alarm_vibrations_by_default_dialog_message">سيتم إيقاف تشغيل الاهتزاز لجميع التنبيهات.%s</string>
-    <string name="enable_delete_occasional_alarm_by_default_dialog_message">سيتم إيقاف ميزة \"احذف المنبه بمجرد إهمال المنبه\" لجميع المنبهات.%s</string>
-    <string name="display_low_alarm_volume_warning_title">أظهر تحذير عندما يتم ضبط مستوى صوت المنبه على الحد الأدنى</string>
-    <string name="snooze_zone_color_title">لون منطقة التأجيل</string>
-    <string name="snooze_minus_button_color_title">لون زر \"-\"</string>
-    <string name="snooze_plus_button_color_title">لون زر \"+\"</string>
-    <string name="snooze_selector_text_color_title">لون نص محدد التأجيل</string>
-    <string name="snooze_minus_symbol_color_title">لون رمز \"-\"</string>
-    <string name="snooze_plus_symbol_color_title">لون رمز \"+\"</string>
-    <string name="alarm_volume_low">صوت المنبه منخفض</string>
-    <string name="fix_alarm_volume">أصلح</string>
-    <string name="display_snooze_selector_title">اعرض محدد وقت التأجيل</string>
-    <string name="clock_dial_with_roman_numbers">بالأرقام الرومانية</string>
-    <string name="clock_second_hand_lollipop">مصاصة</string>
-    <string name="timezone_baker_howland">جزيرتا بيكر وهولاند</string>
-    <string name="timezone_marquesas">جزر ماركيز</string>
-    <string name="timezone_chatham">جزر تشاتام</string>
-    <string name="timezone_gambier">جزر غامبير</string>
-    <string name="timezone_pitcairn">جزر بيتكيرن</string>
-    <string name="timezone_easter_island">جزيرة الفصح</string>
-    <string name="timezone_miquelon">سان بيير وميكلون</string>
-    <string name="timezone_noronha">فرناندو دي نورونيا</string>
-    <string name="timezone_lord_howe">جزيرة لورد هاو</string>
-    <string name="timezone_norfolk">جزيرة نورفولك</string>
-    <string name="timezone_macquarie">جزيرة ماكواري</string>
-    <string name="missed_timer_indicator_color_title">لون مؤشر المؤقت الفائت</string>
-    <string name="next_alarm_title_color_title">لون مؤشر المؤقت التالي</string>
-    <string name="next_alarm_title_default_color_title">استخدم اللون الافتراضي لعنوان المنبه التالي</string>
-    <string name="city_note_color_title">لون ملاحظة المدينة</string>
-    <string name="city_note_default_color_title">استخدم اللون الافتراضي لملاحظة المدينة</string>
-    <string name="foreground_service_channel">إشعار المقدمة</string>
-    <string name="foreground_service_message">يعمل في الخلفية</string>
-    <string name="display_next_alarm_title_setting_title">اعرض عنوان المنبه التالي</string>
-    <string name="foreground_service_title">اعرض إشعار المقدمة</string>
-    <string name="foreground_service_dialog_message">لمنع جهازك من إغلاق التطبيق بشكل مفاجئ وتفويت المنبهات، سيقوم هذا الخيار بعرض إشعار صامت ومستمر.\n\nيضمن ذلك بقاء التطبيق في الذاكرة، على الرغم من أنه قد يزيد من استهلاك البطارية قليلاً.\n\nملاحظة: تفعيل هذا الإعداد ليس ضروريًا لمعظم الأجهزة. لا تفعله إلا إذا كنت تواجه مشكلة في تفويت المنبهات.</string>
-    <string name="sync_alarm_by_label_title">زامن التنبيهات التي تحمل نفس التسمية</string>
-    <string name="label_indefinitely">إلى الأبد</string>
-    <string name="button_tip_title">اضغط مطولاً على زر \"+\" لإضافة مجلد</string>
-    <string name="alarm_alert_dismiss_and_delete_text_button">أهمِل و\nاحذف</string>
-    <string name="pause_alarm_title">إيقاف المنبه مؤقتًا</string>
-    <string name="pause_alarm_range">متوقف مؤقتًا: %1$s</string>
-    <string name="toast_message_restore_error">فشلت عملية الاستعادة</string>
-    <string name="shortcut_disabled">علامة تبويب مخفية</string>
-    <string name="display_top_date_title">اعرض التاريخ فوق الوقت</string>
     <string name="toast_message_backup_error">فشل النسخ الاحتياطي</string>
-    <string name="display_alarm_action_message_title">عرض رسالة بعد تأجيل المنبه أو إيقافه</string>
-    <string name="alarm_minutes_warning_box_text">أدخل قيمة من 0 إلى 59 دقيقة</string>
-    <string name="tabs_category_title">علامات التبويب</string>
-    <string name="visible_tabs_title">علامات تبويب مرئية</string>
-    <string name="restart_app_dialog_message">يجب إعادة تشغيل التطبيق حتى تسري التغييرات.</string>
-    <string name="single_timer_mode_title">وضع المؤقت الفردي</string>
-    <string name="single_timer_mode_summary">احتفظ بمؤقت واحد فقط، والذي يُحذف تلقائيًا بمجرد إعادة ضبطه</string>
-    <string name="single_timer_mode_warning_message">سيتم إزالة المؤقتات. %s</string>
-    <string name="settings_language_hebrew">العبرية</string>
-    <string name="settings_vibration_disabled_summary">ميزة الاهتزاز معطّلة في إعدادات الجهاز</string>
-    <string name="settings_tab_animation_title">الرسوم المتحركة عند التبديل بين علامات التبويب</string>
-    <string name="tab_animation_cube">مكعب</string>
-    <string name="tab_animation_depth">العُمق</string>
-    <string name="tab_animation_flip">قلب</string>
-    <string name="tab_animation_gate">بوابة</string>
-    <string name="tab_animation_zoom_out">تبعيد</string>
-    <string name="timer_label_default"><xliff:g example="30s" id="TIMER_LABEL_DEFAULT">%s</xliff:g> المؤقت</string>
-    <string name="timer_end_time_label">وقت الانتهاء: <xliff:g example="8:30 a.m." id="END_TIME">^1</xliff:g></string>
-    <string name="invert_timer_button_positions_title">اعكس موضع أزرار المؤقت</string>
-    <string name="display_timer_end_time_title">اعرض وقت انتهاء المؤقت</string>
-    <string name="timer_missed_channel">المؤقتات الفائتة</string>
+    <string name="toast_message_restore_error">فشلت عملية الاستعادة</string>
+    <string name="salarm_city_search_title">Select City</string>
+
+    <string name="salah_settings_title">Salah Settings</string>
+
+    <string name="salarm_location_not_set_title">Location Not Set</string>
+
+    <string name="salarm_location_not_set_message">Salah Alarms are not active at this moment as the location has not been set. Please set the location in Salah Settings to use Salah Alarms.</string>
+
+    <string name="label_set_location">Set Location</string>
+
+    <string name="salah_error_saving">Failed to save salah alarm. Please try again.</string>
+
+
+    <string name="salah_tagging_category_title">Alarm Tagging</string>
+    <string name="salah_auto_tag_title">Auto tag salah alarms</string>
+    <string name="salah_auto_tag_name_title">Auto tag name</string>
+    <string name="auto_tag_alarms_title">Autotag alarms</string>
+    <string name="auto_tag_salah_title">Autotag salah alarms</string>
+    <string name="auto_tag_masjid_title">Autotag masjid alarms</string>
+    <string name="auto_tag_international_title">Autotag international alarms</string>
+
+    <string name="display_alarm_tags_title">Display tags in the alarm</string>
+
+    <string name="add_tags">Add tags</string>
+
+    <string name="new_tag_hint">New tag</string>
+
+    <string name="add_tag_button">Add</string>
+
+    <string name="no_tags_yet">No tags yet</string>
+
+    <string name="select_tags_dialog_title">Select Tags</string>
+
+    <string name="all_alarms_toggle_tooltip">Toggle all visible alarms</string>
+
+    <string name="salarm_error_background_sync">Salah sync issue</string>
+
+    <string name="salarm_error_background_sync_details">Background update for prayer times failed. Some alarms may be inaccurate.</string>
+
+    <string name="salarm_detecting_location">Detecting location…</string>
+
+    <string name="salarm_location_category_title">Location</string>
+
+    <string name="salarm_prayer_settings_category_title">Salah Settings</string>
+
+    <string name="salarm_advanced_settings_category_title">Advanced Settings</string>
+
+    <string name="salah_time_rounding_title">Salah time rounding</string>
+
+    <string name="rounding_nearest_to">Round to the nearest minute</string>
+    <string name="rounding_up_to">Round up to the nearest minute</string>
+    <string name="rounding_down_to">Round down to the nearest minute</string>
+    <string name="rounding_nearest_to_short">To the nearest minute</string>
+    <string name="rounding_up_to_short">Up to the nearest minute</string>
+    <string name="rounding_down_to_short">Down to the nearest minute</string>
+
+    <string name="show_both_asr_title">See both Asr events</string>
+
+    <string name="show_both_asr_summary">If you don’t understand this option, you should keep it off.</string>
+
+    <string name="show_both_asr_in_alarm_events_title">See both Asr in the alarm events</string>
+
+    <string name="show_both_asr_in_salah_times_title">See both Asr in the Salah Times page</string>
+
+    <string name="show_both_asr_in_widgets_title">See both Asr in the widgets</string>
+
+    <string name="asr_label">Asr</string>
+    <string name="asr_hanafi_label">Asr Hanafi</string>
+    <string name="asr_shafii_label">Asr Shafi\'i</string>
+
+
+    <string name="salah_alarms_settings_title">Salah Alarms</string>
+    <string name="salah_alarms_settings_summary">Settings for salah alarms</string>
+    <string name="show_rounding_option_title">Show option to round the salah alarms</string>
+    <string name="salah_alarm_style_override_title">Override normal alarm style</string>
+    <string name="salah_alarm_display_style_override_title">Override normal alarm display style</string>
+    <string name="salah_alarm_colors_override_title">Override normal alarm colors</string>
+    <string name="salah_alarm_font_override_title">Override normal alarm font</string>
+    <string name="salah_alarm_background_image_override_title">Override normal alarm background image</string>
+    <string name="salah_alarm_ringtone_override_title">Override normal alarm ringtone settings</string>
+    <string name="salah_alarm_advanced_audio_override_title">Override normal alarm advanced audio playback</string>
+    <string name="salah_alarm_vibration_override_title">Override normal alarm vibration settings</string>
+    <string name="salah_alarm_actions_override_title">Override normal alarm action settings</string>
+    <string name="salah_alarm_misc_override_title">Override normal alarm miscellaneous settings</string>
+    <string name="salah_alarm_display_settings_title">Salah alarm display settings</string>
+
+
+    <string name="autodismiss_default_title">Auto-dismiss by default</string>
+    <string name="autodismiss_default_summary">Automatically enable auto-dismiss for new salah alarms</string>
+    <string name="adjust_alarm_after_rounding_title">Adjust alarm after rounding</string>
+    <string name="adjust_alarm_after_rounding_summary">Adjust the alarm trigger time based on rounding rules</string>
+    <string name="salah_display_next_event_info_title">Display next event time</string>
+    <string name="salah_display_next_event_info_summary">Select what information to show about the next prayer event when the alarm is ringing</string>
+    <string name="salah_display_next_event_info_countdown">Display countdown to next event</string>
+    <string name="salah_display_next_event_info_time">Display time of next event</string>
+    <string name="salah_display_next_event_info_nothing">Do not show next event</string>
+    <string name="salah_next_event_info_countdown_format">%1$s to %2$s</string>
+    <string name="salah_next_event_info_time_format">%1$s at %2$s</string>
+    <string name="salah_alarm_to_event">%1$s to %2$s</string>
+
+
+    <string name="dialog_add_relational_alarm_title">Salah Alarm</string>
+    <string name="relational_alarm_primary_alarm">Primary Alarm set at</string>
+    <string name="relational_alarm_set_alarm_at">Set Alarm At</string>
+    <string name="relational_alarm_minutes">minutes</string>
+    <string name="relational_alarm_round">Rounded</string>
+    <string name="relational_alarm_safety_boundary">Cap Alarm to</string>
+    <string name="relational_alarm_no">No</string>
+    <string name="relational_alarm_auto_stop">Auto-Stop/Dismiss Alarm</string>
+    <string name="relational_alarm_stop_ringing">Dismiss Alarm</string>
+    <string name="relational_alarm_adjust_alarm">Adjusted by</string>
+    <string name="relational_alarm_adjusted_by">Adjusted by</string>
+    <string name="relational_alarm_custom">Custom</string>
+    <string name="relational_alarm_save">SAVE</string>
+    <string name="relational_alarm_than">Than</string>
+
+
+    <string name="salah_rule_at">at</string>
+    <string name="salah_rule_description_base">alarm %1$s %2$s</string>
+    <string name="salah_rule_offset_before">%1$dm before</string>
+    <string name="salah_rule_offset_after">%1$dm after</string>
+    <string name="salah_rule_rounded_nearest">, rounded to the nearest %1$dm</string>
+    <string name="salah_rule_rounded_up">, rounded up to %1$dm</string>
+    <string name="salah_rule_rounded_down">, rounded down to %1$dm</string>
+    <string name="salah_rule_no_later">, no later than %1$s %2$s</string>
+    <string name="salah_rule_no_earlier">, no earlier than %1$s %2$s</string>
+    <string name="salah_rule_autostop">, auto dismissed %1$s %2$s</string>
+    <string name="salah_rule_adjusted">, adjusted by %1$s</string>
+    <string name="salah_rule_adjustment_earlier">%1$dm earlier</string>
+    <string name="salah_rule_adjustment_later">%1$dm later</string>
+
+    <string-array name="salah_rounding_entries">
+        <item>@string/rounding_nearest_to_short</item>
+        <item>@string/rounding_up_to_short</item>
+        <item>@string/rounding_down_to_short</item>
+    </string-array>
+
+    <string-array name="salah_rounding_values">
+        <item>TO</item>
+        <item>UP</item>
+        <item>DOWN</item>
+    </string-array>
+
+    <string-array name="relational_alarm_offset_type">
+        <item>Before</item>
+        <item>After</item>
+    </string-array>
+
+    <string-array name="relational_alarm_prayer_events">
+        <item>Fajr</item>
+        <item>Sunrise</item>
+        <item>Dhuhr</item>
+        <item>Asr Shafi\'i</item>
+        <item>Asr Hanafi</item>
+        <item>Maghrib</item>
+        <item>Isha</item>
+    </string-array>
+
+    <string-array name="relational_alarm_round_type">
+        <item>To the Nearest</item>
+        <item>Up To</item>
+        <item>Down To</item>
+    </string-array>
+
+    <string-array name="relational_alarm_boundary_type">
+        <item>Earlier</item>
+        <item>Later</item>
+    </string-array>
+
+    <string-array name="relational_alarm_adjustment_type">
+        <item>Earlier</item>
+        <item>Later</item>
+    </string-array>
+
+
+    <string name="menu_next_page">Next</string>
+    <string name="menu_previous_page">Back</string>
+
+
+    <string name="menu_salah">Salah Times</string>
+    <string name="salah_countdown_format">%1$s To %2$s</string>
+    <string name="salah_timezone_warning">Note: These times are shown in %1$s, while your phone is in %2$s.</string>
+
+
+    <string name="salah_widget_events_category_title">Events</string>
+    <string name="salah_widget_display_symbols_title">Display symbols instead of names</string>
+    <string name="fajr_label">Fajr</string>
+    <string name="sunrise_label">Sunrise</string>
+    <string name="dhuhr_label">Dhuhr</string>
+    <string name="maghrib_label">Maghrib</string>
+    <string name="isha_label">Isha</string>
+    <string name="juma_label">Juma</string>
+
+    <string name="salah_widget_show_countdown_title">Show countdown</string>
+    <string name="salah_widget_show_alarms_title">Show upcoming salah alarms</string>
+    <string name="visible_events_title">Visible events</string>
+    <string name="salah_timeline_widget_label">Salah Times</string>
+    <string name="salah_countdown_widget_label">Salah Countdown</string>
+    <string name="apply_padding_title">Apply padding</string>
+    <string name="salah_widget_highlight_item_title">Highlight current/next events</string>
+    <string name="salah_widget_highlight_active_default_color_title">Use default color for current event highlight</string>
+    <string name="salah_widget_highlight_active_custom_color_title">Current event highlight color</string>
+    <string name="salah_widget_highlight_next_default_color_title">Use default color for next event highlight</string>
+    <string name="salah_widget_highlight_next_custom_color_title">Next event highlight color</string>
+
+
+    <string name="menu_qibla">Qibla</string>
+    <string name="qibla_location_not_set">Location not set. Please enable GPS or select a city in Salah Settings to see the Qibla direction.</string>
+    <string name="qibla_sensors_unavailable">Compass sensors are unavailable on this device.</string>
+    <string name="qibla_calibration_tip">Calibrate your compass by moving the device in a ∞ motion.</string>
+    <string name="qibla_mode_advanced">Advanced</string>
+    <string name="qibla_mode_standard">Standard</string>
+    <string name="qibla_return_to_location">Return to current location</string>
+    <string name="qibla_map_tip">Pan map to check Qibla direction from any location</string>
+    <string name="qibla_north">N</string>
+    <string name="qibla_precise_location_dialog_title">Precise Location Recommended</string>
+    <string name="qibla_precise_location_dialog_text">Advanced Qibla Map will provide more accurate results with precise location. Would you like to enable precise location?</string>
+    <string name="qibla_precise_location_action_enable">Enable</string>
+    <string name="qibla_precise_location_action_continue">Continue</string>
+    <string name="qibla_precise_location_upgrade_button">Enable precise location for map</string>
+
+
+    <string name="salarm_today_prefix">Today, </string>
+    <string name="salarm_yesterday_prefix">Yesterday, </string>
+    <string name="salarm_tomorrow_prefix">Tomorrow, </string>
+    <string name="salarm_salah_countdown_format">%1$dh:%2$02dm To %3$s</string>
+    <string name="salarm_full_date_format">EEE, MMM d</string>
+    <string name="salarm_short_date_format">MMM d</string>
+    <string name="salarm_unknown_location">Unknown</string>
+    <string name="salarm_current_location">Current Location</string>
+    <string name="salarm_currently_viewing_prefix">Currently viewing: %1$s</string>
+    <string name="salarm_error_resolve_city">Could not resolve city coordinates</string>
+    <string name="salarm_previous_day">Previous Day</string>
+    <string name="salarm_next_day">Next Day</string>
+    <string name="salarm_viewing_options_title">Viewing Options</string>
+    <string name="salarm_use_current_location">Use Current Location</string>
+    <string name="salarm_temporary_view_location_label">Temporary View Location</string>
+    <string name="salarm_select_another_city">Select Another City</string>
+    <string name="salarm_display_timezone_label">Display Timezone</string>
+    <string name="salarm_select_timezone_hint">Select Timezone</string>
+    <string name="salarm_city_search_hint_extended">Search City or Country\u2026</string>
+    <string name="salarm_custom_location_action_title">Enter Custom Location\u2026</string>
+    <string name="salarm_custom_location_action_subtitle">Specify latitude, longitude, and timezone manually</string>
+    <string name="salarm_custom_location_button">Custom Location</string>
+    <string name="salarm_custom_location_dialog_title">Custom Location</string>
+    <string name="salarm_custom_location_name_hint">Location / City Name (optional)</string>
+    <string name="salarm_custom_location_lat_hint">Latitude (-90 to 90)</string>
+    <string name="salarm_custom_location_lon_hint">Longitude (-180 to 180)</string>
+    <string name="salarm_custom_location_tz_hint">Timezone ID (e.g. Asia/Riyadh)</string>
+    <string name="salarm_custom_location_invalid_lat">Invalid latitude (-90 to 90)</string>
+    <string name="salarm_custom_location_invalid_lon">Invalid longitude (-180 to 180)</string>
+    <string name="salarm_recent_locations_title">Recent Locations</string>
+    <string name="salarm_all_locations_title">Available Locations</string>
+    <string name="salarm_recent_label">Recent</string>
+    <string name="salarm_near_city">Near %s</string>
+
+
+    <string name="salarm_preview_countdown_time">1h:24m</string>
+    <string name="salarm_preview_next_prayer">TO DHUHR</string>
+    <string name="salarm_preview_prayer_fajr">FAJR</string>
+    <string name="salarm_preview_prayer_dhuhr">DHUHR</string>
+    <string name="salarm_preview_prayer_asr">ASR</string>
+    <string name="salarm_preview_prayer_maghrib">MAGHRIB</string>
+    <string name="salarm_preview_fajr_time">05:12 AM</string>
+    <string name="salarm_preview_dhuhr_time">12:30 PM</string>
+    <string name="salarm_preview_asr_time">04:15 PM</string>
+    <string name="salarm_preview_maghrib_time">07:20 PM</string>
+
+
+    <string name="menu_masjid">Masjid</string>
+    <string name="masjid_events_shown_title">Events Shown</string>
+    <string name="masjid_events_shown_summary">Choose which Salah events appear in the system</string>
+    <string name="masjids_category_title">Masjids</string>
+    <string name="salarm_add_new_masjid">Add a New Masjid</string>
+    <string name="masjid_import_qr_title">Import Masjid from QR Code</string>
+    <string name="masjid_import_qr_hint">QR code text string (https://salarm.meafar.com/mc?…)</string>
+    <string name="masjid_import_qr_btn_paste">Paste from Clipboard</string>
+    <string name="masjid_import_qr_btn_import">Import</string>
+    <string name="masjid_import_qr_invalid_toast">Invalid or unrecognized Salarm QR Code string</string>
+    <string name="masjid_import_qr_success_toast">Successfully imported %s</string>
+    <string name="masjid_import_qr_camera_permission_needed">Camera permission is required to scan QR code</string>
+    <string name="masjid_import_qr_grant_permission">Grant Permission</string>
+    <string name="masjid_import_qr_rescan">Scan Again</string>
+    <string name="masjid_import_qr_detected_prompt">QR code detected! Click Import to add this masjid.</string>
+    <string name="masjid_name_title">Masjid Name*</string>
+    <string name="masjid_icon_title">Masjid Icon</string>
+    <string name="masjid_select_icon">Select Icon</string>
+    <string name="masjid_remove_icon">Remove Icon</string>
+    <string name="masjid_location_title">Masjid Location*</string>
+    <string name="masjid_select_location">Location*</string>
+    <string name="masjid_select_location_dialog_title">Select Location Method</string>
+    <string name="masjid_open_map_window">Open Map in Window</string>
+    <string name="masjid_interactive_map">Interactive Map Window</string>
+    <string name="masjid_location_use_current">Use my current location</string>
+    <string name="masjid_location_search_city">Search city</string>
+    <string name="masjid_location_search_map">Search precise location on map</string>
+    <string name="masjid_location_enter_manual">Enter manual coordinates</string>
+    <string name="masjid_location_coordinates_format">Lat: %.4f, Lon: %.4f</string>
+    <string name="masjid_location_required_error">Masjid location coordinates are mandatory</string>
+    <string name="masjid_missing_values_defaults_toast">This masjid had missing values; resorting to default settings.</string>
+    <string name="masjid_street_address_title">Street Address</string>
+    <string name="masjid_city_title">City</string>
+    <string name="masjid_country_title">Country</string>
+    <string name="masjid_timezone_title">Timezone*</string>
+    <string name="masjid_select_timezone_title">Select Timezone</string>
+    <string name="masjid_calc_method_title">Calculation Method</string>
+    <string name="masjid_select_calc_method_title">Select Calculation Method</string>
+    <string name="masjid_madhab_title">Madhab</string>
+    <string name="masjid_select_madhab_title">Select Madhab</string>
+    <string name="masjid_select_high_lat_rule_title">Select High Latitude Rule</string>
+    <string name="masjid_manual_coords_dialog_title">Enter Manual Coordinates</string>
+    <string name="masjid_latitude">Latitude (-90 to 90)</string>
+    <string name="masjid_longitude">Longitude (-180 to 180)</string>
+    <string name="masjid_invalid_coords">Invalid coordinates entered</string>
+    <string name="salarm_map_error_load">Unable to load map. Please check your internet connection.</string>
+    <string name="salarm_map_error_load_with_message">%1$s\n(%2$s)</string>
+    <string name="salarm_map_retry">Retry</string>
+    <string name="salarm_map_select_location">Select Location</string>
+    <string name="salarm_map_tap_to_pick">Tap map to pick location</string>
+    <string name="masjid_intervals_title">Masjid Intervals*</string>
+    <string name="masjid_intervals_dialog_title">Configure Intervals</string>
+    <string name="masjid_show_events_title">Show Masjid Events</string>
+    <string name="masjid_save">Save</string>
+    <string name="masjid_delete_confirm">Are you sure you want to delete this masjid?</string>
+
+    <string name="masjid_salah_extreme_min">Earliest</string>
+    <string name="masjid_salah_extreme_max">Latest</string>
+    <string name="masjid_intervals_2">2 Intervals</string>
+    <string name="masjid_intervals_3">3 Intervals</string>
+    <string name="masjid_intervals_adjust_hint">Adjust the boundaries to set interval ranges (1 to 31)</string>
+    <string name="masjid_edit_title">Edit Masjid</string>
+    <string name="masjid_default_name">Masjid 1</string>
+    <string name="masjid_event_time_set_at">Event time set at</string>
+    <string name="masjid_minutes">minutes</string>
+    <string name="masjid_time_of">time of</string>
+    <string name="masjid_round_event_time">Round event time</string>
+    <string name="masjid_adjust_event_time_by">Adjust event time by</string>
+    <string name="masjid_cap_event_time_to">Cap event time to</string>
+    <string name="masjid_than">than</string>
+    <string name="masjid_before">before</string>
+    <string name="masjid_events_default">Default</string>
+    <string name="masjid_not_configured">Not configured</string>
+    <string name="masjid_timing_title_format">%1$s Timing</string>
+    <string name="masjid_copy">Copy</string>
+    <string name="masjid_copy_suffix">- COPY</string>
+    <string name="ordinal_1st">%1$dst</string>
+    <string name="ordinal_2nd">%1$dnd</string>
+    <string name="ordinal_3rd">%1$drd</string>
+    <string name="ordinal_th">%1$dth</string>
+    <string name="masjid_interval_range">%1$s to %2$s</string>
+
+    <string name="salah_alarm_rule_description_base_max">alarm %1$s latest starting time of %2$s</string>
+    <string name="salah_alarm_rule_description_base_min">alarm %1$s earliest ending time of %2$s</string>
+    <string name="masjid_rule_description_base">Jamaat %1$s %2$s</string>
+    <string name="masjid_rule_description_base_max">Jamaat %1$s latest time of %2$s</string>
+    <string name="masjid_rule_description_base_min">Jamaat %1$s earliest time of %2$s</string>
+    <string name="view_timesheet">View Timesheet</string>
+    <string name="masjid_card_editor_title">Masjid Card Editor</string>
+    <string name="masjid_card_export_png">PNG</string>
+    <string name="masjid_card_export_pdf">PDF</string>
+    <string name="masjid_card_export_svg">SVG</string>
+    <string name="masjid_card_front">Front</string>
+    <string name="masjid_card_back">Back</string>
+    <string name="masjid_card_name_label">Masjid Name</string>
+    <string name="masjid_card_subtitle_label">Subtitle</string>
+    <string name="masjid_card_footer_label">Footer Text</string>
+    <string name="masjid_card_footer_label_front">Footer Text (Front)</string>
+    <string name="masjid_card_footer_label_back">Footer Text (Back)</string>
+    <string name="masjid_card_format_label">Format</string>
+    <string name="masjid_card_format_card">Card</string>
+    <string name="masjid_card_format_a4">A4</string>
+    <string name="masjid_card_export_label">Export</string>
+    <string name="masjid_card_flip">Flip Card Side</string>
+    <string name="masjid_card_orientation_toggle">Toggle Orientation</string>
+    <string name="masjid_card_reset_defaults">Reset to Defaults</string>
+    <string name="masjid_card_reset_defaults_toast">Reset to defaults</string>
+    <string name="masjid_dnd_title">Turn on Do Not Disturb</string>
+    <string name="masjid_dnd_from">From</string>
+    <string name="masjid_dnd_before_jamaat">mins before Jamaat to</string>
+    <string name="masjid_dnd_after_jamaat">mins after Jamaat</string>
+    <string name="masjid_jamaat_time">Jamaat Time</string>
+    <string name="dnd_permission_required">Do Not Disturb access permission is required to turn on Do Not Disturb automatically.</string>
+
+
+    <string name="custom_calc_method_dialog_title">Custom Calculation Angles</string>
+    <string name="custom_calc_fajr_angle_label">Fajr Angle (between 0° to 30°)</string>
+    <string name="custom_calc_isha_mode_label">Isha Calculation Method</string>
+    <string name="custom_calc_isha_use_angle">Use Isha Angle (between 0° to 30°)</string>
+    <string name="custom_calc_isha_use_interval">Use Fixed Interval (minutes after Maghrib)</string>
+    <string name="custom_calc_isha_angle_label">Isha Angle (°)</string>
+    <string name="custom_calc_isha_interval_label">Isha Interval (minutes)</string>
+    <string name="custom_calc_invalid_fajr_angle">Invalid Fajr angle (must be between 0 and 30)</string>
+    <string name="custom_calc_invalid_isha_angle">Invalid Isha angle (must be between 0 and 30)</string>
+    <string name="custom_calc_invalid_isha_interval">Invalid Isha interval (must be greater than 0)</string>
+    <string name="custom_calc_edit_title">Edit Angles</string>
+    <string name="salah_calc_angle_summary_format">Fajr: %1$s, Isha: %2$s</string>
+    <string name="salah_calc_angle_degrees_format">%1$s°</string>
+    <string name="salah_calc_angle_minutes_format">%1$d min</string>
+
+
+    <string name="salah_high_lat_rule_title">High Latitude Rule</string>
+    <string name="salah_high_lat_rule_auto_format">Auto (%s)</string>
+    <string name="salah_high_lat_rule_auto_none">Auto (None)</string>
+    <string name="salah_high_lat_rule_auto_seasonal">Auto (Seasonal)</string>
+    <string name="salah_high_lat_rule_auto_desc">Automatically use the default rule specified by the calculation method</string>
+    <string name="salah_high_lat_rule_middle_of_night_desc">Fajr will not be earlier than half of the night, and Isha will not be later than half of the night</string>
+    <string name="salah_high_lat_rule_seventh_of_night_desc">Fajr will not be earlier than 1/7th of the night, and Isha will not be later than 1/7th of the night</string>
+    <string name="salah_high_lat_rule_twilight_angle_desc">Calculates Fajr and Isha using a portion of the night proportional to the twilight angle</string>
+    <string name="salah_high_lat_rule_middle_of_the_night">Middle of the Night</string>
+    <string name="salah_high_lat_rule_seventh_of_the_night">Seventh of the Night</string>
+    <string name="salah_high_lat_rule_twilight_angle">Twilight Angle</string>
 </resources>

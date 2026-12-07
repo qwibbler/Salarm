@@ -84,6 +84,25 @@
     <string name="alarm_log_window_24h">Last 24 hours</string>
     <string name="alarm_log_window_3d">Last 3 days</string>
     <string name="alarm_log_window_7d">Last 7 days</string>
+    <string name="alarm_log_window_14d">Last 14 days</string>
+    <string name="alarm_log_details_volume">Alarm volume</string>
+    <string name="alarm_log_details_ringer">Ringer mode</string>
+    <string name="alarm_log_details_dnd">Do Not Disturb</string>
+    <string name="alarm_log_details_playback">Playback status</string>
+    <string name="alarm_log_details_trigger">Trigger received</string>
+    <string name="alarm_log_details_dnd_on_allowed">On (Alarms allowed)</string>
+    <string name="alarm_log_details_dnd_on_blocked">On (Alarms blocked)</string>
+    <string name="alarm_log_details_dnd_on">On</string>
+    <string name="alarm_log_details_dnd_off">Off</string>
+    <string name="alarm_log_details_ringer_normal">Normal</string>
+    <string name="alarm_log_details_ringer_vibrate">Vibrate</string>
+    <string name="alarm_log_details_ringer_silent">Silent</string>
+    <string name="alarm_log_details_playback_played">Played</string>
+    <string name="alarm_log_details_playback_failed">Failed</string>
+    <string name="alarm_log_details_playback_not_started">Not Started</string>
+    <string name="alarm_log_details_playback_unknown">Unknown</string>
+    <string name="alarm_log_details_unknown">Unknown</string>
+    <string name="alarm_log_details_no_diagnostics">Diagnostic data unavailable</string>
     <string name="alarm_log_no_events">No recent alarm events</string>
     <string name="alarm_log_entry_format">%1$s - %2$s</string>
     <string name="alarm_log_snoozed_count">snoozed %1$d times</string>
@@ -1840,9 +1859,9 @@
     <string name="qibla_precise_location_upgrade_button">Enable precise location for map</string>
 
     <!-- Pass 1 Refactor Extracted Strings -->
-    <string name="salarm_today_prefix">Today, </string>
-    <string name="salarm_yesterday_prefix">Yesterday, </string>
-    <string name="salarm_tomorrow_prefix">Tomorrow, </string>
+    <string name="salarm_today_prefix">Today,</string>
+    <string name="salarm_yesterday_prefix">Yesterday,</string>
+    <string name="salarm_tomorrow_prefix">Tomorrow,</string>
     <string name="salarm_salah_countdown_format">%1$dh:%2$02dm To %3$s</string>
     <string name="salarm_full_date_format">EEE, MMM d</string>
     <string name="salarm_short_date_format">MMM d</string>
