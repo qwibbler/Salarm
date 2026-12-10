@@ -149,10 +149,10 @@
     <string name="alarm_confirmation_toast_1">"ضبط المنبّه :أقل من دقيقة واحدة من الآن."</string>
     <string name="alarm_confirmation_toast_2">ضبط المنبّه: <ns0:g example="2 days" id="DAYS">%1$s</ns0:g> من الآن.</string>
     <string name="alarm_confirmation_toast_3">ضبط المنبّه: <ns0:g example="2 hours" id="HOURS">%2$s</ns0:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_4">ضبط المنبّه: <ns0:g example="2 days" id="DAYS">%1$s</ns0:g> and <ns0:g example="2 hours" id="HOURS">%2$s</ns0:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_4">ضبط المنبّه: <ns0:g example="2 days" id="DAYS">%1$s</ns0:g> و<ns0:g example="2 hours" id="HOURS">%2$s</ns0:g> من الآن.</string>
     <string name="alarm_confirmation_toast_5">ضبط المنبّه: <ns0:g example="2 minutes" id="MINUTES">%3$s</ns0:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_6">ضبط المنبّه: <ns0:g example="2 days" id="DAYS">%1$s</ns0:g> and <ns0:g example="2 minutes" id="MINUTES">%3$s</ns0:g> من الآن.</string>
-    <string name="alarm_confirmation_toast_7">ضبط المنبّه: <ns0:g example="2 hours" id="HOURS">%2$s</ns0:g> and <ns0:g example="2 minutes" id="MINUTES">%3$s</ns0:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_6">ضبط المنبّه: <ns0:g example="2 days" id="DAYS">%1$s</ns0:g> و<ns0:g example="2 minutes" id="MINUTES">%3$s</ns0:g> من الآن.</string>
+    <string name="alarm_confirmation_toast_7">ضبط المنبّه: <ns0:g example="2 hours" id="HOURS">%2$s</ns0:g> و<ns0:g example="2 minutes" id="MINUTES">%3$s</ns0:g> من الآن.</string>
     <string name="alarm_confirmation_toast_8">"ضبط المنبّه: <ns0:g id="DAYS">%1$s</ns0:g> و<ns0:g id="HOURS">%2$s</ns0:g> و<ns0:g id="MINUTES">%3$s</ns0:g> من الآن."</string>
     <plurals name="days" formatted="false" msgid="3706846447285206235">
         <item quantity="zero"><ns0:g id="number">%s</ns0:g> من الأيام</item>
@@ -263,12 +263,12 @@
     <string name="timer_setup_description" msgid="2488277921227564704"><ns0:g id="1 hour">%1$s</ns0:g>، <ns0:g id="15 minutes">%2$s</ns0:g>، <ns0:g id="30 seconds">%3$s</ns0:g></string>
     <string name="timer_label_default"><ns0:g example="30s" id="TIMER_LABEL_DEFAULT">%s</ns0:g> المؤقت</string>
     <string name="timer_label_box_title">تسمية المؤقت</string>
-    <string name="add_time_button_title">\"Add time\" button</string>
+    <string name="add_time_button_title">زر "إضافة وقت"</string>
 
     <string name="timer_time_box_title">المؤقت الجديد</string>
-    <string name="delete_timer_after_use_title">Delete timer once expired</string>
+    <string name="delete_timer_after_use_title">حذف المؤقت بمجرد انتهاء صلاحيته</string>
 
-    <string name="turn_off_media_title">Stop media once expired</string>
+    <string name="turn_off_media_title">إيقاف الوسائط بمجرد انتهاء الصلاحية</string>
 
     <string name="timer_button_time_box_title">إضافة دقائق إلى المؤقت</string>
     <string name="timer_add_timer" msgid="862733633862574752">أضف موقت</string>
@@ -315,8 +315,12 @@
         <item quantity="other">أُهمِل <ns0:g id="number">%d</ns0:g> موقِّت</item>
     </plurals>
     <plurals name="expired_timers_deleted">
-        <item quantity="one" />
-        <item quantity="other" />
+        <item quantity="zero">لم يتم حذف أي مؤقت</item>
+        <item quantity="one">تم حذف مؤقت واحد</item>
+        <item quantity="two">تم حذف مؤقتين</item>
+        <item quantity="few">تم حذف %d مؤقتات</item>
+        <item quantity="many">تم حذف %d مؤقتًا</item>
+        <item quantity="other">تم حذف %d مؤقت</item>
     </plurals>
 
     <string name="invalid_timer_length" msgid="3104567893212932487">"مدة الموقت غير صالحة"</string>
@@ -348,7 +352,7 @@
     <string name="jocular_content_message_10">السرعة الضوئية.</string>
     <string name="stopwatch_service_desc" msgid="9220132827343760767">"لمعالجة الإجراءات من إشعارات ساعة الإيقاف."</string>
     <string name="default_alarm_ringtone_title" msgid="2916376768509623643">"صوت التنبيه التلقائي"</string>
-    <string name="download_adhan">Download Adhan</string>
+    <string name="download_adhan">تحميل الأذان</string>
 
     <string name="download_adhan_subtitle">assabile.com/adhan-call-prayer</string>
 
@@ -377,23 +381,23 @@
     <string name="colors_category_title">الألوان</string>
     <string name="font_category_title">الخط</string>
     <string name="miscellaneous_category_title">متنوع</string>
-    <string name="background_image_category_title">Background image</string>
+    <string name="background_image_category_title">صورة الخلفية</string>
 
     <string name="custom_font_title">أختيار خط مخصص</string>
     <string name="custom_font_title_variant">تغيير أو حذف الخط المخصص</string>
     <string name="custom_font_dialog_title">الخط</string>
-    <string name="custom_font_dialog_message">Change or delete the custom font.</string>
+    <string name="custom_font_dialog_message">تغيير أو حذف الخط المخصص.</string>
 
     <string name="custom_font_toast_message_selected">طُبق الخط بنجاح</string>
     <string name="custom_font_toast_message_deleted">حُذف الخط بنجاح</string>
     <string name="ringtone_category_title">نغمة رنين</string>
-    <string name="advanced_audio_playback_category_title">Advanced audio playback</string>
+    <string name="advanced_audio_playback_category_title">تشغيل الصوت المتقدم</string>
 
     <string name="vibration_category_title">الإهتزاز</string>
     <string name="actions_category_title">الإجراءات</string>
     <string name="display_settings_title">إعدادات العرض</string>
     <string name="sort_name">بالاسم</string>
-    <string name="show_country_title">Show country</string>
+    <string name="show_country_title">عرض الدولة</string>
 
     <string name="sort_manually">يدوياً (عن طريق السحب)</string>
     <string name="clock_color_title">لون الميقاتة</string>
@@ -407,7 +411,7 @@
     <string name="background_image_title">اختر صورة خلفية</string>
     <string name="background_image_title_variant">حدد أو احذف الخلفية</string>
     <string name="background_image_dialog_title">صورة الخلفية</string>
-    <string name="background_image_dialog_message">Change or delete the background image.</string>
+    <string name="background_image_dialog_message">تغيير أو حذف صورة الخلفية.</string>
 
     <string name="background_image_toast_message_selected">تم اختيار الصورة بنجاح</string>
     <string name="background_image_toast_message_deleted">تم حذف الصورة بنجاح</string>
@@ -516,23 +520,31 @@
     <string name="alarm_settings_summary">يمكنك تخصيص النمط والخط ونغمة الرنين الافتراضية ومستوى الصوت والإجراءات اللازمة لإيقاف التنبيهات أو تأجيلها، بالإضافة إلى أول يوم في الأسبوع ووقت إشعار التذكير</string>
     <string name="enable_per_alarm_snooze_duration_title">استخدم مدة تأجيل مخصّصة لكل منبه</string>
     <string name="enable_per_alarm_snooze_duration_dialog_message">سيتم تصفير مدّة تأجيل المنبه المخصّصة.%s</string>
-    <string name="enable_per_alarm_dismiss_after_title">Use a custom dismiss duration for each alarm</string>
+    <string name="enable_per_alarm_dismiss_after_title">استخدم مدة إهمال مخصصة لكل منبه</string>
 
-    <string name="enable_per_alarm_dismiss_after_dialog_message">Custom alarm dismiss durations will be reset.%s</string>
+    <string name="enable_per_alarm_dismiss_after_dialog_message">سيتم إعادة ضبط مدة إهمال المنبه المخصصة.%s</string>
 
     <string name="snooze_duration_title" msgid="1097309861110780483">"مدّة التأجيل"</string>
-    <string name="dismiss_after_title">Dismiss after</string>
+    <string name="dismiss_after_title">إهمال بعد</string>
 
-    <string name="dismiss_after_never">Never</string>
+    <string name="dismiss_after_never">أبدًا</string>
 
     <plurals name="dismiss_after_minutes">
-        <item quantity="one" />
-        <item quantity="other" />
+        <item quantity="zero">0 دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few"><xliff:g example="5" id="minutes">%d</xliff:g> دقائق</item>
+        <item quantity="many"><xliff:g example="20" id="minutes">%d</xliff:g> دقيقة</item>
+        <item quantity="other"><xliff:g example="100" id="minutes">%d</xliff:g> دقيقة</item>
     </plurals>
 
     <plurals name="dismiss_after_snoozing">
-        <item quantity="one">Snoozing </item>
-        <item quantity="other">Snoozing </item>
+        <item quantity="zero">عدم التأجيل</item>
+        <item quantity="one">تأجيل مرة واحدة</item>
+        <item quantity="two">تأجيل مرتين</item>
+        <item quantity="few">تأجيل %d مرات</item>
+        <item quantity="many">تأجيل %d مرة</item>
+        <item quantity="other">تأجيل %d مرة</item>
     </plurals>
 
 
@@ -551,13 +563,13 @@
     <string name="missed_alarm_repeat_limit_5_times">٥ مرات</string>
     <string name="missed_alarm_repeat_limit_10_times">١٠ مرات</string>
     <string name="alarm_notification_reminder_title">تذكير بالإشعارات</string>
-    <string name="notification_settings">Notifications</string>
-    <string name="notification_settings_summary">Notification reminder, compact style, and stay duration</string>
-    <string name="compact_notifications_title">Compact notifications</string>
-    <string name="compact_notifications_summary">Use standard system style for notifications</string>
-    <string name="notification_stay_duration_title">Notification stay duration</string>
-    <string name="notification_stay_duration_indefinite">Indefinite</string>
-    <string name="notification_stay_duration_blank_hint">Leave blank to keep the top popup active indefinitely. Enter duration in seconds.</string>
+    <string name="notification_settings">الإشعارات</string>
+    <string name="notification_settings_summary">تذكير الإشعارات، والنمط المدمج، ومدة البقاء</string>
+    <string name="compact_notifications_title">إشعارات مدمجة</string>
+    <string name="compact_notifications_summary">استخدم نمط النظام القياسي للإشعارات</string>
+    <string name="notification_stay_duration_title">مدة بقاء الإشعار</string>
+    <string name="notification_stay_duration_indefinite">غير محدد</string>
+    <string name="notification_stay_duration_blank_hint">اتركه فارغًا لإبقاء النافذة المنبثقة العلوية نشطة إلى غير مسمى. أدخل المدة بالثواني.</string>
 
     <string name="advanced_audio_playback_title">استخدم تشغيل الصوت المتقدم</string>
     <string name="advanced_audio_playback_summary">يحسّن التوافق مع جهاز الصوت الخارجي ويمنع انقطاع الصوت أثناء التكرار.\n\nملاحظة: قد تحتوي بعض نغمات الرنين على تشويش صوتي طفيف</string>
@@ -603,7 +615,7 @@
     <string name="button_action_control_volume">التحكم في مستوى الصوت</string>
     <string name="button_action_nothing">لا شيء</string>
     <string name="power_button_title">زر التشغيل</string>
-    <string name="headphones_button_title">Headphones Play/Pause button</string>
+    <string name="headphones_button_title">زر التشغيل/الإيقاف المؤقت لسمّاعات الرأس</string>
 
     <string name="flip_action_title">تأثير قلب الجهاز</string>
     <string name="shake_action_title">تأثير هز الجهاز</string>
@@ -622,17 +634,19 @@
     <string name="clock_font_size">حجم خط الساعة</string>
     <string name="alarm_title_font_size">حجم خط عنوان المنبه</string>
     <string name="display_alarm_action_message_title">عرض رسالة بعد تأجيل المنبه أو إيقافه</string>
-    <string name="display_alarm_title_on_single_line_title">Display the alarm title on a single line</string>
+    <string name="display_alarm_title_on_single_line_title">عرض عنوان المنبه في سطر واحد</string>
 
     <string name="swipe_action_title">اسحب لإغلاق المنبهات أو تأجيلها</string>
     <string name="display_snooze_selector_title">اعرض محدد وقت التأجيل</string>
-    <string name="enable_per_alarm_background_image_title">Use a custom background image for each alarm</string>
+    <string name="enable_per_alarm_background_image_title">استخدم صورة خلفية مخصصة لكل منبه</string>
 
-    <string name="enable_per_alarm_background_image_dialog_message">Custom background images will be deleted.%1$s%2$s</string>
+    <string name="enable_per_alarm_background_image_dialog_message">سيتم حذف صور الخلفية المخصصة.%1$s%2$s</string>
 
-    <string name="blur_intensity_dialog_message_1">\n\nCustom blur intensity values will also be reset.</string>
+    <string name="blur_intensity_dialog_message_1">
 
-    <string name="blur_intensity_dialog_message_2">Custom blur intensity values will be reset.%s</string>
+ستتم إعادة ضبط قيم شدة التمويه المخصصة أيضًا.</string>
+
+    <string name="blur_intensity_dialog_message_2">ستتم إعادة ضبط قيم شدة التمويه المخصصة.%s</string>
 
 
 
@@ -663,22 +677,22 @@
     <string name="open_date_settings" msgid="7712226973337806152">"تغيير التاريخ والوقت"</string>
     <string name="timer_settings" msgid="7955522143086154795">"الموقتات"</string>
     <string name="timer_settings_summary">يمكنك تخصيص النمط والخط ونغمة الرنين الافتراضية والإجراء لإيقاف المؤقتات وترتيب المؤقتات</string>
-    <string name="timer_settings_general_summary">This setting can be changed for each timer in the timer editing panel</string>
+    <string name="timer_settings_general_summary">يمكن تغيير هذا الإعداد لكل مؤقت في لوحة تحرير المؤقت</string>
 
     <string name="timer_creation_view_style_title">نمط عرض إنشاء المؤقت</string>
     <string name="timer_creation_view_style_keypad">لوحة المفاتيح</string>
-    <string name="enable_per_timer_auto_silence_title">Use a custom stop duration for each timer</string>
+    <string name="enable_per_timer_auto_silence_title">استخدم مدة إيقاف مخصصة لكل مؤقت</string>
 
-    <string name="enable_per_timer_crescendo_duration_title">Use a custom volume increase duration for each timer</string>
+    <string name="enable_per_timer_crescendo_duration_title">استخدم مدة زيادة مستوى الصوت المخصصة لكل مؤقت</string>
 
     <string name="timer_vibrate_title" msgid="7788920024785587518">"اهتزاز الموقت"</string>
-    <string name="timer_vibrate_dialog_message">Vibrations will be disabled for all timers.%s</string>
+    <string name="timer_vibrate_dialog_message">سيتم تعطيل الاهتزازات لجميع المؤقتات.%s</string>
 
-    <string name="enable_per_timer_vibration_pattern_title">Use a custom vibration pattern for each timer</string>
+    <string name="enable_per_timer_vibration_pattern_title">استخدم نمط اهتزاز مخصص لكل مؤقت</string>
 
     <string name="timer_volume_buttons_action_title">أعد ضبط المؤقتات المنتهية باستخدام أزرار الصوت</string>
     <string name="timer_power_button_action_title">أعد ضبط المؤقتات المنتهية باستخدام زر الطاقة</string>
-    <string name="timer_headphones_button_action_title">Reset the expired timers with the headphones Play/Pause button</string>
+    <string name="timer_headphones_button_action_title">أعد ضبط المؤقتات المنتهية باستخدام زر التشغيل/الإيقاف المؤقت لسمّاعات الرأس</string>
 
     <string name="timer_buttons_action_summary">يعمل فقط على شاشة القفل</string>
     <string name="timer_flip_action_title">اقلب الجهاز لإيقاف المنبه</string>
@@ -690,7 +704,7 @@
     <string name="sort_timer_ascending_duration">حسب المدة (ترتيب تصاعدي)</string>
     <string name="sort_timer_descending_duration">حسب المدة (ترتيب تنازلي)</string>
     <string name="default_time_to_add_to_timer_title">الوقت الافتراضي للإضافة إلى المؤقتات</string>
-    <string name="turn_on_back_flash_for_expired_timer_title">Turn on back flash when timer is expired</string>
+    <string name="turn_on_back_flash_for_expired_timer_title">قم بتشغيل الفلاش الخلفي عند انتهاء صلاحية المؤقت</string>
 
 
 
@@ -750,7 +764,7 @@
     <string name="widget_apply_horizontal_padding_title">قم بتطبيق مسافة بادئة على جوانب الويدجيت</string>
     <string name="next_alarm_no_upcoming_alarm_titles_default_color">استخدم اللون الافتراضي لعنوان \"لا توجد منبهات قادمة\"</string>
     <string name="next_alarm_no_upcoming_alarm_titles_color">لون عنوان \"لا توجد منبهات قادمة\"</string>
-    <string name="widget_max_font_size_title">الحد الأقصى لحجم خط widget</string>
+    <string name="widget_max_font_size_title">الحد الأقصى لحجم خط الويدجيت</string>
     <string name="next_alarm_widget_title_no_alarm">لا توجد منبهات قادمة</string>
     <string name="hide_clock_am_pm_pref">إخفاء نص \"ص/م\"</string>
     <string name="hour_color_title">لون الساعة</string>
@@ -786,9 +800,9 @@
     <string name="permissions_category_title">الإذونات</string>
     <string name="permission_requirement_title">المتطلب:</string>
     <string name="permission_highly_recommended">موصى به بشدة</string>
-    <string name="permission_conditional">Conditional</string>
-    <string name="permission_optional">Optional</string>
-    <string name="permission_not_recommended">Not recommended</string>
+    <string name="permission_conditional">مشروط</string>
+    <string name="permission_optional">اختياري</string>
+    <string name="permission_not_recommended">غير موصى به</string>
     <string name="permission_status_title">الحالة:</string>
     <string name="permission_info_title">لأجهزة شاومي فقط</string>
     <string name="permission_granted">مُنح</string>
@@ -808,30 +822,34 @@
     <string name="show_lockscreen_permission_title">إظهار على شاشة القفل</string>
     <string name="show_lockscreen_dialog_title">أظهر على شاشة القفل</string>
     <string name="show_lockscreen_dialog_text">في أجهزة شاومي، يجب عليك تفعيل إذن \"العرض على شاشة القفل\" يدويًا من إعدادات الجهاز لكي يعمل التطبيق بشكل صحيح.</string>
-    <string name="location_permission_title">ENABLE LOCATION</string>
-    <string name="location_dialog_title">Location</string>
-    <string name="location_dialog_text">This app uses location to automatically calculate salah times based on your current geographical position.
-        \n\nIf you prefer not to grant this permission, you can still use the app by manually selecting your city in the Salah Settings.
-        \n\nApproximate position is sufficient for most processes.</string>
+    <string name="location_permission_title">تفعيل الموقع الجغرافي</string>
+    <string name="location_dialog_title">الموقع الجغرافي</string>
+    <string name="location_dialog_text">يستخدم هذا التطبيق الموقع الجغرافي لحساب أوقات الصلاة تلقائيًا بناءً على موقعك الجغرافي الحالي.
 
-    <string name="camera_permission_title">ENABLE CAMERA</string>
-    <string name="camera_dialog_title">Camera</string>
-    <string name="camera_dialog_text">Camera access is optional and only used for scanning QR codes to import masjids.\n\nYou can keep this permission off and only turn it on while you are scanning for a code, on a one-time use basis.</string>
+إذا كنت تفضل عدم منح هذا الإذن، فستظل قادرًا على استخدام التطبيق عن طريق تحديد مدينتك يدويًا في إعدادات الصلاة.
 
-    <string name="dnd_permission_title">DO NOT DISTURB ACCESS</string>
-    <string name="dnd_dialog_title">Do Not Disturb</string>
-    <string name="dnd_dialog_text">Do Not Disturb access is optional and only used if you are using masjid features, to automatically turn on Do Not Disturb mode during jamaat times.</string>
+الموقع التقريبي كافٍ لجميع العمليات.</string>
+
+    <string name="camera_permission_title">تفعيل الكاميرا</string>
+    <string name="camera_dialog_title">الكاميرا</string>
+    <string name="camera_dialog_text">الوصول إلى الكاميرا اختياري ويُستخدم فقط لمسح رموز QR لاستيراد المساجد.
+
+يمكنك إبقاء هذا الإذن معطلاً وتشغيله فقط أثناء مسح الرمز، لمرة واحدة.</string>
+
+    <string name="dnd_permission_title">الوصول إلى وضع عدم الإزعاج</string>
+    <string name="dnd_dialog_title">عدم الإزعاج</string>
+    <string name="dnd_dialog_text">الوصول إلى وضع عدم الإزعاج اختياري ويُستخدم فقط إذا كنت تستخدم ميزات المسجد، لتفعيل وضع عدم الإزعاج تلقائيًا أثناء أوقات الجماعة.</string>
 
     <string name="foreground_service_title">اعرض إشعار المقدمة</string>
     <string name="foreground_service_dialog_message">لمنع جهازك من إغلاق التطبيق بشكل مفاجئ وتفويت المنبهات، سيقوم هذا الخيار بعرض إشعار صامت ومستمر.\n\nيضمن ذلك بقاء التطبيق في الذاكرة، على الرغم من أنه قد يزيد من استهلاك البطارية قليلاً.\n\nملاحظة: تفعيل هذا الإعداد ليس ضروريًا لمعظم الأجهزة. لا تفعله إلا إذا كنت تواجه مشكلة في تفويت المنبهات.</string>
-    <string name="internet_access_title">ENABLE INTERNET ACCESS</string>
-    <string name="internet_access_summary">Allow the app to access the internet for online city search and timezone resolution.</string>
-    <string name="internet_access_category_title">Internet</string>
-    <string name="online_search_refine">Refine search online</string>
-    <string name="online_search_internet_disabled_title">Internet access disabled</string>
-    <string name="online_search_internet_disabled_message">Internet access is required to search for cities online. Please enable it in the permission management settings.</string>
-    <string name="online_search_internet_settings_button">Settings</string>
-    <string name="no_results">No results found</string>
+    <string name="internet_access_title">تفعيل الاتصال بالإنترنت</string>
+    <string name="internet_access_summary">السماح للتطبيق بالوصول إلى الإنترنت للبحث عن المدن عبر الإنترنت وتحديد المناطق الزمنية.</string>
+    <string name="internet_access_category_title">الإنترنت</string>
+    <string name="online_search_refine">تحسين البحث عبر الإنترنت</string>
+    <string name="online_search_internet_disabled_title">الاتصال بالإنترنت معطل</string>
+    <string name="online_search_internet_disabled_message">الاتصال بالإنترنت مطلوب للبحث عن المدن عبر الإنترنت. يرجى تفعيله في إعدادات إدارة الأذونات.</string>
+    <string name="online_search_internet_settings_button">الإعدادات</string>
+    <string name="no_results">لم يتم العثور على نتائج</string>
 
     <string name="dialog_close">إغلاق</string>
     <string name="about_title">عن البرنامج</string>
@@ -893,136 +911,137 @@
     <string name="toast_message_for_backup">اكتمل النسخ الاحتياطي</string>
     <string name="toast_message_backup_error">فشل النسخ الاحتياطي</string>
     <string name="toast_message_restore_error">فشلت عملية الاستعادة</string>
-    <string name="salarm_city_search_title">Select City</string>
+    <string name="salarm_city_search_title">تحديد المدينة</string>
 
-    <string name="salah_settings_title">Salah Settings</string>
+    <string name="salah_settings_title">إعدادات الصلاة</string>
 
-    <string name="salarm_location_not_set_title">Location Not Set</string>
+    <string name="salarm_location_not_set_title">الموقع غير محدد</string>
 
-    <string name="salarm_location_not_set_message">Salah Alarms are not active at this moment as the location has not been set. Please set the location in Salah Settings to use Salah Alarms.</string>
+    <string name="salarm_location_not_set_message">تنبيهات الصلاة غير نشطة حاليًا لأنه لم يتم تحديد الموقع الجغرافي. يرجى تحديد الموقع في إعدادات الصلاة لاستخدام تنبيهات الصلاة.</string>
 
-    <string name="label_set_location">Set Location</string>
+    <string name="label_set_location">تحديد الموقع</string>
 
-    <string name="salah_error_saving">Failed to save salah alarm. Please try again.</string>
-
-
-    <string name="salah_tagging_category_title">Alarm Tagging</string>
-    <string name="salah_auto_tag_title">Auto tag salah alarms</string>
-    <string name="salah_auto_tag_name_title">Auto tag name</string>
-    <string name="auto_tag_alarms_title">Autotag alarms</string>
-    <string name="auto_tag_salah_title">Autotag salah alarms</string>
-    <string name="auto_tag_masjid_title">Autotag masjid alarms</string>
-    <string name="auto_tag_international_title">Autotag international alarms</string>
-
-    <string name="display_alarm_tags_title">Display tags in the alarm</string>
-
-    <string name="add_tags">Add tags</string>
-
-    <string name="new_tag_hint">New tag</string>
-
-    <string name="add_tag_button">Add</string>
-
-    <string name="no_tags_yet">No tags yet</string>
-
-    <string name="select_tags_dialog_title">Select Tags</string>
-
-    <string name="all_alarms_toggle_tooltip">Toggle all visible alarms</string>
-
-    <string name="salarm_error_background_sync">Salah sync issue</string>
-
-    <string name="salarm_error_background_sync_details">Background update for prayer times failed. Some alarms may be inaccurate.</string>
-
-    <string name="salarm_detecting_location">Detecting location…</string>
-
-    <string name="salarm_location_category_title">Location</string>
-
-    <string name="salarm_prayer_settings_category_title">Salah Settings</string>
-
-    <string name="salarm_advanced_settings_category_title">Advanced Settings</string>
-
-    <string name="salah_time_rounding_title">Salah time rounding</string>
-
-    <string name="rounding_nearest_to">Round to the nearest minute</string>
-    <string name="rounding_up_to">Round up to the nearest minute</string>
-    <string name="rounding_down_to">Round down to the nearest minute</string>
-    <string name="rounding_nearest_to_short">To the nearest minute</string>
-    <string name="rounding_up_to_short">Up to the nearest minute</string>
-    <string name="rounding_down_to_short">Down to the nearest minute</string>
-
-    <string name="show_both_asr_title">See both Asr events</string>
-
-    <string name="show_both_asr_summary">If you don’t understand this option, you should keep it off.</string>
-
-    <string name="show_both_asr_in_alarm_events_title">See both Asr in the alarm events</string>
-
-    <string name="show_both_asr_in_salah_times_title">See both Asr in the Salah Times page</string>
-
-    <string name="show_both_asr_in_widgets_title">See both Asr in the widgets</string>
-
-    <string name="asr_label">Asr</string>
-    <string name="asr_hanafi_label">Asr Hanafi</string>
-    <string name="asr_shafii_label">Asr Shafi\'i</string>
+    <string name="salah_error_saving">فشل حفظ تنبيه الصلاة. يرجى المحاولة مرة أخرى.</string>
 
 
-    <string name="salah_alarms_settings_title">Salah Alarms</string>
-    <string name="salah_alarms_settings_summary">Settings for salah alarms</string>
-    <string name="show_rounding_option_title">Show option to round the salah alarms</string>
-    <string name="salah_alarm_style_override_title">Override normal alarm style</string>
-    <string name="salah_alarm_display_style_override_title">Override normal alarm display style</string>
-    <string name="salah_alarm_colors_override_title">Override normal alarm colors</string>
-    <string name="salah_alarm_font_override_title">Override normal alarm font</string>
-    <string name="salah_alarm_background_image_override_title">Override normal alarm background image</string>
-    <string name="salah_alarm_ringtone_override_title">Override normal alarm ringtone settings</string>
-    <string name="salah_alarm_advanced_audio_override_title">Override normal alarm advanced audio playback</string>
-    <string name="salah_alarm_vibration_override_title">Override normal alarm vibration settings</string>
-    <string name="salah_alarm_actions_override_title">Override normal alarm action settings</string>
-    <string name="salah_alarm_misc_override_title">Override normal alarm miscellaneous settings</string>
-    <string name="salah_alarm_display_settings_title">Salah alarm display settings</string>
+    <string name="salah_tagging_category_title">وسم التنبيهات</string>
+    <string name="salah_auto_tag_title">وسم تنبيهات الصلاة تلقائيًا</string>
+    <string name="salah_auto_tag_name_title">اسم الوسم التلقائي</string>
+    <string name="auto_tag_alarms_title">وسم التنبيهات تلقائيًا</string>
+    <string name="auto_tag_salah_title">وسم تنبيهات الصلاة تلقائيًا</string>
+    <string name="auto_tag_masjid_title">وسم تنبيهات المسجد تلقائيًا</string>
+    <string name="auto_tag_international_title">وسم التنبيهات الدولية تلقائيًا</string>
+
+    <string name="display_alarm_tags_title">عرض الوسوم في التنبيه</string>
+
+    <string name="add_tags">إضافة وسوم</string>
+
+    <string name="new_tag_hint">وسم جديد</string>
+
+    <string name="add_tag_button">إضافة</string>
+
+    <string name="no_tags_yet">لا توجد وسوم بعد</string>
+
+    <string name="select_tags_dialog_title">تحديد الوسوم</string>
+
+    <string name="all_alarms_toggle_tooltip">تبديل جميع التنبيهات المرئية</string>
+
+    <string name="salarm_error_background_sync">مشكلة في مزامنة الصلاة</string>
+
+    <string name="salarm_error_background_sync_details">فشل التحديث في الخلفية لأوقات الصلاة. قد تكون بعض التنبيهات غير دقيقة.</string>
+
+    <string name="salarm_detecting_location">جاري تحديد الموقع…</string>
+
+    <string name="salarm_location_category_title">الموقع الجغرافي</string>
+
+    <string name="salarm_prayer_settings_category_title">إعدادات الصلاة</string>
+
+    <string name="salarm_advanced_settings_category_title">إعدادات متقدمة</string>
+
+    <string name="salah_time_rounding_title">تقريب وقت الصلاة</string>
+
+    <string name="rounding_nearest_to">تقريب لأقرب دقيقة</string>
+    <string name="rounding_up_to">تقريب للأعلى لأقرب دقيقة</string>
+    <string name="rounding_down_to">تقريب للأسفل لأقرب دقيقة</string>
+    <string name="rounding_nearest_to_short">لأقرب دقيقة</string>
+    <string name="rounding_up_to_short">للأعلى لأقرب دقيقة</string>
+    <string name="rounding_down_to_short">للأسفل لأقرب دقيقة</string>
+
+    <string name="show_both_asr_title">عرض كلا صلاتي العصر</string>
+
+    <string name="show_both_asr_summary">إذا كنت لا تفهم هذا الخيار، فيفضل إبقاؤه معطلاً.</string>
+
+    <string name="show_both_asr_in_alarm_events_title">عرض كلا صلاتي العصر في أحداث التنبيه</string>
+
+    <string name="show_both_asr_in_salah_times_title">عرض كلا صلاتي العصر في صفحة أوقات الصلاة</string>
+
+    <string name="show_both_asr_in_widgets_title">عرض كلا صلاتي العصر في الويدجيت</string>
+
+    <string name="asr_label">العصر</string>
+    <string name="asr_hanafi_label">العصر (الحنفي)</string>
+    <string name="asr_shafii_label">العصر (الشافعي)</string>
 
 
-    <string name="autodismiss_default_title">Auto-dismiss by default</string>
-    <string name="autodismiss_default_summary">Automatically enable auto-dismiss for new salah alarms</string>
-    <string name="adjust_alarm_after_rounding_title">Adjust alarm after rounding</string>
-    <string name="adjust_alarm_after_rounding_summary">Adjust the alarm trigger time based on rounding rules</string>
-    <string name="salah_display_next_event_info_title">Display next event time</string>
-    <string name="salah_display_next_event_info_summary">Select what information to show about the next prayer event when the alarm is ringing</string>
-    <string name="salah_display_next_event_info_countdown">Display countdown to next event</string>
-    <string name="salah_display_next_event_info_time">Display time of next event</string>
-    <string name="salah_display_next_event_info_nothing">Do not show next event</string>
-    <string name="salah_next_event_info_countdown_format">%1$s to %2$s</string>
-    <string name="salah_next_event_info_time_format">%1$s at %2$s</string>
-    <string name="salah_alarm_to_event">%1$s to %2$s</string>
+    <string name="salah_alarms_settings_title">تنبيهات الصلاة</string>
+    <string name="salah_alarms_settings_summary">إعدادات تنبيهات الصلاة</string>
+    <string name="show_rounding_option_title">إظهار خيار تقريب تنبيهات الصلاة</string>
+    <string name="show_cap_option_title">إظهار خيار الحد الأقصى لتنبيهات الصلاة</string>
+    <string name="salah_alarm_style_override_title">تجاوز نمط التنبيه العادي</string>
+    <string name="salah_alarm_display_style_override_title">تجاوز نمط عرض التنبيه العادي</string>
+    <string name="salah_alarm_colors_override_title">تجاوز ألوان التنبيه العادي</string>
+    <string name="salah_alarm_font_override_title">تجاوز خط التنبيه العادي</string>
+    <string name="salah_alarm_background_image_override_title">تجاوز صورة خلفية التنبيه العادي</string>
+    <string name="salah_alarm_ringtone_override_title">تجاوز إعدادات نغمة رنين التنبيه العادي</string>
+    <string name="salah_alarm_advanced_audio_override_title">تجاوز التشغيل الصوتي المتقدم للتنبيه العادي</string>
+    <string name="salah_alarm_vibration_override_title">تجاوز إعدادات اهتزاز التنبيه العادي</string>
+    <string name="salah_alarm_actions_override_title">تجاوز إعدادات إجراءات التنبيه العادي</string>
+    <string name="salah_alarm_misc_override_title">تجاوز الإعدادات المتنوعة للتنبيه العادي</string>
+    <string name="salah_alarm_display_settings_title">إعدادات عرض تنبيه الصلاة</string>
 
 
-    <string name="dialog_add_relational_alarm_title">Salah Alarm</string>
-    <string name="relational_alarm_primary_alarm">Primary Alarm set at</string>
-    <string name="relational_alarm_set_alarm_at">Set Alarm At</string>
-    <string name="relational_alarm_minutes">minutes</string>
-    <string name="relational_alarm_round">Rounded</string>
-    <string name="relational_alarm_safety_boundary">Cap Alarm to</string>
-    <string name="relational_alarm_no">No</string>
-    <string name="relational_alarm_auto_stop">Auto-Stop/Dismiss Alarm</string>
-    <string name="relational_alarm_stop_ringing">Dismiss Alarm</string>
-    <string name="relational_alarm_adjust_alarm">Adjusted by</string>
-    <string name="relational_alarm_adjusted_by">Adjusted by</string>
-    <string name="relational_alarm_custom">Custom</string>
-    <string name="relational_alarm_save">SAVE</string>
-    <string name="relational_alarm_than">Than</string>
+    <string name="autodismiss_default_title">الإغلاق التلقائي افتراضيًا</string>
+    <string name="autodismiss_default_summary">تفعيل الإغلاق التلقائي تلقائيًا لتنبيهات الصلاة الجديدة</string>
+    <string name="adjust_alarm_after_rounding_title">تعديل التنبيه بعد التقريب</string>
+    <string name="adjust_alarm_after_rounding_summary">تعديل وقت انطلاق التنبيه بناءً على قواعد التقريب</string>
+    <string name="salah_display_next_event_info_title">عرض وقت الحدث التالي</string>
+    <string name="salah_display_next_event_info_summary">حدد المعلومات المراد عرضها عن صلاة الحدث التالي عند رنين المنبه</string>
+    <string name="salah_display_next_event_info_countdown">عرض العد التنازلي للحدث التالي</string>
+    <string name="salah_display_next_event_info_time">عرض وقت الحدث التالي</string>
+    <string name="salah_display_next_event_info_nothing">عدم عرض الحدث التالي</string>
+    <string name="salah_next_event_info_countdown_format">%1$s إلى %2$s</string>
+    <string name="salah_next_event_info_time_format">%1$s عند %2$s</string>
+    <string name="salah_alarm_to_event">%1$s إلى %2$s</string>
 
 
-    <string name="salah_rule_at">at</string>
-    <string name="salah_rule_description_base">alarm %1$s %2$s</string>
-    <string name="salah_rule_offset_before">%1$dm before</string>
-    <string name="salah_rule_offset_after">%1$dm after</string>
-    <string name="salah_rule_rounded_nearest">, rounded to the nearest %1$dm</string>
-    <string name="salah_rule_rounded_up">, rounded up to %1$dm</string>
-    <string name="salah_rule_rounded_down">, rounded down to %1$dm</string>
-    <string name="salah_rule_no_later">, no later than %1$s %2$s</string>
-    <string name="salah_rule_no_earlier">, no earlier than %1$s %2$s</string>
-    <string name="salah_rule_autostop">, auto dismissed %1$s %2$s</string>
-    <string name="salah_rule_adjusted">, adjusted by %1$s</string>
-    <string name="salah_rule_adjustment_earlier">%1$dm earlier</string>
-    <string name="salah_rule_adjustment_later">%1$dm later</string>
+    <string name="dialog_add_relational_alarm_title">تنبيه الصلاة</string>
+    <string name="relational_alarm_primary_alarm">التنبيه الرئيسي عند</string>
+    <string name="relational_alarm_set_alarm_at">ضبط التنبيه عند</string>
+    <string name="relational_alarm_minutes">دقائق</string>
+    <string name="relational_alarm_round">مُقرّب</string>
+    <string name="relational_alarm_safety_boundary">حد التنبيه إلى</string>
+    <string name="relational_alarm_no">لا</string>
+    <string name="relational_alarm_auto_stop">إيقاف/إهمال التنبيه تلقائيًا</string>
+    <string name="relational_alarm_stop_ringing">إهمال التنبيه</string>
+    <string name="relational_alarm_adjust_alarm">مُعدّل بمقدار</string>
+    <string name="relational_alarm_adjusted_by">مُعدّل بمقدار</string>
+    <string name="relational_alarm_custom">مخصص</string>
+    <string name="relational_alarm_save">حفظ</string>
+    <string name="relational_alarm_than">عن</string>
+
+
+    <string name="salah_rule_at">عند</string>
+    <string name="salah_rule_description_base">تنبيه %1$s %2$s</string>
+    <string name="salah_rule_offset_before">%1$d دقيقة قبل</string>
+    <string name="salah_rule_offset_after">%1$d دقيقة بعد</string>
+    <string name="salah_rule_rounded_nearest">، مقرب لأقرب %1$d دقيقة</string>
+    <string name="salah_rule_rounded_up">، مقرب للأعلى إلى %1$d دقيقة</string>
+    <string name="salah_rule_rounded_down">، مقرب للأسفل إلى %1$d دقيقة</string>
+    <string name="salah_rule_no_later">، ليس أبعد من %1$s %2$s</string>
+    <string name="salah_rule_no_earlier">، ليس أبكر من %1$s %2$s</string>
+    <string name="salah_rule_autostop">، تم إهماله تلقائيًا %1$s %2$s</string>
+    <string name="salah_rule_adjusted">، مُعدّل بمقدار %1$s</string>
+    <string name="salah_rule_adjustment_earlier">%1$d دقيقة أبكر</string>
+    <string name="salah_rule_adjustment_later">%1$d دقيقة أبعد</string>
 
     <string-array name="salah_rounding_entries">
         <item>@string/rounding_nearest_to_short</item>
@@ -1037,271 +1056,271 @@
     </string-array>
 
     <string-array name="relational_alarm_offset_type">
-        <item>Before</item>
-        <item>After</item>
+        <item>قبل</item>
+        <item>بعد</item>
     </string-array>
 
     <string-array name="relational_alarm_prayer_events">
-        <item>Fajr</item>
-        <item>Sunrise</item>
-        <item>Dhuhr</item>
-        <item>Asr Shafi\'i</item>
-        <item>Asr Hanafi</item>
-        <item>Maghrib</item>
-        <item>Isha</item>
+        <item>الفجر</item>
+        <item>الشروق</item>
+        <item>الظهر</item>
+        <item>العصر (الشافعي)</item>
+        <item>العصر (الحنفي)</item>
+        <item>المغرب</item>
+        <item>العشاء</item>
     </string-array>
 
     <string-array name="relational_alarm_round_type">
-        <item>To the Nearest</item>
-        <item>Up To</item>
-        <item>Down To</item>
+        <item>لأقرب</item>
+        <item>للأعلى إلى</item>
+        <item>للأسفل إلى</item>
     </string-array>
 
     <string-array name="relational_alarm_boundary_type">
-        <item>Earlier</item>
-        <item>Later</item>
+        <item>أبكر</item>
+        <item>أبعد</item>
     </string-array>
 
     <string-array name="relational_alarm_adjustment_type">
-        <item>Earlier</item>
-        <item>Later</item>
+        <item>أبكر</item>
+        <item>أبعد</item>
     </string-array>
 
 
-    <string name="menu_next_page">Next</string>
-    <string name="menu_previous_page">Back</string>
+    <string name="menu_next_page">التالي</string>
+    <string name="menu_previous_page">السابق</string>
 
 
-    <string name="menu_salah">Salah Times</string>
-    <string name="salah_countdown_format">%1$s To %2$s</string>
-    <string name="salah_timezone_warning">Note: These times are shown in %1$s, while your phone is in %2$s.</string>
+    <string name="menu_salah">أوقات الصلاة</string>
+    <string name="salah_countdown_format">%1$s إلى %2$s</string>
+    <string name="salah_timezone_warning">ملاحظة: تعرَض هذه الأوقات في %1$s، بينما هاتفُك في %2$s.</string>
 
 
-    <string name="salah_widget_events_category_title">Events</string>
-    <string name="salah_widget_display_symbols_title">Display symbols instead of names</string>
-    <string name="fajr_label">Fajr</string>
-    <string name="sunrise_label">Sunrise</string>
-    <string name="dhuhr_label">Dhuhr</string>
-    <string name="maghrib_label">Maghrib</string>
-    <string name="isha_label">Isha</string>
-    <string name="juma_label">Juma</string>
+    <string name="salah_widget_events_category_title">الأحداث</string>
+    <string name="salah_widget_display_symbols_title">عرض الرموز بدلاً من الأسماء</string>
+    <string name="fajr_label">الفجر</string>
+    <string name="sunrise_label">الشروق</string>
+    <string name="dhuhr_label">الظهر</string>
+    <string name="maghrib_label">المغرب</string>
+    <string name="isha_label">العشاء</string>
+    <string name="juma_label">الجمعة</string>
 
-    <string name="salah_widget_show_countdown_title">Show countdown</string>
-    <string name="salah_widget_show_alarms_title">Show upcoming salah alarms</string>
-    <string name="visible_events_title">Visible events</string>
-    <string name="salah_timeline_widget_label">Salah Times</string>
-    <string name="salah_countdown_widget_label">Salah Countdown</string>
-    <string name="apply_padding_title">Apply padding</string>
-    <string name="salah_widget_highlight_item_title">Highlight current/next events</string>
-    <string name="salah_widget_highlight_active_default_color_title">Use default color for current event highlight</string>
-    <string name="salah_widget_highlight_active_custom_color_title">Current event highlight color</string>
-    <string name="salah_widget_highlight_next_default_color_title">Use default color for next event highlight</string>
-    <string name="salah_widget_highlight_next_custom_color_title">Next event highlight color</string>
-
-
-    <string name="menu_qibla">Qibla</string>
-    <string name="qibla_location_not_set">Location not set. Please enable GPS or select a city in Salah Settings to see the Qibla direction.</string>
-    <string name="qibla_sensors_unavailable">Compass sensors are unavailable on this device.</string>
-    <string name="qibla_calibration_tip">Calibrate your compass by moving the device in a ∞ motion.</string>
-    <string name="qibla_mode_advanced">Advanced</string>
-    <string name="qibla_mode_standard">Standard</string>
-    <string name="qibla_return_to_location">Return to current location</string>
-    <string name="qibla_map_tip">Pan map to check Qibla direction from any location</string>
-    <string name="qibla_north">N</string>
-    <string name="qibla_precise_location_dialog_title">Precise Location Recommended</string>
-    <string name="qibla_precise_location_dialog_text">Advanced Qibla Map will provide more accurate results with precise location. Would you like to enable precise location?</string>
-    <string name="qibla_precise_location_action_enable">Enable</string>
-    <string name="qibla_precise_location_action_continue">Continue</string>
-    <string name="qibla_precise_location_upgrade_button">Enable precise location for map</string>
+    <string name="salah_widget_show_countdown_title">عرض العد التنازلي</string>
+    <string name="salah_widget_show_alarms_title">عرض تنبيهات الصلاة القادمة</string>
+    <string name="visible_events_title">الأحداث المرئية</string>
+    <string name="salah_timeline_widget_label">أوقات الصلاة</string>
+    <string name="salah_countdown_widget_label">العد التنازلي للصلاة</string>
+    <string name="apply_padding_title">تطبيق المسافة البادئة</string>
+    <string name="salah_widget_highlight_item_title">تمييز الأحداث الحالية/القادمة</string>
+    <string name="salah_widget_highlight_active_default_color_title">استخدام اللون الافتراضي لتمييز الحدث الحالي</string>
+    <string name="salah_widget_highlight_active_custom_color_title">لون تمييز الحدث الحالي</string>
+    <string name="salah_widget_highlight_next_default_color_title">استخدام اللون الافتراضي لتمييز الحدث التالي</string>
+    <string name="salah_widget_highlight_next_custom_color_title">لون تمييز الحدث التالي</string>
 
 
-    <string name="salarm_today_prefix">Today, </string>
-    <string name="salarm_yesterday_prefix">Yesterday, </string>
-    <string name="salarm_tomorrow_prefix">Tomorrow, </string>
-    <string name="salarm_salah_countdown_format">%1$dh:%2$02dm To %3$s</string>
+    <string name="menu_qibla">القبلة</string>
+    <string name="qibla_location_not_set">الموقع غير محدد. يرجى تفعيل GPS أو تحديد مدينة في إعدادات الصلاة لرؤية اتجاه القبلة.</string>
+    <string name="qibla_sensors_unavailable">حساسات البوصلة غير متوفرة على هذا الجهاز.</string>
+    <string name="qibla_calibration_tip">قم بمعايرة البوصلة بتحريك الجهاز على شكل حركة ∞.</string>
+    <string name="qibla_mode_advanced">متقدم</string>
+    <string name="qibla_mode_standard">قياسي</string>
+    <string name="qibla_return_to_location">العودة إلى الموقع الحالي</string>
+    <string name="qibla_map_tip">قم بتحريك الخريطة للتحقق من اتجاه القبلة من أي موقع</string>
+    <string name="qibla_north">ش</string>
+    <string name="qibla_precise_location_dialog_title">يُوصى بالموقع الدقيق</string>
+    <string name="qibla_precise_location_dialog_text">ستوفر خريطة القبلة المتقدمة نتائج أكثر دقة مع الموقع الدقيق. هل ترغب في تفعيل الموقع الدقيق؟</string>
+    <string name="qibla_precise_location_action_enable">تفعيل</string>
+    <string name="qibla_precise_location_action_continue">متابعة</string>
+    <string name="qibla_precise_location_upgrade_button">تفعيل الموقع الدقيق للخريطة</string>
+
+
+    <string name="salarm_today_prefix">اليوم، </string>
+    <string name="salarm_yesterday_prefix">أمس، </string>
+    <string name="salarm_tomorrow_prefix">غدًا، </string>
+    <string name="salarm_salah_countdown_format">%1$sس:%2$02sد إلى %3$s</string>
     <string name="salarm_full_date_format">EEE, MMM d</string>
     <string name="salarm_short_date_format">MMM d</string>
-    <string name="salarm_unknown_location">Unknown</string>
-    <string name="salarm_current_location">Current Location</string>
-    <string name="salarm_currently_viewing_prefix">Currently viewing: %1$s</string>
-    <string name="salarm_error_resolve_city">Could not resolve city coordinates</string>
-    <string name="salarm_previous_day">Previous Day</string>
-    <string name="salarm_next_day">Next Day</string>
-    <string name="salarm_viewing_options_title">Viewing Options</string>
-    <string name="salarm_use_current_location">Use Current Location</string>
-    <string name="salarm_temporary_view_location_label">Temporary View Location</string>
-    <string name="salarm_select_another_city">Select Another City</string>
-    <string name="salarm_display_timezone_label">Display Timezone</string>
-    <string name="salarm_select_timezone_hint">Select Timezone</string>
-    <string name="salarm_city_search_hint_extended">Search City or Country\u2026</string>
-    <string name="salarm_custom_location_action_title">Enter Custom Location\u2026</string>
-    <string name="salarm_custom_location_action_subtitle">Specify latitude, longitude, and timezone manually</string>
-    <string name="salarm_custom_location_button">Custom Location</string>
-    <string name="salarm_custom_location_dialog_title">Custom Location</string>
-    <string name="salarm_custom_location_name_hint">Location / City Name (optional)</string>
-    <string name="salarm_custom_location_lat_hint">Latitude (-90 to 90)</string>
-    <string name="salarm_custom_location_lon_hint">Longitude (-180 to 180)</string>
-    <string name="salarm_custom_location_tz_hint">Timezone ID (e.g. Asia/Riyadh)</string>
-    <string name="salarm_custom_location_invalid_lat">Invalid latitude (-90 to 90)</string>
-    <string name="salarm_custom_location_invalid_lon">Invalid longitude (-180 to 180)</string>
-    <string name="salarm_recent_locations_title">Recent Locations</string>
-    <string name="salarm_all_locations_title">Available Locations</string>
-    <string name="salarm_recent_label">Recent</string>
-    <string name="salarm_near_city">Near %s</string>
+    <string name="salarm_unknown_location">غير معروف</string>
+    <string name="salarm_current_location">الموقع الحالي</string>
+    <string name="salarm_currently_viewing_prefix">يعرض حاليًا: %1$s</string>
+    <string name="salarm_error_resolve_city">تعذر تحديد إحداثيات المدينة</string>
+    <string name="salarm_previous_day">اليوم السابق</string>
+    <string name="salarm_next_day">اليوم التالي</string>
+    <string name="salarm_viewing_options_title">خيارات العرض</string>
+    <string name="salarm_use_current_location">استخدام الموقع الحالي</string>
+    <string name="salarm_temporary_view_location_label">عرض موقع مؤقت</string>
+    <string name="salarm_select_another_city">تحديد مدينة أخرى</string>
+    <string name="salarm_display_timezone_label">عرض المنطقة الزمنية</string>
+    <string name="salarm_select_timezone_hint">تحديد المنطقة الزمنية</string>
+    <string name="salarm_city_search_hint_extended">البحث عن مدينة أو دولة…</string>
+    <string name="salarm_custom_location_action_title">إدخال موقع مخصص…</string>
+    <string name="salarm_custom_location_action_subtitle">تحديد خط العرض وخط الطول والمنطقة الزمنية يدويًا</string>
+    <string name="salarm_custom_location_button">موقع مخصص</string>
+    <string name="salarm_custom_location_dialog_title">موقع مخصص</string>
+    <string name="salarm_custom_location_name_hint">اسم الموقع / المدينة (اختياري)</string>
+    <string name="salarm_custom_location_lat_hint">خط العرض (-90 إلى 90)</string>
+    <string name="salarm_custom_location_lon_hint">خط الطول (-180 إلى 180)</string>
+    <string name="salarm_custom_location_tz_hint">معرف المنطقة الزمنية (مثال: Asia/Riyadh)</string>
+    <string name="salarm_custom_location_invalid_lat">خط عرض غير صالح (-90 إلى 90)</string>
+    <string name="salarm_custom_location_invalid_lon">خط طول غير صالح (-180 إلى 180)</string>
+    <string name="salarm_recent_locations_title">المواقع الحديثة</string>
+    <string name="salarm_all_locations_title">المواقع المتاحة</string>
+    <string name="salarm_recent_label">حديث</string>
+    <string name="salarm_near_city">بالقرب من %s</string>
 
 
     <string name="salarm_preview_countdown_time">1h:24m</string>
-    <string name="salarm_preview_next_prayer">TO DHUHR</string>
-    <string name="salarm_preview_prayer_fajr">FAJR</string>
-    <string name="salarm_preview_prayer_dhuhr">DHUHR</string>
-    <string name="salarm_preview_prayer_asr">ASR</string>
-    <string name="salarm_preview_prayer_maghrib">MAGHRIB</string>
-    <string name="salarm_preview_fajr_time">05:12 AM</string>
-    <string name="salarm_preview_dhuhr_time">12:30 PM</string>
-    <string name="salarm_preview_asr_time">04:15 PM</string>
-    <string name="salarm_preview_maghrib_time">07:20 PM</string>
+    <string name="salarm_preview_next_prayer">إلى الظهر</string>
+    <string name="salarm_preview_prayer_fajr">الفجر</string>
+    <string name="salarm_preview_prayer_dhuhr">الظهر</string>
+    <string name="salarm_preview_prayer_asr">العصر</string>
+    <string name="salarm_preview_prayer_maghrib">المغرب</string>
+    <string name="salarm_preview_fajr_time">05:12 ص</string>
+    <string name="salarm_preview_dhuhr_time">12:30 م</string>
+    <string name="salarm_preview_asr_time">04:15 م</string>
+    <string name="salarm_preview_maghrib_time">07:20 م</string>
 
 
-    <string name="menu_masjid">Masjid</string>
-    <string name="masjid_events_shown_title">Events Shown</string>
-    <string name="masjid_events_shown_summary">Choose which Salah events appear in the system</string>
-    <string name="masjids_category_title">Masjids</string>
-    <string name="salarm_add_new_masjid">Add a New Masjid</string>
-    <string name="masjid_import_qr_title">Import Masjid from QR Code</string>
-    <string name="masjid_import_qr_hint">QR code text string (https://salarm.meafar.com/mc?…)</string>
-    <string name="masjid_import_qr_btn_paste">Paste from Clipboard</string>
-    <string name="masjid_import_qr_btn_import">Import</string>
-    <string name="masjid_import_qr_invalid_toast">Invalid or unrecognized Salarm QR Code string</string>
-    <string name="masjid_import_qr_success_toast">Successfully imported %s</string>
-    <string name="masjid_import_qr_camera_permission_needed">Camera permission is required to scan QR code</string>
-    <string name="masjid_import_qr_grant_permission">Grant Permission</string>
-    <string name="masjid_import_qr_rescan">Scan Again</string>
-    <string name="masjid_import_qr_detected_prompt">QR code detected! Click Import to add this masjid.</string>
-    <string name="masjid_name_title">Masjid Name*</string>
-    <string name="masjid_icon_title">Masjid Icon</string>
-    <string name="masjid_select_icon">Select Icon</string>
-    <string name="masjid_remove_icon">Remove Icon</string>
-    <string name="masjid_location_title">Masjid Location*</string>
-    <string name="masjid_select_location">Location*</string>
-    <string name="masjid_select_location_dialog_title">Select Location Method</string>
-    <string name="masjid_open_map_window">Open Map in Window</string>
-    <string name="masjid_interactive_map">Interactive Map Window</string>
-    <string name="masjid_location_use_current">Use my current location</string>
-    <string name="masjid_location_search_city">Search city</string>
-    <string name="masjid_location_search_map">Search precise location on map</string>
-    <string name="masjid_location_enter_manual">Enter manual coordinates</string>
-    <string name="masjid_location_coordinates_format">Lat: %.4f, Lon: %.4f</string>
-    <string name="masjid_location_required_error">Masjid location coordinates are mandatory</string>
-    <string name="masjid_missing_values_defaults_toast">This masjid had missing values; resorting to default settings.</string>
-    <string name="masjid_street_address_title">Street Address</string>
-    <string name="masjid_city_title">City</string>
-    <string name="masjid_country_title">Country</string>
-    <string name="masjid_timezone_title">Timezone*</string>
-    <string name="masjid_select_timezone_title">Select Timezone</string>
-    <string name="masjid_calc_method_title">Calculation Method</string>
-    <string name="masjid_select_calc_method_title">Select Calculation Method</string>
-    <string name="masjid_madhab_title">Madhab</string>
-    <string name="masjid_select_madhab_title">Select Madhab</string>
-    <string name="masjid_select_high_lat_rule_title">Select High Latitude Rule</string>
-    <string name="masjid_manual_coords_dialog_title">Enter Manual Coordinates</string>
-    <string name="masjid_latitude">Latitude (-90 to 90)</string>
-    <string name="masjid_longitude">Longitude (-180 to 180)</string>
-    <string name="masjid_invalid_coords">Invalid coordinates entered</string>
-    <string name="salarm_map_error_load">Unable to load map. Please check your internet connection.</string>
+    <string name="menu_masjid">المسجد</string>
+    <string name="masjid_events_shown_title">الأحداث المعروضة</string>
+    <string name="masjid_events_shown_summary">اختر أحداث الصلاة التي تظهر في النظام</string>
+    <string name="masjids_category_title">المساجد</string>
+    <string name="salarm_add_new_masjid">إضافة مسجد جديد</string>
+    <string name="masjid_import_qr_title">استيراد مسجد من رمز QR</string>
+    <string name="masjid_import_qr_hint">سلسلة نص رمز QR (https://salarm.meafar.com/mc?…)</string>
+    <string name="masjid_import_qr_btn_paste">لصق من الحافظة</string>
+    <string name="masjid_import_qr_btn_import">استيراد</string>
+    <string name="masjid_import_qr_invalid_toast">سلسلة رمز QR الخاصة بصلارم غير صالحة أو غير معروفة</string>
+    <string name="masjid_import_qr_success_toast">تم استيراد %s بنجاح</string>
+    <string name="masjid_import_qr_camera_permission_needed">إذن الكاميرا مطلوب لمسح رمز QR</string>
+    <string name="masjid_import_qr_grant_permission">منح الإذن</string>
+    <string name="masjid_import_qr_rescan">إعادة المسح</string>
+    <string name="masjid_import_qr_detected_prompt">تم اكتشاف رمز QR! انقر فوق استيراد لإضافة هذا المسجد.</string>
+    <string name="masjid_name_title">اسم المسجد*</string>
+    <string name="masjid_icon_title">أيقونة المسجد</string>
+    <string name="masjid_select_icon">تحديد أيقونة</string>
+    <string name="masjid_remove_icon">إزالة الأيقونة</string>
+    <string name="masjid_location_title">موقع المسجد*</string>
+    <string name="masjid_select_location">الموقع*</string>
+    <string name="masjid_select_location_dialog_title">تحديد طريقة الموقع</string>
+    <string name="masjid_open_map_window">فتح الخريطة في نافذة</string>
+    <string name="masjid_interactive_map">نافذة خريطة تفاعلية</string>
+    <string name="masjid_location_use_current">استخدام موقعي الحالي</string>
+    <string name="masjid_location_search_city">البحث عن مدينة</string>
+    <string name="masjid_location_search_map">البحث عن موقع دقيق على الخريطة</string>
+    <string name="masjid_location_enter_manual">إدخال إحداثيات يدوية</string>
+    <string name="masjid_location_coordinates_format">خط العرض: %.4f، خط الطول: %.4f</string>
+    <string name="masjid_location_required_error">إحداثيات موقع المسجد إلزاميّة</string>
+    <string name="masjid_missing_values_defaults_toast">كان لدى هذا المسجد قيم مفقودة؛ تم اللجوء إلى الإعدادات الافتراضية.</string>
+    <string name="masjid_street_address_title">عنوان الشارع</string>
+    <string name="masjid_city_title">المدينة</string>
+    <string name="masjid_country_title">الدولة</string>
+    <string name="masjid_timezone_title">المنطقة الزمنية*</string>
+    <string name="masjid_select_timezone_title">تحديد المنطقة الزمنية</string>
+    <string name="masjid_calc_method_title">طريقة الحساب</string>
+    <string name="masjid_select_calc_method_title">تحديد طريقة الحساب</string>
+    <string name="masjid_madhab_title">المذهب</string>
+    <string name="masjid_select_madhab_title">تحديد المذهب</string>
+    <string name="masjid_select_high_lat_rule_title">تحديد قاعدة خطوط العرض العليا</string>
+    <string name="masjid_manual_coords_dialog_title">إدخال إحداثيات يدوية</string>
+    <string name="masjid_latitude">خط العرض (-90 إلى 90)</string>
+    <string name="masjid_longitude">خط الطول (-180 إلى 180)</string>
+    <string name="masjid_invalid_coords">تم إدخال إحداثيات غير صالحة</string>
+    <string name="salarm_map_error_load">تعذر تحميل الخريطة. يرجى التحقق من الاتصال بالإنترنت.</string>
     <string name="salarm_map_error_load_with_message">%1$s\n(%2$s)</string>
-    <string name="salarm_map_retry">Retry</string>
-    <string name="salarm_map_select_location">Select Location</string>
-    <string name="salarm_map_tap_to_pick">Tap map to pick location</string>
-    <string name="masjid_intervals_title">Masjid Intervals*</string>
-    <string name="masjid_intervals_dialog_title">Configure Intervals</string>
-    <string name="masjid_show_events_title">Show Masjid Events</string>
-    <string name="masjid_save">Save</string>
-    <string name="masjid_delete_confirm">Are you sure you want to delete this masjid?</string>
+    <string name="salarm_map_retry">إعادة المحاولة</string>
+    <string name="salarm_map_select_location">تحديد الموقع</string>
+    <string name="salarm_map_tap_to_pick">اضغط على الخريطة لاختيار الموقع</string>
+    <string name="masjid_intervals_title">فترات المسجد*</string>
+    <string name="masjid_intervals_dialog_title">تكوين الفترات</string>
+    <string name="masjid_show_events_title">عرض أحداث المسجد</string>
+    <string name="masjid_save">حفظ</string>
+    <string name="masjid_delete_confirm">هل أنت متأكد من رغبتك في حذف هذا المسجد؟</string>
 
-    <string name="masjid_salah_extreme_min">Earliest</string>
-    <string name="masjid_salah_extreme_max">Latest</string>
-    <string name="masjid_intervals_2">2 Intervals</string>
-    <string name="masjid_intervals_3">3 Intervals</string>
-    <string name="masjid_intervals_adjust_hint">Adjust the boundaries to set interval ranges (1 to 31)</string>
-    <string name="masjid_edit_title">Edit Masjid</string>
-    <string name="masjid_default_name">Masjid 1</string>
-    <string name="masjid_event_time_set_at">Event time set at</string>
-    <string name="masjid_minutes">minutes</string>
-    <string name="masjid_time_of">time of</string>
-    <string name="masjid_round_event_time">Round event time</string>
-    <string name="masjid_adjust_event_time_by">Adjust event time by</string>
-    <string name="masjid_cap_event_time_to">Cap event time to</string>
-    <string name="masjid_than">than</string>
-    <string name="masjid_before">before</string>
-    <string name="masjid_events_default">Default</string>
-    <string name="masjid_not_configured">Not configured</string>
-    <string name="masjid_timing_title_format">%1$s Timing</string>
-    <string name="masjid_copy">Copy</string>
-    <string name="masjid_copy_suffix">- COPY</string>
-    <string name="ordinal_1st">%1$dst</string>
-    <string name="ordinal_2nd">%1$dnd</string>
-    <string name="ordinal_3rd">%1$drd</string>
-    <string name="ordinal_th">%1$dth</string>
-    <string name="masjid_interval_range">%1$s to %2$s</string>
+    <string name="masjid_salah_extreme_min">الأبكر</string>
+    <string name="masjid_salah_extreme_max">الأحدث</string>
+    <string name="masjid_intervals_2">فترتان</string>
+    <string name="masjid_intervals_3">3 فترات</string>
+    <string name="masjid_intervals_adjust_hint">ضبط الحدود لتحديد نطاقات الفترات (1 إلى 31)</string>
+    <string name="masjid_edit_title">تعديل المسجد</string>
+    <string name="masjid_default_name">المسجد 1</string>
+    <string name="masjid_event_time_set_at">وقت الحدث المحدد عند</string>
+    <string name="masjid_minutes">دقائق</string>
+    <string name="masjid_time_of">وقت</string>
+    <string name="masjid_round_event_time">تقريب وقت الحدث</string>
+    <string name="masjid_adjust_event_time_by">تعديل وقت الحدث بمقدار</string>
+    <string name="masjid_cap_event_time_to">حد وقت الحدث إلى</string>
+    <string name="masjid_than">عن</string>
+    <string name="masjid_before">قبل</string>
+    <string name="masjid_events_default">افتراضي</string>
+    <string name="masjid_not_configured">غير مكوّن</string>
+    <string name="masjid_timing_title_format">توقيت %1$s</string>
+    <string name="masjid_copy">نسخ</string>
+    <string name="masjid_copy_suffix"> - نسخة</string>
+    <string name="ordinal_1st">%1$dالأول</string>
+    <string name="ordinal_2nd">%1$dالثاني</string>
+    <string name="ordinal_3rd">%1$dالثالث</string>
+    <string name="ordinal_th">%1$d</string>
+    <string name="masjid_interval_range">%1$s إلى %2$s</string>
 
-    <string name="salah_alarm_rule_description_base_max">alarm %1$s latest starting time of %2$s</string>
-    <string name="salah_alarm_rule_description_base_min">alarm %1$s earliest ending time of %2$s</string>
-    <string name="masjid_rule_description_base">Jamaat %1$s %2$s</string>
-    <string name="masjid_rule_description_base_max">Jamaat %1$s latest time of %2$s</string>
-    <string name="masjid_rule_description_base_min">Jamaat %1$s earliest time of %2$s</string>
-    <string name="view_timesheet">View Timesheet</string>
-    <string name="masjid_card_editor_title">Masjid Card Editor</string>
+    <string name="salah_alarm_rule_description_base_max">تنبيه %1$s أحدث وقت بدء هو %2$s</string>
+    <string name="salah_alarm_rule_description_base_min">تنبيه %1$s أبكر وقت انتهاء هو %2$s</string>
+    <string name="masjid_rule_description_base">جماعة %1$s %2$s</string>
+    <string name="masjid_rule_description_base_max">جماعة %1$s أحدث وقت هو %2$s</string>
+    <string name="masjid_rule_description_base_min">جماعة %1$s أبكر وقت هو %2$s</string>
+    <string name="view_timesheet">عرض جدول الأوقات</string>
+    <string name="masjid_card_editor_title">محرر بطاقة المسجد</string>
     <string name="masjid_card_export_png">PNG</string>
     <string name="masjid_card_export_pdf">PDF</string>
     <string name="masjid_card_export_svg">SVG</string>
-    <string name="masjid_card_front">Front</string>
-    <string name="masjid_card_back">Back</string>
-    <string name="masjid_card_name_label">Masjid Name</string>
-    <string name="masjid_card_subtitle_label">Subtitle</string>
-    <string name="masjid_card_footer_label">Footer Text</string>
-    <string name="masjid_card_footer_label_front">Footer Text (Front)</string>
-    <string name="masjid_card_footer_label_back">Footer Text (Back)</string>
-    <string name="masjid_card_format_label">Format</string>
-    <string name="masjid_card_format_card">Card</string>
+    <string name="masjid_card_front">الواجهة</string>
+    <string name="masjid_card_back">الخلفية</string>
+    <string name="masjid_card_name_label">اسم المسجد</string>
+    <string name="masjid_card_subtitle_label">العنوان الفرعي</string>
+    <string name="masjid_card_footer_label">نص التذييل</string>
+    <string name="masjid_card_footer_label_front">نص التذييل (الواجهة)</string>
+    <string name="masjid_card_footer_label_back">نص التذييل (الخلفية)</string>
+    <string name="masjid_card_format_label">التنسيق</string>
+    <string name="masjid_card_format_card">بطاقة</string>
     <string name="masjid_card_format_a4">A4</string>
-    <string name="masjid_card_export_label">Export</string>
-    <string name="masjid_card_flip">Flip Card Side</string>
-    <string name="masjid_card_orientation_toggle">Toggle Orientation</string>
-    <string name="masjid_card_reset_defaults">Reset to Defaults</string>
-    <string name="masjid_card_reset_defaults_toast">Reset to defaults</string>
-    <string name="masjid_dnd_title">Turn on Do Not Disturb</string>
-    <string name="masjid_dnd_from">From</string>
-    <string name="masjid_dnd_before_jamaat">mins before Jamaat to</string>
-    <string name="masjid_dnd_after_jamaat">mins after Jamaat</string>
-    <string name="masjid_jamaat_time">Jamaat Time</string>
-    <string name="dnd_permission_required">Do Not Disturb access permission is required to turn on Do Not Disturb automatically.</string>
+    <string name="masjid_card_export_label">تصدير</string>
+    <string name="masjid_card_flip">قلب جانب البطاقة</string>
+    <string name="masjid_card_orientation_toggle">تبديل الاتجاه</string>
+    <string name="masjid_card_reset_defaults">إعادة للوضع الافتراضي</string>
+    <string name="masjid_card_reset_defaults_toast">تمت الإعادة للوضع الافتراضي</string>
+    <string name="masjid_dnd_title">تفعيل وضع عدم الإزعاج</string>
+    <string name="masjid_dnd_from">من</string>
+    <string name="masjid_dnd_before_jamaat">دقائق قبل الجماعة إلى</string>
+    <string name="masjid_dnd_after_jamaat">دقائق بعد الجماعة</string>
+    <string name="masjid_jamaat_time">وقت الجماعة</string>
+    <string name="dnd_permission_required">إذن الوصول إلى وضع عدم الإزعاج مطلوب لتفعيل وضع عدم الإزعاج تلقائيًا.</string>
 
 
-    <string name="custom_calc_method_dialog_title">Custom Calculation Angles</string>
-    <string name="custom_calc_fajr_angle_label">Fajr Angle (between 0° to 30°)</string>
-    <string name="custom_calc_isha_mode_label">Isha Calculation Method</string>
-    <string name="custom_calc_isha_use_angle">Use Isha Angle (between 0° to 30°)</string>
-    <string name="custom_calc_isha_use_interval">Use Fixed Interval (minutes after Maghrib)</string>
-    <string name="custom_calc_isha_angle_label">Isha Angle (°)</string>
-    <string name="custom_calc_isha_interval_label">Isha Interval (minutes)</string>
-    <string name="custom_calc_invalid_fajr_angle">Invalid Fajr angle (must be between 0 and 30)</string>
-    <string name="custom_calc_invalid_isha_angle">Invalid Isha angle (must be between 0 and 30)</string>
-    <string name="custom_calc_invalid_isha_interval">Invalid Isha interval (must be greater than 0)</string>
-    <string name="custom_calc_edit_title">Edit Angles</string>
-    <string name="salah_calc_angle_summary_format">Fajr: %1$s, Isha: %2$s</string>
+    <string name="custom_calc_method_dialog_title">زوايا الحساب المخصصة</string>
+    <string name="custom_calc_fajr_angle_label">زاوية الفجر (بين 0° إلى 30°)</string>
+    <string name="custom_calc_isha_mode_label">طريقة حساب العشاء</string>
+    <string name="custom_calc_isha_use_angle">استخدام زاوية العشاء (بين 0° إلى 30°)</string>
+    <string name="custom_calc_isha_use_interval">استخدام فترة ثابتة (دقائق بعد المغرب)</string>
+    <string name="custom_calc_isha_angle_label">زاوية العشاء (°)</string>
+    <string name="custom_calc_isha_interval_label">فترة العشاء (دقائق)</string>
+    <string name="custom_calc_invalid_fajr_angle">زاوية فجر غير صالحة (يجب أن تكون بين 0 و 30)</string>
+    <string name="custom_calc_invalid_isha_angle">زاوية عشاء غير صالحة (يجب أن تكون بين 0 و 30)</string>
+    <string name="custom_calc_invalid_isha_interval">فترة عشاء غير صالحة (يجب أن تكون أكبر من 0)</string>
+    <string name="custom_calc_edit_title">تعديل الزوايا</string>
+    <string name="salah_calc_angle_summary_format">الفجر: %1$s، العشاء: %2$s</string>
     <string name="salah_calc_angle_degrees_format">%1$s°</string>
-    <string name="salah_calc_angle_minutes_format">%1$d min</string>
+    <string name="salah_calc_angle_minutes_format">%1$d دقيقة</string>
 
 
-    <string name="salah_high_lat_rule_title">High Latitude Rule</string>
-    <string name="salah_high_lat_rule_auto_format">Auto (%s)</string>
-    <string name="salah_high_lat_rule_auto_none">Auto (None)</string>
-    <string name="salah_high_lat_rule_auto_seasonal">Auto (Seasonal)</string>
-    <string name="salah_high_lat_rule_auto_desc">Automatically use the default rule specified by the calculation method</string>
-    <string name="salah_high_lat_rule_middle_of_night_desc">Fajr will not be earlier than half of the night, and Isha will not be later than half of the night</string>
-    <string name="salah_high_lat_rule_seventh_of_night_desc">Fajr will not be earlier than 1/7th of the night, and Isha will not be later than 1/7th of the night</string>
-    <string name="salah_high_lat_rule_twilight_angle_desc">Calculates Fajr and Isha using a portion of the night proportional to the twilight angle</string>
-    <string name="salah_high_lat_rule_middle_of_the_night">Middle of the Night</string>
-    <string name="salah_high_lat_rule_seventh_of_the_night">Seventh of the Night</string>
-    <string name="salah_high_lat_rule_twilight_angle">Twilight Angle</string>
+    <string name="salah_high_lat_rule_title">قاعدة خطوط العرض العليا</string>
+    <string name="salah_high_lat_rule_auto_format">تلقائي (%s)</string>
+    <string name="salah_high_lat_rule_auto_none">تلقائي (لا شيء)</string>
+    <string name="salah_high_lat_rule_auto_seasonal">تلقائي (موسمي)</string>
+    <string name="salah_high_lat_rule_auto_desc">استخدام القاعدة الافتراضية المحددة بواسطة طريقة الحساب تلقائيًا</string>
+    <string name="salah_high_lat_rule_middle_of_night_desc">لن يكون الفجر أبكر من منتصف الليل، ولن تكون العشاء أبعد من منتصف الليل</string>
+    <string name="salah_high_lat_rule_seventh_of_night_desc">لن يكون الفجر أبكر من سبع الليل، ولن تكون العشاء أبعد من سبع الليل</string>
+    <string name="salah_high_lat_rule_twilight_angle_desc">يحسب الفجر والعشاء باستخدام جزء من الليل يتناسب مع زاوية الشفق</string>
+    <string name="salah_high_lat_rule_middle_of_the_night">منتصف الليل</string>
+    <string name="salah_high_lat_rule_seventh_of_the_night">سبع الليل</string>
+    <string name="salah_high_lat_rule_twilight_angle">زاوية الشفق</string>
 </resources>
