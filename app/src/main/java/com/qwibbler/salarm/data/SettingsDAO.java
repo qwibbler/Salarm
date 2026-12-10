@@ -385,6 +385,20 @@ public final class SettingsDAO {
     }
 
     /**
+     * @return {@code true} if Salah alarm rounding option should be shown.
+     */
+    public static boolean isSalahAlarmShowRoundingEnabled(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_ALARM_SHOW_ROUNDING, DEFAULT_SALAH_ALARM_SHOW_ROUNDING);
+    }
+
+    /**
+     * @return {@code true} if Salah alarm cap option should be shown.
+     */
+    public static boolean isSalahAlarmShowCapEnabled(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_ALARM_SHOW_CAP, DEFAULT_SALAH_ALARM_SHOW_CAP);
+    }
+
+    /**
      * @return {@code true} if the Salah alarm should be adjusted after rounding.
      */
     public static boolean isSalahAdjustAlarmAfterRoundingEnabled(SharedPreferences prefs) {

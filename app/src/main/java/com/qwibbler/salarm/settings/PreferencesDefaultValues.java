@@ -175,6 +175,8 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_SALAH_ROUNDING_MAGHRIB = ROUNDING_UP;
     public static final String DEFAULT_SALAH_ROUNDING_ISHA = ROUNDING_UP;
 
+    public static final boolean DEFAULT_SALAH_ALARM_SHOW_ROUNDING = false;
+    public static final boolean DEFAULT_SALAH_ALARM_SHOW_CAP = false;
     public static final boolean DEFAULT_SALAH_AUTODISMISS_BY_DEFAULT = true;
     public static final boolean DEFAULT_SALAH_ADJUST_ALARM_AFTER_ROUNDING = false;
     public static final String DEFAULT_SALAH_DISPLAY_NEXT_EVENT_INFO = "countdown";

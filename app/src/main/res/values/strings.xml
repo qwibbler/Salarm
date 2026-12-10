@@ -1711,6 +1711,7 @@
     <string name="salah_alarms_settings_title">Salah Alarms</string>
     <string name="salah_alarms_settings_summary">Settings for salah alarms</string>
     <string name="show_rounding_option_title">Show option to round the salah alarms</string>
+    <string name="show_cap_option_title">Show option to cap the salah alarms</string>
     <string name="salah_alarm_style_override_title">Override normal alarm style</string>
     <string name="salah_alarm_display_style_override_title">Override normal alarm display style</string>
     <string name="salah_alarm_colors_override_title">Override normal alarm colors</string>

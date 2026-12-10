@@ -25,6 +25,7 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_SETTINGS = "key_salah_settings";
     public static final String KEY_SALAH_ALARM_SETTINGS = "key_salah_alarm_settings";
     public static final String KEY_SALAH_ALARM_SHOW_ROUNDING = "key_salah_alarm_show_rounding";
+    public static final String KEY_SALAH_ALARM_SHOW_CAP = "key_salah_alarm_show_cap";
     public static final String KEY_SALAH_AUTODISMISS_BY_DEFAULT = "key_salah_autodismiss_by_default";
     public static final String KEY_SALAH_ADJUST_ALARM_AFTER_ROUNDING = "key_salah_adjust_alarm_after_rounding";
     public static final String KEY_SALAH_DISPLAY_NEXT_EVENT_INFO = "key_salah_display_next_event_info";
