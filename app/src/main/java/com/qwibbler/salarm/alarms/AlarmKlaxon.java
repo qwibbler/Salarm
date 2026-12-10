@@ -14,6 +14,9 @@ import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.data.SettingsDAO;
@@ -39,6 +42,13 @@ public final class AlarmKlaxon {
     private Runnable mVibrationRunnable;
     private int mPreviousAlarmVolume = -1;
 
+    private long mCurrentLogId = -1;
+    private long mCurrentInstanceId = -1;
+    private long mPlaybackStartMs = -1;
+    private long mCrescendoDurationMs = 0;
+    private int mTargetVolume = -1;
+    private int mMaxVolume = -1;
+
     private AlarmKlaxon() {
     }
 
@@ -48,6 +58,35 @@ public final class AlarmKlaxon {
         }
 
         return sInstance;
+    }
+
+    @NonNull
+    public static AlarmDiagnostics.AudioState getLiveAudioState(@Nullable Context context) {
+        AlarmKlaxon instance = getInstance();
+        Context appContext = (context != null) ? context : SalarmApplication.getAppContext();
+        AudioManager am = appContext.getSystemService(AudioManager.class);
+
+        int maxVol = instance.mMaxVolume > 0 ? instance.mMaxVolume : (am != null ? am.getStreamMaxVolume(AudioManager.STREAM_ALARM) : 15);
+        int streamVol = am != null ? am.getStreamVolume(AudioManager.STREAM_ALARM) : (instance.mTargetVolume > 0 ? instance.mTargetVolume : 5);
+        int targetVol = instance.mTargetVolume > 0 ? instance.mTargetVolume : streamVol;
+        int ringerMode = am != null ? am.getRingerMode() : AudioManager.RINGER_MODE_NORMAL;
+
+        int liveVol;
+        int livePercent;
+
+        if (instance.mStarted && instance.mCrescendoDurationMs > 0 && instance.mPlaybackStartMs > 0) {
+            long elapsed = System.currentTimeMillis() - instance.mPlaybackStartMs;
+            float progress = Math.min(1.0f, (float) elapsed / instance.mCrescendoDurationMs);
+            liveVol = Math.round(targetVol * progress);
+            livePercent = maxVol > 0 ? Math.round((liveVol * 100.0f) / maxVol) : 0;
+        } else {
+            liveVol = streamVol;
+            livePercent = maxVol > 0 ? Math.round((streamVol * 100.0f) / maxVol) : 0;
+        }
+
+        AlarmDiagnostics.AudioState capturedDnd = AlarmDiagnostics.captureAudioState(appContext);
+
+        return new AlarmDiagnostics.AudioState(liveVol, maxVol, livePercent, ringerMode, capturedDnd.dndEnabled, capturedDnd.dndAllowsAlarms);
     }
 
     public static void stop() {
@@ -61,6 +100,13 @@ public final class AlarmKlaxon {
 
         if (instance.mStarted) {
             instance.mStarted = false;
+            AlarmDiagnostics.updatePlaybackStopped(appContext, instance.mCurrentLogId, instance.mCurrentInstanceId, System.currentTimeMillis());
+            instance.mCurrentLogId = -1;
+            instance.mCurrentInstanceId = -1;
+            instance.mPlaybackStartMs = -1;
+            instance.mCrescendoDurationMs = 0;
+            instance.mTargetVolume = -1;
+            instance.mMaxVolume = -1;
 
             if (instance.mRingtonePlayer != null) {
                 LogUtils.v("AlarmKlaxon.stop() ExoPlayer");
@@ -80,7 +126,6 @@ public final class AlarmKlaxon {
                     audioManager.setStreamVolume(AudioManager.STREAM_ALARM, instance.mPreviousAlarmVolume, 0);
                 }
 
-
                 instance.mPreviousAlarmVolume = -1;
             }
 
@@ -90,43 +135,68 @@ public final class AlarmKlaxon {
     }
 
     public static void start(AlarmInstance alarmInstance) {
+        start(alarmInstance, -1);
+    }
+
+    public static void start(AlarmInstance alarmInstance, long logId) {
         // Make sure we are stopped before starting
         stop();
 
         Context appContext = SalarmApplication.getAppContext();
         SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
         AlarmKlaxon instance = getInstance();
-        boolean isSalah = alarmInstance.mIsSalah;
+        instance.mCurrentLogId = logId;
+        instance.mCurrentInstanceId = (alarmInstance != null) ? alarmInstance.mId : -1;
+        boolean isSalah = alarmInstance != null && alarmInstance.mIsSalah;
         boolean isRingtoneSilent = RingtoneUtils.RINGTONE_SILENT.equals(alarmInstance.mRingtone);
 
+        AudioManager audioManager = appContext.getSystemService(AudioManager.class);
+        instance.mMaxVolume = audioManager != null ? audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM) : 15;
+        instance.mTargetVolume = SettingsDAO.isPerAlarmVolumeEnabled(prefs, isSalah)
+            ? alarmInstance.mAlarmVolume
+            : SettingsDAO.getAlarmVolume(prefs, isSalah);
+        instance.mPlaybackStartMs = System.currentTimeMillis();
+        instance.mCrescendoDurationMs = alarmInstance.mCrescendoDuration * 1000L;
+
         if (!isRingtoneSilent) {
-            // Crescendo duration always in milliseconds
-            final int crescendoDuration = alarmInstance.mCrescendoDuration * 1000;
+            try {
+                // Crescendo duration always in milliseconds
+                final int crescendoDuration = alarmInstance.mCrescendoDuration * 1000;
 
-            int targetVolume = SettingsDAO.isPerAlarmVolumeEnabled(prefs, isSalah)
-                ? alarmInstance.mAlarmVolume
-                : SettingsDAO.getAlarmVolume(prefs, isSalah);
+                if (instance.mPreviousAlarmVolume == -1 && audioManager != null) {
+                    instance.mPreviousAlarmVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
+                }
 
-            AudioManager audioManager = appContext.getSystemService(AudioManager.class);
+                if (audioManager != null) {
+                    int currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
+                    if (currentVolume != instance.mTargetVolume) {
+                        audioManager.setStreamVolume(AudioManager.STREAM_ALARM, instance.mTargetVolume, 0);
+                    }
+                }
 
-            if (instance.mPreviousAlarmVolume == -1) {
-                instance.mPreviousAlarmVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
+                AlarmDiagnostics.AudioState initialRingingState = getLiveAudioState(appContext);
+                AlarmDiagnostics.updateAudioState(appContext, instance.mCurrentLogId, instance.mCurrentInstanceId, initialRingingState);
+
+                if (DeviceUtils.isUserUnlocked(appContext) && SettingsDAO.isAdvancedAudioPlaybackEnabled(prefs, isSalah)) {
+                    LogUtils.v("AlarmKlaxon.start() with ExoPlayer");
+
+                    instance.getRingtonePlayer().play(alarmInstance.mRingtone, crescendoDuration);
+                } else {
+                    LogUtils.v("AlarmKlaxon.start() with MediaPlayer");
+
+                    instance.getAsyncRingtonePlayer().play(alarmInstance.mRingtone, crescendoDuration);
+                }
+
+                AlarmDiagnostics.updatePlaybackStatus(appContext, instance.mCurrentLogId, instance.mCurrentInstanceId,
+                    true, AlarmDiagnostics.STATUS_PLAYED, null);
+            } catch (Exception e) {
+                LogUtils.e("AlarmKlaxon: Failed to start playback", e);
+                AlarmDiagnostics.updatePlaybackStatus(appContext, instance.mCurrentLogId, instance.mCurrentInstanceId,
+                    false, AlarmDiagnostics.STATUS_FAILED, e.getMessage());
             }
-
-            int currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
-            if (currentVolume != targetVolume) {
-                audioManager.setStreamVolume(AudioManager.STREAM_ALARM, targetVolume, 0);
-            }
-
-            if (DeviceUtils.isUserUnlocked(appContext) && SettingsDAO.isAdvancedAudioPlaybackEnabled(prefs, isSalah)) {
-                LogUtils.v("AlarmKlaxon.start() with ExoPlayer");
-
-                instance.getRingtonePlayer().play(alarmInstance.mRingtone, crescendoDuration);
-            } else {
-                LogUtils.v("AlarmKlaxon.start() with MediaPlayer");
-
-                instance.getAsyncRingtonePlayer().play(alarmInstance.mRingtone, crescendoDuration);
-            }
+        } else {
+            AlarmDiagnostics.updatePlaybackStatus(appContext, instance.mCurrentLogId, instance.mCurrentInstanceId,
+                false, AlarmDiagnostics.STATUS_NOT_STARTED, null);
         }
 
         if (alarmInstance.mVibrate) {

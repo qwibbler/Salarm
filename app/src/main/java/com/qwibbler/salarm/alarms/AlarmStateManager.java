@@ -39,6 +39,7 @@ import com.qwibbler.salarm.events.Events;
 import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.provider.AlarmInstance;
 import com.qwibbler.salarm.provider.ClockContract.AlarmLogColumns;
+import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
 import com.qwibbler.salarm.tiles.AlarmTileService;
 import com.qwibbler.salarm.uicomponents.toast.CustomToast;
 import com.qwibbler.salarm.utils.AlarmUtils;
@@ -324,7 +325,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
                     alarm.updateAlarm(cr);
                 }
             } else {
-                com.qwibbler.salarm.salah.SalahAlarmSyncManager.recalculateNextInstance(context, alarm, instance.getAlarmTime());
+                SalahAlarmSyncManager.recalculateNextInstance(context, alarm, instance.getAlarmTime());
             }
             return;
         }
@@ -478,7 +479,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         }
 
         instance.updateInstance(contentResolver);
-        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_FIRED, 0);
+        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_FIRED, instance.mCrescendoDuration);
 
         if (instance.mAlarmId != null) {
             // if the time changed *backward* and pushed an instance from missed back to fired,
@@ -552,6 +553,8 @@ public final class AlarmStateManager extends BroadcastReceiver {
             return;
         }
 
+        AlarmDiagnostics.AudioState liveAudioState = AlarmKlaxon.getLiveAudioState(context);
+
         // Stop alarm if this instance is firing it; a double vibration will be performed if enabled in settings
         // to indicate that the alarm is correctly snoozed.
         if (SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(prefs)) {
@@ -566,7 +569,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         instance.setAlarmTime(newAlarmTime);
         instance.mAlarmState = AlarmInstance.SNOOZE_STATE;
         instance.updateInstance(context.getContentResolver());
-        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_SNOOZED, instance.getAlarmTime().getTimeInMillis());
+        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_SNOOZED, instance.getAlarmTime().getTimeInMillis(), liveAudioState);
 
         // Setup instance notification and scheduling timers
         AlarmNotifications.showSnoozeNotification(context, instance);
@@ -630,6 +633,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
 
         LogUtils.i("Max count reached. Marking instance as MISSED: " + instance.mId);
 
+        AlarmDiagnostics.AudioState liveAudioState = AlarmKlaxon.getLiveAudioState(context);
         // Stop alarm if this instance is firing it
         AlarmService.stopAlarm(context, instance);
 
@@ -641,7 +645,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Update alarm state
         instance.mAlarmState = AlarmInstance.MISSED_STATE;
         instance.updateInstance(contentResolver);
-        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_MISSED, 0);
+        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_MISSED, 0, liveAudioState);
 
         // Setup instance notification and scheduling timers
         AlarmNotifications.showMissedNotification(context, instance);
@@ -740,6 +744,8 @@ public final class AlarmStateManager extends BroadcastReceiver {
         LogUtils.i("Deleting instance " + instance.mId
             + (wasPreDismissed ? " without updating parent alarm." : " and updating parent alarm."));
 
+        AlarmDiagnostics.AudioState liveAudioState = AlarmKlaxon.getLiveAudioState(context);
+
         // Stop alarm if this instance is firing it; a single vibration will be performed if enabled in settings
         // to indicate that the alarm is correctly dismissed.
         if (SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(getDefaultSharedPreferences(context))) {
@@ -762,7 +768,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
                         ? AlarmLogColumns.EVENT_MISSED
                         : AlarmLogColumns.EVENT_DISMISSED;
             }
-            logAlarmEvent(context, instance, finalEventType, 0);
+            logAlarmEvent(context, instance, finalEventType, 0, liveAudioState);
             updateParentAlarm(context, instance);
         }
 
@@ -780,29 +786,12 @@ public final class AlarmStateManager extends BroadcastReceiver {
         updateNextAlarm(context);
     }
 
-    private static void logAlarmEvent(Context context, AlarmInstance instance, int eventType, long extraInfo) {
-        ContentValues values = new ContentValues();
-        values.put(AlarmLogColumns.ALARM_ID, instance.mAlarmId != null ? instance.mAlarmId : -1);
-        values.put(AlarmLogColumns.INSTANCE_ID, instance.mId);
-        values.put(AlarmLogColumns.LABEL, instance.mLabel);
-        values.put(AlarmLogColumns.FIRED_TIME, instance.mInitialAlarmTimeMillis > 0
-                ? instance.mInitialAlarmTimeMillis : instance.getAlarmTime().getTimeInMillis());
-        values.put(AlarmLogColumns.EVENT_TIME, System.currentTimeMillis());
-        values.put(AlarmLogColumns.STATE, instance.mAlarmState);
-        values.put(AlarmLogColumns.EVENT_TYPE, eventType);
-        values.put(AlarmLogColumns.SNOOZE_COUNT, instance.mMissedAlarmCurrentCount);
-        values.put(AlarmLogColumns.EXTRA_INFO, extraInfo);
+    public static long logAlarmEvent(Context context, AlarmInstance instance, int eventType, long extraInfo) {
+        return AlarmDiagnostics.logAlarmEvent(context, instance, eventType, extraInfo, null);
+    }
 
-        try {
-            context.getContentResolver().insert(AlarmLogColumns.CONTENT_URI, values);
-
-            // Clean up logs older than 7 days
-            long cutoff = System.currentTimeMillis() - 7 * 24 * 60 * 60 * 1000L;
-            context.getContentResolver().delete(AlarmLogColumns.CONTENT_URI,
-                    AlarmLogColumns.EVENT_TIME + " < ?", new String[]{String.valueOf(cutoff)});
-        } catch (Exception e) {
-            LogUtils.e("Failed to log alarm event", e);
-        }
+    public static long logAlarmEvent(Context context, AlarmInstance instance, int eventType, long extraInfo, AlarmDiagnostics.AudioState customAudioState) {
+        return AlarmDiagnostics.logAlarmEvent(context, instance, eventType, extraInfo, customAudioState);
     }
 
 

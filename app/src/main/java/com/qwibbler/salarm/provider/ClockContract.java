@@ -447,6 +447,72 @@ public final class ClockContract {
          * <p>Type: LONG</p>
          */
         String EXTRA_INFO = "extra_info";
+
+        /**
+         * Raw stream volume for STREAM_ALARM.
+         * <p>Type: INTEGER</p>
+         */
+        String ALARM_VOLUME = "alarm_volume";
+
+        /**
+         * Max stream volume for STREAM_ALARM.
+         * <p>Type: INTEGER</p>
+         */
+        String ALARM_VOLUME_MAX = "alarm_volume_max";
+
+        /**
+         * Alarm volume percentage (0-100).
+         * <p>Type: INTEGER</p>
+         */
+        String ALARM_VOLUME_PERCENT = "alarm_volume_percent";
+
+        /**
+         * Ringer mode (NORMAL=2, VIBRATE=1, SILENT=0).
+         * <p>Type: INTEGER</p>
+         */
+        String RINGER_MODE = "ringer_mode";
+
+        /**
+         * Whether DND is enabled (1=true, 0=false, null=unknown).
+         * <p>Type: INTEGER</p>
+         */
+        String DND_ENABLED = "dnd_enabled";
+
+        /**
+         * Whether DND policy allows alarms (1=true, 0=false, null=unknown).
+         * <p>Type: INTEGER</p>
+         */
+        String DND_ALLOWS_ALARMS = "dnd_allows_alarms";
+
+        /**
+         * Whether trigger was received (1=true, 0=false).
+         * <p>Type: INTEGER</p>
+         */
+        String TRIGGER_RECEIVED = "trigger_received";
+
+        /**
+         * Whether playback started (1=true, 0=false).
+         * <p>Type: INTEGER</p>
+         */
+        String PLAYBACK_STARTED = "playback_started";
+
+        /**
+         * Playback stop timestamp in milliseconds.
+         * <p>Type: LONG</p>
+         */
+        String PLAYBACK_STOPPED_AT = "playback_stopped_at";
+
+        /**
+         * Playback error message, if any.
+         * <p>Type: TEXT</p>
+         */
+        String PLAYBACK_ERROR = "playback_error";
+
+        /**
+         * Playback status (PLAYED, FAILED, NOT_STARTED, UNKNOWN).
+         * <p>Type: TEXT</p>
+         */
+        String PLAYBACK_STATUS = "playback_status";
     }
 
     /**

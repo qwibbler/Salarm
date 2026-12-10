@@ -303,9 +303,14 @@ public class ClockProvider extends ContentProvider {
                 alarmId = uri.getLastPathSegment();
                 count = db.update(INSTANCES_TABLE_NAME, values, InstancesColumns._ID + "=" + alarmId, null);
             }
+            case ALARM_LOG -> count = db.update(ALARM_LOG_TABLE_NAME, values, where, whereArgs);
             case ALARM_LOG_ID -> {
                 alarmId = uri.getLastPathSegment();
-                count = db.update(ALARM_LOG_TABLE_NAME, values, AlarmLogColumns._ID + "=" + alarmId, null);
+                String segmentWhere = AlarmLogColumns._ID + "=" + alarmId;
+                if (!TextUtils.isEmpty(where)) {
+                    segmentWhere += " AND (" + where + ")";
+                }
+                count = db.update(ALARM_LOG_TABLE_NAME, values, segmentWhere, whereArgs);
             }
             case TAG_LOG_ID -> {
                 alarmId = uri.getLastPathSegment();
