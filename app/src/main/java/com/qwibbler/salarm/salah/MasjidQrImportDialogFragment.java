@@ -15,6 +15,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
@@ -373,45 +374,44 @@ public class MasjidQrImportDialogFragment extends DialogFragment {
         String rawText = mInputEditText.getText().toString().trim();
 
         Context appContext = getContext().getApplicationContext();
-        MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(appContext, rawText);
 
-        if (result == null || result.masjid == null) {
-            Toast.makeText(appContext, R.string.masjid_import_qr_invalid_toast, Toast.LENGTH_SHORT).show();
-            return;
-        }
+        AppExecutors.getDiskIO().execute(() -> {
+            try {
+                MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(appContext, rawText);
 
-        String confirmMessage = getConfirmMessage(result);
+                if (result == null || result.masjid == null) {
+                    AppExecutors.getMainThread().post(() ->
+                        Toast.makeText(appContext, R.string.masjid_import_qr_invalid_toast, Toast.LENGTH_SHORT).show()
+                    );
+                    return;
+                }
 
-        CustomDialog.create(
-            requireContext(),
-            null,
-            null,
-            getString(R.string.masjid_import_qr_title),
-            confirmMessage,
-            null,
-            null,
-            CustomDialog.SoftInputMode.NONE,
-            new CustomDialog.DialogButton(getString(android.R.string.cancel), (dialog, which) -> dialog.dismiss()),
-            new CustomDialog.DialogButton(getString(R.string.masjid_import_qr_btn_import), (dialog, which) -> executeImport(result))
-        );
-    }
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
+                String confirmMessage = MasjidQrCodec.getConfirmMessage(result);
 
-    @NonNull
-    private static String getConfirmMessage(MasjidQrCodec.ParsedMasjidResult result) {
-        String masjidName = result.masjid.name != null ? result.masjid.name : "Masjid";
-        String details = "Name: " + masjidName;
-        details += "\nLat: " + result.masjid.latitude + ", Long: " + result.masjid.longitude;
-        if (result.masjid.address != null && !result.masjid.address.isEmpty()) {
-            details += "\nAddress: " + result.masjid.address;
-        }
-        if (result.masjid.cityName != null && !result.masjid.cityName.isEmpty()) {
-            details += "\nCity: " + result.masjid.cityName;
-        }
-        if (result.masjid.countryName != null && !result.masjid.countryName.isEmpty()) {
-            details += "\nCountry: " + result.masjid.countryName;
-        }
-
-        return "Add new masjid " + masjidName + "?\n\n" + details;
+                AppExecutors.getMainThread().post(() -> {
+                    if (!isAdded() || getContext() == null) return;
+                    AlertDialog dialog = CustomDialog.create(
+                        requireContext(),
+                        null,
+                        null,
+                        getString(R.string.masjid_import_qr_title),
+                        confirmMessage,
+                        null,
+                        null,
+                        CustomDialog.SoftInputMode.NONE,
+                        new CustomDialog.DialogButton(getString(android.R.string.cancel), (d, w) -> d.dismiss()),
+                        new CustomDialog.DialogButton(getString(R.string.masjid_import_qr_btn_import), (d, w) -> executeImport(result))
+                    );
+                    dialog.show();
+                });
+            } catch (Throwable t) {
+                LogUtils.e("Failed to process QR import", t);
+                AppExecutors.getMainThread().post(() ->
+                    Toast.makeText(appContext, R.string.masjid_import_qr_invalid_toast, Toast.LENGTH_SHORT).show()
+                );
+            }
+        });
     }
 
     private void executeImport(MasjidQrCodec.ParsedMasjidResult result) {
@@ -445,6 +445,7 @@ public class MasjidQrImportDialogFragment extends DialogFragment {
                 }
 
                 result.masjid.fillMissingValuesWithDefaults(appContext);
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
 
                 long newMasjidId = db.masjidDao().insert(result.masjid);
 

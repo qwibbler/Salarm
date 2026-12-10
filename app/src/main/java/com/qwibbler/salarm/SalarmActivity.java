@@ -315,7 +315,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
             LogUtils.i("handleQrIntent: Masjid tab not visible, enabling and refreshing UI directly");
             Set<String> newTabs = new HashSet<>(visibleTabs);
             newTabs.add(PreferencesDefaultValues.VISIBLE_TAB_MASJID);
-            prefs.edit().putStringSet(KEY_VISIBLE_TABS, newTabs).commit();
+            prefs.edit().putStringSet(KEY_VISIBLE_TABS, newTabs).apply();
             LogUtils.i("handleQrIntent: VISIBLE_TAB_MASJID persisted successfully");
             UiDataModel.getUiDataModel().updateActiveTabs();
             if (mFragmentTabPagerAdapter != null) {
@@ -352,13 +352,13 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
                     return;
                 }
 
-                fillMissingLocationDetails(appContext, result.masjid);
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
 
                 LogUtils.i("handleQrIntent: Masjid object is NOT null. Name=%s, City=%s, Country=%s, CalcMethod=%s, Lat=%f, Lon=%f, EventsCount=%d",
                     result.masjid.name, result.masjid.cityName, result.masjid.countryName, result.masjid.calcMethod,
                     result.masjid.latitude, result.masjid.longitude, result.events != null ? result.events.size() : 0);
 
-                String confirmMessage = getConfirmMessage(result);
+                String confirmMessage = MasjidQrCodec.getConfirmMessage(result);
 
                 AppExecutors.getMainThread().post(() -> {
                     LogUtils.i("handleQrIntent: Main-thread callback EXECUTED");
@@ -400,58 +400,6 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
         });
     }
 
-    @NonNull
-    private String getConfirmMessage(MasjidQrCodec.ParsedMasjidResult result) {
-        String masjidName = result.masjid.name != null ? result.masjid.name : "Masjid";
-        String details = "Name: " + masjidName;
-        if (result.masjid.address != null && !result.masjid.address.isEmpty()) {
-            details += "\n\nAddress: " + result.masjid.address;
-        }
-        details += "\n\nLat: " + result.masjid.latitude + ", Long: " + result.masjid.longitude;
-
-        return "Would you like to add this Masjid to your Masjid database?\n\n" + details;
-    }
-
-    private void fillMissingLocationDetails(Context context, Masjid masjid) {
-        if (masjid == null) return;
-        if ((masjid.cityName == null || masjid.cityName.trim().isEmpty()) ||
-            (masjid.countryName == null || masjid.countryName.trim().isEmpty()) ||
-            (masjid.address == null || masjid.address.trim().isEmpty())) {
-
-            try {
-                SalahUtils.OfflineCity match = SalahUtils.findNearestOfflineCity(context, masjid.latitude, masjid.longitude);
-                if (match != null) {
-                    if ((masjid.cityName == null || masjid.cityName.trim().isEmpty()) && match.name != null) {
-                        masjid.cityName = match.name;
-                    }
-                    if (masjid.timezoneId == null || masjid.timezoneId.trim().isEmpty()) {
-                        masjid.timezoneId = match.timezoneId;
-                    }
-                }
-
-                if (Geocoder.isPresent()) {
-                    Geocoder geocoder = new Geocoder(context, Locale.getDefault());
-                    List<Address> addresses = geocoder.getFromLocation(masjid.latitude, masjid.longitude, 1);
-                    if (addresses != null && !addresses.isEmpty()) {
-                        Address addr = addresses.get(0);
-                        if ((masjid.address == null || masjid.address.trim().isEmpty()) && addr.getAddressLine(0) != null) {
-                            masjid.address = addr.getAddressLine(0);
-                        }
-                        if ((masjid.cityName == null || masjid.cityName.trim().isEmpty())) {
-                            if (addr.getLocality() != null) masjid.cityName = addr.getLocality();
-                            else if (addr.getSubAdminArea() != null) masjid.cityName = addr.getSubAdminArea();
-                        }
-                        if ((masjid.countryName == null || masjid.countryName.trim().isEmpty()) && addr.getCountryName() != null) {
-                            masjid.countryName = addr.getCountryName();
-                        }
-                    }
-                }
-            } catch (Throwable e) {
-                LogUtils.e("Failed to resolve missing location details", e);
-            }
-        }
-    }
-
     private void executeIntentImport(MasjidQrCodec.ParsedMasjidResult result) {
         Context appContext = getApplicationContext();
         AppExecutors.getDiskIO().execute(() -> {
@@ -476,7 +424,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
                 }
 
                 result.masjid.fillMissingValuesWithDefaults(appContext);
-                fillMissingLocationDetails(appContext, result.masjid);
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
                 long newMasjidId = db.masjidDao().insert(result.masjid);
                 LogUtils.i("executeIntentImport: Masjid inserted successfully with ID=%d", newMasjidId);
 
