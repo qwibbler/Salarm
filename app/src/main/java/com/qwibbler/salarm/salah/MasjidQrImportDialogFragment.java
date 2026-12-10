@@ -45,6 +45,7 @@ import com.qwibbler.salarm.utils.Utils;
 import java.nio.ByteBuffer;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -379,6 +380,42 @@ public class MasjidQrImportDialogFragment extends DialogFragment {
             return;
         }
 
+        String confirmMessage = getConfirmMessage(result);
+
+        CustomDialog.create(
+            requireContext(),
+            null,
+            null,
+            getString(R.string.masjid_import_qr_title),
+            confirmMessage,
+            null,
+            null,
+            CustomDialog.SoftInputMode.NONE,
+            new CustomDialog.DialogButton(getString(android.R.string.cancel), (dialog, which) -> dialog.dismiss()),
+            new CustomDialog.DialogButton(getString(R.string.masjid_import_qr_btn_import), (dialog, which) -> executeImport(result))
+        );
+    }
+
+    @NonNull
+    private static String getConfirmMessage(MasjidQrCodec.ParsedMasjidResult result) {
+        String masjidName = result.masjid.name != null ? result.masjid.name : "Masjid";
+        String details = "Name: " + masjidName;
+        details += "\nLat: " + result.masjid.latitude + ", Long: " + result.masjid.longitude;
+        if (result.masjid.address != null && !result.masjid.address.isEmpty()) {
+            details += "\nAddress: " + result.masjid.address;
+        }
+        if (result.masjid.cityName != null && !result.masjid.cityName.isEmpty()) {
+            details += "\nCity: " + result.masjid.cityName;
+        }
+        if (result.masjid.countryName != null && !result.masjid.countryName.isEmpty()) {
+            details += "\nCountry: " + result.masjid.countryName;
+        }
+
+        return "Add new masjid " + masjidName + "?\n\n" + details;
+    }
+
+    private void executeImport(MasjidQrCodec.ParsedMasjidResult result) {
+        Context appContext = requireContext().getApplicationContext();
         FragmentManager fragmentManager = null;
         try {
             fragmentManager = getParentFragmentManager();
@@ -391,6 +428,22 @@ public class MasjidQrImportDialogFragment extends DialogFragment {
         AppExecutors.getDiskIO().execute(() -> {
             try {
                 SalahDatabase db = SalahDatabase.getDatabase(appContext);
+                List<Masjid> existingMasjids = db.masjidDao().getAll();
+                boolean exists = false;
+                for (Masjid m : existingMasjids) {
+                    if (m.name != null && result.masjid.name != null && m.name.equalsIgnoreCase(result.masjid.name.trim())) {
+                        exists = true;
+                        break;
+                    }
+                }
+
+                if (exists) {
+                    AppExecutors.getMainThread().post(() ->
+                        Toast.makeText(appContext, "Masjid already exists", Toast.LENGTH_SHORT).show()
+                    );
+                    return;
+                }
+
                 result.masjid.fillMissingValuesWithDefaults(appContext);
 
                 long newMasjidId = db.masjidDao().insert(result.masjid);
@@ -405,7 +458,7 @@ public class MasjidQrImportDialogFragment extends DialogFragment {
                 SalahAlarmSyncManager.syncSelectedRulesToAlarms(appContext);
 
                 AppExecutors.getMainThread().post(() -> {
-                    Toast.makeText(appContext, appContext.getString(R.string.masjid_import_qr_success_toast, result.masjid.name), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(appContext, "Masjid added successfully.", Toast.LENGTH_SHORT).show();
                     Bundle resultBundle = new Bundle();
                     resultBundle.putLong("selected_masjid_id", newMasjidId);
                     if (finalFm != null) {
