@@ -19,6 +19,7 @@ import static com.qwibbler.salarm.settings.PreferencesKeys.*;
 
 import android.annotation.SuppressLint;
 import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
@@ -37,6 +38,7 @@ import com.qwibbler.salarm.data.Timer;
 import com.qwibbler.salarm.data.Weekdays;
 import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.provider.AlarmInstance;
+import com.qwibbler.salarm.provider.ClockContract;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -142,7 +144,8 @@ public class BackupAndRestoreUtils {
         header.put("packageName", context.getPackageName());
         header.put("versionName", BuildConfig.VERSION_NAME);
         header.put("versionCode", BuildConfig.VERSION_CODE);
-        header.put("backupDate", DateFormat.format("yyyy_MM_dd_HH-mm-ss", new Date()).toString());
+        CharSequence formattedDate = DateFormat.format("yyyy_MM_dd_HH-mm-ss", new Date());
+        header.put("backupDate", formattedDate != null ? formattedDate.toString() : "");
 
         jsonObject.put("Header", header);
 
@@ -215,6 +218,39 @@ public class BackupAndRestoreUtils {
         jsonObject.put("Alarms", alarmsArray);
 
         jsonObject.put("Alarms with specified date", alarmsWithDateArray);
+
+        // Convert the track-a-tag logs to a JSONArray
+        JSONArray tagLogsArray = new JSONArray();
+        try (Cursor cursor = context.getContentResolver().query(
+                ClockContract.TagLogColumns.CONTENT_URI, null, null, null, ClockContract.TagLogColumns._ID + " ASC")) {
+            if (cursor != null) {
+                int idIndex = cursor.getColumnIndex(ClockContract.TagLogColumns._ID);
+                int tagIndex = cursor.getColumnIndex(ClockContract.TagLogColumns.TAG_NAME);
+                int typeIndex = cursor.getColumnIndex(ClockContract.TagLogColumns.EVENT_TYPE);
+                int timeIndex = cursor.getColumnIndex(ClockContract.TagLogColumns.EVENT_TIME);
+
+                while (cursor.moveToNext()) {
+                    JSONObject tagLogObject = new JSONObject();
+                    if (idIndex != -1) {
+                        tagLogObject.put("id", cursor.getLong(idIndex));
+                    }
+                    if (tagIndex != -1) {
+                        tagLogObject.put("tagName", cursor.getString(tagIndex));
+                    }
+                    if (typeIndex != -1) {
+                        tagLogObject.put("eventType", cursor.getInt(typeIndex));
+                    }
+                    if (timeIndex != -1) {
+                        tagLogObject.put("eventTime", cursor.getLong(timeIndex));
+                    }
+                    tagLogsArray.put(tagLogObject);
+                }
+            }
+        } catch (Exception e) {
+            LogUtils.e("Error querying tag logs during backup", e);
+        }
+
+        jsonObject.put("Tag log", tagLogsArray);
 
         out.write(jsonObject.toString(4).getBytes(StandardCharsets.UTF_8));
 
@@ -376,6 +412,27 @@ public class BackupAndRestoreUtils {
             for (int i = 0; i < alarmsWithDateArray.length(); i++) {
                 JSONObject alarmObject = alarmsWithDateArray.getJSONObject(i);
                 restoreAlarm(context, prefs, contentResolver, alarmObject, true);
+            }
+        }
+
+        if (jsonObject.has("Tag log") || jsonObject.has("Tag logs")) {
+            contentResolver.delete(ClockContract.TagLogColumns.CONTENT_URI, null, null);
+            JSONArray tagLogsArray = jsonObject.has("Tag log")
+                    ? jsonObject.getJSONArray("Tag log")
+                    : jsonObject.getJSONArray("Tag logs");
+            for (int i = 0; i < tagLogsArray.length(); i++) {
+                JSONObject tagLogObject = tagLogsArray.getJSONObject(i);
+                String tagName = tagLogObject.optString("tagName", tagLogObject.optString("tag_name", ""));
+                int eventType = tagLogObject.optInt("eventType", tagLogObject.optInt("event_type", 0));
+                long eventTime = tagLogObject.optLong("eventTime", tagLogObject.optLong("event_time", 0L));
+
+                if (!TextUtils.isEmpty(tagName) && eventTime > 0) {
+                    ContentValues values = new ContentValues();
+                    values.put(ClockContract.TagLogColumns.TAG_NAME, tagName);
+                    values.put(ClockContract.TagLogColumns.EVENT_TYPE, eventType);
+                    values.put(ClockContract.TagLogColumns.EVENT_TIME, eventTime);
+                    contentResolver.insert(ClockContract.TagLogColumns.CONTENT_URI, values);
+                }
             }
         }
 
