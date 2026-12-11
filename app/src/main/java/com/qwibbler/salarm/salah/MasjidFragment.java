@@ -13,12 +13,14 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -68,6 +70,7 @@ public class MasjidFragment extends SalarmFragment {
     private long mSelectedMasjidId = -1;
     private boolean mShowCheckboxes = false;
     private boolean mSideButtonsVisible = false;
+    private OnBackPressedCallback mBackPressedCallback;
 
     private final TabListener mTabListener = newSelectedTab -> {
         if (newSelectedTab != MASJID) {
@@ -92,8 +95,22 @@ public class MasjidFragment extends SalarmFragment {
         mMasjidTitleText = view.findViewById(R.id.masjid_title_text);
         mRecyclerView = view.findViewById(R.id.masjid_prayer_list);
 
+        mBackPressedCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                if (mShowCheckboxes) {
+                    exitCheckboxMode();
+                }
+            }
+        };
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), mBackPressedCallback);
+
         if (mEmptyStateLayout != null) {
             mEmptyStateLayout.setOnClickListener(v -> {
+                if (mShowCheckboxes) {
+                    exitCheckboxMode();
+                    return;
+                }
                 if (mSideButtonsVisible) {
                     hideSideButtonsWithFabAnimation();
                 } else {
@@ -107,6 +124,10 @@ public class MasjidFragment extends SalarmFragment {
         mRecyclerView.setAdapter(mAdapter);
 
         mPrevMasjidButton.setOnClickListener(v -> {
+            if (mShowCheckboxes) {
+                exitCheckboxMode();
+                return;
+            }
             hideSideButtonsWithFabAnimation();
             shiftMasjid(-1);
         });
@@ -116,6 +137,10 @@ public class MasjidFragment extends SalarmFragment {
         });
 
         mNextMasjidButton.setOnClickListener(v -> {
+            if (mShowCheckboxes) {
+                exitCheckboxMode();
+                return;
+            }
             hideSideButtonsWithFabAnimation();
             shiftMasjid(1);
         });
@@ -143,11 +168,37 @@ public class MasjidFragment extends SalarmFragment {
         });
 
         mRecyclerView.addOnItemTouchListener(new RecyclerView.SimpleOnItemTouchListener() {
+            private float mDownX, mDownY;
+
             @Override
             public boolean onInterceptTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
                 if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                    mDownX = e.getX();
+                    mDownY = e.getY();
                     if (mSideButtonsVisible) {
                         hideSideButtonsWithFabAnimation();
+                    }
+                } else if (e.getAction() == MotionEvent.ACTION_UP) {
+                    float dx = Math.abs(e.getX() - mDownX);
+                    float dy = Math.abs(e.getY() - mDownY);
+                    int touchSlop = ViewConfiguration.get(rv.getContext()).getScaledTouchSlop();
+                    if (dx < touchSlop && dy < touchSlop) {
+                        if (mShowCheckboxes) {
+                            View child = rv.findChildViewUnder(e.getX(), e.getY());
+                            if (child == null) {
+                                exitCheckboxMode();
+                                return true;
+                            } else {
+                                int pos = rv.getChildAdapterPosition(child);
+                                if (pos != RecyclerView.NO_POSITION && mAdapter != null) {
+                                    PrayerItem item = mAdapter.getItem(pos);
+                                    if (item == null || !item.isConfigured || item.event == null) {
+                                        exitCheckboxMode();
+                                        return true;
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 return false;
@@ -157,6 +208,9 @@ public class MasjidFragment extends SalarmFragment {
         if (savedInstanceState != null) {
             mSelectedMasjidId = savedInstanceState.getLong("selected_masjid_id", -1);
             mSideButtonsVisible = savedInstanceState.getBoolean(KEY_SIDE_BUTTONS_VISIBLE, false);
+            if (savedInstanceState.getBoolean("key_show_checkboxes", false)) {
+                enterCheckboxMode();
+            }
         }
 
         UiDataModel.getUiDataModel().addTabListener(mTabListener);
@@ -200,6 +254,7 @@ public class MasjidFragment extends SalarmFragment {
         super.onSaveInstanceState(outState);
         outState.putLong("selected_masjid_id", mSelectedMasjidId);
         outState.putBoolean(KEY_SIDE_BUTTONS_VISIBLE, mSideButtonsVisible);
+        outState.putBoolean("key_show_checkboxes", mShowCheckboxes);
     }
 
     @Override
@@ -302,7 +357,10 @@ public class MasjidFragment extends SalarmFragment {
         }
 
         mMasjidTitleClickableArea.setOnClickListener(v -> {
-            exitCheckboxMode();
+            if (mShowCheckboxes) {
+                exitCheckboxMode();
+                return;
+            }
             hideSideButtonsWithFabAnimation();
             MasjidEditDialogFragment.show(getParentFragmentManager(), masjid.id);
         });
@@ -367,9 +425,22 @@ public class MasjidFragment extends SalarmFragment {
         });
     }
 
+    private void enterCheckboxMode() {
+        mShowCheckboxes = true;
+        if (mBackPressedCallback != null) {
+            mBackPressedCallback.setEnabled(true);
+        }
+        if (mAdapter != null) {
+            mAdapter.notifyItemRangeChanged(0, mAdapter.getItemCount());
+        }
+    }
+
     private void exitCheckboxMode() {
         if (mShowCheckboxes) {
             mShowCheckboxes = false;
+            if (mBackPressedCallback != null) {
+                mBackPressedCallback.setEnabled(false);
+            }
             if (mAdapter != null) {
                 mAdapter.notifyItemRangeChanged(0, mAdapter.getItemCount());
             }
@@ -628,7 +699,10 @@ public class MasjidFragment extends SalarmFragment {
             if (getItemViewType(position) == VIEW_TYPE_TIMESHEET) {
                 TimesheetViewHolder timesheetHolder = (TimesheetViewHolder) holder;
                 timesheetHolder.button.setOnClickListener(v -> {
-                    exitCheckboxMode();
+                    if (mShowCheckboxes) {
+                        exitCheckboxMode();
+                        return;
+                    }
                     hideSideButtonsWithFabAnimation();
                     if (mSelectedMasjidId != -1) {
                         Intent intent = new Intent(requireContext(), MasjidCardEditorActivity.class);
@@ -673,12 +747,14 @@ public class MasjidFragment extends SalarmFragment {
             }
 
             prayerHolder.itemView.setOnClickListener(v -> {
-                hideSideButtonsWithFabAnimation();
                 if (mShowCheckboxes) {
                     if (item.isConfigured && item.event != null) {
                         toggleEventSelection(prayerHolder.getBindingAdapterPosition());
+                    } else {
+                        exitCheckboxMode();
                     }
                 } else {
+                    hideSideButtonsWithFabAnimation();
                     if (item.masjid == null) return;
                     if ("DHUHR".equals(item.type) || "JUMA".equals(item.type)) {
                         int defaultHour = 12;
@@ -701,8 +777,7 @@ public class MasjidFragment extends SalarmFragment {
 
             prayerHolder.itemView.setOnLongClickListener(v -> {
                 if (item.isConfigured && item.event != null) {
-                    mShowCheckboxes = !mShowCheckboxes;
-                    notifyItemRangeChanged(0, getItemCount());
+                    enterCheckboxMode();
                     return true;
                 }
                 return false;
