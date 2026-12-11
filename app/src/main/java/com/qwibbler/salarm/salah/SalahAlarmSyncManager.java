@@ -625,8 +625,8 @@ public class SalahAlarmSyncManager {
 
         alarm.updateAlarm(cr);
 
-        // 2. Update AOSP instances
-        AlarmStateManager.deleteAllInstances(context, alarm.id);
+        // 2. Update AOSP instances (preserving any existing missed notifications/instances)
+        AlarmStateManager.deleteUnmissedInstances(context, alarm.id, false);
         AlarmInstance instance = alarm.createInstance(nextTrigger);
         instance.mInitialAlarmTimeMillis = nextTrigger.getTimeInMillis();
 

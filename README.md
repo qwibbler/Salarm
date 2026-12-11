@@ -29,63 +29,58 @@ It combines modern design, powerful features, and transparency — giving you fu
 # ✨ Features
 
 ### • 🕌 **Relational & Salah Alarms (Salarm Exclusive)**
-  * Set alarms relative to Islamic prayer times (e.g., 15 mins before Fajr, 30 mins after Dhuhr, or halfway between Fajr and Dhuhr). 
-  * One single rule lasts all year—alarm triggers dynamically shift as seasons change and daytime lengths adjust. 
-  * Automatic background recalculation as your location or coordinates change (via GPS or manual city selection). 
-  * Set "no earlier than" or "no later than" caps to prevent dynamic alarms from shifting into forbidden or unwanted windows. 
-  * Dynamic auto-silence cutoffs tied to prayer events to mark alarms as "missed" before the next prayer window begins. 
-  * Dynamic calculations for both Shafi'i and Hanafi Asr prayer times.
+  * **Alarms dynamically linked to prayer times:** Set alarms relative to salahs, eg 15 mins before Fajr, or 30 mins after Dhuhr). 
+  * **Year-Round Single Rule:** A single alarm rule automatically adjusts as seasons change and daytime lengths shift throughout the year. 
+  * **Automatic Background Recalculation:** Alarm timings update dynamically when location or coordinates change via GPS or manual city selection. 
+  * **Window Caps:** Configure "no earlier than" or "no later than" time limits to prevent dynamic alarms from shifting into unwanted hours. 
+  * **Auto-Silence Cutoffs:** Dynamic cutoff times automatically dismiss missed alarms before the subsequent prayer window begins. 
+  * **School of Thought Support:** Dynamic calculation options for both Shafi'i and Hanafi Asr prayer times.
 
 ### • 🕌 **Masjid Alarms & Community Suite (Salarm Exclusive)**
-  * Manage community mosques with a dedicated Masjid tab, custom calculation methods, and localized coordinates.
-  * Configure 1 to 3 date intervals per month (e.g., 1st–15th and 16th–31st) to accurately mirror changing jama'at (congregational) times.
-  * Supports both fixed-time jama'at schedules (e.g., Dhuhr/Juma) and relational offsets (e.g., 10 mins after Adhan).
-  * Automated Do Not Disturb (DND) mode on device during jama'at times, with customizable before and after buffer minutes.
-  * Selectable prayer event check-boxes to sync masjid events directly to active alarms.
-  * Export printable yearly or monthly timesheets in PNG, PDF (A4 Portrait, A4 Landscape, Pocket Cards), or SVG formats.
-  * Share and import entire masjid configurations instantly via compact QR codes.
-  * Save multiple masjids and switch between them with quick-tap or long-press navigation controls.
+  * **Dedicated Masjid Management:** Manage community mosques with custom calculation methods and localized coordinates.
+  * **Custom Jama'at Schedules:** Configure 2 to 3 date intervals per month (e.g., 1st–15th and 16th–31st) to accurately match changing congregational times.
+  * **Flexible Calculation Rules:** Supports both fixed jama'at times (for Dhuhr/Juma) and relational offsets (e.g., 10 minutes after latest prayer start time).
+  * **Automated Device DND:** Automatically enables Do Not Disturb (DND) mode on device during jama'at times with customizable pre- and post-buffer minutes.
+  * **Masjid Alarm Synchronization:** Select which masjid prayer events sync directly into active alarms—integrating seamlessly like standard prayer events.
+  * **Printable Timesheets Export:** Generate downloadable yearly timesheets in PNG, PDF (A4 Portrait, A4 Landscape, Pocket Cards), or SVG formats.
+  * **QR Code Sharing & Multi-Masjid:** Export and import complete masjid configurations via compact QR codes, and switch between multiple saved mosque profiles.
 
 ### • 🧭 **Salah & Qibla Suite**
-  * Live countdown to the next prayer event alongside full daily prayer schedules. 
-  * View past or future prayer schedules, adjust calculation methods, or toggle manual location overrides. 
-  * Dedicated Qibla visualizer and directional guide.
+  * **Live Countdown & Daily Schedule:** Real-time countdown to the next prayer event alongside full daily prayer schedules. 
+  * **Schedule Inspection:** View past or future prayer schedules for any city or custom coordinates worldwide. 
+  * **Compass Visualizer:** Real-time Qibla pointer overlay on a digital compass.
+  * **Interactive Map Alignment (Salarm Exclusive):** View your location on an interactive map to visually align the Qibla direction relative to real-world landmarks—without relying solely on magnetometer calibration.
 
-### • ⏰ **Advanced Alarms**
-  * Set alarms to a specific date
-  * Flip or shake to dismiss/postpone
-  * Use power or volume buttons to snooze/stop
-  * Swipe to delete, duplicate, or customize alarms
-  * Custom titles, backgrounds, and ringtones (including random playback)
+### • ⏰ **Alarm Suite & Advanced Controls**
+  * **Relative & Quick Alarms:** Set quick one-time alarms for X minutes from now without manually calculating target times.
+  * **Labels & Tagging:** Add custom labels and tags to filter and organize alarms effortlessly.
+  * **Flexible Scheduling:** Set alarms to repeat on specific days or target a single specific date in the future.
+  * **International Timezone Lock:** Lock alarms to specific target timezones (e.g., `America/New_York`, `Asia/Riyadh`, `Europe/London`) so you never miss an event when traveling or coordinating across borders. Auto-adjusts for DST, displays live local time & UTC offset, and supports full JSON backup/restore.
+  * **Gesture & Hardware Controls:** Flip or shake device to dismiss or snooze; use power or volume buttons to control alarms.
+  * **Custom Ringtones & Audio:** Supports custom titles, background artwork, custom audio files, and random ringtone playback.
 
-### • 🌐 **International Alarms**
-  * Lock alarms to specific target timezones (e.g., `America/New_York`, `Asia/Riyadh`, `Europe/London`) so you never miss an event when traveling or coordinating across borders.
-  * Automatically adjusts for Daylight Saving Time (DST) and regional time changes without manual recalculation.
-  * Displays live local time in the target timezone and UTC offset (e.g., UTC+3) directly on alarm cards, edit bottom sheets, and notifications.
-  * Automatic tagging ("International") for organized filtering and full JSON backup/restore support.
+### • 📱 **6 Home Screen Widgets**
+  * **Digital Clock:** Full digital suite displaying time, date, next alarm, and world clock cities. Supports seconds toggle, 12/24-hour mode, text shadows, custom fonts, colors, radius, and padding.
+  * **Analog Clock:** Multiple dial styles (Default, Flower, Sun, With Numbers, Roman Numerals, Without Numbers) with optional second hand styles (Default, Circle, Lollipop, Vintage) and independent color customization.
+  * **Vertical Clock:** Modern stacked hour and minute text layout with integrated date display, next alarm indicator, and full color/font customization.
+  * **Next Alarm:** Prominently displays the time and label of the next scheduled alarm with configurable styling and clear placeholder indicator.
+  * **Salah Times (Timeline):** Live timeline displaying all daily prayer times with distinct active/upcoming highlights, prayer symbol toggle, show/hide alarms, and background styling.
+  * **Salah Countdown:** Focused live countdown to the next prayer event with optional seconds counter, symbol indicators, and rounded background styling.
 
-### • 🎨 **Customization**
-  * Light, dark, or system theme
-  * AMOLED mode for deep blacks
-  * Digital or analog clock styles
-  * Customizable interface, screensaver, and widgets
-  * Dynamic colors for Android 12+
+### • 🌍 **World Clock, Timer & Stopwatch**
+  * **World Clock:** Display home time automatically when traveling abroad, and add/monitor local times for multiple cities worldwide.
+  * **Timer:** Quick time adjustments, reusable presets, and concurrent timer support with custom labels.
+  * **Stopwatch:** Precise lap time recording, history log, and direct sharing of lap results with contacts.
 
-### • 🌍 **World Clock**
-  * Display home time when abroad
-  * View time in multiple cities worldwide
-
-### • ⏱️ **Timer & Stopwatch**
-  * Built-in timer and stopwatch
-  * Share stopwatch results with contacts
-
-### • ⚙️ **Extra Features**
-  * Quick settings tiles (Android 7+)
-  * Backup & restore (except custom ringtones)
-  * Material Design UI
-  * Support for [Direct Boot](https://developer.android.com/privacy-and-security/direct-boot)
-  * Alarm support on some Snapdragon devices when powered off
-  * [Reproducible Builds](https://reproducible-builds.org/) for transparency
+### • 🎨 **Customization & System Features**
+  * **Appearance & Themes:** Light, Dark, and pure black AMOLED mode for battery optimization on OLED displays.
+  * **Dynamic Colors:** Material You dynamic color palette integration for Android 12+.
+  * **Clock Styles:** Switchable digital and analog clock visual styles across screensavers and main tabs.
+  * **Quick Settings Tiles:** Toggle app functions directly from the Android Quick Settings shade (Android 7+).
+  * **Backup & Restore:** Full JSON backup and restore for alarms, locations, and application preferences.
+  * **Direct Boot Support:** Operates seamlessly during system boot before device unlocking.
+  * **Snapdragon Power-Off Alarms:** Compatibility with hardware power-off alarm triggers on select Snapdragon devices.
+  * **Reproducible Builds:** Fully transparent open-source builds.
 
 > [!NOTE]  
 > Some extra features may not work on certain devices:

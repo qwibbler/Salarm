@@ -30,6 +30,7 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
+import java.lang.reflect.Field;
 import java.util.Calendar;
 
 public class AlarmDiagnosticsTest {
@@ -134,6 +135,11 @@ public class AlarmDiagnosticsTest {
         Mockito.when(mNotificationManager.isNotificationPolicyAccessGranted()).thenReturn(true);
         NotificationManager.Policy policy = new NotificationManager.Policy(
                 NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS, 0, 0);
+        try {
+            Field field = NotificationManager.Policy.class.getDeclaredField("priorityCategories");
+            field.setAccessible(true);
+            field.setInt(policy, NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS);
+        } catch (Exception ignored) {}
         Mockito.when(mNotificationManager.getNotificationPolicy()).thenReturn(policy);
         state = AlarmDiagnostics.captureAudioState(mContext);
         assertEquals(Boolean.TRUE, state.dndEnabled);

@@ -1265,7 +1265,7 @@ public class AlarmActivity extends BaseActivity implements View.OnClickListener,
 
             displayAlarmActionMessage(titleResId, null, getString(titleResId));
 
-            AlarmStateManager.deleteInstanceAndUpdateParent(this, mAlarmInstance, false, AlarmLogColumns.EVENT_DISMISSED);
+            AlarmStateManager.setMissedState(this, mAlarmInstance, true);
 
             Events.sendAlarmEvent(action, R.string.label_salarm);
         } else {

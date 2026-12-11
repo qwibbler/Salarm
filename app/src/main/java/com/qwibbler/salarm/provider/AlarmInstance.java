@@ -487,7 +487,7 @@ public final class AlarmInstance implements ClockContract.InstancesColumns {
     public static void deleteOtherInstances(Context context, ContentResolver contentResolver, long alarmId, long instanceId) {
         final List<AlarmInstance> instances = getInstancesByAlarmId(contentResolver, alarmId);
         for (AlarmInstance instance : instances) {
-            if (instance.mId != instanceId) {
+            if (instance.mId != instanceId && instance.mAlarmState != AlarmInstance.MISSED_STATE) {
                 AlarmStateManager.unregisterInstance(context, instance);
                 deleteInstance(contentResolver, instance.mId);
             }
