@@ -29,6 +29,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
@@ -36,6 +37,9 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.location.Address;
+import android.location.Geocoder;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.KeyEvent;
@@ -43,6 +47,12 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
@@ -72,7 +82,17 @@ import com.qwibbler.salarm.data.OnSilentSettingsListener;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.databinding.SalarmActivityBinding;
 import com.qwibbler.salarm.events.Events;
+import com.qwibbler.salarm.salah.SalahUtils;
+import com.qwibbler.salarm.salah.Masjid;
+import com.qwibbler.salarm.salah.MasjidEvent;
+import com.qwibbler.salarm.salah.MasjidQrCodec;
+import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
+import com.qwibbler.salarm.salah.SalahDatabase;
 import com.qwibbler.salarm.salah.SalahLocationManager;
+import com.qwibbler.salarm.settings.PreferencesDefaultValues;
+import com.qwibbler.salarm.uidata.UiDataModel;
+import com.qwibbler.salarm.utils.LogUtils;
+import com.qwibbler.salarm.uicomponents.CustomDialog;
 import com.qwibbler.salarm.settings.PermissionsManagementActivity;
 import com.qwibbler.salarm.settings.SettingsActivity;
 import com.qwibbler.salarm.setup.FirstLaunch;
@@ -182,9 +202,12 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
     @Override
     public void onNewIntent(@NonNull Intent newIntent) {
         super.onNewIntent(newIntent);
+        LogUtils.i("onNewIntent: received newIntent=%s, data=%s", newIntent, newIntent.getData());
+        mLastProcessedIntentUri = null;
 
         // Fragments may query the latest intent for information, so update the intent.
         setIntent(newIntent);
+        handleQrIntent(newIntent);
     }
 
     @Override
@@ -256,6 +279,184 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
 
                 applyBottomNavTooltips();
             });
+        });
+
+        if (intent != null) {
+            handleQrIntent(intent);
+        }
+    }
+
+    private String mLastProcessedIntentUri = null;
+
+    private void handleQrIntent(Intent intent) {
+        LogUtils.i("handleQrIntent: ENTERED. intent=%s, data=%s, action=%s", intent, intent != null ? intent.getData() : null, intent != null ? intent.getAction() : null);
+        if (intent == null || intent.getData() == null) {
+            LogUtils.i("handleQrIntent: intent or data is null");
+            return;
+        }
+        String uriStr = intent.getData().toString();
+        LogUtils.i("handleQrIntent: Incoming URI = %s", uriStr);
+        if (!uriStr.contains("salarm.meafar.com/mc")) {
+            LogUtils.i("handleQrIntent: URI does not contain salarm.meafar.com/mc");
+            return;
+        }
+        if (uriStr.equals(mLastProcessedIntentUri)) {
+            LogUtils.i("handleQrIntent: URI equals mLastProcessedIntentUri (%s). Skipping duplicate processing.", mLastProcessedIntentUri);
+            return;
+        }
+        mLastProcessedIntentUri = uriStr;
+        intent.setAction(null);
+        intent.setData(null);
+
+        SharedPreferences prefs = mPrefs != null ? mPrefs : getDefaultSharedPreferences(this);
+        Set<String> visibleTabs = SettingsDAO.getVisibleTabs(prefs);
+        LogUtils.i("handleQrIntent: visibleTabs from prefs=%s", visibleTabs);
+        if (!visibleTabs.contains(PreferencesDefaultValues.VISIBLE_TAB_MASJID)) {
+            LogUtils.i("handleQrIntent: Masjid tab not visible, enabling and refreshing UI directly");
+            Set<String> newTabs = new HashSet<>(visibleTabs);
+            newTabs.add(PreferencesDefaultValues.VISIBLE_TAB_MASJID);
+            prefs.edit().putStringSet(KEY_VISIBLE_TABS, newTabs).apply();
+            LogUtils.i("handleQrIntent: VISIBLE_TAB_MASJID persisted successfully");
+            UiDataModel.getUiDataModel().updateActiveTabs();
+            if (mFragmentTabPagerAdapter != null) {
+                mFragmentTabPagerAdapter.clearCache();
+                mFragmentTabPagerAdapter.notifyDataSetChanged();
+            }
+            configureBottomNavigationView();
+        }
+
+        LogUtils.i("handleQrIntent: selecting Masjid tab");
+        UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.MASJID);
+
+        Context appContext = getApplicationContext();
+        AppExecutors.getDiskIO().execute(() -> {
+            LogUtils.i("handleQrIntent: MasjidQrCodec.decode() STARTING for uriStr=%s", uriStr);
+            try {
+                String extractedN = null;
+                try {
+                    Uri uri = Uri.parse(uriStr);
+                    extractedN = uri.getQueryParameter("n");
+                } catch (Throwable t) {
+                    LogUtils.e("handleQrIntent: failed to extract 'n' parameter", t);
+                }
+                LogUtils.i("handleQrIntent: Extracted 'n' parameter = %s", extractedN);
+
+                MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(appContext, uriStr);
+                LogUtils.i("handleQrIntent: MasjidQrCodec.decode() COMPLETED successfully. result=%s", result);
+
+                if (result == null || result.masjid == null) {
+                    LogUtils.e("handleQrIntent: Decoding failed - returned null result or null masjid. result=%s", result);
+                    AppExecutors.getMainThread().post(() ->
+                        Toast.makeText(appContext, R.string.masjid_import_qr_invalid_toast, Toast.LENGTH_SHORT).show()
+                    );
+                    return;
+                }
+
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
+
+                LogUtils.i("handleQrIntent: Masjid object is NOT null. Name=%s, City=%s, Country=%s, CalcMethod=%s, Lat=%f, Lon=%f, EventsCount=%d",
+                    result.masjid.name, result.masjid.cityName, result.masjid.countryName, result.masjid.calcMethod,
+                    result.masjid.latitude, result.masjid.longitude, result.events != null ? result.events.size() : 0);
+
+                String confirmMessage = MasjidQrCodec.getConfirmMessage(result);
+
+                AppExecutors.getMainThread().post(() -> {
+                    LogUtils.i("handleQrIntent: Main-thread callback EXECUTED");
+                    boolean finishing = isFinishing();
+                    boolean destroyed = isDestroyed();
+                    LogUtils.i("handleQrIntent: Activity state - isFinishing=%s, isDestroyed=%s", finishing, destroyed);
+                    if (finishing || destroyed) {
+                        LogUtils.i("handleQrIntent: Activity is finishing or destroyed, aborting dialog display");
+                        return;
+                    }
+
+                    LogUtils.i("handleQrIntent: Reached CustomDialog.create()");
+                    try {
+                        AlertDialog dialog = CustomDialog.create(
+                            SalarmActivity.this,
+                            null,
+                            null,
+                            getString(R.string.masjid_import_qr_title),
+                            confirmMessage,
+                            null,
+                            null,
+                            CustomDialog.SoftInputMode.NONE,
+                            new CustomDialog.DialogButton(getString(android.R.string.cancel), (d, w) -> d.dismiss()),
+                            new CustomDialog.DialogButton("Add Masjid", (d, w) -> executeIntentImport(result))
+                        );
+                        LogUtils.i("handleQrIntent: CustomDialog.create() returned dialog=%s. Calling dialog.show()...", dialog);
+                        dialog.show();
+                        LogUtils.i("handleQrIntent: Dialog show() called successfully. Dialog is now VISIBLE.");
+                    } catch (Throwable dt) {
+                        LogUtils.e("handleQrIntent: Exception while creating or showing CustomDialog", dt);
+                    }
+                });
+            } catch (Throwable t) {
+                LogUtils.e("handleQrIntent: EXCEPTION caught during Masjid decode/import flow", t);
+                AppExecutors.getMainThread().post(() ->
+                    Toast.makeText(appContext, R.string.masjid_import_qr_invalid_toast, Toast.LENGTH_SHORT).show()
+                );
+            }
+        });
+    }
+
+    private void executeIntentImport(MasjidQrCodec.ParsedMasjidResult result) {
+        Context appContext = getApplicationContext();
+        AppExecutors.getDiskIO().execute(() -> {
+            try {
+                LogUtils.i("executeIntentImport: starting database insert for masjid name=%s", result.masjid.name);
+                SalahDatabase db = SalahDatabase.getDatabase(appContext);
+                List<Masjid> existingMasjids = db.masjidDao().getAll();
+                boolean exists = false;
+                for (Masjid m : existingMasjids) {
+                    if (m.name != null && result.masjid.name != null && m.name.equalsIgnoreCase(result.masjid.name.trim())) {
+                        exists = true;
+                        break;
+                    }
+                }
+
+                if (exists) {
+                    LogUtils.i("executeIntentImport: Masjid already exists: %s", result.masjid.name);
+                    AppExecutors.getMainThread().post(() ->
+                        Toast.makeText(appContext, "Masjid already exists", Toast.LENGTH_SHORT).show()
+                    );
+                    return;
+                }
+
+                result.masjid.fillMissingValuesWithDefaults(appContext);
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
+                long newMasjidId = db.masjidDao().insert(result.masjid);
+                LogUtils.i("executeIntentImport: Masjid inserted successfully with ID=%d", newMasjidId);
+
+                if (result.events != null) {
+                    for (MasjidEvent event : result.events) {
+                        event.masjidId = newMasjidId;
+                        long eventId = db.masjidEventDao().insert(event);
+                        LogUtils.i("executeIntentImport: MasjidEvent inserted with ID=%d for type=%s", eventId, event.salahType);
+                    }
+                }
+
+                SalahAlarmSyncManager.syncSelectedRulesToAlarms(appContext);
+                LogUtils.i("executeIntentImport: Salah alarms synchronized successfully");
+
+                AppExecutors.getMainThread().post(() -> {
+                    Toast.makeText(appContext, "Masjid added successfully.", Toast.LENGTH_SHORT).show();
+                    Bundle resultBundle = new Bundle();
+                    resultBundle.putLong("selected_masjid_id", newMasjidId);
+                    try {
+                        getSupportFragmentManager().setFragmentResult("masjid_updated", resultBundle);
+                        getSupportFragmentManager().setFragmentResult("masjid_imported", resultBundle);
+                    } catch (Exception e) {
+                        LogUtils.e("Failed to set fragment result", e);
+                    }
+                    UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.MASJID);
+                });
+            } catch (Throwable t) {
+                LogUtils.e("Failed to import masjid from QR intent", t);
+                AppExecutors.getMainThread().post(() ->
+                    Toast.makeText(appContext, R.string.masjid_import_qr_invalid_toast, Toast.LENGTH_SHORT).show()
+                );
+            }
         });
     }
 

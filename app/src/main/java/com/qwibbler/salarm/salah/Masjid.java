@@ -48,7 +48,7 @@ public class Masjid {
     public Masjid() {
         this.showMasjidEvents = true;
         this.intervalsCount = 2;
-        this.boundary1 = 16;
+        this.boundary1 = 15;
         this.boundary2 = 31;
     }
 
@@ -95,7 +95,7 @@ public class Masjid {
 
         if (intervalsCount != 2 && intervalsCount != 3) {
             intervalsCount = 2;
-            boundary1 = 16;
+            boundary1 = 15;
             boundary2 = 31;
             modified = true;
         }

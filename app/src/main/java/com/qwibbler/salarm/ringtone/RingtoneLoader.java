@@ -62,10 +62,13 @@ public class RingtoneLoader extends AsyncTaskLoader<List<RingtoneAdapter.Rington
 
         try (Cursor systemRingtoneCursor = ringtoneManager.getCursor()) {
             final int systemRingtoneCount = systemRingtoneCursor.getCount();
-            // item count = # system ringtones + # custom ringtones + 2 headers + button tip
-            final int itemCount = systemRingtoneCount + mCustomRingtones.size() + 3;
+            // item count = # system ringtones + # custom ringtones + 2 headers + button tip + download adhan option
+            final int itemCount = systemRingtoneCount + mCustomRingtones.size() + 4;
 
             final List<RingtoneAdapter.RingtoneItem> itemHolders = new ArrayList<>(itemCount);
+
+            // Add the item holder for Download Adhan at the very top.
+            itemHolders.add(new DownloadAdhanHolder());
 
             // Add the item holder for the Music heading.
             itemHolders.add(new HeaderHolder(R.string.your_sounds));

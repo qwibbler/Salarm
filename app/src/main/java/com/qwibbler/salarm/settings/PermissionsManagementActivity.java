@@ -2,6 +2,7 @@
 
 package com.qwibbler.salarm.settings;
 
+import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 import static android.Manifest.permission.CAMERA;
 import static android.Manifest.permission.POST_NOTIFICATIONS;
@@ -319,10 +320,10 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
         private void grantOrRevokeLocationPermission() {
             if (PermissionUtils.isLocationPermissionGranted(requireContext())) {
                 displayRevocationDialog(KEY_LOCATION_PERMISSION, getAppInfoIntent());
-            } else if (shouldShowRequestPermissionRationale(ACCESS_FINE_LOCATION)) {
+            } else if (shouldShowRequestPermissionRationale(ACCESS_FINE_LOCATION) || shouldShowRequestPermissionRationale(ACCESS_COARSE_LOCATION)) {
                 showLocationRationaleDialog();
             } else {
-                requireActivity().requestPermissions(new String[]{ACCESS_FINE_LOCATION}, 0);
+                requireActivity().requestPermissions(new String[]{ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION}, 0);
             }
         }
 
@@ -337,7 +338,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
                 getString(R.string.location_dialog_text),
                 null,
                 getString(android.R.string.ok),
-                (d, w) -> requireActivity().requestPermissions(new String[]{ACCESS_FINE_LOCATION}, 0),
+                (d, w) -> requireActivity().requestPermissions(new String[]{ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION}, 0),
                 getString(android.R.string.cancel),
                 null,
                 null,

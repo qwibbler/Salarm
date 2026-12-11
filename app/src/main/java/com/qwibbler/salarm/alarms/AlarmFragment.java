@@ -20,6 +20,8 @@ import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_DISPLAY_ALARM_TAG
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING;
 import static com.qwibbler.salarm.uidata.UiDataModel.Tab.ALARMS;
 
+import com.qwibbler.salarm.provider.TagHistoryManager;
+
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
@@ -630,6 +632,15 @@ public final class AlarmFragment extends SalarmFragment
         }
         if (!alarmsToUpdate.isEmpty()) {
             mAlarmUpdateHandler.asyncToggleAlarms(alarmsToUpdate, enabled);
+
+            if (!mSelectedTags.isEmpty()) {
+                Context context = getContext();
+                if (context != null) {
+                    for (String tag : mSelectedTags) {
+                        TagHistoryManager.recordTagToggleEvent(context, tag, enabled);
+                    }
+                }
+            }
         }
     }
 

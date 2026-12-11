@@ -27,6 +27,7 @@ public class RingtoneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     public static final int VIEW_TYPE_CUSTOM_SOUND = -R.layout.ringtone_item_sound;
     public static final int VIEW_TYPE_HEADER = R.layout.ringtone_item_header;
     public static final int VIEW_TYPE_BUTTON_TIP = Integer.MIN_VALUE;
+    public static final int VIEW_TYPE_DOWNLOAD_ADHAN = Integer.MAX_VALUE - 1;
 
     private List<RingtoneItem> mItems = new ArrayList<>();
     private final OnRingtoneClickListener mListener;
@@ -73,6 +74,8 @@ public class RingtoneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             return new HeaderViewHolder(inflater.inflate(viewType, parent, false), this);
         } else if (viewType == VIEW_TYPE_BUTTON_TIP) {
             return new AddButtonTipViewHolder(inflater.inflate(R.layout.ringtone_item_sound, parent, false), this);
+        } else if (viewType == VIEW_TYPE_DOWNLOAD_ADHAN) {
+            return new DownloadAdhanViewHolder(inflater.inflate(R.layout.ringtone_item_download_adhan, parent, false), this);
         } else {
             return new RingtoneViewHolder(inflater.inflate(Math.abs(viewType), parent, false), this);
         }
@@ -86,6 +89,8 @@ public class RingtoneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             ringtoneViewHolder.bind((RingtoneHolder) item, mListener);
         } else if (holder instanceof HeaderViewHolder headerViewHolder) {
             headerViewHolder.bind((HeaderHolder) item);
+        } else if (holder instanceof DownloadAdhanViewHolder downloadAdhanViewHolder) {
+            downloadAdhanViewHolder.bind(mListener);
         }
     }
 
@@ -111,6 +116,8 @@ public class RingtoneAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         void onRingtoneClick(RingtoneHolder holder);
 
         void onRemoveRingtoneClick(RingtoneHolder holder);
+
+        void onDownloadAdhanClick();
     }
 
 }

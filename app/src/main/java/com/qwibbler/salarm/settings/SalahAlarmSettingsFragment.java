@@ -88,6 +88,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
     private boolean mHasExternalAudioDeviceConnected;
 
     SwitchPreferenceCompat mAlarmShowRoundingPref;
+    SwitchPreferenceCompat mAlarmShowCapPref;
     SwitchPreferenceCompat mAdjustAlarmAfterRoundingPref;
     SwitchPreferenceCompat mAutoDismissByDefaultPref;
 
@@ -162,6 +163,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
         addPreferencesFromResource(R.xml.settings_salah_alarms);
 
         mAlarmShowRoundingPref = findPreference(KEY_SALAH_ALARM_SHOW_ROUNDING);
+        mAlarmShowCapPref = findPreference(KEY_SALAH_ALARM_SHOW_CAP);
         mAdjustAlarmAfterRoundingPref = findPreference(KEY_SALAH_ADJUST_ALARM_AFTER_ROUNDING);
         mAutoDismissByDefaultPref = findPreference(KEY_SALAH_AUTODISMISS_BY_DEFAULT);
 
@@ -274,7 +276,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
     @Override
     public void onDestroy() {
-        nullifyPreferenceListeners(mAlarmShowRoundingPref, mAdjustAlarmAfterRoundingPref, mAutoDismissByDefaultPref,
+        nullifyPreferenceListeners(mAlarmShowRoundingPref, mAlarmShowCapPref, mAdjustAlarmAfterRoundingPref, mAutoDismissByDefaultPref,
             mStyleOverridePref, mRingtoneOverridePref, mAdvancedAudioOverridePref,
             mVibrationOverridePref, mActionsOverridePref, mMiscOverridePref, mAlarmDisplayCustomizationPref,
             mAlarmRingtonePref, mAlarmAutoSilencePref, mEnablePerAlarmAutoSilencePref, mAlarmSnoozeDurationPref,
@@ -309,6 +311,9 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
                     mAdjustAlarmAfterRoundingPref.setChecked(false);
                 }
             }
+
+            case KEY_SALAH_ALARM_SHOW_CAP ->
+                Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
             case KEY_SALAH_ALARM_STYLE_OVERRIDE,
                  KEY_SALAH_ALARM_VIBRATION_OVERRIDE, KEY_SALAH_ALARM_ACTIONS_OVERRIDE,
@@ -628,6 +633,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
     private void setupPreferences() {
         mAlarmShowRoundingPref.setOnPreferenceChangeListener(this);
+        mAlarmShowCapPref.setOnPreferenceChangeListener(this);
         mAdjustAlarmAfterRoundingPref.setVisible(mAlarmShowRoundingPref.isChecked());
 
         mStyleOverridePref = findPreference(KEY_SALAH_ALARM_STYLE_OVERRIDE);
@@ -1045,6 +1051,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
     private void nullifyAllPrefs() {
         mAlarmShowRoundingPref = null;
+        mAlarmShowCapPref = null;
         mAdjustAlarmAfterRoundingPref = null;
         mAutoDismissByDefaultPref = null;
         mStyleOverridePref = null; mRingtoneOverridePref = null; mAdvancedAudioOverridePref = null;

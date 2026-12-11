@@ -27,8 +27,9 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
     static final String ALARMS_TABLE_NAME = "alarm_templates";
     static final String INSTANCES_TABLE_NAME = "alarm_instances";
     static final String ALARM_LOG_TABLE_NAME = "alarm_log";
+    static final String TAG_LOG_TABLE_NAME = "tag_log";
 
-    private static final int DATABASE_VERSION = 40;
+    private static final int DATABASE_VERSION = 41;
     private static final int MINIMUM_SUPPORTED_VERSION = 15;
 
     public ClockDatabaseHelper(Context context) {
@@ -118,9 +119,30 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
             ClockContract.AlarmLogColumns.STATE + " INTEGER NOT NULL, " +
             ClockContract.AlarmLogColumns.EVENT_TYPE + " INTEGER NOT NULL, " +
             ClockContract.AlarmLogColumns.SNOOZE_COUNT + " INTEGER NOT NULL, " +
-            ClockContract.AlarmLogColumns.EXTRA_INFO + " INTEGER NOT NULL DEFAULT 0);");
+            ClockContract.AlarmLogColumns.EXTRA_INFO + " INTEGER NOT NULL DEFAULT 0, " +
+            ClockContract.AlarmLogColumns.ALARM_VOLUME + " INTEGER, " +
+            ClockContract.AlarmLogColumns.ALARM_VOLUME_MAX + " INTEGER, " +
+            ClockContract.AlarmLogColumns.ALARM_VOLUME_PERCENT + " INTEGER, " +
+            ClockContract.AlarmLogColumns.RINGER_MODE + " INTEGER, " +
+            ClockContract.AlarmLogColumns.DND_ENABLED + " INTEGER, " +
+            ClockContract.AlarmLogColumns.DND_ALLOWS_ALARMS + " INTEGER, " +
+            ClockContract.AlarmLogColumns.TRIGGER_RECEIVED + " INTEGER, " +
+            ClockContract.AlarmLogColumns.PLAYBACK_STARTED + " INTEGER, " +
+            ClockContract.AlarmLogColumns.PLAYBACK_STOPPED_AT + " INTEGER, " +
+            ClockContract.AlarmLogColumns.PLAYBACK_ERROR + " TEXT, " +
+            ClockContract.AlarmLogColumns.PLAYBACK_STATUS + " TEXT);");
 
         LogUtils.i("Alarm log table created");
+    }
+
+    private static void createTagLogTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + ClockDatabaseHelper.TAG_LOG_TABLE_NAME + " (" +
+            ClockContract.TagLogColumns._ID + " INTEGER PRIMARY KEY AUTOINCREMENT," +
+            ClockContract.TagLogColumns.TAG_NAME + " TEXT NOT NULL, " +
+            ClockContract.TagLogColumns.EVENT_TYPE + " INTEGER NOT NULL, " +
+            ClockContract.TagLogColumns.EVENT_TIME + " INTEGER NOT NULL);");
+
+        LogUtils.i("Tag log table created");
     }
 
     @Override
@@ -128,6 +150,13 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
         createAlarmsTable(db, ALARMS_TABLE_NAME);
         createInstanceTable(db, INSTANCES_TABLE_NAME);
         createAlarmLogTable(db);
+        createTagLogTable(db);
+    }
+
+    @Override
+    public void onOpen(SQLiteDatabase db) {
+        super.onOpen(db);
+        createTagLogTable(db);
     }
 
     @Override
@@ -433,6 +462,43 @@ class ClockDatabaseHelper extends SQLiteOpenHelper {
                         + " TEXT;");
             }
             LogUtils.i("Added timezone_id column to alarms and instances tables for version 40 upgrade.");
+        }
+
+        if (oldVersion < 41) {
+            if (columnMissing(db, ALARM_LOG_TABLE_NAME, ClockContract.AlarmLogColumns.ALARM_VOLUME)) {
+                db.execSQL("ALTER TABLE " + ALARM_LOG_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmLogColumns.ALARM_VOLUME + " INTEGER;");
+            }
+            if (columnMissing(db, ALARM_LOG_TABLE_NAME, ClockContract.AlarmLogColumns.ALARM_VOLUME_MAX)) {
+                db.execSQL("ALTER TABLE " + ALARM_LOG_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmLogColumns.ALARM_VOLUME_MAX + " INTEGER;");
+            }
+            if (columnMissing(db, ALARM_LOG_TABLE_NAME, ClockContract.AlarmLogColumns.ALARM_VOLUME_PERCENT)) {
+                db.execSQL("ALTER TABLE " + ALARM_LOG_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmLogColumns.ALARM_VOLUME_PERCENT + " INTEGER;");
+            }
+            if (columnMissing(db, ALARM_LOG_TABLE_NAME, ClockContract.AlarmLogColumns.RINGER_MODE)) {
+                db.execSQL("ALTER TABLE " + ALARM_LOG_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmLogColumns.RINGER_MODE + " INTEGER;");
+            }
+            if (columnMissing(db, ALARM_LOG_TABLE_NAME, ClockContract.AlarmLogColumns.DND_ENABLED)) {
+                db.execSQL("ALTER TABLE " + ALARM_LOG_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmLogColumns.DND_ENABLED + " INTEGER;");
+            }
+            if (columnMissing(db, ALARM_LOG_TABLE_NAME, ClockContract.AlarmLogColumns.DND_ALLOWS_ALARMS)) {
+                db.execSQL("ALTER TABLE " + ALARM_LOG_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmLogColumns.DND_ALLOWS_ALARMS + " INTEGER;");
+            }
+            if (columnMissing(db, ALARM_LOG_TABLE_NAME, ClockContract.AlarmLogColumns.TRIGGER_RECEIVED)) {
+                db.execSQL("ALTER TABLE " + ALARM_LOG_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmLogColumns.TRIGGER_RECEIVED + " INTEGER;");
+            }
+            if (columnMissing(db, ALARM_LOG_TABLE_NAME, ClockContract.AlarmLogColumns.PLAYBACK_STARTED)) {
+                db.execSQL("ALTER TABLE " + ALARM_LOG_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmLogColumns.PLAYBACK_STARTED + " INTEGER;");
+            }
+            if (columnMissing(db, ALARM_LOG_TABLE_NAME, ClockContract.AlarmLogColumns.PLAYBACK_STOPPED_AT)) {
+                db.execSQL("ALTER TABLE " + ALARM_LOG_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmLogColumns.PLAYBACK_STOPPED_AT + " INTEGER;");
+            }
+            if (columnMissing(db, ALARM_LOG_TABLE_NAME, ClockContract.AlarmLogColumns.PLAYBACK_ERROR)) {
+                db.execSQL("ALTER TABLE " + ALARM_LOG_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmLogColumns.PLAYBACK_ERROR + " TEXT;");
+            }
+            if (columnMissing(db, ALARM_LOG_TABLE_NAME, ClockContract.AlarmLogColumns.PLAYBACK_STATUS)) {
+                db.execSQL("ALTER TABLE " + ALARM_LOG_TABLE_NAME + " ADD COLUMN " + ClockContract.AlarmLogColumns.PLAYBACK_STATUS + " TEXT;");
+            }
+            LogUtils.i("Added diagnostic columns to alarm log for version 41 upgrade.");
         }
     }
 

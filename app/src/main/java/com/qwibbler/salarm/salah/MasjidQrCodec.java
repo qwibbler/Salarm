@@ -1,9 +1,13 @@
 package com.qwibbler.salarm.salah;
 
 import android.content.Context;
+import android.location.Address;
+import android.location.Geocoder;
 
+import androidx.annotation.NonNull;
 import com.batoulapps.adhan.CalculationMethod;
 import com.batoulapps.adhan.Madhab;
+import com.qwibbler.salarm.utils.LogUtils;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
@@ -146,7 +150,7 @@ public class MasjidQrCodec {
         if (masjid.intervalsCount == 3) {
             params.put("i", masjid.boundary1 + "," + masjid.boundary2);
         } else {
-            params.put("i", String.valueOf(masjid.boundary1 > 0 ? masjid.boundary1 : 16));
+            params.put("i", String.valueOf(masjid.boundary1 > 0 ? masjid.boundary1 : 15));
         }
 
         // Events
@@ -283,14 +287,14 @@ public class MasjidQrCodec {
                         masjid.boundary1 = Integer.parseInt(iStr.trim());
                         masjid.boundary2 = 31;
                     } catch (NumberFormatException e) {
-                        masjid.boundary1 = 16;
+                        masjid.boundary1 = 15;
                         masjid.boundary2 = 31;
                     }
                 }
             }
         } else {
             masjid.intervalsCount = 2;
-            masjid.boundary1 = 16;
+            masjid.boundary1 = 15;
             masjid.boundary2 = 31;
         }
 
@@ -510,6 +514,57 @@ public class MasjidQrCodec {
         } catch (Exception e) {
             return value;
         }
+    }
+
+    public static void fillMissingLocationDetails(Context context, Masjid masjid) {
+        if (masjid == null) return;
+        if ((masjid.cityName == null || masjid.cityName.trim().isEmpty()) ||
+            (masjid.countryName == null || masjid.countryName.trim().isEmpty()) ||
+            (masjid.address == null || masjid.address.trim().isEmpty())) {
+
+            try {
+                SalahUtils.OfflineCity match = SalahUtils.findNearestOfflineCity(context, masjid.latitude, masjid.longitude);
+                if (match != null) {
+                    if ((masjid.cityName == null || masjid.cityName.trim().isEmpty()) && match.name != null) {
+                        masjid.cityName = match.name;
+                    }
+                    if (masjid.timezoneId == null || masjid.timezoneId.trim().isEmpty()) {
+                        masjid.timezoneId = match.timezoneId;
+                    }
+                }
+
+                if (Geocoder.isPresent()) {
+                    Geocoder geocoder = new Geocoder(context, Locale.getDefault());
+                    List<Address> addresses = geocoder.getFromLocation(masjid.latitude, masjid.longitude, 1);
+                    if (addresses != null && !addresses.isEmpty()) {
+                        Address addr = addresses.get(0);
+                        if ((masjid.address == null || masjid.address.trim().isEmpty()) && addr.getAddressLine(0) != null) {
+                            masjid.address = addr.getAddressLine(0);
+                        }
+                        if ((masjid.cityName == null || masjid.cityName.trim().isEmpty())) {
+                            if (addr.getLocality() != null) masjid.cityName = addr.getLocality();
+                            else if (addr.getSubAdminArea() != null) masjid.cityName = addr.getSubAdminArea();
+                        }
+                        if ((masjid.countryName == null || masjid.countryName.trim().isEmpty()) && addr.getCountryName() != null) {
+                            masjid.countryName = addr.getCountryName();
+                        }
+                    }
+                }
+            } catch (Throwable e) {
+                LogUtils.e("Failed to resolve missing location details", e);
+            }
+        }
+    }
+
+    @NonNull
+    public static String getConfirmMessage(ParsedMasjidResult result) {
+        String masjidName = result.masjid.name != null ? result.masjid.name : "Masjid";
+        String details = "Name: " + masjidName;
+        if (result.masjid.address != null && !result.masjid.address.isEmpty()) {
+            details += "\n\nAddress: " + result.masjid.address;
+        }
+        details += "\n\nLat: " + result.masjid.latitude + ", Long: " + result.masjid.longitude;
+        return "Would you like to add this Masjid to your Masjid database?\n\n" + details;
     }
 
     public static class ParsedMasjidResult {

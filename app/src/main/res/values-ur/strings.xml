@@ -3,154 +3,283 @@
     Copyright (C) 2016 The Android Open Source Project
     modified
     SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
---><resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+-->
+<resources xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_label" msgid="6674495003718166674">صلارم</string>
     <string name="default_label" msgid="5590025289805630372">"الارم"</string>
-    <string name="alarm_vibrate" msgid="3476686921490362230">"وائبریٹ"</string>
     <string name="time_picker_dialog_title">وقت منتخب کریں</string>
-    <string name="date_picker_dialog_title">تاریخ منتخب کریں</string>
-    <string name="delete" msgid="5732434972457000541">"حذف کریں"</string>
-    <string name="default_alarm_ringtone_title" msgid="2916376768509623643">"الارم کی ڈیفالٹ آواز"</string>
-    <string name="alarm_sound" msgid="8754499591391638405">"الارم کی آواز"</string>
-    <string name="timer_sound" msgid="896163086604894735">"ٹائمر کی آواز"</string>
-    <string name="add_new_sound" msgid="2546936797351540244">"نئی شامل کریں"</string>
-    <string name="remove_sound" msgid="2064643204455734239">"ہٹائیں"</string>
-    <string name="confirm_remove_custom_ringtone" msgid="1724111242265208553">"یہ آواز استعمال کرنے والے الارمز اور ٹائمرز اس کے بجائے ڈیفالٹ آواز چلائیں گے۔"</string>
-    <string name="your_sounds" msgid="1672779351352629681">"آپ کی آوازیں"</string>
-    <string name="device_sounds" msgid="1584894148222639823">"آلہ کی آوازیں"</string>
-    <string name="custom_ringtone_lost_permissions" msgid="3406310054255354331">"آواز کے مواد تک رسائی نہیں ہوسکتی۔"</string>
-    <string name="default_timer_ringtone_title" msgid="1370799536406862317">"ٹائمر کی معیاد ختم ہو گئی"</string>
-    <string name="alarm_tomorrow" msgid="131356848787643420">"آئندہ کل"</string>
-    <string name="alarm_today" msgid="7873594221106531654">"ﺁﺝ"</string>
-    <string name="alarm_alert_dismiss_text" msgid="4942914605480888820">"برخاست کریں"</string>
-    <string name="alarm_alert_dismiss_and_delete_text_button">برخاست کریں</string>
-    <string name="alarm_missed_title" msgid="3828345099754063392">"خاموش کردہ الارم"</string>
-    <string name="alarm_missed_text" msgid="6585658367289194023">"<xliff:g id="ALARM_TIME">%1$s</xliff:g> - <xliff:g id="ALARM_LABEL">%2$s</xliff:g>"</string>
-    <string name="alarm_alert_snoozed_text" msgid="7064642998528766113">"اسنوز کردہ"</string>
-    <string name="alarm_alert_off_text" msgid="4472073417593915002">"الارم آف ہے"</string>
-    <string name="alarm_alert_snooze_text" msgid="1774416052207651584">"اسنوز کریں"</string>
-    <plurals name="alarm_alert_snooze_set" formatted="false" msgid="3212729193036041768">
-        <item quantity="other"><xliff:g id="MINUTES">%d</xliff:g> منٹ کیلئے اسنوز کیا جا رہا ہے۔</item>
-        <item quantity="one">1 منٹ کیلئے اسنوز کیا جا رہا ہے۔</item>
-    </plurals>
-    <string name="alarm_alert_snooze_until" msgid="6958013659168344550">"<xliff:g id="TIME">%s</xliff:g> تک اسنوز کر رہا ہے"</string>
-    <string name="alarm_alert_predismiss_title" msgid="5723945586913705445">"آئندہ الارم"</string>
-    <string name="missed_alarm_has_been_deleted" msgid="5295473204045979335">"آپ کا چھوٹا ہوا الارم حذف کر دیا گیا ہے"</string>
-    <string name="timer_notifications_less_min" msgid="5481375048976427255">"ایک منٹ سے کم باقی ہے"</string>
-    <string name="timer_notifications_hours" msgid="1613266446037145138">"<xliff:g id="HOURS">%1$s</xliff:g><xliff:g id="REMAINING"> %3$s</xliff:g>"</string>
-    <string name="timer_notifications_minutes" msgid="8543138714519498893">"<xliff:g id="MINUTES">%2$s</xliff:g><xliff:g id="REMAINING"> %3$s</xliff:g>"</string>
-    <string name="timer_notifications_hours_minutes" msgid="4788475350933275505">"<xliff:g id="HOURS">%1$s</xliff:g><xliff:g id="MINUTES"> %2$s</xliff:g> باقی ہیں"</string>
-    <string name="timer_notifications_seconds" msgid="122102514929728907">"<xliff:g id="SECONDS">%4$s</xliff:g><xliff:g id="REMAINING"> %3$s</xliff:g>"</string>
-    <string name="timer_notifications_minutes_seconds" msgid="7059651926379491350">"<xliff:g id="MINUTES">%2$s</xliff:g> <xliff:g id="SECONDS"> %4$s</xliff:g><xliff:g id="REMAINING"> %3$s</xliff:g>"</string>
-    <string name="timer_notifications_hours_seconds" msgid="8168090805113197804">"<xliff:g id="HOURS">%1$s</xliff:g> <xliff:g id="SECONDS"> %4$s</xliff:g><xliff:g id="REMAINING"> %3$s</xliff:g>"</string>
-    <string name="timer_notifications_hours_minutes_seconds" msgid="4666176878038730417">"<xliff:g id="HOURS">%1$s</xliff:g><xliff:g id="MINUTES"> %2$s</xliff:g><xliff:g id="SECONDS"> %4$s</xliff:g><xliff:g id="REMAINING"> %3$s</xliff:g>"</string>
-    <string name="timer_accessibility_custom_time_added" msgid="6096646178998456004">"ٹائمر میں %1$s منٹ شامل کر دیا گیا ہے۔، <xliff:g id="TIME">%2$s</xliff:g>"</string>
-    <string name="timer_remaining_single" msgid="6782851171906765864">"باقی ہے"</string>
-    <string name="timer_remaining_multiple" msgid="6052775962092160851">"باقی ہیں"</string>
-    <string name="alarm_confirmation_toast_1">"الارم اب سے 1 منٹ سے کم کیلئے سیٹ کیا گیا ہے۔"</string>
-    <string name="alarm_confirmation_toast_2">"الارم اب سے <xliff:g id="DAYS">%1$s</xliff:g> کیلئے سیٹ کیا گیا ہے۔"</string>
-    <string name="alarm_confirmation_toast_3">"الارم اب سے <xliff:g id="HOURS">%2$s</xliff:g> کیلئے سیٹ کیا گیا ہے۔"</string>
-    <string name="alarm_confirmation_toast_4">"الارم اب سے <xliff:g id="DAYS">%1$s</xliff:g> اور <xliff:g id="HOURS">%2$s</xliff:g> کیلئے سیٹ کیا گیا ہے۔"</string>
-    <string name="alarm_confirmation_toast_5">"الارم اب سے <xliff:g id="MINUTES">%3$s</xliff:g> کیلئے سیٹ کیا گیا ہے۔"</string>
-    <string name="alarm_confirmation_toast_6">"الارم اب سے <xliff:g id="DAYS">%1$s</xliff:g> اور <xliff:g id="MINUTES">%3$s</xliff:g> کیلئے سیٹ کیا گیا ہے۔"</string>
-    <string name="alarm_confirmation_toast_7">"الارم اب سے <xliff:g id="HOURS">%2$s</xliff:g> اور <xliff:g id="MINUTES">%3$s</xliff:g> کیلئے سیٹ کیا گیا ہے۔"</string>
-    <string name="alarm_confirmation_toast_8">"الارم اب سے <xliff:g id="DAYS">%1$s</xliff:g>, <xliff:g id="HOURS">%2$s</xliff:g> اور <xliff:g id="MINUTES">%3$s</xliff:g> کیلئے سیٹ کیا گیا ہے۔"</string>
-    <plurals name="days" formatted="false" msgid="3706846447285206235">
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> دن</item>
-        <item quantity="one">1 دن</item>
-    </plurals>
-    <plurals name="hours" formatted="false" msgid="3871283109767171655">
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> گھنٹے</item>
-        <item quantity="one">1 گھنٹہ</item>
-    </plurals>
-    <plurals name="hours_short" formatted="false" msgid="3709250715691092925">
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> گھنٹے</item>
-        <item quantity="one">1 گھنٹہ</item>
-    </plurals>
-    <plurals name="minutes" formatted="false" msgid="5484431721696058697">
-        <item quantity="one">1 منٹ</item>
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> منٹ</item>
-    </plurals>
-    <plurals name="minutes_short" formatted="false" msgid="6397328304369080233">
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> منٹ</item>
-        <item quantity="one">1 منٹ</item>
-    </plurals>
-    <plurals name="seconds" formatted="false" msgid="670343577734266047">
-        <item quantity="one">1 سیکنڈ</item>
-        <item quantity="other"><xliff:g id="NUMBER">%s</xliff:g> سیکنڈ</item>
-    </plurals>
-    <string name="every_day" msgid="4100909974923444602">"روزانہ"</string>
-    <string name="day_concat" msgid="971998564991636532">"، "</string>
-    <string name="loading_widget" msgid="5306242862476796500">"لوڈ ہو رہا ہے…"</string>
-    <string name="analog_widget" msgid="1670505720837152766">"اینالاگ کلاک"</string>
-    <string name="digital_widget" msgid="2326954556720571358">"ڈیجیٹل کلاک"</string>
-    <string name="settings" msgid="5849739030579520686">"ترتیبات"</string>
-    <string name="snooze_duration_title" msgid="1097309861110780483">"اسنوز کی طوالت"</string>
-    <string name="crescendo_duration_title" msgid="8606408542726189528">"آواز میں بتدریج اضافہ کریں"</string>
-    <string name="auto_silence_title" msgid="2012754009554434544">"خاموش بعد از"</string>
-    <string name="label_never" msgid="4821982647348750809">"کبھی نہیں"</string>
+    <string name="label_default">طے شدہ</string>
     <string name="label_off">آف</string>
-    <string name="week_start_title" msgid="4268917518596832096">"ہفتہ شروع کریں بروز"</string>
-    <string name="week_start_saturday">ہفتہ</string>
-    <string name="week_start_sunday">اتوار</string>
-    <string name="week_start_monday">پیر</string>
-    <string name="alarm_volume_title" msgid="8506245173912428522">"الارم والیوم"</string>
-    <string name="silent_ringtone_title" msgid="6177287302898634765">"خاموش"</string>
-    <string name="unknown_ringtone_title" msgid="6637522029614550112">"نامعلوم"</string>
-    <string name="silent_default_alarm_ringtone" msgid="6012855475009670997">"الارم کی ڈیفالٹ رنگ ٹون خاموش ہے"</string>
-    <string name="change_setting_action" msgid="1224356633832430160">"تبدیل کریں"</string>
-    <string name="alarms_blocked_by_dnd" msgid="6089433757505898969">"آلہ مکمل خاموشی پر سیٹ ہے"</string>
-    <string name="volume_button_setting_title" msgid="6937131248843413357">"والیوم بٹنز"</string>
-    <string name="button_action_snooze">اسنوز کریں</string>
-    <string name="button_action_dismiss">کالعدم کریں</string>
-    <string name="button_action_control_volume">والیوم کنٹرول کریں</string>
+    <string name="label_never" msgid="4821982647348750809">"کبھی نہیں"</string>
+    <string name="label_none">کوئی نہیں</string>
+    <string name="label_indefinitely">غیر معینہ مدت</string>
+    <string name="delete" msgid="5732434972457000541">"حذف کریں"</string>
+    <string name="reset" msgid="6616804728322906117">"دوبارہ ترتیب دیں"</string>
+    <string name="label_new_image">"نئی تصویر "</string>
+    <string name="label_new_font">"نیا فونٹ "</string>
+    <string name="warning">"تنبیہ "</string>
+    <string name="label_hours">گھنٹے</string>
+    <string name="label_minutes">منٹ</string>
+    <string name="label_snoozes">اسنوزز</string>
+    <string name="label_seconds">سیکنڈ</string>
+    <string name="hours_minutes_seconds" msgid="5680088738059791288">"<ns0:g id="SECONDS">%1$02d</ns0:g>:<ns0:g id="MINUTES">%2$02d</ns0:g>:<ns0:g id="HOURS">%3$d</ns0:g>"</string>
+    <string name="minutes_seconds" msgid="6189446107009577914">"<ns0:g id="SECONDS">%1$02d</ns0:g>:<ns0:g id="MINUTES">%2$d</ns0:g>"</string>
+    <string name="seconds_only" translatable="false"><ns0:g example="44" id="seconds">%1$02d</ns0:g></string>
+    <string name="hours_label" msgid="3393478155635368097">"h"</string>
+    <string name="minutes_label" msgid="3568098128251438588">"m"</string>
+    <string name="seconds_label" msgid="124655952824003246">"s"</string>
+    <string name="confirm_action_prompt">/n/nکیا آپ جاری رکھنا چاہتے ہیں؟</string>
     <string name="add_label">"لیبل لگائیں "</string>
     <string name="label_description" msgid="8736179296142915727">"لیبل"</string>
-    <string name="ringtone_description" msgid="7580922112921069925">"رنگ ٹون"</string>
     <string name="menu_alarm" msgid="4772010125376647519">"الارم"</string>
     <string name="menu_timer" msgid="6459070074762877114">"ٹائمر"</string>
     <string name="menu_clock" msgid="5612760670606829805">"گھڑی"</string>
     <string name="menu_stopwatch" msgid="3396117705293574701">"اسٹاپ واچ"</string>
+    <string name="timer_button_time_minutes_warning_box_text">0 سے 60 منٹ کے درمیان کی قدر درج کریں</string>
+    <string name="timer_button_time_seconds_warning_box_text">0 سے 59 سیکنڈ کے درمیان کی قدر درج کریں</string>
+    <string name="timer_time_warning_box_title">غلط قدر درج کی گئی</string>
+    <string name="no_label_specified" msgid="2008482054428460626">"کوئی لیبل مختص نہیں کیا گیا"</string>
+    <string name="alarm_log_title">الارم ہسٹری</string>
+    <string name="alarm_log_window_24h">"پچھلے 24 گھنٹے "</string>
+    <string name="alarm_log_window_3d">"پچھلے 3 دن "</string>
+    <string name="alarm_log_window_7d">پچھلے 7 دن</string>
+    <string name="alarm_log_window_14d">پچھلے 14 دن</string>
+    <string name="alarm_log_details_volume">الارم کا والیم</string>
+    <string name="alarm_log_details_ringer">رنگر موڈ</string>
+    <string name="alarm_log_details_dnd">ڈسٹرب نہ کریں</string>
+    <string name="alarm_log_details_playback">پلے بیک کی حالت</string>
+    <string name="alarm_log_details_trigger">ٹ্রিگر موصول ہوا</string>
+    <string name="alarm_log_details_dnd_on_allowed">آن (الارم کی اجازت ہے)</string>
+    <string name="alarm_log_details_dnd_on_blocked">آن (الارم مسدود ہیں)</string>
+    <string name="alarm_log_details_dnd_on">آن</string>
+    <string name="alarm_log_details_dnd_off">آف</string>
+    <string name="alarm_log_details_ringer_normal">نارمل</string>
+    <string name="alarm_log_details_ringer_vibrate">وائبریٹ</string>
+    <string name="alarm_log_details_ringer_silent">سائلنٹ</string>
+    <string name="alarm_log_details_playback_played">پلے ہو گیا</string>
+    <string name="alarm_log_details_playback_failed">ناکام</string>
+    <string name="alarm_log_details_playback_not_started">شروع نہیں ہوا</string>
+    <string name="alarm_log_details_playback_unknown">نامعلوم</string>
+    <string name="alarm_log_details_unknown">نامعلوم</string>
+    <string name="alarm_log_details_no_diagnostics">تشخیصی ڈیٹا دستیاب نہیں ہے</string>
+    <string name="alarm_log_no_events">کوئی حالیہ الارم ایونٹ نہیں ہے</string>
+    <string name="alarm_log_entry_format">%1$s - %2$s</string>
+    <string name="alarm_log_snoozed_count">%1$d بار اسنوز کیا گیا</string>
+    <string name="alarm_log_dismissed">الارم برخاست کر دیا گیا</string>
+    <string name="alarm_log_missed">الارم چھوٹ گیا</string>
+    <string name="alarm_log_timed_out">الارم کا وقت ختم ہو گیا</string>
+    <string name="alarm_log_fired">الارم بج اٹھا</string>
+    <string name="alarm_log_snoozed">الارم اسنوز کر دیا گیا</string>
+    <string name="alarm_log_snoozed_until">%1$s تک الارم اسنوز کر دیا گیا</string>
+    <string name="alarm_log_clear">ہسٹری صاف کریں</string>
+    <string name="alarm_log_clear_confirm">کیا آپ واقعی الارم ہسٹری صاف کرنا چاہتے ہیں؟</string>
+    <string name="alarm_log_view_timeline">ٹائم لائن</string>
+    <string name="alarm_log_view_grouped">گروپ شدہ</string>
+    <string name="track_a_tag">کسی ٹیگ کو ٹریک کریں</string>
+    <string name="none">کوئی نہیں</string>
+    <string name="tag_history_title">ٹیگ ہسٹری</string>
+    <string name="tag_switched_on">ٹیگ #%1$s آن کر دیا گیا — %2$s</string>
+    <string name="tag_switched_off">ٹیگ #%1$s آف کر دیا گیا — %2$s</string>
+    <string name="select_tag_to_track">ٹریک کرنے کے لیے ایک ٹیگ منتخب کریں</string>
+    <string name="no_tags_available">کوئی ٹیگ دستیاب نہیں ہے</string>
+    <string name="no_tag_history_events">اس ٹیگ کے لیے کوئی ہسٹری نہیں ہے</string>
+    <string name="tag_history_explanation">ٹیگ ٹریکنگ صرف اس وقت ٹیگ ٹوگل بٹن کی نگرانی کرے گی جب کوئی ٹیگ فلٹر کیا گیا ہو کہ آیا وہ آن یا آف ہو رہا ہے۔</string>
+    <string name="clear_tag_history">ٹیگ ہسٹری صاف کریں</string>
+    <string name="clear_tag_history_confirm">کیا آپ واقعی اس ٹیگ کی ہسٹری صاف کرنا چاہتے ہیں؟</string>
+    <string name="today">ﺁﺝ</string>
+    <string name="all_alarms_filter">سبھی</string>
+    <string name="yesterday">کل</string>
+    <string name="no_alarms" msgid="6429431324842022917">"کوئی الارمز نہیں ہیں"</string>
     <string name="button_alarms" msgid="3907838219512538763">"الارم شامل کریں"</string>
+    <string name="schedule_alarm_title">الارم شیڈول کریں</string>
+    <string name="pause_alarm_title">الارم کو روکیں</string>
+    <string name="pause_alarm_range">روکا گیا: %1$s</string>
+    <string name="lock_to_timezone">ٹائم زون تک مقفل کریں</string>
+    <string name="locked_to_timezone">%1$s پر مقفل ہے</string>
+    <string name="locked_timezone_set_time_and_offset">%1$s %2$s</string>
+    <string name="select_timezone_dialog_title">ٹائم زون تک مقفل کریں</string>
+    <string name="search_timezone_hint">ٹائم زون تلاش کریں…</string>
+    <string name="lock_emoji" translatable="false">🔒</string>
+    <string name="alarm_tomorrow" msgid="131356848787643420">"آئندہ کل"</string>
+    <string name="alarm_today" msgid="7873594221106531654">"ﺁﺝ"</string>
+    <string name="alarm_scheduled_for">%s کے لیے شیڈول ہے</string>
+    <string name="alarm_alert_off_text" msgid="4472073417593915002">"الارم آف ہے"</string>
+    <string name="alarm_alert_off_and_deleted_text">الارم آف اور حذف کر دیا گیا</string>
+    <string name="alarm_alert_dismiss_text" msgid="4942914605480888820">"برخاست کریں"</string>
+    <string name="alarm_alert_dismiss_and_delete_text">برخاست کریں اور حذف کریں</string>
+    <string name="alarm_alert_dismiss_and_delete_text_button">برخاست کریں</string>
+    <string name="alarm_missed_title" msgid="3828345099754063392">"خاموش کردہ الارم"</string>
+    <string name="alarm_missed_text" msgid="6585658367289194023">"<ns0:g id="ALARM_TIME">%1$s</ns0:g> - <ns0:g id="ALARM_LABEL">%2$s</ns0:g>"</string>
+    <string name="alarm_alert_snoozed_text" msgid="7064642998528766113">"اسنوز کردہ"</string>
+    <string name="alarm_alert_snooze_text" msgid="1774416052207651584">"اسنوز کریں"</string>
+    <plurals name="alarm_alert_snooze_set" formatted="false" msgid="3212729193036041768">
+        <item quantity="other"><ns0:g id="MINUTES">%d</ns0:g> منٹ کیلئے اسنوز کیا جا رہا ہے۔</item>
+        <item quantity="one">1 منٹ کیلئے اسنوز کیا جا رہا ہے۔</item>
+    </plurals>
+    <string name="alarm_sound" msgid="8754499591391638405">"الارم کی آواز"</string>
+    <string name="alarm_vibrate" msgid="3476686921490362230">"وائبریٹ"</string>
+    <string name="alarm_flash">فلیش</string>
+    <string name="delete_occasional_alarm_after_use_title">برخاست ہونے کے بعد الارم کو حذف کریں</string>
+    <string name="alarm_undo" msgid="5710042601177655254">"کالعدم کریں"</string>
+    <string name="alarm_deleted" msgid="6131529309389084785">"الارم حذف ہوگیا"</string>
+    <string name="delay_picker_dialog_title">الارم… میں</string>
+    <string name="date_picker_dialog_title">تاریخ منتخب کریں</string>
+    <string name="alarm_label_box_title">الارم لیبل</string>
+    <string name="sync_alarm_by_label_title">ایک ہی لیبل کے حامل الارمز کو مطابقت پذیر کریں</string>
+    <string name="alarm_alert_snooze_until" msgid="6958013659168344550">"<ns0:g id="TIME">%s</ns0:g> تک اسنوز کر رہا ہے"</string>
+    <string name="alarm_alert_predismiss_title" msgid="5723945586913705445">"آئندہ الارم"</string>
+    <string name="occasional_alarm_alert_predismiss_title">آئندہ عارضی الارم</string>
+    <string name="missed_alarm_has_been_deleted" msgid="5295473204045979335">"آپ کا چھوٹا ہوا الارم حذف کر دیا گیا ہے"</string>
+    <string name="alarm_confirmation_toast_1">"الارم اب سے 1 منٹ سے کم کیلئے سیٹ کیا گیا ہے۔"</string>
+    <string name="alarm_confirmation_toast_2">"الارم اب سے <ns0:g id="DAYS">%1$s</ns0:g> کیلئے سیٹ کیا گیا ہے۔"</string>
+    <string name="alarm_confirmation_toast_3">"الارم اب سے <ns0:g id="HOURS">%2$s</ns0:g> کیلئے سیٹ کیا گیا ہے۔"</string>
+    <string name="alarm_confirmation_toast_4">"الارم اب سے <ns0:g id="DAYS">%1$s</ns0:g> اور <ns0:g id="HOURS">%2$s</ns0:g> کیلئے سیٹ کیا گیا ہے۔"</string>
+    <string name="alarm_confirmation_toast_5">"الارم اب سے <ns0:g id="MINUTES">%3$s</ns0:g> کیلئے سیٹ کیا گیا ہے۔"</string>
+    <string name="alarm_confirmation_toast_6">"الارم اب سے <ns0:g id="DAYS">%1$s</ns0:g> اور <ns0:g id="MINUTES">%3$s</ns0:g> کیلئے سیٹ کیا گیا ہے۔"</string>
+    <string name="alarm_confirmation_toast_7">"الارم اب سے <ns0:g id="HOURS">%2$s</ns0:g> اور <ns0:g id="MINUTES">%3$s</ns0:g> کیلئے سیٹ کیا گیا ہے۔"</string>
+    <string name="alarm_confirmation_toast_8">"الارم اب سے <ns0:g id="DAYS">%1$s</ns0:g>, <ns0:g id="HOURS">%2$s</ns0:g> اور <ns0:g id="MINUTES">%3$s</ns0:g> کیلئے سیٹ کیا گیا ہے۔"</string>
+    <plurals name="days" formatted="false" msgid="3706846447285206235">
+        <item quantity="other"><ns0:g id="NUMBER">%s</ns0:g> دن</item>
+        <item quantity="one">1 دن</item>
+    </plurals>
+    <plurals name="hours" formatted="false" msgid="3871283109767171655">
+        <item quantity="other"><ns0:g id="NUMBER">%s</ns0:g> گھنٹے</item>
+        <item quantity="one">1 گھنٹہ</item>
+    </plurals>
+    <plurals name="hours_short" formatted="false" msgid="3709250715691092925">
+        <item quantity="other"><ns0:g id="NUMBER">%s</ns0:g> گھنٹے</item>
+        <item quantity="one">1 گھنٹہ</item>
+    </plurals>
+    <plurals name="minutes" formatted="false" msgid="5484431721696058697">
+        <item quantity="one">1 منٹ</item>
+        <item quantity="other"><ns0:g id="NUMBER">%s</ns0:g> منٹ</item>
+    </plurals>
+    <plurals name="minutes_short" formatted="false" msgid="6397328304369080233">
+        <item quantity="other"><ns0:g id="NUMBER">%s</ns0:g> منٹ</item>
+        <item quantity="one">1 منٹ</item>
+    </plurals>
+    <string name="every_day" msgid="4100909974923444602">"روزانہ"</string>
+    <string name="day_concat" msgid="971998564991636532">"، "</string>
+    <string name="alarm_volume_low">الارم کا والیم کم ہے</string>
+    <string name="fix_alarm_volume">درست کریں</string>
+    <string name="alarms_blocked_by_dnd" msgid="6089433757505898969">"آلہ مکمل خاموشی پر سیٹ ہے"</string>
+    <string name="alarm_hours_warning_box_text">0 سے 24 گھنٹے کے درمیان کوئی قدر درج کریں</string>
+    <string name="alarm_minutes_warning_box_text">0 سے 59 منٹ کے درمیان کوئی قدر درج کریں</string>
+    <string name="description_direction_both" msgid="1841309486023845685">"اسنوز کرنے کیلئے بائیں یا برخاست کرنے کیلئے دائیں سوائپ کریں"</string>
+    <string name="description_direction_both_for_occasional_alarm">اسنوز کرنے کے لیے بائیں سوائپ کریں یا برخاست اور حذف کرنے کے لیے دائیں سوائپ کریں</string>
+    <string name="description_direction_both_for_non_repeatable_alarm">برخاست کرنے کے لیے بائیں یا دائیں سوائپ کریں</string>
+    <string name="description_direction_both_for_occasional_non_repeatable_alarm">برخاست اور حذف کرنے کے لیے بائیں یا دائیں سوائپ کریں</string>
+    <string name="description_snooze_button">الارم اسنوز کرنے کے لیے کلک کریں</string>
+    <string name="description_dismiss_button">الارم برخاست کرنے کے لیے کلک کریں</string>
+    <string name="description_dismiss_button_for_occasional_alarm">الارم برخاست کرنے اور حذف کرنے کے لیے کلک کریں</string>
+    <string name="next_alarm_description" msgid="2650244835760747046">"اگلا الارم: <ns0:g id="ALARM_TIME">%s</ns0:g>"</string>
+    <string name="invalid_time" msgid="2782334750243998633">"‏غلط وقت <ns0:g id="INVALID_HOUR">%1$d</ns0:g>:<ns0:g id="INVALID_MINUTES">%2$d</ns0:g>‎ <ns0:g id="INVALID_AMPM">%3$s</ns0:g>"</string>
+    <string name="no_alarm_at" msgid="8140632482969193119">"<ns0:g id="ALARM_TIME_HOUR">%1$d</ns0:g>:<ns0:g id="ALARM_TIME_MINUTES">%2$d</ns0:g> پر کوئی الارم نہیں"</string>
+    <string name="no_scheduled_alarms" msgid="2115420148192753534">"کوئی الارم مقرر نہیں"</string>
+    <string name="no_alarms_with_label" msgid="6250998794542941665">"کسی الارم میں لیبل شامل نہیں ہے"</string>
+    <string name="no_alarm_scheduled_for_this_time" msgid="4463069177414482818">"اس وقت کیلئے کوئی الارم مقرر نہیں"</string>
+    <string name="alarm_is_dismissed" msgid="5509897230565826642">"<ns0:g id="ALARM_TIME">%s</ns0:g> الارم برخاست ہوگیا"</string>
+    <string name="repetitive_alarm_is_dismissed">الارم برخاست کر دیا گیا۔ %s<ns0:g example="Next alarm Monday." id="alarm_day">%s کے لیے دوبارہ شیڈول کیا گیا۔</ns0:g></string>
+    <string name="alarm_is_dismissed_and_deleted"><ns0:g example="14:20" id="alarm_time">%s</ns0:g> الارم برخاست اور حذف کر دیا گیا</string>
+    <string name="alarm_is_set" msgid="5503226382620011088">"<ns0:g id="ALARM_TIME">%s</ns0:g> کیلئے الارم سیٹ ہے"</string>
+    <string name="alarm_cant_be_dismissed_still_more_than_24_hours_away" msgid="8810520940995307437">"<ns0:g id="ALARM_TIME">%s</ns0:g> الارم ابھی برخاست نہیں کیا جا سکتا، ابھی بھی 24 گھنٹے سے زائد باقی ہیں"</string>
+    <string name="dismiss_alarm" msgid="7204593078688533541">"الارم برخاست کریں"</string>
+    <string name="pick_alarm_to_dismiss" msgid="5408769235866082896">"برخاست کرنے کیلیے الارم منتخب کریں"</string>
+    <string name="no_firing_alarms" msgid="4986161963178722289">"کوئی فائرنگ الارم نہیں"</string>
+    <string name="alarm_is_snoozed" msgid="7044644119744928846">"<ns0:g id="ALARM_TIME">%s</ns0:g> الارم 10 منٹ کیلئے اسنوز ہوگیا"</string>
     <string name="button_cities" msgid="4555761857494501363">"شہر"</string>
-    <string name="screensaver_settings_title" msgid="2930695838866189483">"اسکرین سیور"</string>
+    <string name="cities_activity_title" msgid="8552462751129256730">"شہر"</string>
+    <string name="home_label" msgid="4436139365695453870">"ہوم"</string>
     <string name="menu_item_sort_by_gmt_offset" msgid="3120860422682721706">"وقت کے لحاظ سے ترتیب دیں"</string>
     <string name="menu_item_sort_by_name" msgid="1762931290495104106">"نام کے لحاظ سے ترتیب دیں"</string>
+    <string name="city_search_hint">شہر تلاش کریں</string>
     <string name="selected_cities_label" msgid="3607479399424246605">"منتخب کردہ شہر"</string>
-    <string name="sw_resume_button" msgid="2569360966002022248">"دوبارہ شروع کریں"</string>
-    <string name="reset" msgid="6616804728322906117">"دوبارہ ترتیب دیں"</string>
-    <string name="sw_start_button" msgid="8373422516681242270">"شروع کریں"</string>
-    <string name="sw_pause_button" msgid="2422084453454138042">"موقوف کریں"</string>
-    <string name="sw_lap_button" msgid="6992264696039004233">"لیپ"</string>
-    <string name="sw_share_button" msgid="4478648110382859382">"اشتراک کریں"</string>
-    <string name="hours_label" msgid="3393478155635368097">"h"</string>
-    <string name="minutes_label" msgid="3568098128251438588">"m"</string>
-    <string name="seconds_label" msgid="124655952824003246">"s"</string>
-    <string name="timer_setup_description" msgid="2488277921227564704">"‎<xliff:g id="HOURS">%1$s</xliff:g>, <xliff:g id="MINUTES">%2$s</xliff:g>, <xliff:g id="SECONDS">%3$s</xliff:g>‎"</string>
-    <string name="lap_number_single_digit" msgid="1051159504304610877">"# <xliff:g id="LAPNUMBER">%d</xliff:g>"</string>
-    <string name="lap_number_double_digit" msgid="2138536756534362037">"# <xliff:g id="LAPNUMBER">%02d</xliff:g>"</string>
-    <string name="sw_share_main" msgid="7703563468204234405">"میرا وقت ہے <xliff:g id="TIME">%s</xliff:g>"</string>
-    <string name="sw_share_laps" msgid="614390674795945007">"لیپ اوقات:"</string>
-    <string name="sw_notification_lap_number" msgid="3535420316052647126">"لیپ <xliff:g id="NUMBER">%d</xliff:g>"</string>
+    <string name="city_checked" msgid="616847871968019">"<ns0:g id="CITY_NAME">%s</ns0:g> نشان زد ہو گیا"</string>
+    <string name="city_unchecked" msgid="710212932781145918">"<ns0:g id="CITY_NAME">%s</ns0:g> غیر نشان زد ہو گیا"</string>
+    <string name="city_note_dialog_title">%s کے لیے نوٹ</string>
+    <string name="world_time_ahead" msgid="625559988238637652">"<ns0:g id="TIME">%1$s</ns0:g> آگے"</string>
+    <string name="world_time_behind" msgid="5395771290726167865">"<ns0:g id="TIME">%1$s</ns0:g> پیچھے"</string>
+    <string name="world_hours_minutes_ahead" msgid="5132012793021696377">"<ns0:g id="MINUTES">%2$s</ns0:g> <ns0:g id="HOURS">%1$s</ns0:g> آگے ہے"</string>
+    <string name="world_hours_minutes_behind" msgid="8978567362140923698">"<ns0:g id="MINUTES">%2$s</ns0:g> <ns0:g id="HOURS">%1$s</ns0:g> پیچھے ہے"</string>
+    <string name="world_hours_tomorrow" msgid="2504465609269004794">"آئندہ کل، <ns0:g id="TIME">%1$s</ns0:g>"</string>
+    <string name="world_hours_yesterday" msgid="4425086322610882745">"گزشتہ کل، <ns0:g id="TIME">%1$s</ns0:g>"</string>
+    <string name="timer_sound" msgid="896163086604894735">"ٹائمر کی آواز"</string>
+    <string name="default_timer_ringtone_title" msgid="1370799536406862317">"ٹائمر کی معیاد ختم ہو گئی"</string>
+    <string name="timer_notifications_less_min" msgid="5481375048976427255">"ایک منٹ سے کم باقی ہے"</string>
+    <string name="timer_notifications_hours" msgid="1613266446037145138">"<ns0:g id="HOURS">%1$s</ns0:g><ns0:g id="REMAINING"> %3$s</ns0:g>"</string>
+    <string name="timer_notifications_minutes" msgid="8543138714519498893">"<ns0:g id="MINUTES">%2$s</ns0:g><ns0:g id="REMAINING"> %3$s</ns0:g>"</string>
+    <string name="timer_notifications_hours_minutes" msgid="4788475350933275505">"<ns0:g id="HOURS">%1$s</ns0:g><ns0:g id="MINUTES"> %2$s</ns0:g> باقی ہیں"</string>
+    <string name="timer_notifications_seconds" msgid="122102514929728907">"<ns0:g id="SECONDS">%4$s</ns0:g><ns0:g id="REMAINING"> %3$s</ns0:g>"</string>
+    <string name="timer_notifications_minutes_seconds" msgid="7059651926379491350">"<ns0:g id="MINUTES">%2$s</ns0:g> <ns0:g id="SECONDS"> %4$s</ns0:g><ns0:g id="REMAINING"> %3$s</ns0:g>"</string>
+    <string name="timer_notifications_hours_seconds" msgid="8168090805113197804">"<ns0:g id="HOURS">%1$s</ns0:g> <ns0:g id="SECONDS"> %4$s</ns0:g><ns0:g id="REMAINING"> %3$s</ns0:g>"</string>
+    <string name="timer_notifications_hours_minutes_seconds" msgid="4666176878038730417">"<ns0:g id="HOURS">%1$s</ns0:g><ns0:g id="MINUTES"> %2$s</ns0:g><ns0:g id="SECONDS"> %4$s</ns0:g><ns0:g id="REMAINING"> %3$s</ns0:g>"</string>
+    <string name="timer_accessibility_custom_time_added" msgid="6096646178998456004">"ٹائمر میں %1$s منٹ شامل کر دیا گیا ہے۔، <ns0:g id="TIME">%2$s</ns0:g>"</string>
+    <string name="timer_remaining_single" msgid="6782851171906765864">"باقی ہے"</string>
+    <string name="timer_remaining_multiple" msgid="6052775962092160851">"باقی ہیں"</string>
+    <plurals name="seconds" formatted="false" msgid="670343577734266047">
+        <item quantity="one">1 سیکنڈ</item>
+        <item quantity="other"><ns0:g id="NUMBER">%s</ns0:g> سیکنڈ</item>
+    </plurals>
+    <string name="timer_setup_description" msgid="2488277921227564704">"‎<ns0:g id="HOURS">%1$s</ns0:g>, <ns0:g id="MINUTES">%2$s</ns0:g>, <ns0:g id="SECONDS">%3$s</ns0:g>‎"</string>
+    <string name="timer_label_default"><ns0:g example="30s" id="TIMER_LABEL_DEFAULT">%s</ns0:g> ٹائمر</string>
+    <string name="timer_label_box_title">ٹائمر لیبل</string>
+    <string name="add_time_button_title">"وقت شامل کریں" بٹن</string>
+    <string name="timer_time_box_title">نئے ٹائمر کا دورانیہ</string>
+    <string name="delete_timer_after_use_title">میعاد ختم ہونے پر ٹائمر حذف کریں</string>
+    <string name="turn_off_media_title">میعاد ختم ہونے پر میڈیا بند کریں</string>
+    <string name="timer_button_time_box_title">ٹائمر میں شامل کرنے کے لیے منٹ</string>
     <string name="timer_add_timer" msgid="862733633862574752">"ٹائمر شامل کریں"</string>
     <string name="timer_start" msgid="6158486445614356442">"شروع کریں"</string>
-    <string name="timer_descriptive_delete" msgid="8794915342760383536">"<xliff:g id="NUMBER_STRING">%s</xliff:g> کو حذف کریں"</string>
+    <string name="timer_descriptive_delete" msgid="8794915342760383536">"<ns0:g id="NUMBER_STRING">%s</ns0:g> کو حذف کریں"</string>
     <string name="timer_add_custom_time_description" msgid="6631211310420106116">"%s منٹ شامل کریں"</string>
+    <string name="timer_add_custom_time_with_seconds_description">%1$s منٹ %2$s سیکنڈ شامل کریں</string>
     <string name="timer_add_custom_time_for_notification" msgid="8645224089494875062">"%s منٹ شامل کریں"</string>
+    <string name="timer_add_custom_time_with_seconds_for_notification">%1$s منٹ %2$s سیکنڈ شامل کریں</string>
+    <string name="timer_add_custom_time">+ %s</string>
+    <string name="timer_end_time_label">اختتامی وقت: <ns0:g example="8:30 a.m." id="END_TIME">^1</ns0:g></string>
     <string name="timer_stop" msgid="3361154678667736722">"روکیں"</string>
     <string name="timer_stop_all" msgid="9080780442843034376">"تمام ٹائمرز بند کریں"</string>
     <string name="timer_canceled" msgid="7327923392567128060">"ٹائمر منسوخ ہو گیا"</string>
     <string name="timer_times_up" msgid="9190440395938519009">"وقت ختم ہو گیا"</string>
     <plurals name="timer_multi_times_up" msgid="1239104626836080409">
-        <item quantity="one">"<xliff:g id="NUM_TIMERS">%d</xliff:g> ٹائمرز کی میعاد ختم ہوگئی"</item>
-        <item quantity="other">"<xliff:g id="NUM_TIMERS">%d</xliff:g> ٹائمرز کی میعاد ختم ہوگئی"</item>
+        <item quantity="one">"<ns0:g id="NUM_TIMERS">%d</ns0:g> ٹائمرز کی میعاد ختم ہوگئی"</item>
+        <item quantity="other">"<ns0:g id="NUM_TIMERS">%d</ns0:g> ٹائمرز کی میعاد ختم ہوگئی"</item>
     </plurals>
     <string name="timer_notification_label" msgid="4933184831583137249">"ٹائمر"</string>
-    <string name="missed_named_timer_notification_label" msgid="665604640028289175">"ٹائمر چھوٹ گیا: <xliff:g id="NAME">%s</xliff:g>"</string>
+    <string name="missed_named_timer_notification_label" msgid="665604640028289175">"ٹائمر چھوٹ گیا: <ns0:g id="NAME">%s</ns0:g>"</string>
+    <string name="timer_paused" msgid="5941160896040771462">"ٹائمر موقوف ہو گیا"</string>
+    <plurals name="timers_in_use" msgid="5570729467344408506">
+        <item quantity="one">"<ns0:g id="NUMBER">%d</ns0:g> ٹائمرز"</item>
+        <item quantity="other">"<ns0:g id="NUMBER">%d</ns0:g> ٹائمرز"</item>
+    </plurals>
     <string name="timer_pause" msgid="3748323712728398743">"موقوف کریں"</string>
-    <string name="label_seconds">سیکنڈ</string>
-    <string name="hours_minutes_seconds" msgid="5680088738059791288">"<xliff:g id="SECONDS">%1$02d</xliff:g>:<xliff:g id="MINUTES">%2$02d</xliff:g>:<xliff:g id="HOURS">%3$d</xliff:g>"</string>
-    <string name="minutes_seconds" msgid="6189446107009577914">"<xliff:g id="SECONDS">%1$02d</xliff:g>:<xliff:g id="MINUTES">%2$d</xliff:g>"</string>
+    <string name="timer_service_desc" msgid="2256002649882602433">"ٹائمر اطلاعات کے اعمال پر کاروائی کرتا ہے۔"</string>
+    <string name="timer_created" msgid="4381027137335885547">"ٹائمر بن گیا"</string>
+    <plurals name="expired_timers_dismissed" formatted="false" msgid="1294953410988488149">
+        <item quantity="other"><ns0:g id="NUMBER">%d</ns0:g> ٹائمرز کو برخاست کر دیا</item>
+        <item quantity="one">ٹائمر کو برخاست کر دیا</item>
+    </plurals>
+    <plurals name="expired_timers_deleted">
+        <item quantity="one">ایک ٹائمر حذف کیا گیا</item>
+        <item quantity="other">%d ٹائمر حذف کیے گئے</item>
+    </plurals>
+    <string name="invalid_timer_length" msgid="3104567893212932487">"ٹائمر کی غلط لمبائی"</string>
+    <string name="invalid_timer" msgid="900957020728335675">"غلط ٹائمر منتخب کیا گیا"</string>
+    <string name="no_expired_timers" msgid="4624192298397846876">"میعاد ختم ہونے والا کوئی ٹائمر نہیں ہے"</string>
+    <string name="sw_start_button" msgid="8373422516681242270">"شروع کریں"</string>
+    <string name="sw_resume_button" msgid="2569360966002022248">"دوبارہ شروع کریں"</string>
+    <string name="sw_pause_button" msgid="2422084453454138042">"موقوف کریں"</string>
+    <string name="sw_lap_button" msgid="6992264696039004233">"لیپ"</string>
+    <string name="sw_share_button" msgid="4478648110382859382">"اشتراک کریں"</string>
+    <string name="sw_laps_title">لیپس</string>
+    <string name="sw_split_title">اسپلٹ</string>
+    <string name="sw_total_title">کل</string>
+    <string name="swn_paused" msgid="6364358842808263589">"موقوف ہوگئی"</string>
+    <string name="lap_number_single_digit" msgid="1051159504304610877">"# <ns0:g id="LAPNUMBER">%d</ns0:g>"</string>
+    <string name="lap_number_double_digit" msgid="2138536756534362037">"# <ns0:g id="LAPNUMBER">%02d</ns0:g>"</string>
+    <string name="sw_share_main" msgid="7703563468204234405">"میرا وقت ہے <ns0:g id="TIME">%s</ns0:g>"</string>
+    <string name="sw_share_laps" msgid="614390674795945007">"لیپ اوقات:"</string>
+    <string name="sw_notification_lap_number" msgid="3535420316052647126">"لیپ <ns0:g id="NUMBER">%d</ns0:g>"</string>
     <string name="jocular_content_message_1">"آپ کی رفتار بہت زیادہ ہے۔"</string>
     <string name="jocular_content_message_2">"اپنی محنت کا پھل کھائیں۔"</string>
     <string name="jocular_content_message_3">"‏Androids کو تیزی کیلئے جانا جاتا ہے، لیکن آپ کے جتنا تیز نہیں!"</string>
@@ -161,19 +290,471 @@
     <string name="jocular_content_message_8">"بس بائیں طرف ایک چھلانگ۔"</string>
     <string name="jocular_content_message_9">"جلدی کیلئے آپ کے پاس ایک پیلٹ ہے۔"</string>
     <string name="jocular_content_message_10">"روشنی کی رفتار۔"</string>
-    <string name="home_label" msgid="4436139365695453870">"ہوم"</string>
-    <string name="cities_activity_title" msgid="8552462751129256730">"شہر"</string>
-    <string name="clock_settings" msgid="8317286807280600391">"گھڑی"</string>
+    <string name="stopwatch_service_desc" msgid="9220132827343760767">"اسٹاپ واچ اطلاعات کے اعمال پر کاروائی کرتا ہے۔"</string>
+    <string name="default_alarm_ringtone_title" msgid="2916376768509623643">"الارم کی ڈیفالٹ آواز"</string>
+    <string name="download_adhan">اذان ڈاؤن لوڈ کریں</string>
+    <string name="download_adhan_subtitle">assabile.com/adhan-call-prayer</string>
+    <string name="add_new_sound" msgid="2546936797351540244">"نئی شامل کریں"</string>
+    <string name="button_tip_title">فولڈر شامل کرنے کے لیے "+" بٹن کو دیر تک دبائیں</string>
+    <string name="remove_sound" msgid="2064643204455734239">"ہٹائیں"</string>
+    <string name="selected">منتخب</string>
+    <string name="more_options">مزید اختیارات</string>
+    <string name="confirm_remove_custom_ringtone" msgid="1724111242265208553">"یہ آواز استعمال کرنے والے الارمز اور ٹائمرز اس کے بجائے ڈیفالٹ آواز چلائیں گے۔"</string>
+    <string name="progress_ringtones">رنگ ٹونز شامل کی جا رہی ہیں… (%1$d/%2$d)</string>
+    <string name="your_sounds" msgid="1672779351352629681">"آپ کی آوازیں"</string>
+    <string name="device_sounds" msgid="1584894148222639823">"آلہ کی آوازیں"</string>
+    <string name="custom_ringtone_lost_permissions" msgid="3406310054255354331">"آواز کے مواد تک رسائی نہیں ہوسکتی۔"</string>
+    <string name="silent_ringtone_title" msgid="6177287302898634765">"خاموش"</string>
+    <string name="random_ringtone_title">بے ترتیب رنگ ٹون</string>
+    <string name="unknown_ringtone_title" msgid="6637522029614550112">"نامعلوم"</string>
+    <string name="ringtone_description" msgid="7580922112921069925">"رنگ ٹون"</string>
+    <string name="silent_default_alarm_ringtone" msgid="6012855475009670997">"الارم کی ڈیفالٹ رنگ ٹون خاموش ہے"</string>
+    <string name="change_setting_action" msgid="1224356633832430160">"تبدیل کریں"</string>
+    <string name="loading_widget" msgid="5306242862476796500">"لوڈ ہو رہا ہے…"</string>
+    <string name="world_day_of_week_label" msgid="5911196322328341288">/ <ns0:g id="LABEL">%s</ns0:g></string>
+    <string name="settings" msgid="5849739030579520686">"ترتیبات"</string>
+    <string name="settings_permission_message">ایک یا زیادہ ضروری اجازتوں سے انکار کیا گیا ہے۔ انہیں نہ دینے سے خرابی پیدا ہو سکتی ہے۔</string>
+    <string name="settings_permission_summary">اجازتوں کے انتظامی صفحہ کو ظاہر کرنے کے لیے یہاں کلک کریں۔</string>
+    <string name="style_category_title">اسٹائل</string>
+    <string name="colors_category_title">رنگ</string>
+    <string name="font_category_title">فونٹ</string>
+    <string name="miscellaneous_category_title">متفرق</string>
+    <string name="background_image_category_title">پس منظر کی تصویر</string>
+    <string name="custom_font_title">حسب ضرورت فونٹ منتخب کریں</string>
+    <string name="custom_font_title_variant">حسب ضرورت فونٹ تبدیل یا حذف کریں</string>
+    <string name="custom_font_dialog_title">فونٹ</string>
+    <string name="custom_font_dialog_message">حسب ضرورت فونٹ تبدیل یا حذف کریں۔</string>
+    <string name="custom_font_toast_message_selected">فونٹ کامیابی سے منتخب ہو گیا</string>
+    <string name="custom_font_toast_message_deleted">فونٹ کامیابی سے حذف ہو گیا</string>
+    <string name="ringtone_category_title">رنگ ٹون</string>
+    <string name="advanced_audio_playback_category_title">اعلیٰ درجے کا آڈیو پلے بیک</string>
+    <string name="vibration_category_title">وائبریشن</string>
+    <string name="actions_category_title">کارروائیاں</string>
+    <string name="display_settings_title">ڈسپلے کی ترتیبات</string>
+    <string name="sort_name">نام کے لحاظ سے</string>
+    <string name="show_country_title">ملک دکھائیں</string>
+    <string name="sort_manually">دستی طور پر (ڈریگ کر کے)</string>
+    <string name="clock_color_title">گھڑی کا رنگ</string>
+    <string name="clock_default_color_title">بنیادی گھڑی کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="display_text_shadow_title">متن کا سایہ دکھائیں</string>
+    <string name="shadow_color_title">سائے کا رنگ</string>
+    <string name="shadow_offset_title">سائے کا آفسیٹ</string>
+    <string name="display_ringtone_title">رنگ ٹون کا عنوان دکھائیں</string>
+    <string name="ringtone_title_color">رنگ ٹون کے عنوان کا رنگ</string>
+    <string name="blur_intensity_title">دھندلاہٹ کی شدت</string>
+    <string name="background_image_title">پس منظر کی تصویر منتخب کریں</string>
+    <string name="background_image_title_variant">پس منظر کی تصویر تبدیل یا حذف کریں</string>
+    <string name="background_image_dialog_title">پس منظر کی تصویر</string>
+    <string name="background_image_dialog_message">پس منظر کی تصویر تبدیل یا حذف کریں۔</string>
+    <string name="background_image_toast_message_selected">تصویر کامیابی سے منتخب ہو گئی</string>
+    <string name="background_image_toast_message_deleted">تصویر کامیابی سے حذف ہو گئی</string>
+    <string name="crescendo_duration_title" msgid="8606408542726189528">"آواز میں بتدریج اضافہ کریں"</string>
+    <string name="enable_per_alarm_crescendo_duration_dialog_message">حسب ضرورت والیم میں اضافے کا دورانیہ دوبارہ ترتیب دیا جائے گا۔%s</string>
+    <string name="auto_silence_title" msgid="2012754009554434544">"خاموش بعد از"</string>
+    <string name="auto_silence_end_of_ringtone">رنگ ٹون کا اختتام</string>
+    <string name="enable_per_alarm_auto_silence_dialog_message">حسب ضرورت روکنے کا دورانیہ دوبارہ ترتیب دیا جائے گا۔%s</string>
     <string name="clock_style" msgid="2265011060429742344">"طرز"</string>
     <string name="display_clock_seconds_pref" msgid="691506643469501643">سیکنڈز کے ساتھ وقت ڈسپلے کریں</string>
-    <string name="open_date_settings" msgid="7712226973337806152">"تاریخ اور وقت تبدیل کریں"</string>
     <string name="clock_style_analog">اینالاگ</string>
+    <string name="clock_dial_with_numbers">نمبروں کے ساتھ</string>
+    <string name="clock_dial_without_numbers">نمبروں کے بغیر</string>
+    <string name="clock_dial_with_roman_numbers">رومن نمبروں کے ساتھ</string>
+    <string name="clock_second_hand_title">سیکنڈ کی سوئی</string>
+    <string name="clock_second_hand_vintage">وینٹیج</string>
+    <string name="clock_second_hand_lollipop">لولی پاپ</string>
+    <string name="clock_style_analog_material">اینالاگ (مٹیریل)</string>
+    <string name="clock_dial_title">ڈائل</string>
+    <string name="clock_dial_sun">سورج</string>
+    <string name="clock_dial_flower">پھول</string>
     <string name="clock_style_digital">ڈیجیٹل</string>
+    <string name="clock_style_spinner">اسپنر</string>
+    <string name="analog_clock_size_title">اینالاگ گھڑی کا سائز</string>
+    <string name="shake_intensity_title">ہلانے کی شدت</string>
+    <string name="display_text_uppercase_title">متن کو بڑے حروف میں دکھائیں</string>
+    <string name="vibration_pattern_title">وائبریشن پیٹرن</string>
+    <string name="vibration_pattern_soft">نرم</string>
+    <string name="vibration_pattern_strong">مضبوط</string>
+    <string name="vibration_pattern_heartbeat">دل کی دھڑکن</string>
+    <string name="vibration_pattern_escalating">تدریجی</string>
+    <string name="vibration_pattern_tick_tock">ٹک ٹک</string>
+    <string name="interface_customization_settings">انٹرفیس</string>
+    <string name="interface_customization_summary">ایپلی کیشن کا اسٹائل، فونٹ، زبان اور رنگ حسب ضرورت بنائیں</string>
+    <string name="title_theme">تھیم</string>
+    <string name="system_theme">سسٹم</string>
+    <string name="light_theme">لائٹ</string>
+    <string name="dark_theme">ڈارک</string>
+    <string name="title_accent_color">ایکسنٹ کلر</string>
+    <string name="auto_night_accent_color_title">نائٹ موڈ پر ایکسنٹ کلر لاگو کریں</string>
+    <string name="day_accent_color_title">ڈے موڈ کے لیے ایکسنٹ کلر</string>
+    <string name="night_accent_color_title">نائٹ موڈ کے لیے ایکسنٹ کلر</string>
+    <string name="black_accent_color">سیاہ</string>
+    <string name="blue_accent_color">نیلا</string>
+    <string name="blue_gray_accent_color">نیلا سرمئی</string>
+    <string name="brown_accent_color">بھورا</string>
+    <string name="green_accent_color">سبز</string>
+    <string name="indigo_accent_color">جامنی نیلا</string>
+    <string name="orange_accent_color">نارنجی</string>
+    <string name="pink_accent_color">گلابی</string>
+    <string name="purple_accent_color">جامنی</string>
+    <string name="red_accent_color">سرخ</string>
+    <string name="yellow_accent_color">پیلا</string>
+    <string name="title_dark_theme_mode">ڈارک تھیم موڈ</string>
+    <string name="amoled_dark_theme_mode">AMOLED</string>
+    <string name="display_card_background_title">کارڈ کے پس منظر دکھائیں</string>
+    <string name="display_card_background_summary">ایپ کے کچھ عناصر (الارم، شہر، ٹائمر بٹن، وغیرہ) کے لیے پس منظر دکھاتا ہے</string>
+    <string name="display_background_border_title">پس منظر کے بارڈرز دکھائیں</string>
+    <string name="display_background_border_summary">ایپ کے کچھ عناصر (الارم، شہر، ٹائمر بٹن، وغیرہ) کے لیے پس منظر کا بارڈر دکھاتا ہے</string>
+    <string name="settings_language_title">زبان</string>
+    <string name="settings_language_system">سسٹم کی زبان</string>
+    <string name="settings_language_english_us">انگریزی (امریکہ)</string>
+    <string name="settings_language_french">فرانسیسی</string>
+    <string name="settings_language_german">جرمن</string>
+    <string name="settings_language_chinese_simplified_cn">چینی (سادہ، چین)</string>
+    <string name="settings_language_estonian">اسٹونین</string>
+    <string name="settings_language_italian">اطالوی</string>
+    <string name="settings_language_polish">پولش</string>
+    <string name="settings_language_portuguese">پرتگالی</string>
+    <string name="settings_language_serbian">سربین</string>
+    <string name="settings_language_spanish">ہسپانوی</string>
+    <string name="settings_language_ukrainian">یوکرینی</string>
+    <string name="settings_language_dutch">ڈچ</string>
+    <string name="settings_language_russian">روسی</string>
+    <string name="settings_language_turkish">ترکی</string>
+    <string name="settings_language_korean">کوریائی</string>
+    <string name="settings_language_czech">چیک</string>
+    <string name="settings_language_chinese_traditional_tw">چینی (روایتی، تائیوان)</string>
+    <string name="settings_language_bulgarian">بلغارین</string>
+    <string name="settings_language_tamil">تامل</string>
+    <string name="settings_language_arabic">عربی</string>
+    <string name="settings_language_hungarian">ہنگریائی</string>
+    <string name="settings_language_hebrew">عبرانی</string>
+    <string name="tabs_category_title">ٹیبز</string>
+    <string name="visible_tabs_title">ظاہر ہونے والے ٹیبز</string>
+    <string name="settings_tab_to_display">ایپلی کیشن کھولتے وقت ظاہر ہونے والا ٹیب</string>
+    <string name="last_tab_used_title">آخری استعمال شدہ ٹیب</string>
+    <string name="settings_vibration_title">وائبریشن فعال کریں</string>
+    <string name="settings_vibration_summary">صرف کچھ انٹرفیس بٹن متاثر ہوتے ہیں (مثال کے طور پر: ٹائمر پلے/پاز بٹن یا سوئچز)</string>
+    <string name="settings_vibration_disabled_summary">ڈیوائس کی ترتیبات میں وائبریشن معطل ہے</string>
+    <string name="settings_toolbar_title">ٹول بار میں عنوان دکھائیں</string>
+    <string name="settings_tab_title_visibility_title">ٹیب کے عنوانات دکھائیں</string>
+    <string name="tab_title_visibility_always">ہمیشہ</string>
+    <string name="tab_title_visibility_when_selected">منتخب ہونے پر</string>
+    <string name="settings_tab_indicator_title">نچلے نیویگیشن مینو میں ٹیب انڈیکیٹر دکھائیں</string>
+    <string name="settings_tab_animation_title">ٹیبز تبدیل کرتے وقت اینیمیشن</string>
+    <string name="tab_animation_cube">کیوب</string>
+    <string name="tab_animation_depth">ڈیپتھ</string>
+    <string name="tab_animation_flip">فلپ</string>
+    <string name="tab_animation_gate">گیٹ</string>
+    <string name="tab_animation_zoom_out">زوم آؤٹ</string>
+    <string name="settings_fade_transitions_title">اسکرینز تبدیل کرتے وقت فیڈ ٹرانزیشنز فعال کریں</string>
+    <string name="settings_keep_screen_on_title">اسکرین آن رکھیں</string>
+    <string name="settings_keep_screen_on_summary">نوٹ: اگر ٹائمر یا اسٹاپ واچ چل رہی ہو اور متعلقہ ٹیب دکھایا جا رہا ہو، تو اس سیٹنگ کی حالت سے قطع نظر اسکرین ہمیشہ آن رہے گی</string>
+    <string name="alarm_settings" msgid="2947147071388290814">"الارمز"</string>
+    <string name="alarm_settings_summary">اسٹائل، فونٹ، ڈیفالٹ رنگ ٹون، والیم، الارم برخاست یا اسنوز کرنے کے اقدامات، ہفتے کا پہلا دن اور ریمائنڈر نوٹیفکیشن وقت حسب ضرورت بنائیں</string>
+    <string name="enable_per_alarm_snooze_duration_title">ہر الارم کے لیے اسنوز کا حسب ضرورت دورانیہ استعمال کریں</string>
+    <string name="enable_per_alarm_snooze_duration_dialog_message">الارم اسنوز کے حسب ضرورت دورانیے دوبارہ ترتیب دیے جائیں گے۔%s</string>
+    <string name="enable_per_alarm_dismiss_after_title">ہر الارم کے لیے برخاستگی کا حسب ضرورت دورانیہ استعمال کریں</string>
+    <string name="enable_per_alarm_dismiss_after_dialog_message">الارم برخاستگی کے حسب ضرورت دورانیے دوبارہ ترتیب دیے جائیں گے۔%s</string>
+    <string name="snooze_duration_title" msgid="1097309861110780483">"اسنوز کی طوالت"</string>
+    <string name="dismiss_after_title">بعد میں برخاست کریں</string>
+    <string name="dismiss_after_never">کبھی نہیں</string>
+    <plurals name="dismiss_after_minutes">
+        <item quantity="one">ایک منٹ بعد</item>
+        <item quantity="other">%d منٹ بعد</item>
+    </plurals>
+    <plurals name="dismiss_after_snoozing">
+        <item quantity="one">ایک بار اسنوز کرنے کے بعد</item>
+        <item quantity="other">%d بار اسنوز کرنے کے بعد</item>
+    </plurals>
+    <string name="snooze_duration_none">کوئی نہیں</string>
+    <string name="enable_per_alarm_volume_title">ہر الارم کے لیے حسب ضرورت والیم استعمال کریں</string>
+    <string name="enable_per_alarm_volume_dialog_message">الارم کے حسب ضرورت والیم دوبارہ ترتیب دیے جائیں گے۔%s</string>
+    <string name="enable_per_alarm_crescendo_duration_title">ہر الارم کے لیے والیم میں بتدریج اضافے کا حسب ضرورت دورانیہ استعمال کریں</string>
+    <string name="enable_per_alarm_auto_silence_title">ہر الارم کے لیے روکنے کا حسب ضرورت دورانیہ استعمال کریں</string>
+    <string name="display_dismiss_button_title">الارم فعال ہوتے ہی "برخاست کریں" کا بٹن دکھائیں</string>
+    <string name="display_dismiss_button_summary">اگر معطل ہو تو بٹن نوٹیفکیشن ریمائنڈر کے ساتھ ہی ظاہر ہوگا</string>
+    <string name="enable_per_alarm_missed_repeat_limit_title">ہر الارم کے لیے چھوٹے ہوئے الارم کی حسب ضرورت تکرار کی تعداد استعمال کریں</string>
+    <string name="enable_per_alarm_missed_repeat_limit_dialog_message">چھوٹے ہوئے الارم کی حسب ضرورت تکرار کی تعداد دوبارہ ترتیب دی جائے گی۔%s</string>
+    <string name="missed_alarm_repeat_limit_title">چھوٹے ہوئے الارمز دہرائیں</string>
+    <string name="missed_alarm_repeat_limit_1_time">1 بار</string>
+    <string name="missed_alarm_repeat_limit_3_times">3 بار</string>
+    <string name="missed_alarm_repeat_limit_5_times">5 بار</string>
+    <string name="missed_alarm_repeat_limit_10_times">10 بار</string>
+    <string name="alarm_notification_reminder_title">نوٹیفکیشن ریمائنڈر</string>
+    <string name="notification_settings">اطلاعات (نوٹیفکیشنز)</string>
+    <string name="notification_settings_summary">نوٹیفکیشن ریمائنڈر، مختصر انداز اور رہنے کا دورانیہ</string>
+    <string name="compact_notifications_title">مختصر نوٹیفکیشنز</string>
+    <string name="compact_notifications_summary">نوٹیفکیشنز کے لیے معیاری سسٹم اسٹائل استعمال کریں</string>
+    <string name="notification_stay_duration_title">نوٹیفکیشن کی موجودگی کا دورانیہ</string>
+    <string name="notification_stay_duration_indefinite">غیر معینہ</string>
+    <string name="notification_stay_duration_blank_hint">اوپری پاپ اپ کو غیر معینہ مدت کے لیے فعال رکھنے کے لیے خالی چھوڑ دیں۔ سیکنڈ میں دورانیہ درج کریں۔</string>
+    <string name="advanced_audio_playback_title">اعلیٰ درجے کا آڈیو پلے بیک استعمال کریں</string>
+    <string name="advanced_audio_playback_summary">بیرونی آڈیو ڈیوائس کی مطابقت کو بہتر بناتا ہے اور تکرار کے دوران آواز میں خلل کو روکتا ہے\n\nنوٹ: کچھ رنگ ٹونز میں تھوڑی سی صوتی خرابی ہو سکتی ہے</string>
+    <string name="auto_routing_to_external_audio_device_title">بیرونی آڈیو ڈیوائسز پر رنگ ٹونز کی خودکار روٹنگ کو فعال کریں</string>
+    <string name="system_media_volume_title">سسٹم میڈیا والیم استعمال کریں</string>
+    <string name="system_media_volume_summary">صرف اس صورت میں کام کرتا ہے جب بیرونی آڈیو ڈیوائس منسلک ہو</string>
+    <string name="external_audio_device_volume_title">بیرونی آڈیو ڈیوائسز کے لیے الارم والیم</string>
+    <string name="connect_external_audio_device_title">اس سیٹنگ تک رسائی کے لیے بیرونی آڈیو ڈیوائس منسلک کریں</string>
+    <string name="disconnect_external_audio_device_title">اس سیٹنگ تک رسائی کے لیے بیرونی آڈیو ڈیوائس کو منقطع کریں</string>
+    <string name="enable_alarm_vibrations_by_default_setting_title">الارم بجنے پر وائبریشن فعال کریں</string>
+    <string name="enable_alarm_vibrations_by_default_dialog_message">تمام الارمز کے لیے وائبریشنز معطل کر دی جائیں گی۔%s</string>
+    <string name="enable_per_alarm_vibration_pattern_title">ہر الارم کے لیے حسب ضرورت وائبریشن پیٹرن استعمال کریں</string>
+    <string name="enable_per_alarm_vibration_pattern_dialog_message">حسب ضرورت وائبریشن پیٹرنز دوبارہ ترتیب دیے جائیں گے۔%s</string>
+    <string name="vibration_start_delay_title">وائبریشن شروع ہونے سے پہلے تاخیر</string>
+    <string name="vibration_start_delay_warning_box_text">0 سے 10 منٹ کے درمیان کوئی قدر درج کریں</string>
+    <string name="enable_snoozed_or_dismissed_alarm_vibrations_title">الارم اسنوز یا برخاست ہونے پر وائبریشن فعال کریں</string>
+    <string name="enable_snoozed_or_dismissed_alarm_vibrations_summary">الارم اسنوز ہونے پر دگنا اور برخاست ہونے پر ایک بار وائبریشن</string>
+    <string name="turn_on_back_flash_for_triggered_alarm_title">الارم بجنے پر بیک فلیش آن کریں</string>
+    <string name="enable_delete_occasional_alarm_by_default_setting_title">عارضی الارمز کی خودکار حذف کاری کو ڈیفالٹ کے طور پر فعال کریں</string>
+    <string name="enable_delete_occasional_alarm_by_default_dialog_message">"برخاست ہونے پر الارم حذف کریں" والی خصوصیت تمام الارمز کے لیے معطل کر دی جائے گی۔%s</string>
+    <string name="display_low_alarm_volume_warning_title">الارم والیم کم ترین پر سیٹ ہونے پر تنبیہ دکھائیں</string>
+    <string name="material_time_picker_style_title">ٹائم پکر کا اسٹائل</string>
+    <string name="date_picker_style_title">ڈیٹ پکر کا اسٹائل</string>
+    <string name="sort_alarm_title">الارمز کی ترتیب بنائیں</string>
+    <string name="sort_alarm_time">الارم کے وقت کے لحاظ سے</string>
+    <string name="sort_next_alarm_time">اگلے الارم کے وقت کے لحاظ سے</string>
+    <string name="sort_descending_creation_order">تخلیق کی ترتیب کے لحاظ سے (قدیم ترین بعد میں)</string>
+    <string name="sort_ascending_creation_order">تخلیق کی ترتیب کے لحاظ سے (قدیم ترین پہلے)</string>
+    <string name="display_enabled_alarms_first_title">فعال الارمز کو پہلے دکھائیں</string>
+    <string name="enable_alarm_fab_long_press_title">تاخیر کے ساتھ الارم بنانے کے لیے ایکشن بٹن پر دیر تک دباؤ کو فعال کریں</string>
+    <string name="enable_alarm_fab_long_press_summary">اگر معطل ہو تو الارم بنانے کے لیے دو بٹن دکھائے جائیں گے</string>
+    <string name="date_picker_style_calendar">کیلنڈر</string>
+    <string name="date_picker_style_text">متن</string>
+    <string name="alarm_settings_general_summary">یہ سیٹنگ الارم ایڈیٹنگ پینل میں ہر الارم کے لیے تبدیل کی جا سکتی ہے</string>
+    <string name="week_start_title" msgid="4268917518596832096">"ہفتہ شروع کریں بروز"</string>
+    <string name="week_start_saturday">ہفتہ</string>
+    <string name="week_start_sunday">اتوار</string>
+    <string name="week_start_monday">پیر</string>
+    <string name="alarm_volume_title" msgid="8506245173912428522">"الارم والیوم"</string>
+    <string name="volume_button_setting_title" msgid="6937131248843413357">"والیوم بٹنز"</string>
+    <string name="button_action_snooze">اسنوز کریں</string>
+    <string name="button_action_dismiss">کالعدم کریں</string>
+    <string name="button_action_control_volume">والیوم کنٹرول کریں</string>
+    <string name="button_action_nothing">کچھ نہیں</string>
+    <string name="power_button_title">پاور بٹن</string>
+    <string name="headphones_button_title">ہیڈ فون کا پلے/پاز بٹن</string>
+    <string name="flip_action_title">ڈیوائس فلپ ایکشن</string>
+    <string name="shake_action_title">ڈیوائس شیک ایکشن</string>
+    <string name="slide_zone_color_title">سلائیڈ زون کا رنگ</string>
+    <string name="snooze_title_color">"اسنوز" کے عنوان کا رنگ</string>
+    <string name="snooze_button_color">"اسنوز" کے بٹن کا رنگ</string>
+    <string name="dismiss_title_color">"برخاست کریں" کے عنوان کا رنگ</string>
+    <string name="dismiss_button_color">"برخاست کریں" کے بٹن کا رنگ</string>
+    <string name="alarm_button_color">الارم بٹن کا رنگ</string>
+    <string name="snooze_zone_color_title">اسنوز زون کا رنگ</string>
+    <string name="snooze_minus_button_color_title">"-" بٹن کا رنگ</string>
+    <string name="snooze_plus_button_color_title">"+" بٹن کا رنگ</string>
+    <string name="snooze_selector_text_color_title">اسنوز سلیکٹر کا ٹیکسٹ کلر</string>
+    <string name="snooze_minus_symbol_color_title">"-" علامت کا رنگ</string>
+    <string name="snooze_plus_symbol_color_title">"+" علامت کا رنگ</string>
+    <string name="clock_font_size">گھڑی کا فونٹ سائز</string>
+    <string name="alarm_title_font_size">الارم کے عنوان کا فونٹ سائز</string>
+    <string name="display_alarm_action_message_title">الارم کو اسنوز یا برخاست کرنے کے بعد پیغام دکھائیں</string>
+    <string name="display_alarm_title_on_single_line_title">الارم کا عنوان ایک ہی لائن پر دکھائیں</string>
+    <string name="swipe_action_title">الارمز کو برخاست یا اسنوز کرنے کے لیے سوائپ کریں</string>
+    <string name="display_snooze_selector_title">اسنوز سلیکٹر دکھائیں</string>
+    <string name="enable_per_alarm_background_image_title">ہر الارم کے لیے حسب ضرورت پس منظر کی تصویر استعمال کریں</string>
+    <string name="enable_per_alarm_background_image_dialog_message">حسب ضرورت پس منظر کی تصاویر حذف کر دی جائیں گی۔%1$s%2$s</string>
+    <string name="blur_intensity_dialog_message_1">\n\nحسب ضرورت دھندلاہٹ کی شدت کی اقدار بھی دوبارہ ترتیب دی جائیں گی۔</string>
+    <string name="blur_intensity_dialog_message_2">حسب ضرورت دھندلاہٹ کی شدت کی اقدار کو دوبارہ ترتیب دیا جائے گا۔%s</string>
+    <string name="clock_settings" msgid="8317286807280600391">"گھڑی"</string>
+    <string name="clock_settings_summary">اسٹائل، فونٹ، ٹائم زون اور ڈیوائس کی تاریخ و وقت حسب ضرورت بنائیں</string>
+    <string name="sort_cities_title">شہروں کی ترتیب بنائیں</string>
+    <string name="sort_cities_ascending_time_zone">ٹائم زون کے لحاظ سے (صعودی ترتیب)</string>
+    <string name="sort_cities_descending_time_zone">ٹائم زون کے لحاظ سے (نزولی ترتیب)</string>
     <string name="automatic_home_clock" msgid="6274174710735449252">"خود کار ہوم گھڑی"</string>
     <string name="automatic_home_clock_summary" msgid="6020476321040807273">"کسی مختلف وقت والے علاقے میں سفر کرتے وقت، ہوم کیلئے ایک گھڑی شامل کریں"</string>
     <string name="home_time_zone" msgid="9199730676287974501">"ہوم ٹائم زون"</string>
-    <string name="city_checked" msgid="616847871968019">"<xliff:g id="CITY_NAME">%s</xliff:g> نشان زد ہو گیا"</string>
-    <string name="city_unchecked" msgid="710212932781145918">"<xliff:g id="CITY_NAME">%s</xliff:g> غیر نشان زد ہو گیا"</string>
+    <string name="timezone_baker_howland">جزائر بیکر و ہولینڈ</string>
+    <string name="timezone_marquesas">جزائر مارکیساس</string>
+    <string name="timezone_chatham">چتھم آئی لینڈ</string>
+    <string name="timezone_gambier">جزائر گمبیئر</string>
+    <string name="timezone_pitcairn">جزائر پٹکیرن</string>
+    <string name="timezone_easter_island">ایسٹر آئی لینڈ</string>
+    <string name="timezone_miquelon">سینٹ پیئر اور میکیلون</string>
+    <string name="timezone_noronha">فرنانڈو ڈی نروہا</string>
+    <string name="timezone_lord_howe">لارڈ ہوو آئی لینڈ</string>
+    <string name="timezone_norfolk">نورفولک آئی لینڈ</string>
+    <string name="timezone_macquarie">میکوری آئی لینڈ</string>
+    <string name="enable_city_note_title">شہروں میں ذاتی نوٹ شامل کریں</string>
+    <string name="enable_city_note_summary">کسی شہر کے ذاتی نوٹ کو شامل کرنے یا ترمیم کرنے کے لیے اس پر ٹیپ کریں</string>
+    <string name="open_date_settings" msgid="7712226973337806152">"تاریخ اور وقت تبدیل کریں"</string>
+    <string name="timer_settings" msgid="7955522143086154795">"ٹائمرز"</string>
+    <string name="timer_settings_summary">اسٹائل، فونٹ، ڈیفالٹ رنگ ٹون، ٹائمرز روکنے کا عمل اور ٹائمر کی ترتیب حسب ضرورت بنائیں</string>
+    <string name="timer_settings_general_summary">یہ سیٹنگ ٹائمر ایڈیٹنگ پینل میں ہر ٹائمر کے لیے تبدیل کی جا سکتی ہے</string>
+    <string name="timer_creation_view_style_title">ٹائمر تخلیق کرنے کے ویو کا اسٹائل</string>
+    <string name="timer_creation_view_style_keypad">کی پیڈ</string>
+    <string name="enable_per_timer_auto_silence_title">ہر ٹائمر کے لیے روکنے کا حسب ضرورت دورانیہ استعمال کریں</string>
+    <string name="enable_per_timer_crescendo_duration_title">ہر ٹائمر کے لیے والیم میں بتدریج اضافے کا حسب ضرورت دورانیہ استعمال کریں</string>
+    <string name="timer_vibrate_title" msgid="7788920024785587518">"ٹائمر ارتعاش"</string>
+    <string name="timer_vibrate_dialog_message">تمام ٹائمرز کے لیے وائبریشنز معطل کر دی جائیں گی۔%s</string>
+    <string name="enable_per_timer_vibration_pattern_title">ہر ٹائمر کے لیے حسب ضرورت وائبریشن پیٹرن استعمال کریں</string>
+    <string name="timer_volume_buttons_action_title">والیم بٹنز کے ذریعے میعاد ختم ہونے والے ٹائمرز کو دوبارہ ترتیب دیں</string>
+    <string name="timer_power_button_action_title">پاور بٹن کے ذریعے میعاد ختم ہونے والے ٹائمرز کو دوبارہ ترتیب دیں</string>
+    <string name="timer_headphones_button_action_title">ہیڈ فونز پلے/پاز بٹن کے ذریعے میعاد ختم ہونے والے ٹائمرز کو دوبارہ ترتیب دیں</string>
+    <string name="timer_buttons_action_summary">صرف لاک اسکرین پر کام کرتا ہے</string>
+    <string name="timer_flip_action_title">الارم روکنے کے لیے ڈیوائس کو فلپ کریں</string>
+    <string name="timer_shake_action_title">الارم روکنے کے لیے ڈیوائس کو ہلائیں</string>
+    <string name="single_timer_mode_title">سنگل ٹائمر موڈ</string>
+    <string name="single_timer_mode_summary">صرف ایک ٹائمر رکھیں، جو ری سیٹ ہونے پر خود بخود حذف ہو جاتا ہے</string>
+    <string name="single_timer_mode_warning_message">ٹائمرز ہٹا دیے جائیں گے۔%s</string>
+    <string name="sort_timer_title">ٹائمرز کی ترتیب بنائیں</string>
+    <string name="sort_timer_ascending_duration">دورانیے کے لحاظ سے (صعودی ترتیب)</string>
+    <string name="sort_timer_descending_duration">دورانیے کے لحاظ سے (نزولی ترتیب)</string>
+    <string name="default_time_to_add_to_timer_title">ٹائمرز میں شامل کرنے کا ڈیفالٹ وقت</string>
+    <string name="turn_on_back_flash_for_expired_timer_title">ٹائمر کی میعاد ختم ہونے پر بیک فلیش آن کریں</string>
+    <string name="invert_timer_button_positions_title">ٹائمر بٹنز کی پوزیشن برعکس کریں</string>
+    <string name="display_compact_timers_title">ٹائمرز کو مختصر موڈ میں دکھائیں</string>
+    <string name="display_timer_end_time_title">ٹائمر کے اختتام کا وقت دکھائیں</string>
+    <string name="transparent_background_for_expired_timer_title">ٹائمرز ختم ہونے پر شفاف پس منظر</string>
+    <string name="display_timer_state_indicator_title">ٹائمر کی حالت کا انڈیکیٹر دکھائیں</string>
+    <string name="running_timer_indicator_color_title">چلتے ہوئے ٹائمر کے انڈیکیٹر کا رنگ</string>
+    <string name="paused_timer_indicator_color_title">روکے گئے ٹائمر کے انڈیکیٹر کا رنگ</string>
+    <string name="expired_timer_indicator_color_title">میعاد ختم ہونے والے ٹائمر کے انڈیکیٹر کا رنگ</string>
+    <string name="missed_timer_indicator_color_title">چھوٹے ہوئے ٹائمر کے انڈیکیٹر کا رنگ</string>
+    <string name="sw_settings_summary">فونٹ اور والیم بٹنز کی کارروائیوں کو حسب ضرورت بنائیں</string>
+    <string name="sw_volume_up_action_title">والیم اپ</string>
+    <string name="sw_long_press_volume_up_action_title">والیم اپ (دیر تک دبانے پر)</string>
+    <string name="sw_volume_down_action_title">والیم ڈاؤن</string>
+    <string name="sw_long_press_volume_down_action_title">والیم ڈاؤن (دیر تک دبانے پر)</string>
+    <string name="sw_start_pause_action">شروع / موقوف</string>
+    <string name="screensaver_settings_title" msgid="2930695838866189483">"اسکرین سیور"</string>
+    <string name="screensaver_settings_summary">اسکرین سیور کے اسٹائل، فونٹ اور رنگ کو حسب ضرورت بنائیں</string>
+    <string name="screensaver_daydream_settings">اسکرین سیور منتخب/فعال کریں</string>
+    <string name="screensaver_daydream_settings_summary">اینڈرائیڈ کی مرکزی اسکرین سیور سیٹنگز کھولتا ہے</string>
+    <string name="screensaver_clock_dynamic_colors_title">ڈائنامک گھڑی کے رنگ</string>
+    <string name="screensaver_brightness_title">روشنی (برائٹنس)</string>
+    <string name="screensaver_bold_digital_clock_title">ڈیجیٹل گھڑی بولڈ میں</string>
+    <string name="screensaver_italic_digital_clock_title">ڈیجیٹل گھڑی اٹالیہ میں</string>
+    <string name="screensaver_bold_battery_title">بیٹری کا لیول بولڈ میں</string>
+    <string name="screensaver_italic_battery_title">بیٹری کا لیول اٹالیہ میں</string>
+    <string name="screensaver_bold_date_title">تاریخ بولڈ میں</string>
+    <string name="screensaver_italic_date_title">تاریخ اٹالیہ میں</string>
+    <string name="screensaver_bold_next_alarm_title">اگلا الارم بولڈ میں</string>
+    <string name="screensaver_italic_next_alarm_title">اگلا الارم اٹالیہ میں</string>
+    <string name="preview_title">پیش نظارہ (پریویو)</string>
+    <string name="screensaver_preview_summary">اسکرین سیور فوری طور پر شروع کرتا ہے</string>
+    <string name="widgets_settings">وجٹس</string>
+    <string name="widgets_settings_summary">وجٹس کا اسٹائل، رنگ اور فونٹ کا سائز حسب ضرورت بنائیں</string>
+    <string name="analog_widget" msgid="1670505720837152766">"اینالاگ کلاک"</string>
+    <string name="digital_widget" msgid="2326954556720571358">"ڈیجیٹل کلاک"</string>
+    <string name="vertical_widget">عمودی گھڑی</string>
+    <string name="next_alarm_widget">اگلا الارم</string>
+    <string name="widget_background_title">پس منظر دکھائیں</string>
+    <string name="customize_background_corner_radius_title">پس منظر کے کونوں کا موڑ (ریڈیس) حسب ضرورت بنائیں</string>
+    <string name="customize_background_corner_radius_summary">اگر آپ کی ہوم اسکرین اس کی مدد نہیں کرتی ہے تو یہ آپ کو وجٹ کے کونوں کو گول کرنے کی اجازت دیتا ہے</string>
+    <string name="background_corner_radius_title">پس منظر کے کونے کا ریڈیس</string>
+    <string name="background_color_title">پس منظر کا رنگ</string>
+    <string name="background_default_color_title">پس منظر کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="display_city_title">شہر دکھائیں</string>
+    <string name="display_date_title">تاریخ دکھائیں</string>
+    <string name="display_top_date_title">وقت کے اوپر تاریخ دکھائیں</string>
+    <string name="display_next_alarm_title">اگلا الارم دکھائیں</string>
+    <string name="display_next_alarm_title_setting_title">اگلے الارم کا عنوان دکھائیں</string>
+    <string name="max_clock_font_size_title">مرکزی گھڑی کا زیادہ سے زیادہ فونٹ سائز</string>
+    <string name="digital_widget_message_summary">اس سیٹنگ تک رسائی حاصل کرنے کے لیے "شہر دکھائیں" کو معطل ہونا ضروری ہے</string>
+    <string name="widget_apply_horizontal_padding_title">وجٹ کے اطراف میں پیڈنگ لاگو کریں</string>
+    <string name="next_alarm_no_upcoming_alarm_titles_default_color">"کوئی آئندہ الارم نہیں" کے عنوان کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="next_alarm_no_upcoming_alarm_titles_color">"کوئی آئندہ الارم نہیں" کے عنوان کا رنگ</string>
+    <string name="widget_max_font_size_title">وجٹ کا زیادہ سے زیادہ فونٹ سائز</string>
+    <string name="next_alarm_widget_title_no_alarm">کوئی آئندہ الارم نہیں</string>
+    <string name="hide_clock_am_pm_pref">"AM/PM" متن چھپائیں</string>
+    <string name="hour_color_title">گھنٹے کا رنگ</string>
+    <string name="hour_default_color_title">گھنٹوں کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="minute_color_title">منٹ کا رنگ</string>
+    <string name="minute_default_color_title">منٹوں کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="dial_color_title">ڈائل کا رنگ</string>
+    <string name="dial_default_color_title">ڈائل کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="hour_hand_color_title">گھنٹے کی سوئی کا رنگ</string>
+    <string name="hour_hand_default_color_title">گھنٹے کی سوئی کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="minute_hand_color_title">منٹ کی سوئی کا رنگ</string>
+    <string name="minute_hand_default_color_title">منٹ کی سوئی کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="second_hand_color_title">سیکنڈ کی سوئی کا رنگ</string>
+    <string name="second_hand_default_color_title">سیکنڈ کی سوئی کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="display_battery_title">بیٹری کا لیول دکھائیں</string>
+    <string name="battery_color_title">بیٹری کے لیول کا رنگ</string>
+    <string name="date_color_title">تاریخ کا رنگ</string>
+    <string name="date_default_color_title">تاریخ کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="next_alarm_color_title">اگلے الارم کا رنگ</string>
+    <string name="next_alarm_default_color_title">اگلے الارم کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="next_alarm_title_color_title">اگلے الارم کے عنوان کا رنگ</string>
+    <string name="next_alarm_title_default_color_title">اگلے الارم کے عنوان کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="city_clock_color_title">شہر کی گھڑی کا رنگ</string>
+    <string name="city_clock_default_color_title">شہر کی گھڑی کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="city_name_color_title">شہر کے نام کا رنگ</string>
+    <string name="city_note_color_title">شہر کے نوٹ کا رنگ</string>
+    <string name="city_name_default_color_title">شہر کے نام کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="city_note_default_color_title">شہر کے نوٹ کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="alarm_title_color">الارم کے عنوان کا رنگ</string>
+    <string name="alarm_title_default_color">الارم کے عنوان کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="permission_management_settings">اجازتوں کا انتظام</string>
+    <string name="permission_management_summary">ایپ کے درست طریقے سے کام کرنے کے لیے ضروری اجازتیں دکھائیں</string>
+    <string name="permissions_category_title">اجازتیں</string>
+    <string name="permission_requirement_title">ضرورت: </string>
+    <string name="permission_highly_recommended">شدید تجویز کردہ</string>
+    <string name="permission_conditional">مشروط</string>
+    <string name="permission_optional">اختیاری</string>
+    <string name="permission_not_recommended">غیر تجویز کردہ</string>
+    <string name="permission_status_title">حالت: </string>
+    <string name="permission_info_title">صرف شیائومی (Xiaomi) ڈیوائسز کے لیے</string>
+    <string name="permission_granted">منظور شدہ</string>
+    <string name="permission_denied">مسترد شدہ</string>
+    <string name="denied_permission_label">اجازت مسترد کر دی گئی</string>
+    <string name="permission_dialog_revoke_title">رسائی منسوخ کریں</string>
+    <string name="revoke_permission_dialog_message">کیا آپ واقعی اس اجازت کو منسوخ کرنا چاہتے ہیں؟</string>
+    <string name="ignore_battery_optimizations_title">بیٹری کی بہتری کو نظر انداز کریں</string>
+    <string name="ignore_battery_optimizations_dialog_title">بیٹری کی بہتری (آپٹمائزیشن)</string>
+    <string name="ignore_battery_optimizations_dialog_text">ڈیفالٹ طور پر، اینڈرائیڈ سسٹم صارف کے ذریعے انسٹال کی گئی تمام ایپس کو بیٹری بچانے کے لیے آپٹمائز پر سیٹ کرتا ہے۔\n\nاگرچہ یہ کئی ایپس کے لیے قابل قبول ہے، لیکن یہ ایپ ایک الارم ایپ ہے اور بیٹری کے لیے آپٹمائز ہونے پر اکثر مسائل پیدا کرتی ہے۔ ایک بار فعال ہونے کے بعد، اینڈرائیڈ سسٹم ایپ کو کسی بھی وقت بند کر سکتا ہے اور/یا اس کے شیڈول کردہ الارمز کو منسوخ کر سکتا ہے، جس سے ایپ کے کام پر برا اثر پڑے گا۔\n\nہم اس ایپ کو بیٹری کی آپٹمائزیشن سے استثنیٰ دینے (وائٹ لسٹ کرنے) کی تجویز دیتے ہیں۔</string>
+    <string name="notifications_permission_title">نوٹیفکیشنز فعال کریں</string>
+    <string name="notifications_dialog_title">نوٹیفکیشنز</string>
+    <string name="notifications_dialog_text">الارم سیٹ کرنے کے علاوہ، اس ایپ میں ٹائمر اور اسٹاپ واچ موڈ بھی ہے۔\n\nتمام ماڈیولز کے لیے نوٹیفکیشنز کے درست طریقے سے ظاہر ہونے اور خاص طور پر الارم بجنے کے لیے، ہم اس ایپ کے لیے نوٹیفکیشنز کو فعال کرنے کی تجویز دیتے ہیں۔</string>
+    <string name="FSN_permission_title">فل اسکرین نوٹیفکیشنز فعال کریں</string>
+    <string name="FSN_dialog_title">فل اسکرین نوٹیفکیشنز</string>
+    <string name="FSN_dialog_text">اینڈرائیڈ 14 سے، اسکرین بند ہونے پر الارم بجنے کے لیے "فل اسکرین نوٹیفکیشنز" کی اجازت فعال ہونا لازمی ہے۔</string>
+    <string name="show_lockscreen_permission_title">لاک اسکرین پر دکھائیں</string>
+    <string name="show_lockscreen_dialog_title">لاک اسکرین پر دکھائیں</string>
+    <string name="show_lockscreen_dialog_text">شیائومی ڈیوائسز پر، ایپ کے درست کام کرنے کے لیے آپ کو ڈیوائس سیٹنگز سے "لاک اسکرین پر دکھائیں" کی اجازت دستی طور پر فعال کرنی چاہیے۔</string>
+    <string name="location_permission_title">لوکیشن فعال کریں</string>
+    <string name="location_dialog_title">لوکیشن</string>
+    <string name="location_dialog_text">یہ ایپ آپ کے موجودہ جغرافیائی مقام کی بنیاد پر خود بخود نماز کے اوقات کا حساب لگانے کے لیے لوکیشن استعمال کرتی ہے۔\n\nاگر آپ یہ اجازت نہیں دینا چاہتے تو آپ نماز کی ترتیبات میں دستی طور پر اپنا شہر منتخب کر کے ایپ استعمال کر سکتے ہیں۔\n\nزیادہ تر عمل کے لیے تقریبی لوکیشن کافی ہے۔</string>
+    <string name="camera_permission_title">کیمرا فعال کریں</string>
+    <string name="camera_dialog_title">کیمرا</string>
+    <string name="camera_dialog_text">کیمرے تک رسائی اختیاری ہے اور صرف مساجد برآمد کرنے کے لیے QR کوڈز اسکین کرنے کے لیے استعمال ہوتی ہے۔\n\nآپ اس اجازت کو بند رکھ سکتے ہیں اور کوڈ اسکین کرتے وقت صرف ایک بار کے لیے آن کر سکتے ہیں۔</string>
+    <string name="dnd_permission_title">ڈسٹرب نہ کریں رسائی</string>
+    <string name="dnd_dialog_title">ڈسٹرب نہ کریں</string>
+    <string name="dnd_dialog_text">ڈسٹرب نہ کریں رسائی اختیاری ہے اور صرف مسجد کی خصوصیات استعمال کرتے وقت جماعت کے اوقات میں خود بخود ڈسٹرب نہ کریں موڈ آن کرنے کے لیے استعمال ہوتی ہے۔</string>
+    <string name="foreground_service_title">فور گراؤنڈ نوٹیفکیشن دکھائیں</string>
+    <string name="foreground_service_dialog_message">آپ کے ڈیوائس کو ایپ کو زبردستی بند کرنے اور الارمز کے چھوٹ جانے سے روکنے کے لیے، یہ ایک مستقل، خاموش نوٹیفکیشن دکھائے گا۔\n\nاس سے یقینی بنتا ہے کہ ایپ میموری میں رہے، اگرچہ اس سے بیٹری کا استعمال تھوڑا بڑھ سکتا ہے۔\n\nنوٹ: زیادہ تر ڈیوائسز کے لیے اس سیٹنگ کو فعال کرنا ضروری نہیں ہے۔ اسے صرف اسی صورت میں فعال کریں جب آپ کو الارم چھوٹ جانے کا سامنا ہو۔</string>
+    <string name="internet_access_title">انٹرنیٹ رسائی فعال کریں</string>
+    <string name="internet_access_summary">آن لائن شہر کی تلاش اور ٹائم زون کے تعیّن کے لیے ایپ کو انٹرنیٹ تک رسائی کی اجازت دیں۔</string>
+    <string name="internet_access_category_title">انٹرنیٹ</string>
+    <string name="online_search_refine">آن لائن تلاش کو مزید بہتر بنائیں</string>
+    <string name="online_search_internet_disabled_title">انٹرنیٹ رسائی معطل ہے</string>
+    <string name="online_search_internet_disabled_message">آن لائن شہروں کو تلاش کرنے کے لیے انٹرنیٹ رسائی ضروری ہے۔ براہ کرم اجازتوں کی ترتیبات میں اسے فعال کریں۔</string>
+    <string name="online_search_internet_settings_button">سیٹنگز</string>
+    <string name="no_results">کوئی نتائج نہیں ملے</string>
+    <string name="dialog_close">بند کریں</string>
+    <string name="about_title">ایپ کے بارے میں</string>
+    <string name="app_slogan">100% FOSS گھڑی، AOSP پر مبنی</string>
+    <string name="version">ورژن</string>
+    <string name="version_text">ورژن <ns0:g example="1.0" id="VERSION_NUMBER">%1$s</ns0:g></string>
+    <string name="whats_new_title">نیا کیا ہے</string>
+    <string name="whats_new_dialog_message">دریافت کریں کہ نیا کیا ہے:\n\n%s</string>
+    <string name="features_title">اہم خصوصیات</string>
+    <string name="features_dialog_message">اہم خصوصیات کا صفحہ دیکھیں۔:\n\n%s</string>
+    <string name="about_github_link">GitHub پر دیکھیں</string>
+    <string name="github_dialog_message">پروجیکٹ کا GitHub صفحہ دیکھیں۔:\n\n%s</string>
+    <string name="about_translate_link">Codeberg پر ترجمہ کریں</string>
+    <string name="translate_dialog_message">Codeberg کا صفحہ دیکھیں۔:\n\n%s</string>
+    <string name="license">اوپن سورس لائسنس</string>
+    <string name="license_dialog_message">لائسنس پڑھیں:\n\n%s</string>
+    <string name="gnu_gpl">GNU جنرل پبلک لائسنس v3.0</string>
+    <string name="reset_settings_title">ترتیبات دوبارہ ترتیب دیں</string>
+    <string name="reset_settings_message">کیا آپ واقعی تمام ایپ سیٹنگز ری سیٹ کرنا چاہتے ہیں؟</string>
+    <string name="restart_app_dialog_title_for_reset">ری سیٹ مکمل ہو گیا</string>
+    <string name="restart_app_dialog_title_for_restore">ریسٹور مکمل ہو گیا</string>
+    <string name="restart_app_dialog_message">تبدیلیوں کے لاگو ہونے کے لیے ایپلیکیشن کو دوبارہ شروع کرنے کی ضرورت ہے۔</string>
+    <string name="shortcut_disabled">ٹیب چھپ گیا</string>
     <string name="shortcut_new_alarm_short" msgid="3490418929139725538">"نیا الارم"</string>
     <string name="shortcut_new_alarm_long" msgid="4778064830147981089">"نیا الارم بنائیں"</string>
     <string name="shortcut_new_timer_short" msgid="3793414543219297884">"نیا ٹائمر"</string>
@@ -184,66 +765,380 @@
     <string name="shortcut_pause_stopwatch_long" msgid="435026905074898334">"اسٹاپ واچ موقوف کریں"</string>
     <string name="shortcut_start_screensaver_short" msgid="3414762073311954753">"اسکرین سیور"</string>
     <string name="shortcut_start_screensaver_long" msgid="6134275671119484907">"اسکرین سیور شروع کریں"</string>
-    <string name="alarm_settings" msgid="2947147071388290814">"الارمز"</string>
-    <string name="timer_service_desc" msgid="2256002649882602433">"ٹائمر اطلاعات کے اعمال پر کاروائی کرتا ہے۔"</string>
-    <string name="stopwatch_service_desc" msgid="9220132827343760767">"اسٹاپ واچ اطلاعات کے اعمال پر کاروائی کرتا ہے۔"</string>
-    <string name="swn_paused" msgid="6364358842808263589">"موقوف ہوگئی"</string>
-    <string name="description_direction_both" msgid="1841309486023845685">"اسنوز کرنے کیلئے بائیں یا برخاست کرنے کیلئے دائیں سوائپ کریں"</string>
-    <string name="timer_settings" msgid="7955522143086154795">"ٹائمرز"</string>
-    <string name="timer_vibrate_title" msgid="7788920024785587518">"ٹائمر ارتعاش"</string>
-    <string name="timer_paused" msgid="5941160896040771462">"ٹائمر موقوف ہو گیا"</string>
-    <plurals name="timers_in_use" msgid="5570729467344408506">
-        <item quantity="one">"<xliff:g id="NUMBER">%d</xliff:g> ٹائمرز"</item>
-        <item quantity="other">"<xliff:g id="NUMBER">%d</xliff:g> ٹائمرز"</item>
-    </plurals>
-    <string name="alarm_undo" msgid="5710042601177655254">"کالعدم کریں"</string>
-    <string name="alarm_deleted" msgid="6131529309389084785">"الارم حذف ہوگیا"</string>
-    <string name="world_day_of_week_label" msgid="5911196322328341288">/ <xliff:g id="LABEL">%s</xliff:g></string>
-    <string name="world_time_ahead" msgid="625559988238637652">"<xliff:g id="TIME">%1$s</xliff:g> آگے"</string>
-    <string name="world_time_behind" msgid="5395771290726167865">"<xliff:g id="TIME">%1$s</xliff:g> پیچھے"</string>
-    <string name="world_hours_minutes_ahead" msgid="5132012793021696377">"<xliff:g id="MINUTES">%2$s</xliff:g> <xliff:g id="HOURS">%1$s</xliff:g> آگے ہے"</string>
-    <string name="world_hours_minutes_behind" msgid="8978567362140923698">"<xliff:g id="MINUTES">%2$s</xliff:g> <xliff:g id="HOURS">%1$s</xliff:g> پیچھے ہے"</string>
-    <string name="world_hours_tomorrow" msgid="2504465609269004794">"آئندہ کل، <xliff:g id="TIME">%1$s</xliff:g>"</string>
-    <string name="world_hours_yesterday" msgid="4425086322610882745">"گزشتہ کل، <xliff:g id="TIME">%1$s</xliff:g>"</string>
-    <string name="next_alarm_description" msgid="2650244835760747046">"اگلا الارم: <xliff:g id="ALARM_TIME">%s</xliff:g>"</string>
-    <string name="yesterday">کل</string>
-    <string name="no_alarms" msgid="6429431324842022917">"کوئی الارمز نہیں ہیں"</string>
-    <string name="invalid_time" msgid="2782334750243998633">"‏غلط وقت <xliff:g id="INVALID_HOUR">%1$d</xliff:g>:<xliff:g id="INVALID_MINUTES">%2$d</xliff:g>‎ <xliff:g id="INVALID_AMPM">%3$s</xliff:g>"</string>
-    <string name="no_alarm_at" msgid="8140632482969193119">"<xliff:g id="ALARM_TIME_HOUR">%1$d</xliff:g>:<xliff:g id="ALARM_TIME_MINUTES">%2$d</xliff:g> پر کوئی الارم نہیں"</string>
-    <string name="no_scheduled_alarms" msgid="2115420148192753534">"کوئی الارم مقرر نہیں"</string>
-    <string name="no_label_specified" msgid="2008482054428460626">"کوئی لیبل مختص نہیں کیا گیا"</string>
-    <string name="no_alarms_with_label" msgid="6250998794542941665">"کسی الارم میں لیبل شامل نہیں ہے"</string>
-    <string name="no_alarm_scheduled_for_this_time" msgid="4463069177414482818">"اس وقت کیلئے کوئی الارم مقرر نہیں"</string>
-    <string name="alarm_is_dismissed" msgid="5509897230565826642">"<xliff:g id="ALARM_TIME">%s</xliff:g> الارم برخاست ہوگیا"</string>
-    <string name="alarm_is_set" msgid="5503226382620011088">"<xliff:g id="ALARM_TIME">%s</xliff:g> کیلئے الارم سیٹ ہے"</string>
-    <string name="timer_created" msgid="4381027137335885547">"ٹائمر بن گیا"</string>
-    <plurals name="expired_timers_dismissed" formatted="false" msgid="1294953410988488149">
-        <item quantity="other"><xliff:g id="NUMBER">%d</xliff:g> ٹائمرز کو برخاست کر دیا</item>
-        <item quantity="one">ٹائمر کو برخاست کر دیا</item>
-    </plurals>
-    <string name="invalid_timer_length" msgid="3104567893212932487">"ٹائمر کی غلط لمبائی"</string>
-    <string name="invalid_timer" msgid="900957020728335675">"غلط ٹائمر منتخب کیا گیا"</string>
-    <string name="no_expired_timers" msgid="4624192298397846876">"میعاد ختم ہونے والا کوئی ٹائمر نہیں ہے"</string>
-    <string name="alarm_cant_be_dismissed_still_more_than_24_hours_away" msgid="8810520940995307437">"<xliff:g id="ALARM_TIME">%s</xliff:g> الارم ابھی برخاست نہیں کیا جا سکتا، ابھی بھی 24 گھنٹے سے زائد باقی ہیں"</string>
-    <string name="dismiss_alarm" msgid="7204593078688533541">"الارم برخاست کریں"</string>
-    <string name="pick_alarm_to_dismiss" msgid="5408769235866082896">"برخاست کرنے کیلیے الارم منتخب کریں"</string>
-    <string name="no_firing_alarms" msgid="4986161963178722289">"کوئی فائرنگ الارم نہیں"</string>
-    <string name="alarm_is_snoozed" msgid="7044644119744928846">"<xliff:g id="ALARM_TIME">%s</xliff:g> الارم 10 منٹ کیلئے اسنوز ہوگیا"</string>
-    <string name="delete_occasional_alarm_after_use_title">برخاست ہونے کے بعد الارم کو حذف کریں</string>
-    <string name="alarm_label_box_title">الارم لیبل</string>
-    <string name="alarm_alert_dismiss_and_delete_text">برخاست کریں اور حذف کریں</string>
-    <string name="alarm_flash">فلیش</string>
-    <string name="label_default">طے شدہ</string>
-    <string name="selected">منتخب</string>
-    <string name="more_options">مزید اختیارات</string>
-    <string name="today">ﺁﺝ</string>
-    <string name="label_none">کوئی نہیں</string>
-    <string name="label_new_image">"نئی تصویر "</string>
-    <string name="label_new_font">"نیا فونٹ "</string>
-    <string name="warning">"تنبیہ "</string>
-    <string name="label_hours">گھنٹے</string>
-    <string name="label_minutes">منٹ</string>
-    <string name="alarm_log_window_24h">"پچھلے 24 گھنٹے "</string>
-    <string name="alarm_log_window_3d">"پچھلے 3 دن "</string>
-    <string name="alarm_log_window_7d">پچھلے 7 دن</string>
+    <string name="foreground_service_channel">فور گراؤنڈ نوٹیفکیشن</string>
+    <string name="foreground_service_message">بیک گراؤنڈ میں چل رہا ہے</string>
+    <string name="firing_alarms_timers_channel">بجتے ہوئے الارمز اور ٹائمرز</string>
+    <string name="alarm_missed_channel">چھوٹے ہوئے الارمز</string>
+    <string name="alarm_snooze_channel">اسنوز کیے گئے الارمز</string>
+    <string name="alarm_upcoming_channel">آئندہ الارمز</string>
+    <string name="stopwatch_channel">اسٹاپ واچ</string>
+    <string name="timer_channel">ٹائمر</string>
+    <string name="timer_missed_channel">چھوٹے ہوئے ٹائمرز</string>
+    <string name="first_launch_version">ورژن %s</string>
+    <string name="first_launch_main_feature_title">اہم خصوصیات</string>
+    <string name="first_launch_button_now">ابھی</string>
+    <string name="first_launch_button_later">بعد میں</string>
+    <string name="first_launch_main_feature_message">► لائٹ، ڈارک یا سسٹم تھیم؛ &lt;br&gt; &lt;br&gt; ► قابلِ تخصیص اسکرین سیور؛ &lt;br&gt; &lt;br&gt; ► قابلِ تخصیص وجٹس؛ &lt;br&gt; &lt;br&gt; ► کوئیک سیٹنگز میں ٹائلز کے لیے سپورٹ (اینڈرائیڈ 7+ کے لیے)؛ &lt;br&gt; &lt;br&gt; ► ایپلیکیشن ڈیٹا کا بیک اپ اور ریسٹور (حسب ضرورت رنگ ٹونز کے علاوہ)؛ &lt;br&gt; &lt;br&gt; ► مٹیریل ڈیزائن اور ڈائنامک رنگ؛ &lt;br&gt; &lt;br&gt; ► مخصوص تاریخ کے لیے الارم سیٹ کریں؛ &lt;br&gt; &lt;br&gt; ► الارم حذف کرنے کے لیے سوائپ کریں؛ &lt;br&gt; &lt;br&gt; ► الارم کی نقل (ڈپلیکیٹ) بنائیں؛ &lt;br&gt; &lt;br&gt; ► الارم برخاست/اسنوز کرنے کے لیے فلپ اور شیک ایکشن؛ &lt;br&gt; &lt;br&gt; ► پاور بٹن یا والیم بٹنز سے الارم بند/اسنوز کریں؛ &lt;br&gt; &lt;br&gt; ► %s</string>
+    <string name="first_launch_main_feature_link">… اور بھی بہت کچھ!</string>
+    <string name="first_launch_important_info_title">اہم معلومات</string>
+    <string name="first_launch_important_info_message">ایپلیکیشن کا درست طریقے سے کام کرنا یقینی بنانے کے لیے، &lt;b&gt;آپ کی ڈیوائس کی کچھ سیٹنگز کو تبدیل کرنا ضروری ہے:&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;بیٹری کی آپٹمائزیشن؛&lt;/b&gt; &lt;br&gt; &lt;br&gt; • &lt;b&gt;نوٹیفکیشنز؛&lt;/b&gt; &lt;br&gt; &lt;br&gt; %s &lt;i&gt;آپ کی ڈیوائس کے اینڈرائیڈ ورژن پر منحصر ہے، ان میں سے کچھ سیٹنگز پہلے ہی آپٹمائز ہیں (مثلاً نوٹیفکیشنز)۔&lt;/i&gt; &lt;br&gt; &lt;br&gt; آپ انہیں ابھی یا بعد میں اجازتوں کے انتظامی ترتیبات میں تبدیل کر سکتے ہیں:</string>
+    <string name="first_launch_important_info_message_for_SDK34">• &lt;b&gt;فل اسکرین نوٹیفکیشنز؛&lt;/b&gt; &lt;br&gt; &lt;br&gt;</string>
+    <string name="first_launch_dialog_title">بند کریں</string>
+    <string name="first_launch_dialog_message">کیا آپ واقعی ایپلیکیشن چھوڑنا چاہتے ہیں؟</string>
+    <string name="backup_restore_title">بیک اپ اور ریسٹور</string>
+    <string name="backup_restore_summary">حسب ضرورت رنگ ٹونز کے علاوہ ایپلیکیشن ڈیٹا کا بیک اپ لیں یا ریسٹور کریں</string>
+    <string name="backup_restore_dialog_message">کیا آپ ایپلیکیشن ڈیٹا کا بیک اپ لینا یا اسے ریسٹور کرنا چاہتے ہیں؟</string>
+    <string name="backup_button_title">بیک اپ لیں</string>
+    <string name="restore_button_title">ریسٹور کریں</string>
+    <string name="toast_message_for_backup">بیک اپ مکمل ہو گیا</string>
+    <string name="toast_message_backup_error">بیک اپ ناکام ہو گیا</string>
+    <string name="toast_message_restore_error">ریسٹور ناکام ہو گیا</string>
+    <string name="salarm_city_search_title">شہر منتخب کریں</string>
+    <string name="salah_settings_title">نماز کی ترتیبات</string>
+    <string name="salarm_location_not_set_title">لوکیشن سیٹ نہیں ہے</string>
+    <string name="salarm_location_not_set_message">نماز کے الارمز اس وقت فعال نہیں ہیں کیونکہ لوکیشن سیٹ نہیں کی گئی ہے۔ نماز کے الارمز استعمال کرنے کے لیے براہ کرم نماز کی ترتیبات میں لوکیشن سیٹ کریں۔</string>
+    <string name="label_set_location">لوکیشن سیٹ کریں</string>
+    <string name="salah_error_saving">نماز کا الارم محفوظ کرنے میں ناکامی۔ براہ کرم دوبارہ کوشش کریں۔</string>
+    <string name="salah_tagging_category_title">الارم ٹیگنگ</string>
+    <string name="salah_auto_tag_title">نماز کے الارمز کو خودکار ٹیگ کریں</string>
+    <string name="salah_auto_tag_name_title">خودکار ٹیگ کا نام</string>
+    <string name="auto_tag_alarms_title">الارمز کو خودکار ٹیگ کریں</string>
+    <string name="auto_tag_salah_title">نماز کے الارمز کو خودکار ٹیگ کریں</string>
+    <string name="auto_tag_masjid_title">مسجد کے الارمز کو خودکار ٹیگ کریں</string>
+    <string name="auto_tag_international_title">بین الاقوامی الارمز کو خودکار ٹیگ کریں</string>
+    <string name="display_alarm_tags_title">الارم میں ٹیگز دکھائیں</string>
+    <string name="add_tags">ٹیگز شامل کریں</string>
+    <string name="new_tag_hint">نیا ٹیگ</string>
+    <string name="add_tag_button">شامل کریں</string>
+    <string name="no_tags_yet">ابھی تک کوئی ٹیگ نہیں</string>
+    <string name="select_tags_dialog_title">ٹیگز منتخب کریں</string>
+    <string name="all_alarms_toggle_tooltip">تمام ظاہر ہونے والے الارمز کو ٹوگل کریں</string>
+    <string name="salarm_error_background_sync">نماز کی مطابقت پذیری (سنک) کا مسئلہ</string>
+    <string name="salarm_error_background_sync_details">نماز کے اوقات کے لیے بیک گراؤنڈ اپ ڈیٹ ناکام ہو گیا۔ کچھ الارمز غیر دقیق ہو سکتے ہیں۔</string>
+    <string name="salarm_detecting_location">لوکیشن کا تعیّن کیا جا رہا ہے…</string>
+    <string name="salarm_location_category_title">لوکیشن</string>
+    <string name="salarm_prayer_settings_category_title">نماز کی ترتیبات</string>
+    <string name="salarm_advanced_settings_category_title">اعلیٰ ترتیبات</string>
+    <string name="salah_time_rounding_title">نماز کے وقت کا راؤنڈنگ</string>
+    <string name="rounding_nearest_to">قریب ترین منٹ تک راؤنڈ کریں</string>
+    <string name="rounding_up_to">قریب ترین منٹ تک اوپر راؤنڈ کریں</string>
+    <string name="rounding_down_to">قریب ترین منٹ تک نیچے راؤنڈ کریں</string>
+    <string name="rounding_nearest_to_short">قریب ترین منٹ تک</string>
+    <string name="rounding_up_to_short">اوپر کی طرف منٹ تک</string>
+    <string name="rounding_down_to_short">نیچے کی طرف منٹ تک</string>
+    <string name="show_both_asr_title">عصر کے دونوں اوقات دیکھیں</string>
+    <string name="show_both_asr_summary">اگر آپ اس اختیار کو نہیں سمجھتے ہیں تو اسے بند ہی رکھیں۔</string>
+    <string name="show_both_asr_in_alarm_events_title">الارم ایونٹس میں عصر کے دونوں اوقات دیکھیں</string>
+    <string name="show_both_asr_in_salah_times_title">نماز کے اوقات کے صفحے پر عصر کے دونوں اوقات دیکھیں</string>
+    <string name="show_both_asr_in_widgets_title">وجٹس میں عصر کے دونوں اوقات دیکھیں</string>
+    <string name="asr_label">عصر</string>
+    <string name="asr_hanafi_label">عصر (حنفی)</string>
+    <string name="asr_shafii_label">عصر (شافعی)</string>
+    <string name="salah_alarms_settings_title">نماز کے الارمز</string>
+    <string name="salah_alarms_settings_summary">نماز کے الارمز کے لیے ترتیبات</string>
+    <string name="show_rounding_option_title">نماز کے الارمز کو راؤنڈ کرنے کا آپشن دکھائیں</string>
+    <string name="show_cap_option_title">نماز کے الارمز کی حد (کیپ) مقرر کرنے کا آپشن دکھائیں</string>
+    <string name="salah_alarm_style_override_title">نارمل الارم اسٹائل پر فوقیت دیں</string>
+    <string name="salah_alarm_display_style_override_title">نارمل الارم ڈسپلے اسٹائل پر فوقیت دیں</string>
+    <string name="salah_alarm_colors_override_title">نارمل الارم کے رنگوں پر فوقیت دیں</string>
+    <string name="salah_alarm_font_override_title">نارمل الارم کے فونٹ پر فوقیت دیں</string>
+    <string name="salah_alarm_background_image_override_title">نارمل الارم کے پس منظر کی تصویر پر فوقیت دیں</string>
+    <string name="salah_alarm_ringtone_override_title">نارمل الارم کی رنگ ٹون ترتیبات پر فوقیت دیں</string>
+    <string name="salah_alarm_advanced_audio_override_title">نارمل الارم کے اعلیٰ آڈیو پلے بیک پر فوقیت دیں</string>
+    <string name="salah_alarm_vibration_override_title">نارمل الارم کی وائبریشن ترتیبات پر فوقیت دیں</string>
+    <string name="salah_alarm_actions_override_title">نارمل الارم کی ایکشن ترتیبات پر فوقیت دیں</string>
+    <string name="salah_alarm_misc_override_title">نارمل الارم کی متفرق ترتیبات پر فوقیت دیں</string>
+    <string name="salah_alarm_display_settings_title">نماز الارم ڈسپلے ترتیبات</string>
+    <string name="autodismiss_default_title">ڈیفالٹ کے طور پر خودکار برخاستگی</string>
+    <string name="autodismiss_default_summary">نئے نماز الارمز کے لیے خودکار برخاستگی کو خود بخود فعال کریں</string>
+    <string name="adjust_alarm_after_rounding_title">راؤنڈنگ کے بعد الارم کو ایڈجسٹ کریں</string>
+    <string name="adjust_alarm_after_rounding_summary">راؤنڈنگ کے قواعد کی بنیاد پر الارم بجنے کے وقت کو ایڈجسٹ کریں</string>
+    <string name="salah_display_next_event_info_title">اگلی نماز کا وقت دکھائیں</string>
+    <string name="salah_display_next_event_info_summary">الارم بجتے وقت اگلے نماز کے ایونٹ کے بارے میں کون سی معلومات دکھانی ہیں منتخب کریں</string>
+    <string name="salah_display_next_event_info_countdown">اگلی نماز کا ریورس کاؤنٹ ڈاؤن دکھائیں</string>
+    <string name="salah_display_next_event_info_time">اگلی نماز کا وقت دکھائیں</string>
+    <string name="salah_display_next_event_info_nothing">اگلی نماز مت دکھائیں</string>
+    <string name="salah_next_event_info_countdown_format">%1$s سے %2$s</string>
+    <string name="salah_next_event_info_time_format">%1$s %2$s پر</string>
+    <string name="salah_alarm_to_event">%1$s سے %2$s</string>
+    <string name="dialog_add_relational_alarm_title">نماز کا الارم</string>
+    <string name="relational_alarm_primary_alarm">بنیادی الارم کا وقت</string>
+    <string name="relational_alarm_set_alarm_at">الارم مقرر کریں</string>
+    <string name="relational_alarm_minutes">منٹ</string>
+    <string name="relational_alarm_round">راؤنڈ شدہ</string>
+    <string name="relational_alarm_safety_boundary">الارم کی حد مقرر کریں</string>
+    <string name="relational_alarm_no">نہیں</string>
+    <string name="relational_alarm_auto_stop">خودکار اسٹاپ/برخاست کریں</string>
+    <string name="relational_alarm_stop_ringing">الارم برخاست کریں</string>
+    <string name="relational_alarm_adjust_alarm">ایڈجسٹ شدہ بمقدار</string>
+    <string name="relational_alarm_adjusted_by">ایڈجسٹ شدہ بمقدار</string>
+    <string name="relational_alarm_custom">حسب ضرورت</string>
+    <string name="relational_alarm_save">محفوظ کریں</string>
+    <string name="relational_alarm_than">بنسبت</string>
+    <string name="salah_rule_at">پر</string>
+    <string name="salah_rule_description_base">الارم %1$s %2$s</string>
+    <string name="salah_rule_offset_before">%1$d منٹ پہلے</string>
+    <string name="salah_rule_offset_after">%1$d منٹ بعد</string>
+    <string name="salah_rule_rounded_nearest">، قریب ترین %1$d منٹ تک راؤنڈ شدہ</string>
+    <string name="salah_rule_rounded_up">، %1$d منٹ تک اوپر راؤنڈ شدہ</string>
+    <string name="salah_rule_rounded_down">، %1$d منٹ تک نیچے راؤنڈ شدہ</string>
+    <string name="salah_rule_no_later">، %1$s %2$s سے زیادہ دیر نہیں</string>
+    <string name="salah_rule_no_earlier">، %1$s %2$s سے پہلے نہیں</string>
+    <string name="salah_rule_autostop">، خود بخود برخاست %1$s %2$s</string>
+    <string name="salah_rule_adjusted">، ایڈجسٹ شدہ بمقدار %1$s</string>
+    <string name="salah_rule_adjustment_earlier">%1$d منٹ پہلے</string>
+    <string name="salah_rule_adjustment_later">%1$d منٹ بعد</string>
+    <string-array name="salah_rounding_entries">
+        <item>@string/rounding_nearest_to_short</item>
+        <item>@string/rounding_up_to_short</item>
+        <item>@string/rounding_down_to_short</item>
+    </string-array>
+    <string-array name="salah_rounding_values">
+        <item>TO</item>
+        <item>UP</item>
+        <item>DOWN</item>
+    </string-array>
+    <string-array name="relational_alarm_offset_type">
+        <item>پہلے</item>
+        <item>بعد</item>
+    </string-array>
+    <string-array name="relational_alarm_prayer_events">
+        <item>فجر</item>
+        <item>طلوعِ آفتاب</item>
+        <item>ظہر</item>
+        <item>عصر (شافعی)</item>
+        <item>عصر (حنفی)</item>
+        <item>مغرب</item>
+        <item>عشاء</item>
+    </string-array>
+    <string-array name="relational_alarm_round_type">
+        <item>قریب ترین تک</item>
+        <item>اوپر کی طرف</item>
+        <item>نیچے کی طرف</item>
+    </string-array>
+    <string-array name="relational_alarm_boundary_type">
+        <item>پہلے</item>
+        <item>بعد میں</item>
+    </string-array>
+    <string-array name="relational_alarm_adjustment_type">
+        <item>پہلے</item>
+        <item>بعد میں</item>
+    </string-array>
+    <string name="menu_next_page">آگے</string>
+    <string name="menu_previous_page">پیچھے</string>
+    <string name="menu_salah">نماز کے اوقات</string>
+    <string name="salah_countdown_format">%1$s سے %2$s</string>
+    <string name="salah_timezone_warning">نوٹ: یہ اوقات %1$s میں دکھائے جا رہے ہیں، جبکہ آپ کا فون %2$s میں ہے۔</string>
+    <string name="salah_widget_events_category_title">ایونٹس</string>
+    <string name="salah_widget_display_symbols_title">ناموں کے بجائے علامتیں دکھائیں</string>
+    <string name="fajr_label">فجر</string>
+    <string name="sunrise_label">طلوعِ آفتاب</string>
+    <string name="dhuhr_label">ظہر</string>
+    <string name="maghrib_label">مغرب</string>
+    <string name="isha_label">عشاء</string>
+    <string name="juma_label">جمعہ</string>
+    <string name="salah_widget_show_countdown_title">ریورس کاؤنٹ ڈاؤن دکھائیں</string>
+    <string name="salah_widget_show_alarms_title">آئندہ نماز کے الارمز دکھائیں</string>
+    <string name="visible_events_title">ظاہر ہونے والے ایونٹس</string>
+    <string name="salah_timeline_widget_label">نماز کے اوقات</string>
+    <string name="salah_countdown_widget_label">نماز کا کاؤنٹ ڈاؤن</string>
+    <string name="apply_padding_title">پیڈنگ لاگو کریں</string>
+    <string name="salah_widget_highlight_item_title">موجودہ/اگلے ایونٹس کو نمایاں (ہائی لائٹ) کریں</string>
+    <string name="salah_widget_highlight_active_default_color_title">موجودہ ایونٹ کی ہائی لائٹ کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="salah_widget_highlight_active_custom_color_title">موجودہ ایونٹ کا ہائی لائٹ رنگ</string>
+    <string name="salah_widget_highlight_next_default_color_title">اگلے ایونٹ کی ہائی لائٹ کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="salah_widget_highlight_next_custom_color_title">اگلے ایونٹ کا ہائی لائٹ رنگ</string>
+    <string name="menu_qibla">قبلہ</string>
+    <string name="qibla_location_not_set">لوکیشن سیٹ نہیں ہے۔ قبلہ کی سمت دیکھنے کے لیے براہ کرم GPS فعال کریں یا نماز کی ترتیبات میں شہر منتخب کریں۔</string>
+    <string name="qibla_sensors_unavailable">اس ڈیوائس پر قطب نما (کمپاس) کے سینسرز دستیاب نہیں ہیں۔</string>
+    <string name="qibla_calibration_tip">ڈیوائس کو ∞ کی شکل میں گھما کر کمپاس کی معائرت (کیلیبریشن) کریں۔</string>
+    <string name="qibla_mode_advanced">اعلیٰ (ایڈوانسڈ)</string>
+    <string name="qibla_mode_standard">معیاری</string>
+    <string name="qibla_return_to_location">موجودہ لوکیشن پر واپس جائیں</string>
+    <string name="qibla_map_tip">کسی بھی مقام سے قبلہ کی سمت جانچنے کے لیے نقشہ کو پین (پھیریں) کریں</string>
+    <string name="qibla_north">شمال</string>
+    <string name="qibla_precise_location_dialog_title">دقیق (پریسائز) لوکیشن تجویز کردہ ہے</string>
+    <string name="qibla_precise_location_dialog_text">ایڈوانسڈ قبلہ نقشہ دقیق لوکیشن کے ساتھ زیادہ درست نتائج فراہم کرے گا۔ کیا آپ دقیق لوکیشن فعال کرنا چاہتے ہیں؟</string>
+    <string name="qibla_precise_location_action_enable">فعال کریں</string>
+    <string name="qibla_precise_location_action_continue">جاری رکھیں</string>
+    <string name="qibla_precise_location_upgrade_button">نقشے کے لیے دقیق لوکیشن فعال کریں</string>
+    <string name="salarm_today_prefix">آج، </string>
+    <string name="salarm_yesterday_prefix">کل، </string>
+    <string name="salarm_tomorrow_prefix">کل (آئندہ)، </string>
+    <string name="salarm_salah_countdown_format">%1$dگھنٹے:%2$02dمنٹ %3$s تک</string>
+    <string name="salarm_full_date_format">EEE, MMM d</string>
+    <string name="salarm_short_date_format">MMM d</string>
+    <string name="salarm_unknown_location">نامعلوم</string>
+    <string name="salarm_current_location">موجودہ لوکیشن</string>
+    <string name="salarm_currently_viewing_prefix">فی الحال دیکھا جا رہا ہے: %1$s</string>
+    <string name="salarm_error_resolve_city">شہر کے کے کوآرڈینیٹس حاصل نہ ہو سکے</string>
+    <string name="salarm_previous_day">پچھلا دن</string>
+    <string name="salarm_next_day">اگلا دن</string>
+    <string name="salarm_viewing_options_title">دیکھنے کے اختیارات</string>
+    <string name="salarm_use_current_location">موجودہ لوکیشن استعمال کریں</string>
+    <string name="salarm_temporary_view_location_label">عارضی ویو لوکیشن</string>
+    <string name="salarm_select_another_city">دوسرا شہر منتخب کریں</string>
+    <string name="salarm_display_timezone_label">ڈسپلے ٹائم زون</string>
+    <string name="salarm_select_timezone_hint">ٹائم زون منتخب کریں</string>
+    <string name="salarm_city_search_hint_extended">شہر یا ملک تلاش کریں…</string>
+    <string name="salarm_custom_location_action_title">حسب ضرورت لوکیشن درج کریں…</string>
+    <string name="salarm_custom_location_action_subtitle">عرض بلد، طول بلد اور ٹائم زون دستی طور پر درج کریں</string>
+    <string name="salarm_custom_location_button">حسب ضرورت لوکیشن</string>
+    <string name="salarm_custom_location_dialog_title">حسب ضرورت لوکیشن</string>
+    <string name="salarm_custom_location_name_hint">لوکیشن / شہر کا نام (اختیاری)</string>
+    <string name="salarm_custom_location_lat_hint">عرض بلد (-90 سے 90)</string>
+    <string name="salarm_custom_location_lon_hint">طول بلد (-180 سے 180)</string>
+    <string name="salarm_custom_location_tz_hint">ٹائم زون ID (مثلاً Asia/Riyadh)</string>
+    <string name="salarm_custom_location_invalid_lat">غلط عرض بلد (-90 سے 90)</string>
+    <string name="salarm_custom_location_invalid_lon">غلط طول بلد (-180 سے 180)</string>
+    <string name="salarm_recent_locations_title">حالیہ لوکیشنز</string>
+    <string name="salarm_all_locations_title">دستیاب لوکیشنز</string>
+    <string name="salarm_recent_label">حالیہ</string>
+    <string name="salarm_near_city">%s کے قریب</string>
+    <string name="salarm_preview_countdown_time">1h:24m</string>
+    <string name="salarm_preview_next_prayer">ظہر تک</string>
+    <string name="salarm_preview_prayer_fajr">فجر</string>
+    <string name="salarm_preview_prayer_dhuhr">ظہر</string>
+    <string name="salarm_preview_prayer_asr">عصر</string>
+    <string name="salarm_preview_prayer_maghrib">مغرب</string>
+    <string name="salarm_preview_fajr_time">05:12 صبح</string>
+    <string name="salarm_preview_dhuhr_time">12:30 دوپہر</string>
+    <string name="salarm_preview_asr_time">04:15 سہ پہر</string>
+    <string name="salarm_preview_maghrib_time">07:20 شام</string>
+    <string name="menu_masjid">مسجد</string>
+    <string name="masjid_events_shown_title">دکھائے گئے ایونٹس</string>
+    <string name="masjid_events_shown_summary">چنیں کہ کون سے نماز کے ایونٹس سسٹم میں ظاہر ہوں</string>
+    <string name="masjids_category_title">مساجد</string>
+    <string name="salarm_add_new_masjid">نئی مسجد شامل کریں</string>
+    <string name="masjid_import_qr_title">QR کوڈ سے مسجد برآمد (امپورٹ) کریں</string>
+    <string name="masjid_import_qr_hint">QR کوڈ ٹیکسٹ اسٹرنگ (https://salarm.meafar.com/mc?…)</string>
+    <string name="masjid_import_qr_btn_paste">کلپ بورڈ سے پیسٹ کریں</string>
+    <string name="masjid_import_qr_btn_import">امپورٹ کریں</string>
+    <string name="masjid_import_qr_invalid_toast">غلط یا غیر تسلیم شدہ صلارم QR کوڈ اسٹرنگ</string>
+    <string name="masjid_import_qr_success_toast">%s کامیابی سے امپورٹ ہو گئی</string>
+    <string name="masjid_import_qr_camera_permission_needed">QR کوڈ اسکین کرنے کے لیے کیمرے کی اجازت ضروری ہے</string>
+    <string name="masjid_import_qr_grant_permission">اجازت دیں</string>
+    <string name="masjid_import_qr_rescan">دوبارہ اسکین کریں</string>
+    <string name="masjid_import_qr_detected_prompt">QR کوڈ مل گیا! اس مسجد کو شامل کرنے کے لیے امپورٹ پر کلک کریں۔</string>
+    <string name="masjid_name_title">مسجد کا نام*</string>
+    <string name="masjid_icon_title">مسجد کا آئیکن</string>
+    <string name="masjid_select_icon">آئیکن منتخب کریں</string>
+    <string name="masjid_remove_icon">آئیکن ہٹائیں</string>
+    <string name="masjid_location_title">مسجد کی لوکیشن*</string>
+    <string name="masjid_select_location">لوکیشن*</string>
+    <string name="masjid_select_location_dialog_title">لوکیشن کا طریقہ منتخب کریں</string>
+    <string name="masjid_open_map_window">ونڈو میں نقشہ کھولیں</string>
+    <string name="masjid_interactive_map">انٹرایکٹو میپ ونڈو</string>
+    <string name="masjid_location_use_current">میری موجودہ لوکیشن استعمال کریں</string>
+    <string name="masjid_location_search_city">شہر تلاش کریں</string>
+    <string name="masjid_location_search_map">نقشے پر درست لوکیشن تلاش کریں</string>
+    <string name="masjid_location_enter_manual">دستی کوآرڈینیٹس درج کریں</string>
+    <string name="masjid_location_coordinates_format">عرض بلد: %.4f، طول بلد: %.4f</string>
+    <string name="masjid_location_required_error">مسجد کی لوکیشن کے کوآرڈینیٹس لازمی ہیں</string>
+    <string name="masjid_missing_values_defaults_toast">اس مسجد کی کچھ اقدار مفقود تھیں؛ ڈیفالٹ سیٹنگز استعمال کی جا رہی ہیں۔</string>
+    <string name="masjid_street_address_title">گلی کا پتہ</string>
+    <string name="masjid_city_title">شہر</string>
+    <string name="masjid_country_title">ملک</string>
+    <string name="masjid_timezone_title">ٹائم زون*</string>
+    <string name="masjid_select_timezone_title">ٹائم زون منتخب کریں</string>
+    <string name="masjid_calc_method_title">حساب کا طریقہ</string>
+    <string name="masjid_select_calc_method_title">حساب کا طریقہ منتخب کریں</string>
+    <string name="masjid_madhab_title">مذہب (فقہ)</string>
+    <string name="masjid_select_madhab_title">مذہب منتخب کریں</string>
+    <string name="masjid_select_high_lat_rule_title">اعلیٰ عرض بلد کا قاعدہ منتخب کریں</string>
+    <string name="masjid_manual_coords_dialog_title">دستی کوآرڈینیٹس درج کریں</string>
+    <string name="masjid_latitude">عرض بلد (-90 سے 90)</string>
+    <string name="masjid_longitude">طول بلد (-180 سے 180)</string>
+    <string name="masjid_invalid_coords">غلط کوآرڈینیٹس درج کیے گئے</string>
+    <string name="salarm_map_error_load">نقشہ لوڈ کرنے میں ناکامی۔ براہ کرم اپنا انٹرنیٹ کنکشن چیک کریں۔</string>
+    <string name="salarm_map_error_load_with_message">%1$s\n(%2$s)</string>
+    <string name="salarm_map_retry">دوبارہ کوشش کریں</string>
+    <string name="salarm_map_select_location">لوکیشن منتخب کریں</string>
+    <string name="salarm_map_tap_to_pick">لوکیشن چننے کے لیے نقشے پر ٹیپ کریں</string>
+    <string name="masjid_intervals_title">مسجد کے وقفے (انٹرویلز)*</string>
+    <string name="masjid_intervals_dialog_title">وقفے ترتیب دیں</string>
+    <string name="masjid_show_events_title">مسجد کے ایونٹس دکھائیں</string>
+    <string name="masjid_save">محفوظ کریں</string>
+    <string name="masjid_delete_confirm">کیا آپ واقعی اس مسجد کو حذف کرنا چاہتے ہیں؟</string>
+    <string name="masjid_salah_extreme_min">قدیم ترین / پہلے</string>
+    <string name="masjid_salah_extreme_max">جدید ترین / بعد میں</string>
+    <string name="masjid_intervals_2">2 وقفے</string>
+    <string name="masjid_intervals_3">3 وقفے</string>
+    <string name="masjid_intervals_adjust_hint">وقفے کی حدود متعین کرنے کے لیے حدیں ایڈجسٹ کریں (1 سے 31)</string>
+    <string name="masjid_edit_title">مسجد میں ترمیم کریں</string>
+    <string name="masjid_default_name">مسجد 1</string>
+    <string name="masjid_event_time_set_at">ایونٹ کا وقت مقرر شدہ پر</string>
+    <string name="masjid_minutes">منٹ</string>
+    <string name="masjid_time_of">کا وقت</string>
+    <string name="masjid_round_event_time">ایونٹ کا وقت راؤنڈ کریں</string>
+    <string name="masjid_adjust_event_time_by">ایونٹ کا وقت ایڈجسٹ کریں بمقدار</string>
+    <string name="masjid_cap_event_time_to">ایونٹ کے وقت کی حد رکھیں تا</string>
+    <string name="masjid_than">بنسبت</string>
+    <string name="masjid_before">پہلے</string>
+    <string name="masjid_events_default">ڈیفالٹ</string>
+    <string name="masjid_not_configured">ترتیب نہیں دیا گیا</string>
+    <string name="masjid_timing_title_format">%1$s اوقات</string>
+    <string name="masjid_copy">کاپیس</string>
+    <string name="masjid_copy_suffix"> - کاپی</string>
+    <string name="ordinal_1st">%1$dلا</string>
+    <string name="ordinal_2nd">%1$dسرا</string>
+    <string name="ordinal_3rd">%1$dسرا</string>
+    <string name="ordinal_th">%1$dواں</string>
+    <string name="masjid_interval_range">%1$s سے %2$s</string>
+    <string name="salah_alarm_rule_description_base_max">الارم %1$s %2$s کا زیادہ سے زیادہ شروع ہونے کا وقت</string>
+    <string name="salah_alarm_rule_description_base_min">الارم %1$s %2$s کا کم سے کم ختم ہونے کا وقت</string>
+    <string name="masjid_rule_description_base">جماعت %1$s %2$s</string>
+    <string name="masjid_rule_description_base_max">جماعت %1$s %2$s کا زیادہ سے زیادہ وقت</string>
+    <string name="masjid_rule_description_base_min">جماعت %1$s %2$s کا کم سے کم وقت</string>
+    <string name="view_timesheet">ٹائم شیٹ دیکھیں</string>
+    <string name="masjid_card_editor_title">مسجد کارڈ ایڈیٹر</string>
+    <string name="masjid_card_export_png">PNG</string>
+    <string name="masjid_card_export_pdf">PDF</string>
+    <string name="masjid_card_export_svg">SVG</string>
+    <string name="masjid_card_front">سامنے کا حصہ</string>
+    <string name="masjid_card_back">پچھلا حصہ</string>
+    <string name="masjid_card_name_label">مسجد کا نام</string>
+    <string name="masjid_card_subtitle_label">ذیلی عنوان</string>
+    <string name="masjid_card_footer_label">فوٹر کا متن</string>
+    <string name="masjid_card_footer_label_front">فوٹر متن (سامنے)</string>
+    <string name="masjid_card_footer_label_back">فوٹر متن (پچھلا)</string>
+    <string name="masjid_card_format_label">فارمیٹ</string>
+    <string name="masjid_card_format_card">کارڈ</string>
+    <string name="masjid_card_format_a4">A4</string>
+    <string name="masjid_card_export_label">ایکسپورٹ</string>
+    <string name="masjid_card_flip">کارڈ کی سائیڈ تبدیل کریں</string>
+    <string name="masjid_card_orientation_toggle">رخ (اورینٹیشن) تبدیل کریں</string>
+    <string name="masjid_card_reset_defaults">ڈیفالٹ پر ری سیٹ کریں</string>
+    <string name="masjid_card_reset_defaults_toast">ڈیفالٹ پر ری سیٹ ہو گیا</string>
+    <string name="masjid_dnd_title">ڈسٹرب نہ کریں موڈ آن کریں</string>
+    <string name="masjid_dnd_from">سے</string>
+    <string name="masjid_dnd_before_jamaat">منٹ جماعت سے پہلے تا</string>
+    <string name="masjid_dnd_after_jamaat">منٹ جماعت کے بعد</string>
+    <string name="masjid_jamaat_time">جماعت کا وقت</string>
+    <string name="dnd_permission_required">خود بخود ڈسٹرب نہ کریں فعال کرنے کے لیے ڈسٹرب نہ کریں کی اجازت ضروری ہے۔</string>
+    <string name="custom_calc_method_dialog_title">حسب ضرورت حساب کے زاوئے</string>
+    <string name="custom_calc_fajr_angle_label">فجر کا زاویہ (0° سے 30° کے درمیان)</string>
+    <string name="custom_calc_isha_mode_label">عشاء کے حساب کا طریقہ</string>
+    <string name="custom_calc_isha_use_angle">عشاء کا زاویہ استعمال کریں (0° سے 30° کے درمیان)</string>
+    <string name="custom_calc_isha_use_interval">مقررہ وقفہ استعمال کریں (مغرب کے بعد منٹ)</string>
+    <string name="custom_calc_isha_angle_label">عشاء کا زاویہ (°)</string>
+    <string name="custom_calc_isha_interval_label">عشاء کا وقفہ (منٹ)</string>
+    <string name="custom_calc_invalid_fajr_angle">غلط فجر کا زاویہ (0 اور 30 کے درمیان ہونا چاہیے)</string>
+    <string name="custom_calc_invalid_isha_angle">غلط عشاء کا زاویہ (0 اور 30 کے درمیان ہونا چاہیے)</string>
+    <string name="custom_calc_invalid_isha_interval">غلط عشاء کا وقفہ (0 سے بڑا ہونا چاہیے)</string>
+    <string name="custom_calc_edit_title">زاویوں میں ترمیم کریں</string>
+    <string name="salah_calc_angle_summary_format">فجر: %1$s، عشاء: %2$s</string>
+    <string name="salah_calc_angle_degrees_format">%1$s°</string>
+    <string name="salah_calc_angle_minutes_format">%1$d منٹ</string>
+    <string name="salah_high_lat_rule_title">اعلیٰ عرض بلد کا قاعدہ</string>
+    <string name="salah_high_lat_rule_auto_format">خودکار (%s)</string>
+    <string name="salah_high_lat_rule_auto_none">خودکار (کوئی نہیں)</string>
+    <string name="salah_high_lat_rule_auto_seasonal">خودکار (موسمی)</string>
+    <string name="salah_high_lat_rule_auto_desc">حساب کے طریقے کے ذریعے متعین کردہ ڈیفالٹ قاعدہ خود بخود استعمال کریں</string>
+    <string name="salah_high_lat_rule_middle_of_night_desc">فجر نصف رات سے پہلے نہیں ہوگی، اور عشاء نصف رات کے بعد نہیں ہوگی</string>
+    <string name="salah_high_lat_rule_seventh_of_night_desc">فجر رات کے 1/7ویں حصے سے پہلے نہیں ہوگی، اور عشاء رات کے 1/7ویں حصے کے بعد نہیں ہوگی</string>
+    <string name="salah_high_lat_rule_twilight_angle_desc">شفق کے زاویے کے متناسب رات کا حصہ استعمال کرتے ہوئے فجر اور عشاء کا حساب لگاتا ہے</string>
+    <string name="salah_high_lat_rule_middle_of_the_night">نصف رات</string>
+    <string name="salah_high_lat_rule_seventh_of_the_night">رات کا ساتواں حصہ</string>
+    <string name="salah_high_lat_rule_twilight_angle">شفق کا زاویہ</string>
 </resources>

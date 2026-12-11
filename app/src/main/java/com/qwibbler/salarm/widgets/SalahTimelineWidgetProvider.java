@@ -20,8 +20,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.drawable.Icon;
 import android.os.Bundle;
-import android.os.SystemClock;
+import android.text.Spannable;
+import android.text.SpannableString;
 import android.text.format.DateFormat;
+import android.text.style.RelativeSizeSpan;
 import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -175,10 +177,11 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
             renderTimeline(rv, context, prefs, allPrayers, activeIndex, mode, sizes.mFontSizePx, showSymbols, isNarrow);
         }
 
-        // 6. Click Action
+        // Click Action
         Intent intent = new Intent(context, SalarmActivity.class);
         intent.putExtra(WidgetUtils.KEY_LAUNCHED_FROM_WIDGET, true);
-        PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         rv.setOnClickPendingIntent(R.id.salah_widget_root, pendingIntent);
 
         return rv;
@@ -187,16 +190,31 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
     private static void updateCountdown(RemoteViews rv, Context context, SharedPreferences prefs, PrayerItem next, float timeFontSize, float labelFontSize) {
         if (next == null) return;
 
-        if (SdkUtils.isAtLeastAndroid7()) {
-            long base = SystemClock.elapsedRealtime() + (next.time.getTime() - System.currentTimeMillis());
-            rv.setChronometer(R.id.countdown_time, base, null, true);
-            rv.setChronometerCountDown(R.id.countdown_time, true);
-        } else {
-            long diff = next.time.getTime() - System.currentTimeMillis();
-            long hours = TimeUnit.MILLISECONDS.toHours(diff);
-            long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
+        boolean showSeconds = WidgetDAO.isSalahWidgetShowSeconds(prefs);
+        long diff = next.time.getTime() - System.currentTimeMillis();
+        if (diff < 0) diff = 0;
 
-            String timeLeft = String.format(Locale.getDefault(), "%dh:%02dm", hours, minutes);
+        long hours = TimeUnit.MILLISECONDS.toHours(diff);
+        long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
+
+        if (showSeconds) {
+            long seconds = TimeUnit.MILLISECONDS.toSeconds(diff) % 60;
+
+            String raw = hours > 0
+                ? String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+                : String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds);
+
+            SpannableString ss = new SpannableString(raw);
+            int lastColon = raw.lastIndexOf(':');
+            if (lastColon != -1 && lastColon + 1 < raw.length()) {
+                ss.setSpan(new RelativeSizeSpan(3f / 4f), lastColon + 1, raw.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            rv.setTextViewText(R.id.countdown_time, ss);
+        } else {
+            String timeLeft = hours > 0
+                ? String.format(Locale.getDefault(), "%dh:%02dm", hours, minutes)
+                : String.format(Locale.getDefault(), "%dm", minutes);
+
             if (WidgetDAO.isTextUppercaseDisplayedOnSalahWidget(prefs)) {
                 timeLeft = timeLeft.toUpperCase(Locale.getDefault());
             }

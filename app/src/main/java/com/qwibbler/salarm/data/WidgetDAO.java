@@ -11,6 +11,8 @@ import static com.qwibbler.salarm.settings.PreferencesKeys.*;
 
 import android.content.SharedPreferences;
 
+import java.util.Set;
+
 /**
  * This class encapsulates the transfer of data between widget objects and their permanent storage
  * in {@link SharedPreferences}.
@@ -744,6 +746,10 @@ public final class WidgetDAO {
         return prefs.getBoolean(KEY_SALAH_WIDGET_SHOW_COUNTDOWN, DEFAULT_SALAH_WIDGET_SHOW_COUNTDOWN);
     }
 
+    public static boolean isSalahWidgetShowSeconds(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_WIDGET_SHOW_SECONDS, DEFAULT_SALAH_WIDGET_SHOW_SECONDS);
+    }
+
     public static boolean isSalahWidgetSymbolsVisible(SharedPreferences prefs) {
         return prefs.getBoolean(KEY_SALAH_WIDGET_SHOW_SYMBOLS, DEFAULT_SALAH_WIDGET_SHOW_SYMBOLS);
     }
@@ -785,7 +791,7 @@ public final class WidgetDAO {
         return getSalahWidgetVisibleEvents(prefs).contains("isha");
     }
 
-    public static java.util.Set<String> getSalahWidgetVisibleEvents(SharedPreferences prefs) {
+    public static Set<String> getSalahWidgetVisibleEvents(SharedPreferences prefs) {
         return prefs.getStringSet(KEY_SALAH_WIDGET_VISIBLE_EVENTS, DEFAULT_SALAH_WIDGET_VISIBLE_EVENTS);
     }
 
@@ -855,6 +861,10 @@ public final class WidgetDAO {
 
     public static boolean isSalahCountdownWidgetSymbolsVisible(SharedPreferences prefs) {
         return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS, DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS);
+    }
+
+    public static boolean isSalahCountdownWidgetShowSeconds(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SECONDS, DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_SECONDS);
     }
 
 }

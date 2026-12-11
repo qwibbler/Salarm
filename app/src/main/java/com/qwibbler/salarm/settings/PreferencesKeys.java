@@ -25,6 +25,7 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_SETTINGS = "key_salah_settings";
     public static final String KEY_SALAH_ALARM_SETTINGS = "key_salah_alarm_settings";
     public static final String KEY_SALAH_ALARM_SHOW_ROUNDING = "key_salah_alarm_show_rounding";
+    public static final String KEY_SALAH_ALARM_SHOW_CAP = "key_salah_alarm_show_cap";
     public static final String KEY_SALAH_AUTODISMISS_BY_DEFAULT = "key_salah_autodismiss_by_default";
     public static final String KEY_SALAH_ADJUST_ALARM_AFTER_ROUNDING = "key_salah_adjust_alarm_after_rounding";
     public static final String KEY_SALAH_DISPLAY_NEXT_EVENT_INFO = "key_salah_display_next_event_info";
@@ -133,6 +134,7 @@ public class PreferencesKeys {
     public static final String KEY_PERMISSIONS_MANAGEMENT = "key_permissions_management";
     public static final String KEY_BACKUP_RESTORE_PREFERENCES = "key_backup_restore_preferences";
     public static final String KEY_ALARM_LOG = "key_alarm_log";
+    public static final String KEY_TRACKED_TAG = "key_tracked_tag";
     public static final String KEY_WIDGET_COLOR_CATEGORY = "key_widget_color_category";
 
     // About
@@ -235,6 +237,7 @@ public class PreferencesKeys {
     public static final String KEY_DISPLAY_ALARM_TAGS = "key_display_alarm_tags";
 
     // Salah
+    public static final String KEY_QIBLA_MAP_COARSE_DISMISSED = "key_qibla_map_coarse_dismissed";
     public static final String KEY_SALAH_LATITUDE = "key_salah_latitude";
     public static final String KEY_SALAH_LONGITUDE = "key_salah_longitude";
     public static final String KEY_SALAH_MADHAB = "key_salah_madhab";
@@ -413,6 +416,7 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_WIDGET_CUSTOM_ITEM_NEXT_HIGHLIGHT_COLOR = "key_salah_widget_custom_item_next_highlight_color";
     public static final String KEY_SALAH_WIDGET_MAXIMUM_FONT_SIZE = "key_salah_widget_maximum_font_size";
     public static final String KEY_SALAH_WIDGET_SHOW_COUNTDOWN = "key_salah_widget_show_countdown";
+    public static final String KEY_SALAH_WIDGET_SHOW_SECONDS = "key_salah_widget_show_seconds";
     public static final String KEY_SALAH_WIDGET_SHOW_SYMBOLS = "key_salah_widget_show_symbols";
     public static final String KEY_SALAH_WIDGET_VISIBLE_EVENTS = "key_salah_widget_visible_events";
     public static final String KEY_SALAH_WIDGET_SHOW_ALARMS = "key_salah_widget_show_alarms";
@@ -431,6 +435,7 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_LABEL_COLOR = "key_salah_countdown_widget_custom_label_color";
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_MAXIMUM_FONT_SIZE = "key_salah_countdown_widget_maximum_font_size";
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS = "key_salah_countdown_widget_show_symbols";
+    public static final String KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SECONDS = "key_salah_countdown_widget_show_seconds";
 
     // Timer
     public static final String KEY_TIMER_DISPLAY_CUSTOMIZATION = "key_timer_display_customization";

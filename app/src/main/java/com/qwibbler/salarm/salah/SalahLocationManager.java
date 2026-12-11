@@ -13,6 +13,7 @@ import androidx.core.app.ActivityCompat;
 
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.utils.LogUtils;
+import com.qwibbler.salarm.utils.PermissionUtils;
 
 /**
  * Manages location settings and GPS updates for Salah prayer times.
@@ -75,8 +76,7 @@ public class SalahLocationManager {
      * Requests a one-time GPS update if permissions are granted.
      */
     public static void requestGpsUpdate(Context context) {
-        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
-            && ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        if (!PermissionUtils.isLocationPermissionGranted(context)) {
             LogUtils.w("Location permissions not granted for GPS update");
             return;
         }

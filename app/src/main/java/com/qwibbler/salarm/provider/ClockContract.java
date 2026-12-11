@@ -447,5 +447,102 @@ public final class ClockContract {
          * <p>Type: LONG</p>
          */
         String EXTRA_INFO = "extra_info";
+
+        /**
+         * Raw stream volume for STREAM_ALARM.
+         * <p>Type: INTEGER</p>
+         */
+        String ALARM_VOLUME = "alarm_volume";
+
+        /**
+         * Max stream volume for STREAM_ALARM.
+         * <p>Type: INTEGER</p>
+         */
+        String ALARM_VOLUME_MAX = "alarm_volume_max";
+
+        /**
+         * Alarm volume percentage (0-100).
+         * <p>Type: INTEGER</p>
+         */
+        String ALARM_VOLUME_PERCENT = "alarm_volume_percent";
+
+        /**
+         * Ringer mode (NORMAL=2, VIBRATE=1, SILENT=0).
+         * <p>Type: INTEGER</p>
+         */
+        String RINGER_MODE = "ringer_mode";
+
+        /**
+         * Whether DND is enabled (1=true, 0=false, null=unknown).
+         * <p>Type: INTEGER</p>
+         */
+        String DND_ENABLED = "dnd_enabled";
+
+        /**
+         * Whether DND policy allows alarms (1=true, 0=false, null=unknown).
+         * <p>Type: INTEGER</p>
+         */
+        String DND_ALLOWS_ALARMS = "dnd_allows_alarms";
+
+        /**
+         * Whether trigger was received (1=true, 0=false).
+         * <p>Type: INTEGER</p>
+         */
+        String TRIGGER_RECEIVED = "trigger_received";
+
+        /**
+         * Whether playback started (1=true, 0=false).
+         * <p>Type: INTEGER</p>
+         */
+        String PLAYBACK_STARTED = "playback_started";
+
+        /**
+         * Playback stop timestamp in milliseconds.
+         * <p>Type: LONG</p>
+         */
+        String PLAYBACK_STOPPED_AT = "playback_stopped_at";
+
+        /**
+         * Playback error message, if any.
+         * <p>Type: TEXT</p>
+         */
+        String PLAYBACK_ERROR = "playback_error";
+
+        /**
+         * Playback status (PLAYED, FAILED, NOT_STARTED, UNKNOWN).
+         * <p>Type: TEXT</p>
+         */
+        String PLAYBACK_STATUS = "playback_status";
+    }
+
+    /**
+     * Constants for the tag log table.
+     */
+    public interface TagLogColumns extends BaseColumns {
+        /**
+         * The content:// style URL for this table.
+         */
+        Uri CONTENT_URI = Uri.parse("content://" + AUTHORITY + "/tag_log");
+
+        /**
+         * Tag name.
+         * <p>Type: TEXT</p>
+         */
+        String TAG_NAME = "tag_name";
+
+        /**
+         * Event type (0 for OFF, 1 for ON).
+         * <p>Type: INTEGER</p>
+         */
+        String EVENT_TYPE = "event_type";
+
+        /**
+         * Time the state changed.
+         * <p>Type: LONG</p>
+         */
+        String EVENT_TIME = "event_time";
+
+        int EVENT_SWITCHED_OFF = 0;
+        int EVENT_SWITCHED_ON = 1;
     }
 }

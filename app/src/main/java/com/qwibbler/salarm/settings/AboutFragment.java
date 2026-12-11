@@ -47,6 +47,7 @@ import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
 
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.provider.Alarm;
+import com.qwibbler.salarm.provider.ClockContract;
 import com.qwibbler.salarm.settings.custompreference.CustomAboutTitlePreference;
 import com.qwibbler.salarm.tiles.AlarmTileService;
 import com.qwibbler.salarm.tiles.StopwatchTileService;
@@ -477,6 +478,8 @@ public class AboutFragment extends BaseSettingsScreenFragment implements Prefere
                 AlarmStateManager.deleteAllInstances(appContext, alarm.id);
                 Alarm.deleteAlarm(appContext.getContentResolver(), alarm.id);
             }
+
+            appContext.getContentResolver().delete(ClockContract.TagLogColumns.CONTENT_URI, null, null);
 
             for (Map.Entry<String, ?> entry : settings.entrySet()) {
                 String key = entry.getKey();

@@ -175,6 +175,8 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_SALAH_ROUNDING_MAGHRIB = ROUNDING_UP;
     public static final String DEFAULT_SALAH_ROUNDING_ISHA = ROUNDING_UP;
 
+    public static final boolean DEFAULT_SALAH_ALARM_SHOW_ROUNDING = false;
+    public static final boolean DEFAULT_SALAH_ALARM_SHOW_CAP = false;
     public static final boolean DEFAULT_SALAH_AUTODISMISS_BY_DEFAULT = true;
     public static final boolean DEFAULT_SALAH_ADJUST_ALARM_AFTER_ROUNDING = false;
     public static final String DEFAULT_SALAH_DISPLAY_NEXT_EVENT_INFO = "countdown";
@@ -330,6 +332,7 @@ public class PreferencesDefaultValues {
     public static final boolean DEFAULT_SALAH_WIDGET_DEFAULT_COLOR = true;
     public static final boolean DEFAULT_SALAH_WIDGET_DISPLAY_ITEM_HIGHLIGHT = true;
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_COUNTDOWN = true;
+    public static final boolean DEFAULT_SALAH_WIDGET_SHOW_SECONDS = false;
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_SYMBOLS = false;
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_ALARMS = false;
     public static final Set<String> DEFAULT_SALAH_WIDGET_VISIBLE_EVENTS = Set.of(
@@ -344,6 +347,7 @@ public class PreferencesDefaultValues {
     // Salah Countdown Widget
     public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_DISPLAY_BACKGROUND = true;
     public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS = false;
+    public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_SECONDS = false;
     public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_APPLY_HORIZONTAL_PADDING = true;
 
     // Common widget values

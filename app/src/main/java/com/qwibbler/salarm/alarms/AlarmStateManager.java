@@ -39,6 +39,7 @@ import com.qwibbler.salarm.events.Events;
 import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.provider.AlarmInstance;
 import com.qwibbler.salarm.provider.ClockContract.AlarmLogColumns;
+import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
 import com.qwibbler.salarm.tiles.AlarmTileService;
 import com.qwibbler.salarm.uicomponents.toast.CustomToast;
 import com.qwibbler.salarm.utils.AlarmUtils;
@@ -324,7 +325,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
                     alarm.updateAlarm(cr);
                 }
             } else {
-                com.qwibbler.salarm.salah.SalahAlarmSyncManager.recalculateNextInstance(context, alarm, instance.getAlarmTime());
+                SalahAlarmSyncManager.recalculateNextInstance(context, alarm, instance.getAlarmTime());
             }
             return;
         }
@@ -478,7 +479,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         }
 
         instance.updateInstance(contentResolver);
-        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_FIRED, 0);
+        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_FIRED, instance.mCrescendoDuration);
 
         if (instance.mAlarmId != null) {
             // if the time changed *backward* and pushed an instance from missed back to fired,
@@ -492,15 +493,12 @@ public final class AlarmStateManager extends BroadcastReceiver {
         Calendar dismissTimeout = instance.getDismissTimeout();
 
         if (timeout != null && dismissTimeout != null) {
-            if (!dismissTimeout.after(timeout)) {
-                scheduleInstanceStateChange(context, dismissTimeout, instance, AlarmInstance.DISMISSED_STATE);
-            } else {
-                scheduleInstanceStateChange(context, timeout, instance, AlarmInstance.MISSED_STATE);
-            }
+            Calendar earliest = dismissTimeout.before(timeout) ? dismissTimeout : timeout;
+            scheduleInstanceStateChange(context, earliest, instance, AlarmInstance.MISSED_STATE);
         } else if (timeout != null) {
             scheduleInstanceStateChange(context, timeout, instance, AlarmInstance.MISSED_STATE);
         } else if (dismissTimeout != null) {
-            scheduleInstanceStateChange(context, dismissTimeout, instance, AlarmInstance.DISMISSED_STATE);
+            scheduleInstanceStateChange(context, dismissTimeout, instance, AlarmInstance.MISSED_STATE);
         }
 
         // Instance not valid anymore, so find next alarm that will fire and notify system
@@ -523,9 +521,9 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Increment snooze counter
         instance.mMissedAlarmCurrentCount++;
 
-        // If the "Snooze duration" setting has been set to "None" simply dismiss the alarm.
+        // If the "Snooze duration" setting has been set to "None" simply mark the alarm as missed.
         if (snoozeMinutes == ALARM_SNOOZE_DURATION_DISABLED) {
-            deleteInstanceAndUpdateParent(context, instance, true);
+            setMissedState(context, instance, true);
             return;
         }
 
@@ -533,8 +531,8 @@ public final class AlarmStateManager extends BroadcastReceiver {
         if (instance.mDismissAfter < 0) {
             int maxSnoozes = Math.abs(instance.mDismissAfter);
             if (instance.mMissedAlarmCurrentCount > maxSnoozes) {
-                LogUtils.i("Manual snooze limit reached (%d). Dismissing", maxSnoozes);
-                deleteInstanceAndUpdateParent(context, instance, true);
+                LogUtils.i("Snooze limit reached (%d). Marking as MISSED", maxSnoozes);
+                setMissedState(context, instance, true);
                 return;
             }
         }
@@ -545,12 +543,14 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Check if time-based limit reached
         Calendar dismissTimeout = instance.getDismissTimeout();
         if (dismissTimeout != null && !newAlarmTime.before(dismissTimeout)) {
-            LogUtils.i("Snooze time (%s) is after dismiss deadline (%s). Dismissing",
+            LogUtils.i("Snooze time (%s) is after dismiss deadline (%s). Marking as MISSED",
                 AlarmUtils.getFormattedTime(context, newAlarmTime),
                 AlarmUtils.getFormattedTime(context, dismissTimeout));
-            deleteInstanceAndUpdateParent(context, instance, true);
+            setMissedState(context, instance, true);
             return;
         }
+
+        AlarmDiagnostics.AudioState liveAudioState = AlarmKlaxon.getLiveAudioState(context);
 
         // Stop alarm if this instance is firing it; a double vibration will be performed if enabled in settings
         // to indicate that the alarm is correctly snoozed.
@@ -566,13 +566,13 @@ public final class AlarmStateManager extends BroadcastReceiver {
         instance.setAlarmTime(newAlarmTime);
         instance.mAlarmState = AlarmInstance.SNOOZE_STATE;
         instance.updateInstance(context.getContentResolver());
-        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_SNOOZED, instance.getAlarmTime().getTimeInMillis());
+        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_SNOOZED, instance.getAlarmTime().getTimeInMillis(), liveAudioState);
 
         // Setup instance notification and scheduling timers
         AlarmNotifications.showSnoozeNotification(context, instance);
 
         if (dismissTimeout != null && !dismissTimeout.after(newAlarmTime)) {
-            scheduleInstanceStateChange(context, dismissTimeout, instance, AlarmInstance.DISMISSED_STATE);
+            scheduleInstanceStateChange(context, dismissTimeout, instance, AlarmInstance.MISSED_STATE);
         } else {
             scheduleInstanceStateChange(context, instance.getAlarmTime(), instance, AlarmInstance.FIRED_STATE);
         }
@@ -603,33 +603,46 @@ public final class AlarmStateManager extends BroadcastReceiver {
      * @param instance to set state to
      */
     public static void setMissedState(Context context, AlarmInstance instance) {
+        setMissedState(context, instance, false);
+    }
+
+    public static void setMissedState(Context context, AlarmInstance instance, boolean forceMissed) {
         LogUtils.i("Setting missed state to instance " + instance.mId);
 
         ContentResolver contentResolver = context.getContentResolver();
 
         final int maxMissedAlarmRepeatCount = instance.mMissedAlarmRepeatLimit;
 
-        if (instance.mSnoozeDuration != ALARM_SNOOZE_DURATION_DISABLED) {
-            // If the "Silence after" or the "Repeat missed alarms" feature has been set to "Never"
-            // in Settings or in the alarm editing panel, the alarm is snoozed instead of marked as missed.
-            if (instance.mAutoSilenceDuration == TIMEOUT_NEVER
-                || maxMissedAlarmRepeatCount == Integer.parseInt(DEFAULT_MISSED_ALARM_REPEAT_LIMIT)) {
+        Calendar currentTime = getCurrentTime();
+        Calendar dismissTimeout = instance.getDismissTimeout();
+        boolean isAutoDismissedByTimeout = dismissTimeout != null && !currentTime.before(dismissTimeout);
+        boolean isAutoDismissedBySnoozeLimit = instance.mDismissAfter < 0
+                && instance.mMissedAlarmCurrentCount >= Math.abs(instance.mDismissAfter);
 
-                LogUtils.i("Alarm auto-silenced. Snoozing");
-                setSnoozeState(context, instance, true);
-                return;
-            }
+        if (!forceMissed && !isAutoDismissedByTimeout && !isAutoDismissedBySnoozeLimit) {
+            if (instance.mSnoozeDuration != ALARM_SNOOZE_DURATION_DISABLED) {
+                // If the "Silence after" or the "Repeat missed alarms" feature has been set to "Never"
+                // in Settings or in the alarm editing panel, the alarm is snoozed instead of marked as missed.
+                if (instance.mAutoSilenceDuration == TIMEOUT_NEVER
+                    || maxMissedAlarmRepeatCount == Integer.parseInt(DEFAULT_MISSED_ALARM_REPEAT_LIMIT)) {
 
-            // Snooze the alarm until the missed alarm repeat limit is reached.
-            if (instance.mMissedAlarmCurrentCount < maxMissedAlarmRepeatCount) {
-                LogUtils.i("Alarm auto-silenced. Snoozing (missedAlarmCurrentCount = " + instance.mMissedAlarmCurrentCount + ")");
-                setSnoozeState(context, instance, true);
-                return;
+                    LogUtils.i("Alarm auto-silenced. Snoozing");
+                    setSnoozeState(context, instance, true);
+                    return;
+                }
+
+                // Snooze the alarm until the missed alarm repeat limit is reached.
+                if (instance.mMissedAlarmCurrentCount < maxMissedAlarmRepeatCount) {
+                    LogUtils.i("Alarm auto-silenced. Snoozing (missedAlarmCurrentCount = " + instance.mMissedAlarmCurrentCount + ")");
+                    setSnoozeState(context, instance, true);
+                    return;
+                }
             }
         }
 
-        LogUtils.i("Max count reached. Marking instance as MISSED: " + instance.mId);
+        LogUtils.i("Marking instance as MISSED: " + instance.mId);
 
+        AlarmDiagnostics.AudioState liveAudioState = AlarmKlaxon.getLiveAudioState(context);
         // Stop alarm if this instance is firing it
         AlarmService.stopAlarm(context, instance);
 
@@ -641,7 +654,7 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Update alarm state
         instance.mAlarmState = AlarmInstance.MISSED_STATE;
         instance.updateInstance(contentResolver);
-        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_MISSED, 0);
+        logAlarmEvent(context, instance, AlarmLogColumns.EVENT_MISSED, 0, liveAudioState);
 
         // Setup instance notification and scheduling timers
         AlarmNotifications.showMissedNotification(context, instance);
@@ -740,6 +753,8 @@ public final class AlarmStateManager extends BroadcastReceiver {
         LogUtils.i("Deleting instance " + instance.mId
             + (wasPreDismissed ? " without updating parent alarm." : " and updating parent alarm."));
 
+        AlarmDiagnostics.AudioState liveAudioState = AlarmKlaxon.getLiveAudioState(context);
+
         // Stop alarm if this instance is firing it; a single vibration will be performed if enabled in settings
         // to indicate that the alarm is correctly dismissed.
         if (SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(getDefaultSharedPreferences(context))) {
@@ -752,17 +767,14 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Remove all other timers and notifications associated to it
         unregisterInstance(context, instance);
 
-        // Pre-dismissed instances reschedule their parent when they enter PREDISMISSED_STATE.
-        // When their original firing time arrives, only retire the skipped instance. Rescheduling
-        // again can recreate the already skipped next occurrence as a normal active instance.
-        if (instance.mAlarmId != null && !wasPreDismissed) {
+        // Pre-dismissed and missed instances reschedule their parent when they enter PREDISMISSED_STATE or MISSED_STATE.
+        // When retiring the instance later, only delete the instance. Rescheduling again would recreate duplicate active instances.
+        if (instance.mAlarmId != null && !wasPreDismissed && instance.mAlarmState != AlarmInstance.MISSED_STATE) {
             int finalEventType = eventType;
             if (finalEventType == -1) {
-                finalEventType = (instance.mAlarmState == AlarmInstance.MISSED_STATE)
-                        ? AlarmLogColumns.EVENT_MISSED
-                        : AlarmLogColumns.EVENT_DISMISSED;
+                finalEventType = AlarmLogColumns.EVENT_DISMISSED;
             }
-            logAlarmEvent(context, instance, finalEventType, 0);
+            logAlarmEvent(context, instance, finalEventType, 0, liveAudioState);
             updateParentAlarm(context, instance);
         }
 
@@ -780,29 +792,12 @@ public final class AlarmStateManager extends BroadcastReceiver {
         updateNextAlarm(context);
     }
 
-    private static void logAlarmEvent(Context context, AlarmInstance instance, int eventType, long extraInfo) {
-        ContentValues values = new ContentValues();
-        values.put(AlarmLogColumns.ALARM_ID, instance.mAlarmId != null ? instance.mAlarmId : -1);
-        values.put(AlarmLogColumns.INSTANCE_ID, instance.mId);
-        values.put(AlarmLogColumns.LABEL, instance.mLabel);
-        values.put(AlarmLogColumns.FIRED_TIME, instance.mInitialAlarmTimeMillis > 0
-                ? instance.mInitialAlarmTimeMillis : instance.getAlarmTime().getTimeInMillis());
-        values.put(AlarmLogColumns.EVENT_TIME, System.currentTimeMillis());
-        values.put(AlarmLogColumns.STATE, instance.mAlarmState);
-        values.put(AlarmLogColumns.EVENT_TYPE, eventType);
-        values.put(AlarmLogColumns.SNOOZE_COUNT, instance.mMissedAlarmCurrentCount);
-        values.put(AlarmLogColumns.EXTRA_INFO, extraInfo);
+    public static long logAlarmEvent(Context context, AlarmInstance instance, int eventType, long extraInfo) {
+        return AlarmDiagnostics.logAlarmEvent(context, instance, eventType, extraInfo, null);
+    }
 
-        try {
-            context.getContentResolver().insert(AlarmLogColumns.CONTENT_URI, values);
-
-            // Clean up logs older than 7 days
-            long cutoff = System.currentTimeMillis() - 7 * 24 * 60 * 60 * 1000L;
-            context.getContentResolver().delete(AlarmLogColumns.CONTENT_URI,
-                    AlarmLogColumns.EVENT_TIME + " < ?", new String[]{String.valueOf(cutoff)});
-        } catch (Exception e) {
-            LogUtils.e("Failed to log alarm event", e);
-        }
+    public static long logAlarmEvent(Context context, AlarmInstance instance, int eventType, long extraInfo, AlarmDiagnostics.AudioState customAudioState) {
+        return AlarmDiagnostics.logAlarmEvent(context, instance, eventType, extraInfo, customAudioState);
     }
 
 
@@ -889,14 +884,14 @@ public final class AlarmStateManager extends BroadcastReceiver {
 
         Calendar dismissTimeout = instance.getDismissTimeout();
         if (dismissTimeout != null && currentTime.after(dismissTimeout)) {
-            LogUtils.i("Dismiss deadline reached for instance %d. Dismissing", instance.mId);
-            deleteInstanceAndUpdateParent(context, instance, false);
+            LogUtils.i("Dismiss deadline reached for instance %d. Marking as MISSED", instance.mId);
+            setMissedState(context, instance, true);
             return;
         }
 
         if (instance.mDismissAfter < 0 && instance.mMissedAlarmCurrentCount >= Math.abs(instance.mDismissAfter)) {
-            LogUtils.i("Snooze limit reached for instance %d. Dismissing", instance.mId);
-            deleteInstanceAndUpdateParent(context, instance, false);
+            LogUtils.i("Snooze limit reached for instance %d. Marking as MISSED", instance.mId);
+            setMissedState(context, instance, true);
             return;
         }
 
@@ -912,7 +907,8 @@ public final class AlarmStateManager extends BroadcastReceiver {
             boolean hasDismissTimeout = dismissTimeoutTime != null && currentTime.after(dismissTimeoutTime);
 
             if (hasDismissTimeout) {
-                deleteInstanceAndUpdateParent(context, instance, false);
+                LogUtils.i("Dismiss deadline reached while firing for instance %d. Marking as MISSED", instance.mId);
+                setMissedState(context, instance, true);
                 return;
             }
 
@@ -1019,6 +1015,36 @@ public final class AlarmStateManager extends BroadcastReceiver {
         // Requirement 3: Use a single bulk delete query with selection arguments.
         cr.delete(AlarmInstance.CONTENT_URI, AlarmInstance.ALARM_ID + "=?",
                 new String[]{String.valueOf(alarmId)});
+
+        if (updateNextAlarm) {
+            updateNextAlarm(context);
+        }
+    }
+
+    /**
+     * This will delete and unregister all non-missed instances associated with alarmId,
+     * preserving any historic missed alarm instances and notifications.
+     *
+     * @param context application context
+     * @param alarmId to find instances to delete.
+     */
+    public static void deleteUnmissedInstances(Context context, long alarmId) {
+        deleteUnmissedInstances(context, alarmId, true);
+    }
+
+    /**
+     * Bulk-optimized version of deleteUnmissedInstances.
+     */
+    public static void deleteUnmissedInstances(Context context, long alarmId, boolean updateNextAlarm) {
+        LogUtils.i("Deleting unmissed instances of alarm: " + alarmId);
+        ContentResolver cr = context.getContentResolver();
+        List<AlarmInstance> instances = AlarmInstance.getInstancesByAlarmId(cr, alarmId);
+        for (AlarmInstance instance : instances) {
+            if (instance.mAlarmState != AlarmInstance.MISSED_STATE) {
+                unregisterInstance(context, instance, updateNextAlarm);
+                AlarmInstance.deleteInstance(cr, instance.mId);
+            }
+        }
 
         if (updateNextAlarm) {
             updateNextAlarm(context);

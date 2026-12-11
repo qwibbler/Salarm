@@ -273,17 +273,17 @@ public class SalahTimesFragment extends SalarmFragment {
         Calendar today = Calendar.getInstance(tz);
         String label;
         if (isSameDay(mSelectedDate, today)) {
-            label = getString(R.string.salarm_today_prefix) + formatDateLabel(mSelectedDate);
+            label = getString(R.string.salarm_today_prefix) + " " + formatDateLabel(mSelectedDate);
         } else {
             Calendar yesterday = Calendar.getInstance(tz);
             yesterday.add(Calendar.DAY_OF_YEAR, -1);
             if (isSameDay(mSelectedDate, yesterday)) {
-                label = getString(R.string.salarm_yesterday_prefix) + formatDateLabel(mSelectedDate);
+                label = getString(R.string.salarm_yesterday_prefix) + " " + formatDateLabel(mSelectedDate);
             } else {
                 Calendar tomorrow = Calendar.getInstance(tz);
                 tomorrow.add(Calendar.DAY_OF_YEAR, 1);
                 if (isSameDay(mSelectedDate, tomorrow)) {
-                    label = getString(R.string.salarm_tomorrow_prefix) + formatDateLabel(mSelectedDate);
+                    label = getString(R.string.salarm_tomorrow_prefix) + " " + formatDateLabel(mSelectedDate);
                 } else {
                     SimpleDateFormat sdf = new SimpleDateFormat(getString(R.string.salarm_full_date_format), Locale.getDefault());
                     sdf.setTimeZone(tz);

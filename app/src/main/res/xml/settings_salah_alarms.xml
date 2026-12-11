@@ -20,6 +20,14 @@
             app:singleLineTitle="false" />
 
         <androidx.preference.SwitchPreferenceCompat
+            android:key="key_salah_alarm_show_cap"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/show_cap_option_title"
+            android:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <androidx.preference.SwitchPreferenceCompat
             android:key="key_salah_adjust_alarm_after_rounding"
             android:layout="@layout/settings_preference_layout"
             android:title="@string/adjust_alarm_after_rounding_title"

@@ -135,6 +135,7 @@ public class SalahAlarmDialogFragment extends DialogFragment {
         initializeButtonToggles();
 
         updateRoundingVisibility();
+        updateCapVisibility();
 
         return CustomDialog.create(
             requireContext(),
@@ -442,7 +443,7 @@ public class SalahAlarmDialogFragment extends DialogFragment {
 
     private void updateRoundingVisibility() {
         SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(requireContext());
-        boolean showRounding = prefs.getBoolean(PreferencesKeys.KEY_SALAH_ALARM_SHOW_ROUNDING, false);
+        boolean showRounding = SettingsDAO.isSalahAlarmShowRoundingEnabled(prefs);
 
         int roundingVisibility = showRounding ? View.VISIBLE : View.GONE;
         mBinding.primaryRoundEnabledCheckbox.setVisibility(roundingVisibility);
@@ -457,9 +458,18 @@ public class SalahAlarmDialogFragment extends DialogFragment {
         updateAdjustmentVisibility();
     }
 
+    private void updateCapVisibility() {
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(requireContext());
+        boolean showCap = SettingsDAO.isSalahAlarmShowCapEnabled(prefs);
+
+        int capVisibility = showCap ? View.VISIBLE : View.GONE;
+        mBinding.safetyDivider.setVisibility(capVisibility);
+        mBinding.safetyContainer.setVisibility(capVisibility);
+    }
+
     private void updateAdjustmentVisibility() {
         SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(requireContext());
-        boolean showRounding = prefs.getBoolean(PreferencesKeys.KEY_SALAH_ALARM_SHOW_ROUNDING, false);
+        boolean showRounding = SettingsDAO.isSalahAlarmShowRoundingEnabled(prefs);
         boolean showAdjustment = SettingsDAO.isSalahAdjustAlarmAfterRoundingEnabled(prefs);
 
         boolean roundingEnabled = mBinding.primaryRoundEnabledCheckbox.isChecked();
@@ -722,7 +732,7 @@ public class SalahAlarmDialogFragment extends DialogFragment {
         rule.definition.calculation.roundingDirection = RelationalRule.RoundingDirection.values()[mPrimaryRoundIdx];
         rule.definition.calculation.roundingIntervalMinutes = mBinding.primaryRoundEnabledCheckbox.isChecked() ? parseMinutes(getText(mBinding.primaryRoundValue)) : 0;
 
-        if (mBinding.safetyEnabledCheckbox.isChecked()) {
+        if (mBinding.safetyContainer.getVisibility() == View.VISIBLE && mBinding.safetyEnabledCheckbox.isChecked()) {
             RelationalClip clip = new RelationalClip();
             clip.boundaryType = mSafetyBoundIdx == 0 ? RelationalRule.BoundaryType.NO_EARLIER_THAN : RelationalRule.BoundaryType.NO_LATER_THAN;
 

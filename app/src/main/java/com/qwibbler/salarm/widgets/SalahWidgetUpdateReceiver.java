@@ -9,7 +9,10 @@ import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 
+import com.qwibbler.salarm.SalarmApplication;
+import com.qwibbler.salarm.data.WidgetDAO;
 import com.qwibbler.salarm.salah.SalahUtils;
 import com.qwibbler.salarm.utils.SdkUtils;
 
@@ -68,6 +71,10 @@ public class SalahWidgetUpdateReceiver extends BroadcastReceiver {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
 
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
+        boolean showSeconds = WidgetDAO.isSalahWidgetShowSeconds(prefs)
+                || WidgetDAO.isSalahCountdownWidgetShowSeconds(prefs);
+
         Intent intent = new Intent(context, SalahWidgetUpdateReceiver.class);
         intent.setAction(ACTION_MINUTE_UPDATE);
 
@@ -75,7 +82,9 @@ public class SalahWidgetUpdateReceiver extends BroadcastReceiver {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         long triggerAtMillis;
-        if (SdkUtils.isAtLeastAndroid7()) {
+        if (showSeconds) {
+            triggerAtMillis = System.currentTimeMillis() + 1000;
+        } else if (SdkUtils.isAtLeastAndroid7()) {
             long nextPrayer = SalahUtils.getNextPrayerTime(context);
             if (nextPrayer > 0) {
                 // Schedule for the next prayer time + 1 second buffer to ensure calculations flip
