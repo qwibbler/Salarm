@@ -185,12 +185,12 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
 
         rv.setTextViewTextSize(R.id.countdown_time, COMPLEX_UNIT_PX, timeFontSize);
 
-        String label = context.getString(R.string.salah_countdown_format, "", next.fullName).replace(" To ", "").trim();
+        String label = context.getString(R.string.salah_countdown_format, "", next.fullName).trim();
         if (WidgetDAO.isTextUppercaseDisplayedOnSalahCountdownWidget(prefs)) {
             label = label.toUpperCase(Locale.getDefault());
         }
 
-        rv.setTextViewText(R.id.countdown_label, "TO " + label);
+        rv.setTextViewText(R.id.countdown_label, label);
         rv.setTextViewTextSize(R.id.countdown_label, COMPLEX_UNIT_PX, labelFontSize);
 
         // Colors
@@ -280,7 +280,7 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
         TextView labelView = sizer.findViewById(R.id.countdown_label);
         if (labelView != null) {
             labelView.setTextSize(COMPLEX_UNIT_PX, measured.mFontSizePx);
-            labelView.setText("TO ASR SHAFI'I");
+            labelView.setText(sizer.getContext().getString(R.string.salah_countdown_format, "", "ASR SHAFI'I").trim());
         }
 
         int widthSpec = View.MeasureSpec.makeMeasureSpec(template.mTargetWidthPx, View.MeasureSpec.EXACTLY);

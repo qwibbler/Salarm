@@ -1137,7 +1137,7 @@
     <string name="salarm_today_prefix">اليوم، </string>
     <string name="salarm_yesterday_prefix">أمس، </string>
     <string name="salarm_tomorrow_prefix">غدًا، </string>
-    <string name="salarm_salah_countdown_format">%1$sس:%2$02sد إلى %3$s</string>
+    <string name="salarm_salah_countdown_format">%1$dس:%2$02dد إلى %3$s</string>
     <string name="salarm_full_date_format">EEE, MMM d</string>
     <string name="salarm_short_date_format">MMM d</string>
     <string name="salarm_unknown_location">غير معروف</string>

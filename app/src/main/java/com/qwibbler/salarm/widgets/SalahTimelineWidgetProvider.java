@@ -159,7 +159,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
 
         boolean showSymbols = WidgetDAO.isSalahWidgetSymbolsVisible(prefs);
         float widthDp = targetWidthPx / density;
-        boolean isNarrow = widthDp <= 180;
+        boolean isNarrow = widthDp <= 120;
         int mode = getLayoutMode(widthDp, showSymbols);
 
         boolean isCountdownVisible = WidgetDAO.isSalahWidgetCountdownVisible(prefs);
@@ -224,12 +224,12 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
 
         rv.setTextViewTextSize(R.id.countdown_time, COMPLEX_UNIT_PX, timeFontSize);
 
-        String label = context.getString(R.string.salah_countdown_format, "", next.fullName).replace(" To ", "").trim();
+        String label = context.getString(R.string.salah_countdown_format, "", next.fullName).trim();
         if (WidgetDAO.isTextUppercaseDisplayedOnSalahWidget(prefs)) {
             label = label.toUpperCase(Locale.getDefault());
         }
 
-        rv.setTextViewText(R.id.countdown_label, "TO " + label);
+        rv.setTextViewText(R.id.countdown_label, label);
         rv.setTextViewTextSize(R.id.countdown_label, COMPLEX_UNIT_PX, labelFontSize);
 
         // Colors
@@ -351,7 +351,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
 
     private static int getLayoutMode(float widthDp, boolean showSymbols) {
         if (showSymbols) return MODE_WIDE;
-        if (widthDp <= 180) return MODE_NARROW;
+        if (widthDp <= 120) return MODE_NARROW;
         return MODE_WIDE;
     }
 
@@ -467,7 +467,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         TextView labelView = sizer.findViewById(R.id.countdown_label);
         if (labelView != null) {
             labelView.setTextSize(COMPLEX_UNIT_PX, effectiveFontSize);
-            labelView.setText("TO ASR SHAFI'I");
+            labelView.setText(sizer.getContext().getString(R.string.salah_countdown_format, "", "ASR SHAFI'I").trim());
         }
 
         LinearLayout container = sizer.findViewById(R.id.timeline_container);
