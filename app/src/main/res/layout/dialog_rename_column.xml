@@ -8,16 +8,6 @@
     android:paddingTop="8dp"
     android:paddingBottom="16dp">
 
-    <TextView
-        android:id="@+id/original_event_label"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:alpha="0.8"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        tools:text="Original: Fajr (Masjid 1)" />
-
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/custom_name_input_layout"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"

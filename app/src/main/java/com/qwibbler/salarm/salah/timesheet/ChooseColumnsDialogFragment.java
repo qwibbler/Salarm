@@ -29,10 +29,6 @@ import java.util.List;
 
 public class ChooseColumnsDialogFragment extends DialogFragment {
 
-    public interface OnColumnsSavedListener {
-        void onColumnsSaved();
-    }
-
     private OnColumnsSavedListener mListener;
     private ColumnsAdapter mAdapter;
     private ItemTouchHelper mItemTouchHelper;
@@ -81,22 +77,7 @@ public class ChooseColumnsDialogFragment extends DialogFragment {
 
         loadColumns();
 
-        return CustomDialog.create(
-                context,
-                null,
-                null,
-                getString(R.string.salah_timesheet_choose_columns_title),
-                null,
-                view,
-                getString(R.string.save),
-                (dialog, which) -> saveAndDismiss(),
-                getString(R.string.cancel),
-                null,
-                null,
-                null,
-                null,
-                CustomDialog.SoftInputMode.NONE
-        );
+        return CustomDialog.create(context, null, null, getString(R.string.salah_timesheet_choose_columns_title), null, view, getString(R.string.save), (dialog, which) -> saveAndDismiss(), getString(R.string.cancel), null, null, null, null, CustomDialog.SoftInputMode.NONE);
     }
 
     private void loadColumns() {
@@ -136,39 +117,27 @@ public class ChooseColumnsDialogFragment extends DialogFragment {
         if (context == null) return;
 
         View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_rename_column, null);
-        TextView origLabel = dialogView.findViewById(R.id.original_event_label);
         TextInputEditText input = dialogView.findViewById(R.id.custom_name_input);
 
-        origLabel.setText(getString(R.string.masjid_rule_description_base, "", item.originalName).trim());
+        String dialogueTitle = getString(R.string.salah_timesheet_rename_column_title, item.originalName);
         if (item.getCustomName() != null) {
             input.setText(item.getCustomName());
             input.setSelection(item.getCustomName().length());
         }
 
-        CustomDialog.create(
-                context,
-                null,
-                null,
-                getString(R.string.salah_timesheet_rename_column_title),
-                null,
-                dialogView,
-                getString(R.string.save),
-                (dialog, which) -> {
-                    CharSequence text = input.getText();
-                    String custom = text != null ? text.toString().trim() : "";
-                    item.setCustomName(custom.isEmpty() ? null : custom);
-                    mAdapter.notifyItemChanged(position);
-                },
-                getString(R.string.cancel),
-                null,
-                getString(R.string.salah_timesheet_reset_name),
-                (dialog, which) -> {
-                    item.setCustomName(null);
-                    mAdapter.notifyItemChanged(position);
-                },
-                null,
-                CustomDialog.SoftInputMode.SHOW_KEYBOARD
-        ).show();
+        CustomDialog.create(context, null, null, dialogueTitle, null, dialogView, getString(R.string.save), (dialog, which) -> {
+            CharSequence text = input.getText();
+            String custom = text != null ? text.toString().trim() : "";
+            item.setCustomName(custom.isEmpty() ? null : custom);
+            mAdapter.notifyItemChanged(position);
+        }, getString(R.string.cancel), null, getString(R.string.salah_timesheet_reset_name), (dialog, which) -> {
+            item.setCustomName(null);
+            mAdapter.notifyItemChanged(position);
+        }, null, CustomDialog.SoftInputMode.SHOW_KEYBOARD).show();
+    }
+
+    public interface OnColumnsSavedListener {
+        void onColumnsSaved();
     }
 
     private class ColumnsAdapter extends RecyclerView.Adapter<ColumnsAdapter.ViewHolder> {
@@ -178,13 +147,13 @@ public class ChooseColumnsDialogFragment extends DialogFragment {
         ColumnsAdapter() {
         }
 
+        List<TimesheetColumnItem> getItems() {
+            return mList;
+        }
+
         void setItems(List<TimesheetColumnItem> items) {
             mList = items;
             notifyDataSetChanged();
-        }
-
-        List<TimesheetColumnItem> getItems() {
-            return mList;
         }
 
         void onItemMove(int fromPosition, int toPosition) {
