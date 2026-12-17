@@ -1,0 +1,308 @@
+package com.qwibbler.salarm.salah.timesheet;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.text.format.DateFormat;
+
+import androidx.annotation.WorkerThread;
+
+import com.batoulapps.adhan.CalculationMethod;
+import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.SalarmApplication;
+import com.qwibbler.salarm.salah.Masjid;
+import com.qwibbler.salarm.salah.MasjidEvent;
+import com.qwibbler.salarm.salah.RelationalRule;
+import com.qwibbler.salarm.salah.SalahCalculator;
+import com.qwibbler.salarm.salah.SalahDatabase;
+import com.qwibbler.salarm.salah.SalahTimezoneUtils;
+import com.qwibbler.salarm.salah.SalahUtils;
+import com.qwibbler.salarm.settings.PreferencesKeys;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TimeZone;
+
+public class TimesheetRepository {
+
+    private static final String PREF_TIMESHEET_CONFIG = "salah_timesheet_config_json";
+    private static final int LEAP_YEAR = 2024; // Ensures 366 days including Feb 29
+
+    @WorkerThread
+    public static List<TimesheetColumnItem> loadColumnConfiguration(Context context) {
+        Context appContext = context.getApplicationContext();
+        List<TimesheetColumnItem> available = getAvailableEvents(appContext);
+
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
+        String jsonStr = prefs.getString(PREF_TIMESHEET_CONFIG, null);
+
+        if (jsonStr == null || jsonStr.trim().isEmpty()) {
+            return available;
+        }
+
+        try {
+            JSONObject root = new JSONObject(jsonStr);
+            JSONArray orderedArray = root.optJSONArray("orderedIds");
+            JSONArray deselectedArray = root.optJSONArray("deselectedIds");
+            JSONObject customNamesObj = root.optJSONObject("customNames");
+
+            List<String> savedOrder = new ArrayList<>();
+            if (orderedArray != null) {
+                for (int i = 0; i < orderedArray.length(); i++) {
+                    savedOrder.add(orderedArray.getString(i));
+                }
+            }
+
+            Set<String> deselectedSet = new HashSet<>();
+            if (deselectedArray != null) {
+                for (int i = 0; i < deselectedArray.length(); i++) {
+                    deselectedSet.add(deselectedArray.getString(i));
+                }
+            }
+
+            Map<String, String> customNamesMap = new HashMap<>();
+            if (customNamesObj != null) {
+                JSONArray keys = customNamesObj.names();
+                if (keys != null) {
+                    for (int i = 0; i < keys.length(); i++) {
+                        String key = keys.getString(i);
+                        customNamesMap.put(key, customNamesObj.optString(key));
+                    }
+                }
+            }
+
+            Map<String, TimesheetColumnItem> availableMap = new HashMap<>();
+            for (TimesheetColumnItem item : available) {
+                availableMap.put(item.id, item);
+            }
+
+            List<TimesheetColumnItem> result = new ArrayList<>();
+
+            // 1. Re-add existing saved items in saved order
+            for (String id : savedOrder) {
+                TimesheetColumnItem item = availableMap.remove(id);
+                if (item != null) {
+                    item.setSelected(!deselectedSet.contains(id));
+                    if (customNamesMap.containsKey(id)) {
+                        item.setCustomName(customNamesMap.get(id));
+                    }
+                    result.add(item);
+                }
+            }
+
+            // 2. Append newly discovered events as SELECTED by default
+            for (TimesheetColumnItem newItem : available) {
+                if (availableMap.containsKey(newItem.id)) {
+                    newItem.setSelected(true);
+                    if (customNamesMap.containsKey(newItem.id)) {
+                        newItem.setCustomName(customNamesMap.get(newItem.id));
+                    }
+                    result.add(newItem);
+                }
+            }
+
+            return result;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return available;
+        }
+    }
+
+    @WorkerThread
+    public static void saveColumnConfiguration(Context context, List<TimesheetColumnItem> columns) {
+        Context appContext = context.getApplicationContext();
+        try {
+            JSONArray orderedArray = new JSONArray();
+            JSONArray deselectedArray = new JSONArray();
+            JSONObject customNamesObj = new JSONObject();
+
+            for (TimesheetColumnItem item : columns) {
+                orderedArray.put(item.id);
+                if (!item.isSelected()) {
+                    deselectedArray.put(item.id);
+                }
+                if (item.getCustomName() != null && !item.getCustomName().trim().isEmpty()) {
+                    customNamesObj.put(item.id, item.getCustomName().trim());
+                }
+            }
+
+            JSONObject root = new JSONObject();
+            root.put("orderedIds", orderedArray);
+            root.put("deselectedIds", deselectedArray);
+            root.put("customNames", customNamesObj);
+
+            SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
+            prefs.edit().putString(PREF_TIMESHEET_CONFIG, root.toString()).apply();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @WorkerThread
+    public static List<TimesheetColumnItem> getAvailableEvents(Context context) {
+        Context appContext = context.getApplicationContext();
+        List<TimesheetColumnItem> list = new ArrayList<>();
+
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
+        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
+                && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
+
+        // Basic Events
+        list.add(new TimesheetColumnItem("BASIC:FAJR", appContext.getString(R.string.fajr_label), null, true, false, 0, null, RelationalRule.AnchorEvent.FAJR));
+        list.add(new TimesheetColumnItem("BASIC:SUNRISE", appContext.getString(R.string.sunrise_label), null, true, false, 0, null, RelationalRule.AnchorEvent.SUNRISE));
+        list.add(new TimesheetColumnItem("BASIC:DHUHR", appContext.getString(R.string.dhuhr_label), null, true, false, 0, null, RelationalRule.AnchorEvent.DHUHR));
+
+        if (showBothAsr) {
+            list.add(new TimesheetColumnItem("BASIC:ASR_SHAFI", appContext.getString(R.string.asr_shafii_label), null, true, false, 0, null, RelationalRule.AnchorEvent.ASR_SHAFI));
+            list.add(new TimesheetColumnItem("BASIC:ASR_HANAFI", appContext.getString(R.string.asr_hanafi_label), null, true, false, 0, null, RelationalRule.AnchorEvent.ASR_HANAFI));
+        } else {
+            String madhab = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
+            RelationalRule.AnchorEvent asrEvent = "SHAFI".equals(madhab) ? RelationalRule.AnchorEvent.ASR_SHAFI : RelationalRule.AnchorEvent.ASR_HANAFI;
+            list.add(new TimesheetColumnItem("BASIC:ASR", appContext.getString(R.string.asr_label), null, true, false, 0, null, asrEvent));
+        }
+
+        list.add(new TimesheetColumnItem("BASIC:MAGHRIB", appContext.getString(R.string.maghrib_label), null, true, false, 0, null, RelationalRule.AnchorEvent.MAGHRIB));
+        list.add(new TimesheetColumnItem("BASIC:ISHA", appContext.getString(R.string.isha_label), null, true, false, 0, null, RelationalRule.AnchorEvent.ISHA));
+
+        // Masjid Events
+        SalahDatabase db = SalahDatabase.getDatabase(appContext);
+        List<Masjid> masjids = db.masjidDao().getAll();
+
+        if (masjids != null) {
+            for (Masjid masjid : masjids) {
+                if (masjid == null) continue;
+                List<MasjidEvent> events = db.masjidEventDao().getByMasjidId(masjid.id);
+                if (events != null) {
+                    for (MasjidEvent e : events) {
+                        if (e == null || e.salahType == null) continue;
+                        String id = "MASJID:" + masjid.id + ":" + e.salahType;
+                        String localizedSalahName = SalahUtils.getLocalizedSalahName(appContext, e.salahType);
+                        String origName = localizedSalahName + " (" + masjid.name + ")";
+                        list.add(new TimesheetColumnItem(id, origName, null, true, true, masjid.id, e.salahType, null));
+                    }
+                }
+            }
+        }
+
+        return list;
+    }
+
+    @WorkerThread
+    public static List<TimesheetRow> generateTimesheetRows(Context context, List<TimesheetColumnItem> selectedColumns, int year) {
+        Context appContext = context.getApplicationContext();
+        List<TimesheetRow> rows = new ArrayList<>();
+
+        if (selectedColumns == null || selectedColumns.isEmpty()) {
+            return rows;
+        }
+
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
+        String latStr = prefs.getString(PreferencesKeys.KEY_SALAH_VIEW_LATITUDE,
+                prefs.getString(PreferencesKeys.KEY_SALAH_LATITUDE, "0.0"));
+        String lonStr = prefs.getString(PreferencesKeys.KEY_SALAH_VIEW_LONGITUDE,
+                prefs.getString(PreferencesKeys.KEY_SALAH_LONGITUDE, "0.0"));
+
+        double lat, lon;
+        try {
+            lat = Double.parseDouble(latStr);
+            lon = Double.parseDouble(lonStr);
+        } catch (Exception e) {
+            lat = 0.0;
+            lon = 0.0;
+        }
+
+        String methodStr = prefs.getString(PreferencesKeys.KEY_SALAH_CALC_METHOD, CalculationMethod.MUSLIM_WORLD_LEAGUE.name());
+        CalculationMethod method;
+        try {
+            method = CalculationMethod.valueOf(methodStr);
+        } catch (Exception e) {
+            method = CalculationMethod.MUSLIM_WORLD_LEAGUE;
+        }
+
+        String tzId = prefs.getString(PreferencesKeys.KEY_SALAH_DISPLAY_TIMEZONE, TimeZone.getDefault().getID());
+        TimeZone tz = TimeZone.getTimeZone(tzId);
+
+        SimpleDateFormat dateFormat = new SimpleDateFormat("MMM-dd", Locale.US);
+        dateFormat.setTimeZone(tz);
+
+        java.text.DateFormat timeFormat = DateFormat.getTimeFormat(appContext);
+        timeFormat.setTimeZone(tz);
+
+        // Pre-fetch Masjid/MasjidEvents for fast cell evaluation
+        SalahDatabase db = SalahDatabase.getDatabase(appContext);
+        Map<String, MasjidEvent> masjidEventMap = new HashMap<>();
+        if (db != null) {
+            List<MasjidEvent> allMasjidEvents = db.masjidEventDao().getAll();
+            if (allMasjidEvents != null) {
+                for (MasjidEvent me : allMasjidEvents) {
+                    if (me != null && me.salahType != null) {
+                        masjidEventMap.put("MASJID:" + me.masjidId + ":" + me.salahType, me);
+                    }
+                }
+            }
+        }
+
+        Calendar cal = Calendar.getInstance(tz);
+        cal.set(Calendar.YEAR, year <= 0 ? LEAP_YEAR : year);
+        cal.set(Calendar.MONTH, Calendar.JANUARY);
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+
+        int targetYear = cal.get(Calendar.YEAR);
+
+        while (cal.get(Calendar.YEAR) == targetYear) {
+            Date date = cal.getTime();
+            String formattedDate = dateFormat.format(date);
+
+            SalahCalculator.SalahTimes salahTimes = SalahCalculator.calculateAllSalahTimes(appContext, date, lat, lon, method);
+            List<String> cellValues = new ArrayList<>(selectedColumns.size());
+
+            for (TimesheetColumnItem col : selectedColumns) {
+                if (!col.isMasjidEvent) {
+                    if (col.basicEvent != null) {
+                        Date eventTime = SalahCalculator.getEventTime(col.basicEvent, salahTimes);
+                        if (eventTime != null) {
+                            cellValues.add(timeFormat.format(eventTime));
+                        } else {
+                            cellValues.add("");
+                        }
+                    } else {
+                        cellValues.add("");
+                    }
+                } else {
+                    MasjidEvent me = masjidEventMap.get(col.id);
+                    if (me != null) {
+                        long timeMillis = SalahCalculator.evaluateMasjidEvent(appContext, me, salahTimes, date, true);
+                        if (timeMillis > 0) {
+                            cellValues.add(timeFormat.format(new Date(timeMillis)));
+                        } else {
+                            cellValues.add("");
+                        }
+                    } else {
+                        cellValues.add("");
+                    }
+                }
+            }
+
+            rows.add(new TimesheetRow(date, formattedDate, cellValues));
+            cal.add(Calendar.DAY_OF_YEAR, 1);
+        }
+
+        return rows;
+    }
+}

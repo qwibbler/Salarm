@@ -31,6 +31,7 @@ import com.google.android.material.datepicker.MaterialDatePicker;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.base.SalarmFragment;
+import com.qwibbler.salarm.salah.timesheet.SalahTimesheetDialogFragment;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.utils.ThemeUtils;
 
@@ -104,6 +105,7 @@ public class SalahTimesFragment extends SalarmFragment {
         view.findViewById(R.id.prev_date_button).setOnClickListener(v -> changeDate(-1));
         view.findViewById(R.id.next_date_button).setOnClickListener(v -> changeDate(1));
         view.findViewById(R.id.date_picker_trigger).setOnClickListener(v -> showDatePicker());
+        view.findViewById(R.id.view_timesheet_button).setOnClickListener(v -> showTimesheetDialog());
         view.findViewById(R.id.salah_settings_button).setOnClickListener(v -> showSettingsDialog());
 
         setupHeaderSwipe(view.findViewById(R.id.date_navigation_header));
@@ -158,6 +160,11 @@ public class SalahTimesFragment extends SalarmFragment {
         SalahSettingsDialog dialog = new SalahSettingsDialog();
         dialog.setOnSettingsChangedListener(this::updateUI);
         dialog.show(getParentFragmentManager(), "SALAH_SETTINGS_DIALOG");
+    }
+
+    private void showTimesheetDialog() {
+        SalahTimesheetDialogFragment dialog = new SalahTimesheetDialogFragment();
+        dialog.show(getParentFragmentManager(), "SALAH_TIMESHEET_DIALOG");
     }
 
     @Override

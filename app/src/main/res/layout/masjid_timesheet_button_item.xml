@@ -9,11 +9,11 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/view_timesheet_button"
-        style="?attr/materialButtonOutlinedStyle"
+        style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:text="@string/view_timesheet"
-        app:icon="@drawable/ic_preview" />
+        app:icon="@drawable/ic_calendar_clock" />
 
 </FrameLayout>

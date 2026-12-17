@@ -2052,4 +2052,20 @@
     <string name="salah_high_lat_rule_middle_of_the_night">Middle of the Night</string>
     <string name="salah_high_lat_rule_seventh_of_the_night">Seventh of the Night</string>
     <string name="salah_high_lat_rule_twilight_angle">Twilight Angle</string>
+
+    <!-- Timesheet -->
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="sort">Sort</string>
+    <string name="salah_timesheet_title">Salah Timesheet</string>
+    <string name="salah_timesheet_choose_columns">Choose Columns</string>
+    <string name="salah_timesheet_choose_columns_title">Choose Columns</string>
+    <string name="salah_timesheet_choose_columns_subtitle">Check events to show as columns. Drag to reorder. Long-press to assign custom names.</string>
+    <string name="salah_timesheet_rename_column_title">Rename Column</string>
+    <string name="salah_timesheet_custom_name_hint">Custom Display Name</string>
+    <string name="salah_timesheet_reset_name">Reset</string>
+    <string name="salah_timesheet_export_csv">Export CSV</string>
+    <string name="salah_timesheet_export_xlsx">Export XLSX</string>
+    <string name="salah_timesheet_export_success">Timesheet exported successfully</string>
+    <string name="salah_timesheet_export_failed">Failed to export timesheet</string>
 </resources>
