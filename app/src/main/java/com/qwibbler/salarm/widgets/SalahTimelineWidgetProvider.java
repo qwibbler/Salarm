@@ -40,6 +40,7 @@ import com.qwibbler.salarm.salah.SalahCalculator;
 import com.qwibbler.salarm.provider.AlarmInstance;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.utils.SdkUtils;
+import com.qwibbler.salarm.utils.ThemeUtils;
 import com.qwibbler.salarm.utils.WidgetUtils;
 
 import java.text.SimpleDateFormat;
@@ -159,8 +160,9 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
 
         boolean showSymbols = WidgetDAO.isSalahWidgetSymbolsVisible(prefs);
         float widthDp = targetWidthPx / density;
-        boolean isNarrow = widthDp <= 120;
-        int mode = getLayoutMode(widthDp, showSymbols);
+        int minNarrowWidth = getMinNarrowWidthDp(context);
+        boolean isNarrow = widthDp <= minNarrowWidth;
+        int mode = getLayoutMode(context, widthDp, showSymbols);
 
         boolean isCountdownVisible = WidgetDAO.isSalahWidgetCountdownVisible(prefs);
         boolean isHeight1 = (options.getInt(OPTION_APPWIDGET_MIN_HEIGHT) < 100);
@@ -255,6 +257,14 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         SimpleDateFormat timeFormat = new SimpleDateFormat(DateFormat.is24HourFormat(context) ? "HH:mm" : "h:mm a", Locale.getDefault());
         boolean uppercase = WidgetDAO.isTextUppercaseDisplayedOnSalahWidget(prefs);
 
+        boolean isRtl = ThemeUtils.isRTL(context);
+        int itemLayoutRes;
+        if (shadowEnabled) {
+            itemLayoutRes = isRtl ? R.layout.salah_widget_item_with_shadow_rtl : R.layout.salah_widget_item_with_shadow;
+        } else {
+            itemLayoutRes = isRtl ? R.layout.salah_widget_item_rtl : R.layout.salah_widget_item;
+        }
+
         int activeColor = WidgetDAO.isSalahWidgetDefaultTimelineActiveColor(prefs)
                 ? ContextCompat.getColor(context, R.color.digital_widget_time_color)
                 : WidgetDAO.getSalahWidgetCustomTimelineActiveColor(prefs);
@@ -276,9 +286,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
 
         for (int i = 0; i < prayers.size(); i++) {
             PrayerItem prayer = prayers.get(i);
-            RemoteViews itemRv = new RemoteViews(context.getPackageName(), shadowEnabled
-                    ? R.layout.salah_widget_item_with_shadow
-                    : R.layout.salah_widget_item);
+            RemoteViews itemRv = new RemoteViews(context.getPackageName(), itemLayoutRes);
 
             itemRv.setViewVisibility(R.id.mode_wide, mode == MODE_WIDE ? View.VISIBLE : View.GONE);
             itemRv.setViewVisibility(R.id.mode_narrow, mode == MODE_NARROW ? View.VISIBLE : View.GONE);
@@ -349,9 +357,13 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    private static int getLayoutMode(float widthDp, boolean showSymbols) {
+    private static int getMinNarrowWidthDp(Context context) {
+        return context.getResources().getInteger(R.integer.salah_widget_min_narrow_width_dp);
+    }
+
+    private static int getLayoutMode(Context context, float widthDp, boolean showSymbols) {
         if (showSymbols) return MODE_WIDE;
-        if (widthDp <= 120) return MODE_NARROW;
+        if (widthDp <= getMinNarrowWidthDp(context)) return MODE_NARROW;
         return MODE_WIDE;
     }
 
@@ -411,12 +423,18 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
 
         LinearLayout container = sizer.findViewById(R.id.timeline_container);
         if (container != null) {
+            boolean isRtl = ThemeUtils.isRTL(context);
+            int itemLayoutRes;
+            if (shadowEnabled) {
+                itemLayoutRes = isRtl ? R.layout.salah_widget_item_with_shadow_rtl : R.layout.salah_widget_item_with_shadow;
+            } else {
+                itemLayoutRes = isRtl ? R.layout.salah_widget_item_rtl : R.layout.salah_widget_item;
+            }
+
             container.setVisibility((!isCountdownVisible || !isHeight1) ? View.VISIBLE : View.GONE);
             container.removeAllViews();
             for (int i = 0; i < prayers.size(); i++) {
-                View item = inflater.inflate(shadowEnabled
-                        ? R.layout.salah_widget_item_with_shadow
-                        : R.layout.salah_widget_item, container, false);
+                View item = inflater.inflate(itemLayoutRes, container, false);
                 container.addView(item);
             }
         }

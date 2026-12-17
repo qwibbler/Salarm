@@ -3,7 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/salah_widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:layoutDirection="locale">
 
     <ImageView
         android:id="@+id/widget_background"
@@ -16,12 +17,14 @@
         android:id="@+id/salah_widget_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layoutDirection="locale"
         android:orientation="vertical">
 
         <LinearLayout
             android:id="@+id/countdown_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layoutDirection="locale"
             android:orientation="vertical"
             android:gravity="center">
 
@@ -53,8 +56,9 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
+            android:layoutDirection="locale"
             android:orientation="vertical"
-            android:gravity="center"
+            android:gravity="center_vertical"
             android:layout_marginTop="8dp">
 
             <include layout="@layout/salah_widget_item" android:id="@+id/item_fajr" />

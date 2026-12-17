@@ -21,16 +21,17 @@
         android:padding="2dp">
 
         <!-- WIDE MODE -->
-        <LinearLayout
+        <RelativeLayout
             android:id="@+id/mode_wide"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content">
             <TextView
                 android:id="@+id/label_wide"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_alignParentLeft="true"
+                android:layout_toLeftOf="@+id/time_wide"
+                android:gravity="left|center_vertical"
                 android:textColor="@color/widget_text_color"
                 android:includeFontPadding="false"
                 android:shadowRadius="2.75"
@@ -42,6 +43,8 @@
                 android:id="@+id/time_wide"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:gravity="right|center_vertical"
                 android:textColor="@color/widget_text_color"
                 android:includeFontPadding="false"
                 android:shadowRadius="2.75"
@@ -49,7 +52,7 @@
                 android:shadowDx="2"
                 android:shadowDy="2"
                 tools:text="5:12 AM" />
-        </LinearLayout>
+        </RelativeLayout>
 
         <!-- NARROW MODE -->
         <LinearLayout
@@ -63,6 +66,8 @@
                 android:id="@+id/label_narrow"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textAlignment="center"
                 android:textColor="@color/widget_text_color"
                 android:textSize="12sp"
                 android:paddingHorizontal="3dp"
@@ -76,6 +81,8 @@
                 android:id="@+id/time_narrow"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textAlignment="center"
                 android:textColor="@color/widget_text_color"
                 android:textSize="12sp"
                 android:includeFontPadding="false"
@@ -98,6 +105,8 @@
                 android:id="@+id/mode_compact"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textAlignment="center"
                 android:textColor="@color/widget_text_color"
                 android:textSize="12sp"
                 android:includeFontPadding="false"
@@ -109,18 +118,18 @@
         </LinearLayout>
 
         <!-- COMPACT VERTICAL MODE (Initials left, Time right) -->
-        <LinearLayout
+        <RelativeLayout
             android:id="@+id/mode_compact_vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:visibility="gone">
             <TextView
                 android:id="@+id/initial_compact"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="start"
+                android:layout_alignParentLeft="true"
+                android:layout_toLeftOf="@+id/time_compact"
+                android:gravity="left|center_vertical"
                 android:textColor="@color/widget_text_color"
                 android:includeFontPadding="false"
                 android:shadowRadius="2.75"
@@ -132,7 +141,8 @@
                 android:id="@+id/time_compact"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="end"
+                android:layout_alignParentRight="true"
+                android:gravity="right|center_vertical"
                 android:textColor="@color/widget_text_color"
                 android:includeFontPadding="false"
                 android:shadowRadius="2.75"
@@ -140,7 +150,7 @@
                 android:shadowDx="2"
                 android:shadowDy="2"
                 tools:text="5:12 AM" />
-        </LinearLayout>
+        </RelativeLayout>
 
     </LinearLayout>
 </FrameLayout>
