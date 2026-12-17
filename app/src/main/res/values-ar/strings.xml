@@ -495,6 +495,7 @@
     <string name="settings_language_arabic">العربية</string>
     <string name="settings_language_hungarian">المجرية</string>
     <string name="settings_language_hebrew">العبرية</string>
+    <string name="settings_language_urdu">الأردية</string>
     <string name="tabs_category_title">علامات التبويب</string>
     <string name="visible_tabs_title">علامات تبويب مرئية</string>
     <string name="settings_tab_to_display">تبويب للعرض عند فتح التطبيق</string>
@@ -914,6 +915,7 @@
     <string name="salarm_city_search_title">تحديد المدينة</string>
 
     <string name="salah_settings_title">إعدادات الصلاة</string>
+    <string name="salah_settings_summary">أوقات الصلاة والموقع</string>
 
     <string name="salarm_location_not_set_title">الموقع غير محدد</string>
 

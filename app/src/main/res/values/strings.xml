@@ -870,6 +870,8 @@
     <string name="settings_language_hungarian">Hungarian</string>
     <!-- Setting title for changing the language to Hebrew. -->
     <string name="settings_language_hebrew">Hebrew</string>
+    <!-- Setting title for changing the language to Urdu. -->
+    <string name="settings_language_urdu">Urdu</string>
     <!-- Category title for tab settings -->
     <string name="tabs_category_title">Tabs</string>
     <!-- Setting title to choose which tabs are visible in the bottom navigation menu. -->
@@ -1640,6 +1642,7 @@
     <string name="salarm_city_search_title">Select City</string>
     <!-- Salah Settings -->
     <string name="salah_settings_title">Salah Settings</string>
+    <string name="salah_settings_summary">Prayer times and location</string>
     <!-- Salah Location Not Set Title -->
     <string name="salarm_location_not_set_title">Location Not Set</string>
     <!-- Salah Location Not Set Message -->

@@ -68,7 +68,7 @@
         android:key="key_salah_settings"
         android:layout="@layout/settings_preference_layout"
         android:title="@string/salah_settings_title"
-        android:summary="Prayer times and location"
+        android:summary="@string/salah_settings_summary"
         android:icon="@drawable/ic_salah_settings"
         app:singleLineTitle="false" />
 

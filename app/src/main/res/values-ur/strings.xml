@@ -428,6 +428,7 @@
     <string name="settings_language_arabic">عربی</string>
     <string name="settings_language_hungarian">ہنگریائی</string>
     <string name="settings_language_hebrew">عبرانی</string>
+    <string name="settings_language_urdu">اردو</string>
     <string name="tabs_category_title">ٹیبز</string>
     <string name="visible_tabs_title">ظاہر ہونے والے ٹیبز</string>
     <string name="settings_tab_to_display">ایپلی کیشن کھولتے وقت ظاہر ہونے والا ٹیب</string>
@@ -795,6 +796,7 @@
     <string name="toast_message_restore_error">ریسٹور ناکام ہو گیا</string>
     <string name="salarm_city_search_title">شہر منتخب کریں</string>
     <string name="salah_settings_title">نماز کی ترتیبات</string>
+    <string name="salah_settings_summary">اوقاتِ نماز اور جگہ</string>
     <string name="salarm_location_not_set_title">لوکیشن سیٹ نہیں ہے</string>
     <string name="salarm_location_not_set_message">نماز کے الارمز اس وقت فعال نہیں ہیں کیونکہ لوکیشن سیٹ نہیں کی گئی ہے۔ نماز کے الارمز استعمال کرنے کے لیے براہ کرم نماز کی ترتیبات میں لوکیشن سیٹ کریں۔</string>
     <string name="label_set_location">لوکیشن سیٹ کریں</string>
@@ -819,24 +821,24 @@
     <string name="salarm_location_category_title">لوکیشن</string>
     <string name="salarm_prayer_settings_category_title">نماز کی ترتیبات</string>
     <string name="salarm_advanced_settings_category_title">اعلیٰ ترتیبات</string>
-    <string name="salah_time_rounding_title">نماز کے وقت کا راؤنڈنگ</string>
-    <string name="rounding_nearest_to">قریب ترین منٹ تک راؤنڈ کریں</string>
-    <string name="rounding_up_to">قریب ترین منٹ تک اوپر راؤنڈ کریں</string>
-    <string name="rounding_down_to">قریب ترین منٹ تک نیچے راؤنڈ کریں</string>
+    <string name="salah_time_rounding_title">نماز کے وقت کا گول کرنا</string>
+    <string name="rounding_nearest_to">قریب ترین منٹ تک گول کریں</string>
+    <string name="rounding_up_to">قریب ترین منٹ تک اوپر گول کریں</string>
+    <string name="rounding_down_to">قریب ترین منٹ تک نیچے گول کریں</string>
     <string name="rounding_nearest_to_short">قریب ترین منٹ تک</string>
     <string name="rounding_up_to_short">اوپر کی طرف منٹ تک</string>
     <string name="rounding_down_to_short">نیچے کی طرف منٹ تک</string>
     <string name="show_both_asr_title">عصر کے دونوں اوقات دیکھیں</string>
     <string name="show_both_asr_summary">اگر آپ اس اختیار کو نہیں سمجھتے ہیں تو اسے بند ہی رکھیں۔</string>
-    <string name="show_both_asr_in_alarm_events_title">الارم ایونٹس میں عصر کے دونوں اوقات دیکھیں</string>
-    <string name="show_both_asr_in_salah_times_title">نماز کے اوقات کے صفحے پر عصر کے دونوں اوقات دیکھیں</string>
+    <string name="show_both_asr_in_alarm_events_title">الارم میں عصر کے دونوں اوقات دکھائیں</string>
+    <string name="show_both_asr_in_salah_times_title">نماز اوقات کے صفحے پر عصر کے دونوں اوقات دیکھیں</string>
     <string name="show_both_asr_in_widgets_title">وجٹس میں عصر کے دونوں اوقات دیکھیں</string>
     <string name="asr_label">عصر</string>
     <string name="asr_hanafi_label">عصر (حنفی)</string>
     <string name="asr_shafii_label">عصر (شافعی)</string>
     <string name="salah_alarms_settings_title">نماز کے الارمز</string>
     <string name="salah_alarms_settings_summary">نماز کے الارمز کے لیے ترتیبات</string>
-    <string name="show_rounding_option_title">نماز کے الارمز کو راؤنڈ کرنے کا آپشن دکھائیں</string>
+    <string name="show_rounding_option_title">نماز کے الارمز کو گول کرنے کا آپشن دکھائیں</string>
     <string name="show_cap_option_title">نماز کے الارمز کی حد (کیپ) مقرر کرنے کا آپشن دکھائیں</string>
     <string name="salah_alarm_style_override_title">نارمل الارم اسٹائل پر فوقیت دیں</string>
     <string name="salah_alarm_display_style_override_title">نارمل الارم ڈسپلے اسٹائل پر فوقیت دیں</string>
@@ -851,11 +853,10 @@
     <string name="salah_alarm_display_settings_title">نماز الارم ڈسپلے ترتیبات</string>
     <string name="autodismiss_default_title">ڈیفالٹ کے طور پر خودکار برخاستگی</string>
     <string name="autodismiss_default_summary">نئے نماز الارمز کے لیے خودکار برخاستگی کو خود بخود فعال کریں</string>
-    <string name="adjust_alarm_after_rounding_title">راؤنڈنگ کے بعد الارم کو ایڈجسٹ کریں</string>
-    <string name="adjust_alarm_after_rounding_summary">راؤنڈنگ کے قواعد کی بنیاد پر الارم بجنے کے وقت کو ایڈجسٹ کریں</string>
+    <string name="adjust_alarm_after_rounding_title">گول کرنے کے بعد الارم کو ایڈجسٹ کریں</string>
+    <string name="adjust_alarm_after_rounding_summary">گول کرنے کے قواعد کی بنیاد پر الارم بجنے کے وقت کو ایڈجسٹ کریں</string>
     <string name="salah_display_next_event_info_title">اگلی نماز کا وقت دکھائیں</string>
-    <string name="salah_display_next_event_info_summary">الارم بجتے وقت اگلے نماز کے ایونٹ کے بارے میں کون سی معلومات دکھانی ہیں منتخب کریں</string>
-    <string name="salah_display_next_event_info_countdown">اگلی نماز کا ریورس کاؤنٹ ڈاؤن دکھائیں</string>
+    <string name="salah_display_next_event_info_summary">منتخب کریں کہ الارم بجنے پر اگلے نماز کے وقت کے بارے میں کون سی معلومات دکھائی جائیں</string>    <string name="salah_display_next_event_info_countdown">اگلی نماز کا ریورس کاؤنٹ ڈاؤن دکھائیں</string>
     <string name="salah_display_next_event_info_time">اگلی نماز کا وقت دکھائیں</string>
     <string name="salah_display_next_event_info_nothing">اگلی نماز مت دکھائیں</string>
     <string name="salah_next_event_info_countdown_format">%1$s سے %2$s</string>
@@ -865,7 +866,7 @@
     <string name="relational_alarm_primary_alarm">بنیادی الارم کا وقت</string>
     <string name="relational_alarm_set_alarm_at">الارم مقرر کریں</string>
     <string name="relational_alarm_minutes">منٹ</string>
-    <string name="relational_alarm_round">راؤنڈ شدہ</string>
+    <string name="relational_alarm_round">گول شدہ</string>
     <string name="relational_alarm_safety_boundary">الارم کی حد مقرر کریں</string>
     <string name="relational_alarm_no">نہیں</string>
     <string name="relational_alarm_auto_stop">خودکار اسٹاپ/برخاست کریں</string>
@@ -879,9 +880,9 @@
     <string name="salah_rule_description_base">الارم %1$s %2$s</string>
     <string name="salah_rule_offset_before">%1$d منٹ پہلے</string>
     <string name="salah_rule_offset_after">%1$d منٹ بعد</string>
-    <string name="salah_rule_rounded_nearest">، قریب ترین %1$d منٹ تک راؤنڈ شدہ</string>
-    <string name="salah_rule_rounded_up">، %1$d منٹ تک اوپر راؤنڈ شدہ</string>
-    <string name="salah_rule_rounded_down">، %1$d منٹ تک نیچے راؤنڈ شدہ</string>
+    <string name="salah_rule_rounded_nearest">، قریب ترین %1$d منٹ تک گول شدہ</string>
+    <string name="salah_rule_rounded_up">، %1$d منٹ تک اوپر گول شدہ</string>
+    <string name="salah_rule_rounded_down">، %1$d منٹ تک نیچے گول شدہ</string>
     <string name="salah_rule_no_later">، %1$s %2$s سے زیادہ دیر نہیں</string>
     <string name="salah_rule_no_earlier">، %1$s %2$s سے پہلے نہیں</string>
     <string name="salah_rule_autostop">، خود بخود برخاست %1$s %2$s</string>
@@ -899,12 +900,12 @@
         <item>DOWN</item>
     </string-array>
     <string-array name="relational_alarm_offset_type">
-        <item>پہلے</item>
-        <item>بعد</item>
+        <item>قبل از</item>
+        <item>بعد از</item>
     </string-array>
     <string-array name="relational_alarm_prayer_events">
         <item>فجر</item>
-        <item>طلوعِ آفتاب</item>
+        <item>طلوع</item>
         <item>ظہر</item>
         <item>عصر (شافعی)</item>
         <item>عصر (حنفی)</item>
@@ -927,27 +928,27 @@
     <string name="menu_next_page">آگے</string>
     <string name="menu_previous_page">پیچھے</string>
     <string name="menu_salah">نماز کے اوقات</string>
-    <string name="salah_countdown_format">%1$s سے %2$s</string>
+    <string name="salah_countdown_format">%1$s تک %2$s</string>
     <string name="salah_timezone_warning">نوٹ: یہ اوقات %1$s میں دکھائے جا رہے ہیں، جبکہ آپ کا فون %2$s میں ہے۔</string>
-    <string name="salah_widget_events_category_title">ایونٹس</string>
+    <string name="salah_widget_events_category_title">اوقات و واقعات</string>
     <string name="salah_widget_display_symbols_title">ناموں کے بجائے علامتیں دکھائیں</string>
     <string name="fajr_label">فجر</string>
-    <string name="sunrise_label">طلوعِ آفتاب</string>
+    <string name="sunrise_label">طلوع</string>
     <string name="dhuhr_label">ظہر</string>
     <string name="maghrib_label">مغرب</string>
     <string name="isha_label">عشاء</string>
     <string name="juma_label">جمعہ</string>
     <string name="salah_widget_show_countdown_title">ریورس کاؤنٹ ڈاؤن دکھائیں</string>
     <string name="salah_widget_show_alarms_title">آئندہ نماز کے الارمز دکھائیں</string>
-    <string name="visible_events_title">ظاہر ہونے والے ایونٹس</string>
+    <string name="visible_events_title">ظاہر ہونے والے واقعات</string>
     <string name="salah_timeline_widget_label">نماز کے اوقات</string>
     <string name="salah_countdown_widget_label">نماز کا کاؤنٹ ڈاؤن</string>
     <string name="apply_padding_title">پیڈنگ لاگو کریں</string>
-    <string name="salah_widget_highlight_item_title">موجودہ/اگلے ایونٹس کو نمایاں (ہائی لائٹ) کریں</string>
+    <string name="salah_widget_highlight_item_title">موجودہ/اگلے واقعات کو نمایاں (ہائی لائٹ) کریں</string>
     <string name="salah_widget_highlight_active_default_color_title">موجودہ ایونٹ کی ہائی لائٹ کے لیے ڈیفالٹ رنگ استعمال کریں</string>
-    <string name="salah_widget_highlight_active_custom_color_title">موجودہ ایونٹ کا ہائی لائٹ رنگ</string>
+    <string name="salah_widget_highlight_active_custom_color_title">موجودہ واقعے کا ہائی لائٹ رنگ</string>
     <string name="salah_widget_highlight_next_default_color_title">اگلے ایونٹ کی ہائی لائٹ کے لیے ڈیفالٹ رنگ استعمال کریں</string>
-    <string name="salah_widget_highlight_next_custom_color_title">اگلے ایونٹ کا ہائی لائٹ رنگ</string>
+    <string name="salah_widget_highlight_next_custom_color_title">اگلے واقعے کا ہائی لائٹ رنگ</string>
     <string name="menu_qibla">قبلہ</string>
     <string name="qibla_location_not_set">لوکیشن سیٹ نہیں ہے۔ قبلہ کی سمت دیکھنے کے لیے براہ کرم GPS فعال کریں یا نماز کی ترتیبات میں شہر منتخب کریں۔</string>
     <string name="qibla_sensors_unavailable">اس ڈیوائس پر قطب نما (کمپاس) کے سینسرز دستیاب نہیں ہیں۔</string>
@@ -1006,8 +1007,8 @@
     <string name="salarm_preview_asr_time">04:15 سہ پہر</string>
     <string name="salarm_preview_maghrib_time">07:20 شام</string>
     <string name="menu_masjid">مسجد</string>
-    <string name="masjid_events_shown_title">دکھائے گئے ایونٹس</string>
-    <string name="masjid_events_shown_summary">چنیں کہ کون سے نماز کے ایونٹس سسٹم میں ظاہر ہوں</string>
+    <string name="masjid_events_shown_title">دکھائے گئے واقعات</string>
+    <string name="masjid_events_shown_summary">چنیں کہ کون سے نماز کے اوقات سسٹم میں ظاہر ہوں</string>
     <string name="masjids_category_title">مساجد</string>
     <string name="salarm_add_new_masjid">نئی مسجد شامل کریں</string>
     <string name="masjid_import_qr_title">QR کوڈ سے مسجد برآمد (امپورٹ) کریں</string>
@@ -1057,28 +1058,28 @@
     <string name="salarm_map_tap_to_pick">لوکیشن چننے کے لیے نقشے پر ٹیپ کریں</string>
     <string name="masjid_intervals_title">مسجد کے وقفے (انٹرویلز)*</string>
     <string name="masjid_intervals_dialog_title">وقفے ترتیب دیں</string>
-    <string name="masjid_show_events_title">مسجد کے ایونٹس دکھائیں</string>
+    <string name="masjid_show_events_title">مسجد کے اوقات دکھائیں</string>
     <string name="masjid_save">محفوظ کریں</string>
     <string name="masjid_delete_confirm">کیا آپ واقعی اس مسجد کو حذف کرنا چاہتے ہیں؟</string>
-    <string name="masjid_salah_extreme_min">قدیم ترین / پہلے</string>
-    <string name="masjid_salah_extreme_max">جدید ترین / بعد میں</string>
+    <string name="masjid_salah_extreme_min">کم سے کم</string>
+    <string name="masjid_salah_extreme_max">زیادہ سے زیادہ</string>
     <string name="masjid_intervals_2">2 وقفے</string>
     <string name="masjid_intervals_3">3 وقفے</string>
     <string name="masjid_intervals_adjust_hint">وقفے کی حدود متعین کرنے کے لیے حدیں ایڈجسٹ کریں (1 سے 31)</string>
     <string name="masjid_edit_title">مسجد میں ترمیم کریں</string>
     <string name="masjid_default_name">مسجد 1</string>
-    <string name="masjid_event_time_set_at">ایونٹ کا وقت مقرر شدہ پر</string>
+    <string name="masjid_event_time_set_at">جماعت کا وقت</string>
     <string name="masjid_minutes">منٹ</string>
-    <string name="masjid_time_of">کا وقت</string>
-    <string name="masjid_round_event_time">ایونٹ کا وقت راؤنڈ کریں</string>
-    <string name="masjid_adjust_event_time_by">ایونٹ کا وقت ایڈجسٹ کریں بمقدار</string>
+    <string name="masjid_time_of">وقت</string>
+    <string name="masjid_round_event_time">ایونٹ کا وقت گول کریں</string>
+    <string name="masjid_adjust_event_time_by">ایونٹ کا وقت ترمیم کریں بمقدار</string>
     <string name="masjid_cap_event_time_to">ایونٹ کے وقت کی حد رکھیں تا</string>
     <string name="masjid_than">بنسبت</string>
-    <string name="masjid_before">پہلے</string>
+    <string name="masjid_before">قبل از</string>
     <string name="masjid_events_default">ڈیفالٹ</string>
     <string name="masjid_not_configured">ترتیب نہیں دیا گیا</string>
     <string name="masjid_timing_title_format">%1$s اوقات</string>
-    <string name="masjid_copy">کاپیس</string>
+    <string name="masjid_copy">کاپی</string>
     <string name="masjid_copy_suffix"> - کاپی</string>
     <string name="ordinal_1st">%1$dلا</string>
     <string name="ordinal_2nd">%1$dسرا</string>
@@ -1095,8 +1096,8 @@
     <string name="masjid_card_export_png">PNG</string>
     <string name="masjid_card_export_pdf">PDF</string>
     <string name="masjid_card_export_svg">SVG</string>
-    <string name="masjid_card_front">سامنے کا حصہ</string>
-    <string name="masjid_card_back">پچھلا حصہ</string>
+    <string name="masjid_card_front">سامنے</string>
+    <string name="masjid_card_back">پیچھے</string>
     <string name="masjid_card_name_label">مسجد کا نام</string>
     <string name="masjid_card_subtitle_label">ذیلی عنوان</string>
     <string name="masjid_card_footer_label">فوٹر کا متن</string>
