@@ -152,8 +152,18 @@ public class SalahTimesheetDialogFragment extends DialogFragment {
     }
 
     private void setupScrollSynchronization() {
-        // Synchronize Horizontal Scroll
-        mContentScroll.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> mHeaderScroll.scrollTo(scrollX, 0));
+        // Synchronize Horizontal Scroll between Header and Content
+        mContentScroll.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+            if (mHeaderScroll.getScrollX() != scrollX) {
+                mHeaderScroll.scrollTo(scrollX, 0);
+            }
+        });
+
+        mHeaderScroll.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+            if (mContentScroll.getScrollX() != scrollX) {
+                mContentScroll.scrollTo(scrollX, 0);
+            }
+        });
 
         // Synchronize Vertical Scroll between Date RecyclerView and Data RecyclerView
         mDateRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
