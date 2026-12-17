@@ -195,8 +195,10 @@ public class SalahTimesheetDialogFragment extends DialogFragment {
         Context context = getContext();
         if (context == null) return;
 
-        mLoadingState.setVisibility(View.VISIBLE);
-        mEmptyState.setVisibility(View.GONE);
+        if (mRows.isEmpty()) {
+            mLoadingState.setVisibility(View.VISIBLE);
+            mEmptyState.setVisibility(View.GONE);
+        }
 
         AppExecutors.getDiskIO().execute(() -> {
             List<TimesheetColumnItem> allColumns = TimesheetRepository.loadColumnConfiguration(context);

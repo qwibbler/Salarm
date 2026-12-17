@@ -29,6 +29,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TimeZone;
 
@@ -37,6 +38,110 @@ public class TimesheetRepository {
     private static final String PREF_TIMESHEET_CONFIG = "salah_timesheet_config_json";
     public static final String DEFAULT_DATE_FORMAT = "MMM dd";
     private static final int LEAP_YEAR = 2024; // Ensures 366 days including Feb 29
+
+    // --- Memoization Cache Data Structures & Methods ---
+
+    public static class CalculationContext {
+        public final double latitude;
+        public final double longitude;
+        public final String calculationMethod;
+        public final String madhab;
+        public final boolean showBothAsr;
+        public final String timeZoneId;
+        public final int masjidDbHash;
+
+        public CalculationContext(double latitude, double longitude, String calculationMethod,
+                                  String madhab, boolean showBothAsr, String timeZoneId, int masjidDbHash) {
+            this.latitude = latitude;
+            this.longitude = longitude;
+            this.calculationMethod = calculationMethod;
+            this.madhab = madhab;
+            this.showBothAsr = showBothAsr;
+            this.timeZoneId = timeZoneId;
+            this.masjidDbHash = masjidDbHash;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            CalculationContext that = (CalculationContext) o;
+            return Double.compare(that.latitude, latitude) == 0 &&
+                    Double.compare(that.longitude, longitude) == 0 &&
+                    showBothAsr == that.showBothAsr &&
+                    masjidDbHash == that.masjidDbHash &&
+                    Objects.equals(calculationMethod, that.calculationMethod) &&
+                    Objects.equals(madhab, that.madhab) &&
+                    Objects.equals(timeZoneId, that.timeZoneId);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(latitude, longitude, calculationMethod, madhab, showBothAsr, timeZoneId, masjidDbHash);
+        }
+    }
+
+    private static final Object CACHE_LOCK = new Object();
+    private static CalculationContext sCachedContext = null;
+
+    // Cache of astronomical SalahTimes per dateKey (midnight millis in target timezone)
+    private static final Map<Long, SalahCalculator.SalahTimes> sSalahTimesCache = new HashMap<>();
+
+    // Cache of raw event timestamps (timeMillis) per eventId per dateKey: Map<eventId, Map<dateKey, Long>>
+    private static final Map<String, Map<Long, Long>> sEventValueCache = new HashMap<>();
+
+    // Diagnostic / testing counters
+    private static long sCacheHitCount = 0;
+    private static long sCalculationCount = 0;
+
+    public static void clearCache() {
+        synchronized (CACHE_LOCK) {
+            sCachedContext = null;
+            sSalahTimesCache.clear();
+            sEventValueCache.clear();
+            sCacheHitCount = 0;
+            sCalculationCount = 0;
+        }
+    }
+
+    public static long getCacheHitCount() {
+        synchronized (CACHE_LOCK) {
+            return sCacheHitCount;
+        }
+    }
+
+    public static long getCalculationCount() {
+        synchronized (CACHE_LOCK) {
+            return sCalculationCount;
+        }
+    }
+
+    private static int computeMasjidDbHash(List<Masjid> masjids, List<MasjidEvent> events) {
+        int result = 1;
+        if (masjids != null) {
+            for (Masjid m : masjids) {
+                if (m == null) continue;
+                result = 31 * result + Objects.hash(m.id, m.latitude, m.longitude, m.timezoneId, m.calcMethod, m.madhab, m.highLatitudeRule, m.intervalsCount, m.boundary1, m.boundary2);
+            }
+        }
+        if (events != null) {
+            for (MasjidEvent e : events) {
+                if (e == null) continue;
+                result = 31 * result + e.hashCode();
+            }
+        }
+        return result;
+    }
+
+    private static long getMidnightMillis(Date date, TimeZone tz) {
+        Calendar cal = Calendar.getInstance(tz);
+        cal.setTime(date);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTimeInMillis();
+    }
 
     public static boolean containsYearPattern(String pattern) {
         if (pattern == null) return false;
@@ -228,35 +333,46 @@ public class TimesheetRepository {
         list.add(new TimesheetColumnItem("BASIC:ISHA", appContext.getString(R.string.isha_label), null, true, false, 0, null, RelationalRule.AnchorEvent.ISHA));
 
         // Masjid Events
-        SalahDatabase db = SalahDatabase.getDatabase(appContext);
-        List<Masjid> masjids = db.masjidDao().getAll();
+        try {
+            SalahDatabase db = SalahDatabase.getDatabase(appContext);
+            List<Masjid> masjids = db != null ? db.masjidDao().getAll() : null;
 
-        if (masjids != null) {
-            for (Masjid masjid : masjids) {
-                if (masjid == null) continue;
-                List<MasjidEvent> events = db.masjidEventDao().getByMasjidId(masjid.id);
-                if (events != null) {
-                    for (MasjidEvent e : events) {
-                        if (e == null || e.salahType == null) continue;
-                        String id = "MASJID:" + masjid.id + ":" + e.salahType;
-                        String localizedSalahName = SalahUtils.getLocalizedSalahName(appContext, e.salahType);
-                        String origName = localizedSalahName + " (" + masjid.name + ")";
-                        list.add(new TimesheetColumnItem(id, origName, null, true, true, masjid.id, e.salahType, null));
+            if (masjids != null) {
+                for (Masjid masjid : masjids) {
+                    if (masjid == null) continue;
+                    List<MasjidEvent> events = db.masjidEventDao().getByMasjidId(masjid.id);
+                    if (events != null) {
+                        for (MasjidEvent e : events) {
+                            if (e == null || e.salahType == null) continue;
+                            String id = "MASJID:" + masjid.id + ":" + e.salahType;
+                            String localizedSalahName = SalahUtils.getLocalizedSalahName(appContext, e.salahType);
+                            String origName = localizedSalahName + " (" + masjid.name + ")";
+                            list.add(new TimesheetColumnItem(id, origName, null, true, true, masjid.id, e.salahType, null));
+                        }
                     }
                 }
             }
-        }
+        } catch (Exception ignored) {}
 
         return list;
     }
 
     @WorkerThread
     public static List<TimesheetRow> generateTimesheetRows(Context context, List<TimesheetColumnItem> selectedColumns) {
-        return generateTimesheetRows(context, selectedColumns, null);
+        return generateTimesheetRows(context, selectedColumns, null, null, null);
     }
 
     @WorkerThread
     public static List<TimesheetRow> generateTimesheetRows(Context context, List<TimesheetColumnItem> selectedColumns, String dateFormatPattern) {
+        return generateTimesheetRows(context, selectedColumns, dateFormatPattern, null, null);
+    }
+
+    @WorkerThread
+    public static List<TimesheetRow> generateTimesheetRows(Context context,
+                                                           List<TimesheetColumnItem> selectedColumns,
+                                                           String dateFormatPattern,
+                                                           Date startDate,
+                                                           Date endDate) {
         Context appContext = context.getApplicationContext();
         List<TimesheetRow> rows = new ArrayList<>();
 
@@ -284,6 +400,9 @@ public class TimesheetRepository {
         }
 
         String methodStr = prefs.getString(PreferencesKeys.KEY_SALAH_CALC_METHOD, CalculationMethod.MUSLIM_WORLD_LEAGUE.name());
+        if (methodStr.trim().isEmpty()) {
+            methodStr = CalculationMethod.MUSLIM_WORLD_LEAGUE.name();
+        }
         CalculationMethod method;
         try {
             method = CalculationMethod.valueOf(methodStr);
@@ -291,8 +410,52 @@ public class TimesheetRepository {
             method = CalculationMethod.MUSLIM_WORLD_LEAGUE;
         }
 
+        String madhabStr = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
+        if (madhabStr.trim().isEmpty()) {
+            madhabStr = "HANAFI";
+        }
+        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
+                && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
+
         String tzId = prefs.getString(PreferencesKeys.KEY_SALAH_DISPLAY_TIMEZONE, TimeZone.getDefault().getID());
+        if (tzId == null || tzId.trim().isEmpty()) {
+            tzId = TimeZone.getDefault().getID();
+        }
         TimeZone tz = TimeZone.getTimeZone(tzId);
+
+        // Pre-fetch Masjid/MasjidEvents for fast cell evaluation safely
+        List<Masjid> masjids = null;
+        List<MasjidEvent> allMasjidEvents = null;
+        try {
+            SalahDatabase db = SalahDatabase.getDatabase(appContext);
+            if (db != null) {
+                masjids = db.masjidDao().getAll();
+                allMasjidEvents = db.masjidEventDao().getAll();
+            }
+        } catch (Exception e) {
+            // Degrade gracefully if DB is uninitialized (e.g. unit tests without SQLite open helper)
+        }
+
+        Map<String, MasjidEvent> masjidEventMap = new HashMap<>();
+        if (allMasjidEvents != null) {
+            for (MasjidEvent me : allMasjidEvents) {
+                if (me != null && me.salahType != null) {
+                    masjidEventMap.put("MASJID:" + me.masjidId + ":" + me.salahType, me);
+                }
+            }
+        }
+
+        int masjidDbHash = computeMasjidDbHash(masjids, allMasjidEvents);
+
+        CalculationContext currentContext = new CalculationContext(lat, lon, methodStr, madhabStr, showBothAsr, tzId, masjidDbHash);
+
+        synchronized (CACHE_LOCK) {
+            if (sCachedContext == null || !sCachedContext.equals(currentContext)) {
+                sCachedContext = currentContext;
+                sSalahTimesCache.clear();
+                sEventValueCache.clear();
+            }
+        }
 
         SimpleDateFormat dateFormat;
         try {
@@ -303,72 +466,127 @@ public class TimesheetRepository {
         dateFormat.setTimeZone(tz);
 
         java.text.DateFormat timeFormat = DateFormat.getTimeFormat(appContext);
+        if (timeFormat == null) {
+            timeFormat = new SimpleDateFormat("hh:mm a", Locale.US);
+        }
         timeFormat.setTimeZone(tz);
 
-        // Pre-fetch Masjid/MasjidEvents for fast cell evaluation
-        SalahDatabase db = SalahDatabase.getDatabase(appContext);
-        Map<String, MasjidEvent> masjidEventMap = new HashMap<>();
-        if (db != null) {
-            List<MasjidEvent> allMasjidEvents = db.masjidEventDao().getAll();
-            if (allMasjidEvents != null) {
-                for (MasjidEvent me : allMasjidEvents) {
-                    if (me != null && me.salahType != null) {
-                        masjidEventMap.put("MASJID:" + me.masjidId + ":" + me.salahType, me);
-                    }
-                }
+        // Build list of dates to evaluate
+        List<Date> datesToEvaluate = new ArrayList<>();
+        if (startDate != null && endDate != null) {
+            Calendar cal = Calendar.getInstance(tz);
+            cal.setTime(startDate);
+            cal.set(Calendar.HOUR_OF_DAY, 0);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
+
+            Calendar endCal = Calendar.getInstance(tz);
+            endCal.setTime(endDate);
+            endCal.set(Calendar.HOUR_OF_DAY, 0);
+            endCal.set(Calendar.MINUTE, 0);
+            endCal.set(Calendar.SECOND, 0);
+            endCal.set(Calendar.MILLISECOND, 0);
+
+            while (!cal.after(endCal)) {
+                datesToEvaluate.add(cal.getTime());
+                cal.add(Calendar.DAY_OF_YEAR, 1);
+            }
+        } else {
+            boolean hasYear = containsYearPattern(dateFormatPattern);
+            int targetYear = hasYear ? Calendar.getInstance(tz).get(Calendar.YEAR) : LEAP_YEAR;
+
+            Calendar cal = Calendar.getInstance(tz);
+            cal.set(Calendar.YEAR, targetYear);
+            cal.set(Calendar.MONTH, Calendar.JANUARY);
+            cal.set(Calendar.DAY_OF_MONTH, 1);
+            cal.set(Calendar.HOUR_OF_DAY, 0);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
+
+            int startYear = cal.get(Calendar.YEAR);
+            while (cal.get(Calendar.YEAR) == startYear) {
+                datesToEvaluate.add(cal.getTime());
+                cal.add(Calendar.DAY_OF_YEAR, 1);
             }
         }
 
-        boolean hasYear = containsYearPattern(dateFormatPattern);
-        int targetYear = hasYear ? Calendar.getInstance(tz).get(Calendar.YEAR) : LEAP_YEAR;
+        // Perform memoized calculations
+        synchronized (CACHE_LOCK) {
+            for (Date date : datesToEvaluate) {
+                long dateKey = getMidnightMillis(date, tz);
 
-        Calendar cal = Calendar.getInstance(tz);
-        cal.set(Calendar.YEAR, targetYear);
-        cal.set(Calendar.MONTH, Calendar.JANUARY);
-        cal.set(Calendar.DAY_OF_MONTH, 1);
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-
-        int startYear = cal.get(Calendar.YEAR);
-
-        while (cal.get(Calendar.YEAR) == startYear) {
-            Date date = cal.getTime();
-            String formattedDate = dateFormat.format(date);
-
-            SalahCalculator.SalahTimes salahTimes = SalahCalculator.calculateAllSalahTimes(appContext, date, lat, lon, method);
-            List<String> cellValues = new ArrayList<>(selectedColumns.size());
-
-            for (TimesheetColumnItem col : selectedColumns) {
-                if (!col.isMasjidEvent) {
-                    if (col.basicEvent != null) {
-                        Date eventTime = SalahCalculator.getEventTime(col.basicEvent, salahTimes);
-                        if (eventTime != null) {
-                            cellValues.add(timeFormat.format(eventTime));
-                        } else {
-                            cellValues.add("");
-                        }
-                    } else {
-                        cellValues.add("");
+                // Check if any requested column needs calculation for this date
+                boolean needsCalculation = false;
+                for (TimesheetColumnItem col : selectedColumns) {
+                    Map<Long, Long> colMap = sEventValueCache.get(col.id);
+                    if (colMap == null || !colMap.containsKey(dateKey)) {
+                        needsCalculation = true;
+                        break;
                     }
-                } else {
-                    MasjidEvent me = masjidEventMap.get(col.id);
-                    if (me != null) {
-                        long timeMillis = SalahCalculator.evaluateMasjidEvent(appContext, me, salahTimes, date, true);
-                        if (timeMillis > 0) {
-                            cellValues.add(timeFormat.format(new Date(timeMillis)));
-                        } else {
-                            cellValues.add("");
-                        }
+                }
+
+                SalahCalculator.SalahTimes salahTimes = null;
+                if (needsCalculation) {
+                    salahTimes = sSalahTimesCache.get(dateKey);
+                    if (salahTimes == null) {
+                        salahTimes = SalahCalculator.calculateAllSalahTimes(appContext, date, lat, lon, method);
+                        sSalahTimesCache.put(dateKey, salahTimes);
+                    }
+                }
+
+                for (TimesheetColumnItem col : selectedColumns) {
+                    Map<Long, Long> colMap = sEventValueCache.get(col.id);
+                    if (colMap == null) {
+                        colMap = new HashMap<>();
+                        sEventValueCache.put(col.id, colMap);
+                    }
+
+                    if (colMap.containsKey(dateKey)) {
+                        sCacheHitCount++;
                     } else {
-                        cellValues.add("");
+                        sCalculationCount++;
+                        long val;
+                        if (!col.isMasjidEvent) {
+                            if (col.basicEvent != null) {
+                                Date eventTime = SalahCalculator.getEventTime(col.basicEvent, salahTimes);
+                                val = (eventTime != null) ? eventTime.getTime() : -1L;
+                            } else {
+                                val = -1L;
+                            }
+                        } else {
+                            MasjidEvent me = masjidEventMap.get(col.id);
+                            if (me != null) {
+                                long timeMillis = SalahCalculator.evaluateMasjidEvent(appContext, me, salahTimes, date, true);
+                                val = (timeMillis > 0) ? timeMillis : -1L;
+                            } else {
+                                val = -1L;
+                            }
+                        }
+                        colMap.put(dateKey, val);
                     }
                 }
             }
 
-            rows.add(new TimesheetRow(date, formattedDate, cellValues));
-            cal.add(Calendar.DAY_OF_YEAR, 1);
+            // Build presentation rows from cached event data
+            for (Date date : datesToEvaluate) {
+                long dateKey = getMidnightMillis(date, tz);
+                String formattedDate = dateFormat.format(date);
+                List<String> cellValues = new ArrayList<>(selectedColumns.size());
+
+                for (TimesheetColumnItem col : selectedColumns) {
+                    Map<Long, Long> colMap = sEventValueCache.get(col.id);
+                    Long val = (colMap != null) ? colMap.get(dateKey) : null;
+                    if (val != null && val > 0) {
+                        cellValues.add(timeFormat.format(new Date(val)));
+                    } else {
+                        cellValues.add("");
+                    }
+                }
+
+                rows.add(new TimesheetRow(date, formattedDate, cellValues));
+            }
         }
 
         return rows;
