@@ -71,6 +71,28 @@ public class TimesheetRepositoryTest {
     }
 
     @Test
+    public void testInitialLoadOnlyCalculatesSelectedColumns() {
+        TimesheetColumnItem fajr = new TimesheetColumnItem("BASIC:FAJR", "Fajr", null, true, false, 0, null, RelationalRule.AnchorEvent.FAJR);
+        TimesheetColumnItem dhuhr = new TimesheetColumnItem("BASIC:DHUHR", "Dhuhr", null, true, false, 0, null, RelationalRule.AnchorEvent.DHUHR);
+
+        List<TimesheetColumnItem> selectedCols = new ArrayList<>();
+        selectedCols.add(fajr);
+        selectedCols.add(dhuhr);
+
+        Calendar start = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        start.set(2026, Calendar.JANUARY, 1, 0, 0, 0);
+        Calendar end = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        end.set(2026, Calendar.JANUARY, 5, 0, 0, 0);
+
+        List<TimesheetRow> rows = TimesheetRepository.generateTimesheetRows(mContext, selectedCols, "MMM dd", start.getTime(), end.getTime());
+        assertEquals(5, rows.size());
+        assertEquals(2, rows.get(0).cellValues.size());
+
+        // Exactly 2 selected columns * 5 days = 10 total calculations
+        assertEquals(10, TimesheetRepository.getCalculationCount());
+    }
+
+    @Test
     public void testMemoizationReusesCachedValuesOnColumnDeselectionAndReorder() {
         TimesheetColumnItem fajr = new TimesheetColumnItem("BASIC:FAJR", "Fajr", null, true, false, 0, null, RelationalRule.AnchorEvent.FAJR);
         TimesheetColumnItem dhuhr = new TimesheetColumnItem("BASIC:DHUHR", "Dhuhr", null, true, false, 0, null, RelationalRule.AnchorEvent.DHUHR);
