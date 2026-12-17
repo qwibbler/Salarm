@@ -560,6 +560,7 @@
         <item>@string/settings_language_arabic</item>
         <item>@string/settings_language_hungarian</item>
         <item>@string/settings_language_hebrew</item>
+        <item>@string/settings_language_urdu</item>
     </string-array>
     <!-- Values that are retrieved from the ListPreference. These must match the language_entries above. -->
     <string-array name="language_values" translatable="false">
@@ -586,6 +587,7 @@
         <item>ar</item>
         <item>hu</item>
         <item>he</item>
+        <item>ur</item>
     </string-array>
 
     <!-- Entries listed in the ListPreference when invoking the city sort preference -->

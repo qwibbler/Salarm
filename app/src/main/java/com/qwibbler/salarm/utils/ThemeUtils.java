@@ -28,6 +28,8 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.ContextThemeWrapper;
 import android.view.MenuItem;
@@ -53,15 +55,16 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
+import com.google.android.material.color.MaterialColors;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.uicomponents.CustomTooltip;
-import com.google.android.material.color.MaterialColors;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class ThemeUtils {
@@ -125,15 +128,29 @@ public class ThemeUtils {
      * @return {@code true} if the current layout direction is RTL. {@code false} otherwise.
      */
     public static boolean isRTL(Context context) {
-        return context.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        if (context != null) {
+            Configuration config = context.getResources().getConfiguration();
+            return config.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        }
+
+        return isRtlLocale(Locale.getDefault());
+    }
+
+    public static boolean isRtlLocale(Locale locale) {
+        if (locale == null) return false;
+        if (TextUtils.getLayoutDirectionFromLocale(locale) == View.LAYOUT_DIRECTION_RTL) {
+            return true;
+        }
+        String lang = locale.getLanguage();
+        return "ar".equals(lang) || "fa".equals(lang) || "ur".equals(lang) || "he".equals(lang) || "iw".equals(lang) || "yi".equals(lang);
     }
 
     /**
      * @return {@code true} if the system animations are disabled. {@code false} otherwise.
      */
     public static boolean areSystemAnimationsDisabled(Context context) {
-        return android.provider.Settings.Global.getFloat(context.getContentResolver(),
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+        return Settings.Global.getFloat(context.getContentResolver(),
+            Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
     }
 
     /**

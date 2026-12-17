@@ -3,16 +3,19 @@
 package com.qwibbler.salarm.widgets;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import com.batoulapps.adhan.CalculationMethod;
 import com.qwibbler.salarm.salah.SalahCalculator;
+import com.qwibbler.salarm.utils.ThemeUtils;
 
 import org.junit.Test;
 
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 import java.util.TimeZone;
 
 public class SalahWidgetRefreshTest {
@@ -149,5 +152,21 @@ public class SalahWidgetRefreshTest {
         // Verify that post-reboot recalculated base correctly targets 25 minutes remaining from new elapsedRealtime
         assertEquals(1_560_000L, basePostReboot);
         assertEquals(1_500_000L, basePostReboot - elapsedPostReboot);
+    }
+
+    @Test
+    public void testArabicRtlLayoutDirectionDetection() {
+        Locale defaultLocale = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar-SA"));
+            boolean isArabicRtl = ThemeUtils.isRtlLocale(Locale.getDefault());
+            assertTrue("Arabic locale must evaluate to RTL layout direction", isArabicRtl);
+
+            Locale.setDefault(Locale.ENGLISH);
+            boolean isEnglishRtl = ThemeUtils.isRtlLocale(Locale.getDefault());
+            assertFalse("English locale must evaluate to LTR layout direction", isEnglishRtl);
+        } finally {
+            Locale.setDefault(defaultLocale);
+        }
     }
 }
