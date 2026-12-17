@@ -3,26 +3,20 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minWidth="320dp"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:paddingHorizontal="?attr/dialogPreferredPadding"
+    android:paddingTop="8dp"
+    android:paddingBottom="0dp">
 
     <TextView
-        android:id="@+id/dialog_title"
+        android:id="@+id/dialog_subtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/salah_timesheet_choose_columns_title"
-        android:textAppearance="?attr/textAppearanceTitleLarge"
-        android:textStyle="bold" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
         android:layout_marginBottom="16dp"
-        android:alpha="0.7"
+        android:alpha="0.8"
         android:text="@string/salah_timesheet_choose_columns_subtitle"
-        android:textAppearance="?attr/textAppearanceBodyMedium" />
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/columns_recycler_view"
@@ -30,29 +24,5 @@
         android:layout_height="320dp"
         android:clipToPadding="false"
         tools:listitem="@layout/item_choose_column" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:gravity="end"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/button_cancel"
-            style="?attr/materialButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:text="@string/cancel" />
-
-        <Button
-            android:id="@+id/button_save"
-            style="?attr/materialButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/save" />
-
-    </LinearLayout>
 
 </LinearLayout>

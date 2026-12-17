@@ -14,7 +14,6 @@ import com.qwibbler.salarm.salah.MasjidEvent;
 import com.qwibbler.salarm.salah.RelationalRule;
 import com.qwibbler.salarm.salah.SalahCalculator;
 import com.qwibbler.salarm.salah.SalahDatabase;
-import com.qwibbler.salarm.salah.SalahTimezoneUtils;
 import com.qwibbler.salarm.salah.SalahUtils;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 
@@ -36,7 +35,55 @@ import java.util.TimeZone;
 public class TimesheetRepository {
 
     private static final String PREF_TIMESHEET_CONFIG = "salah_timesheet_config_json";
+    public static final String DEFAULT_DATE_FORMAT = "MMM dd";
     private static final int LEAP_YEAR = 2024; // Ensures 366 days including Feb 29
+
+    public static boolean containsYearPattern(String pattern) {
+        if (pattern == null) return false;
+        return pattern.contains("y") || pattern.contains("Y");
+    }
+
+    @WorkerThread
+    public static String loadDateFormat(Context context) {
+        Context appContext = context.getApplicationContext();
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
+        String jsonStr = prefs.getString(PREF_TIMESHEET_CONFIG, null);
+
+        if (jsonStr != null && !jsonStr.trim().isEmpty()) {
+            try {
+                JSONObject root = new JSONObject(jsonStr);
+                String format = root.optString("dateFormat", null);
+                if (!format.trim().isEmpty()) {
+                    return format.trim();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+        return DEFAULT_DATE_FORMAT;
+    }
+
+    @WorkerThread
+    public static void saveDateFormat(Context context, String dateFormatPattern) {
+        Context appContext = context.getApplicationContext();
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
+        String jsonStr = prefs.getString(PREF_TIMESHEET_CONFIG, null);
+
+        try {
+            JSONObject root = (jsonStr != null && !jsonStr.trim().isEmpty())
+                    ? new JSONObject(jsonStr)
+                    : new JSONObject();
+
+            String validPattern = (dateFormatPattern != null && !dateFormatPattern.trim().isEmpty())
+                    ? dateFormatPattern.trim()
+                    : DEFAULT_DATE_FORMAT;
+
+            root.put("dateFormat", validPattern);
+            prefs.edit().putString(PREF_TIMESHEET_CONFIG, root.toString()).apply();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     @WorkerThread
     public static List<TimesheetColumnItem> loadColumnConfiguration(Context context) {
@@ -123,6 +170,12 @@ public class TimesheetRepository {
     public static void saveColumnConfiguration(Context context, List<TimesheetColumnItem> columns) {
         Context appContext = context.getApplicationContext();
         try {
+            SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
+            String jsonStr = prefs.getString(PREF_TIMESHEET_CONFIG, null);
+            JSONObject root = (jsonStr != null && !jsonStr.trim().isEmpty())
+                    ? new JSONObject(jsonStr)
+                    : new JSONObject();
+
             JSONArray orderedArray = new JSONArray();
             JSONArray deselectedArray = new JSONArray();
             JSONObject customNamesObj = new JSONObject();
@@ -137,12 +190,10 @@ public class TimesheetRepository {
                 }
             }
 
-            JSONObject root = new JSONObject();
             root.put("orderedIds", orderedArray);
             root.put("deselectedIds", deselectedArray);
             root.put("customNames", customNamesObj);
 
-            SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
             prefs.edit().putString(PREF_TIMESHEET_CONFIG, root.toString()).apply();
 
         } catch (Exception e) {
@@ -200,12 +251,21 @@ public class TimesheetRepository {
     }
 
     @WorkerThread
-    public static List<TimesheetRow> generateTimesheetRows(Context context, List<TimesheetColumnItem> selectedColumns, int year) {
+    public static List<TimesheetRow> generateTimesheetRows(Context context, List<TimesheetColumnItem> selectedColumns) {
+        return generateTimesheetRows(context, selectedColumns, null);
+    }
+
+    @WorkerThread
+    public static List<TimesheetRow> generateTimesheetRows(Context context, List<TimesheetColumnItem> selectedColumns, String dateFormatPattern) {
         Context appContext = context.getApplicationContext();
         List<TimesheetRow> rows = new ArrayList<>();
 
         if (selectedColumns == null || selectedColumns.isEmpty()) {
             return rows;
+        }
+
+        if (dateFormatPattern == null || dateFormatPattern.trim().isEmpty()) {
+            dateFormatPattern = loadDateFormat(appContext);
         }
 
         SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
@@ -234,7 +294,12 @@ public class TimesheetRepository {
         String tzId = prefs.getString(PreferencesKeys.KEY_SALAH_DISPLAY_TIMEZONE, TimeZone.getDefault().getID());
         TimeZone tz = TimeZone.getTimeZone(tzId);
 
-        SimpleDateFormat dateFormat = new SimpleDateFormat("MMM-dd", Locale.US);
+        SimpleDateFormat dateFormat;
+        try {
+            dateFormat = new SimpleDateFormat(dateFormatPattern, Locale.US);
+        } catch (Exception e) {
+            dateFormat = new SimpleDateFormat(DEFAULT_DATE_FORMAT, Locale.US);
+        }
         dateFormat.setTimeZone(tz);
 
         java.text.DateFormat timeFormat = DateFormat.getTimeFormat(appContext);
@@ -254,8 +319,11 @@ public class TimesheetRepository {
             }
         }
 
+        boolean hasYear = containsYearPattern(dateFormatPattern);
+        int targetYear = hasYear ? Calendar.getInstance(tz).get(Calendar.YEAR) : LEAP_YEAR;
+
         Calendar cal = Calendar.getInstance(tz);
-        cal.set(Calendar.YEAR, year <= 0 ? LEAP_YEAR : year);
+        cal.set(Calendar.YEAR, targetYear);
         cal.set(Calendar.MONTH, Calendar.JANUARY);
         cal.set(Calendar.DAY_OF_MONTH, 1);
         cal.set(Calendar.HOUR_OF_DAY, 0);
@@ -263,9 +331,9 @@ public class TimesheetRepository {
         cal.set(Calendar.SECOND, 0);
         cal.set(Calendar.MILLISECOND, 0);
 
-        int targetYear = cal.get(Calendar.YEAR);
+        int startYear = cal.get(Calendar.YEAR);
 
-        while (cal.get(Calendar.YEAR) == targetYear) {
+        while (cal.get(Calendar.YEAR) == startYear) {
             Date date = cal.getTime();
             String formattedDate = dateFormat.format(date);
 

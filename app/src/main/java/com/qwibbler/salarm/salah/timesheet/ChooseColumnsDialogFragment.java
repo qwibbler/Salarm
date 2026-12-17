@@ -7,16 +7,12 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
-import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -25,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.AppExecutors;
+import com.qwibbler.salarm.uicomponents.CustomDialog;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -48,20 +45,13 @@ public class ChooseColumnsDialogFragment extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        Dialog dialog = super.onCreateDialog(savedInstanceState);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        return dialog;
-    }
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.dialog_choose_columns, container, false);
+        Context context = requireContext();
+        View view = LayoutInflater.from(context).inflate(R.layout.dialog_choose_columns, null, false);
 
         RecyclerView recyclerView = view.findViewById(R.id.columns_recycler_view);
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        recyclerView.setLayoutManager(new LinearLayoutManager(context));
 
-        mAdapter = new ColumnsAdapter(itemTouchHelper -> mItemTouchHelper = itemTouchHelper);
+        mAdapter = new ColumnsAdapter();
         recyclerView.setAdapter(mAdapter);
 
         ItemTouchHelper.Callback callback = new ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
@@ -89,22 +79,24 @@ public class ChooseColumnsDialogFragment extends DialogFragment {
         mItemTouchHelper = new ItemTouchHelper(callback);
         mItemTouchHelper.attachToRecyclerView(recyclerView);
 
-        view.findViewById(R.id.button_cancel).setOnClickListener(v -> dismiss());
-        view.findViewById(R.id.button_save).setOnClickListener(v -> saveAndDismiss());
-
         loadColumns();
 
-        return view;
-    }
-
-    @Override
-    public void onStart() {
-        super.onStart();
-        Dialog dialog = getDialog();
-        if (dialog != null && dialog.getWindow() != null) {
-            dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        }
+        return CustomDialog.create(
+                context,
+                null,
+                null,
+                getString(R.string.salah_timesheet_choose_columns_title),
+                null,
+                view,
+                getString(R.string.save),
+                (dialog, which) -> saveAndDismiss(),
+                getString(R.string.cancel),
+                null,
+                null,
+                null,
+                null,
+                CustomDialog.SoftInputMode.NONE
+        );
     }
 
     private void loadColumns() {
@@ -153,34 +145,37 @@ public class ChooseColumnsDialogFragment extends DialogFragment {
             input.setSelection(item.getCustomName().length());
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(context)
-                .setView(dialogView)
-                .create();
-
-        dialogView.findViewById(R.id.button_clear_name).setOnClickListener(v -> {
-            item.setCustomName(null);
-            mAdapter.notifyItemChanged(position);
-            dialog.dismiss();
-        });
-
-        dialogView.findViewById(R.id.button_cancel).setOnClickListener(v -> dialog.dismiss());
-
-        dialogView.findViewById(R.id.button_save).setOnClickListener(v -> {
-            CharSequence text = input.getText();
-            String custom = text != null ? text.toString().trim() : "";
-            item.setCustomName(custom.isEmpty() ? null : custom);
-            mAdapter.notifyItemChanged(position);
-            dialog.dismiss();
-        });
-
-        dialog.show();
+        CustomDialog.create(
+                context,
+                null,
+                null,
+                getString(R.string.salah_timesheet_rename_column_title),
+                null,
+                dialogView,
+                getString(R.string.save),
+                (dialog, which) -> {
+                    CharSequence text = input.getText();
+                    String custom = text != null ? text.toString().trim() : "";
+                    item.setCustomName(custom.isEmpty() ? null : custom);
+                    mAdapter.notifyItemChanged(position);
+                },
+                getString(R.string.cancel),
+                null,
+                getString(R.string.salah_timesheet_reset_name),
+                (dialog, which) -> {
+                    item.setCustomName(null);
+                    mAdapter.notifyItemChanged(position);
+                },
+                null,
+                CustomDialog.SoftInputMode.SHOW_KEYBOARD
+        ).show();
     }
 
     private class ColumnsAdapter extends RecyclerView.Adapter<ColumnsAdapter.ViewHolder> {
 
         private List<TimesheetColumnItem> mList = new ArrayList<>();
 
-        ColumnsAdapter(OnTouchHelperReady touchReady) {
+        ColumnsAdapter() {
         }
 
         void setItems(List<TimesheetColumnItem> items) {
@@ -256,7 +251,7 @@ public class ChooseColumnsDialogFragment extends DialogFragment {
             return mList.size();
         }
 
-        class ViewHolder extends RecyclerView.ViewHolder {
+        static class ViewHolder extends RecyclerView.ViewHolder {
             ImageView dragHandle;
             CheckBox checkBox;
             TextView title;
@@ -270,9 +265,5 @@ public class ChooseColumnsDialogFragment extends DialogFragment {
                 editButton = itemView.findViewById(R.id.btn_edit_name);
             }
         }
-    }
-
-    private interface OnTouchHelperReady {
-        void onReady(ItemTouchHelper touchHelper);
     }
 }

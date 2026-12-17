@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -40,16 +41,16 @@
                 app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
-        <!-- Choose Columns Button Centered beneath Title -->
-        <Button
-            android:id="@+id/button_choose_columns"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
+        <!-- Instructional Subtitle -->
+        <TextView
+            android:id="@+id/timesheet_instruction_subtitle"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="8dp"
-            android:text="@string/salah_timesheet_choose_columns"
-            app:icon="@drawable/ic_drag_handle" />
+            android:layout_marginTop="4dp"
+            android:alpha="0.8"
+            android:text="@string/salah_timesheet_instruction_subtitle"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 
     <View
@@ -66,9 +67,12 @@
 
         <!-- Fixed Date Header Cell -->
         <TextView
+            android:id="@+id/date_header_cell"
             android:layout_width="96dp"
             android:layout_height="44dp"
-            android:background="?attr/colorSurfaceContainerHighest"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
             android:paddingHorizontal="8dp"
             android:text="Date"
@@ -186,7 +190,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="No events selected"
+                android:text="@string/salah_timesheet_empty_state_title"
                 android:textAppearance="?attr/textAppearanceTitleMedium" />
 
             <TextView
@@ -194,7 +198,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:alpha="0.7"
-                android:text="Click 'Choose Columns' to select events for display."
+                android:text="@string/salah_timesheet_empty_state_text"
                 android:textAppearance="?attr/textAppearanceBodyMedium" />
         </LinearLayout>
     </FrameLayout>
@@ -208,7 +212,6 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="end"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
         android:paddingTop="12dp"
@@ -217,17 +220,20 @@
         <Button
             android:id="@+id/button_export_csv"
             style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
+            android:layout_weight="1"
             android:text="@string/salah_timesheet_export_csv"
             app:icon="@drawable/ic_download" />
 
         <Button
             android:id="@+id/button_export_xlsx"
             style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
             android:text="@string/salah_timesheet_export_xlsx"
             app:icon="@drawable/ic_download" />
     </LinearLayout>

@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -70,7 +71,7 @@ public class SalahTimesheetDialogFragment extends DialogFragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setStyle(DialogFragment.STYLE_NORMAL, android.R.style.Theme_DeviceDefault_NoActionBar_Fullscreen);
+        setStyle(DialogFragment.STYLE_NORMAL, R.style.Theme_Salarm);
     }
 
     @NonNull
@@ -114,17 +115,25 @@ public class SalahTimesheetDialogFragment extends DialogFragment {
             }
         });
 
-        view.findViewById(R.id.button_choose_columns).setOnClickListener(v -> showChooseColumnsDialog());
+        View dateHeaderCell = view.findViewById(R.id.date_header_cell);
+        if (dateHeaderCell != null) {
+            dateHeaderCell.setOnLongClickListener(v -> {
+                showDateFormatDialog();
+                return true;
+            });
+        }
+
+        mEmptyState.setOnClickListener(v -> showChooseColumnsDialog());
 
         view.findViewById(R.id.button_export_csv).setOnClickListener(v -> {
             if (!mSelectedColumns.isEmpty() && !mRows.isEmpty()) {
-                mCsvLauncher.launch("Salah_Timesheet_2024.csv");
+                mCsvLauncher.launch("Salah_Timesheet.csv");
             }
         });
 
         view.findViewById(R.id.button_export_xlsx).setOnClickListener(v -> {
             if (!mSelectedColumns.isEmpty() && !mRows.isEmpty()) {
-                mXlsxLauncher.launch("Salah_Timesheet_2024.xlsx");
+                mXlsxLauncher.launch("Salah_Timesheet.xlsx");
             }
         });
 
@@ -176,6 +185,12 @@ public class SalahTimesheetDialogFragment extends DialogFragment {
         dialog.show(getParentFragmentManager(), "CHOOSE_COLUMNS_DIALOG");
     }
 
+    private void showDateFormatDialog() {
+        DateFormatDialogFragment dialog = new DateFormatDialogFragment();
+        dialog.setOnDateFormatSavedListener(this::loadData);
+        dialog.show(getParentFragmentManager(), "DATE_FORMAT_DIALOG");
+    }
+
     private void loadData() {
         Context context = getContext();
         if (context == null) return;
@@ -192,7 +207,8 @@ public class SalahTimesheetDialogFragment extends DialogFragment {
                 }
             }
 
-            List<TimesheetRow> rows = TimesheetRepository.generateTimesheetRows(context, selected, 2024);
+            String dateFormatPattern = TimesheetRepository.loadDateFormat(context);
+            List<TimesheetRow> rows = TimesheetRepository.generateTimesheetRows(context, selected, dateFormatPattern);
 
             AppExecutors.getMainThread().post(() -> {
                 mSelectedColumns = selected;
@@ -223,6 +239,10 @@ public class SalahTimesheetDialogFragment extends DialogFragment {
 
         @ColorInt int onSurfaceColor = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK);
 
+        TypedValue outValue = new TypedValue();
+        context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
+        int selectableRes = outValue.resourceId;
+
         for (int i = 0; i < mSelectedColumns.size(); i++) {
             TimesheetColumnItem col = mSelectedColumns.get(i);
             TextView headerText = new TextView(context);
@@ -233,6 +253,15 @@ public class SalahTimesheetDialogFragment extends DialogFragment {
             headerText.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelLarge);
             headerText.setTypeface(null, Typeface.BOLD);
             headerText.setTextColor(onSurfaceColor);
+            headerText.setClickable(true);
+            headerText.setFocusable(true);
+            headerText.setBackgroundResource(selectableRes);
+
+            headerText.setOnLongClickListener(v -> {
+                showChooseColumnsDialog();
+                return true;
+            });
+
             mEventHeadersContainer.addView(headerText);
 
             if (i < mSelectedColumns.size() - 1) {
