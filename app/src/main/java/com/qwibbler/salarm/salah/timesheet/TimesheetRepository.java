@@ -16,6 +16,7 @@ import com.qwibbler.salarm.salah.SalahCalculator;
 import com.qwibbler.salarm.salah.SalahDatabase;
 import com.qwibbler.salarm.salah.SalahUtils;
 import com.qwibbler.salarm.settings.PreferencesKeys;
+import com.qwibbler.salarm.utils.LogUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -35,61 +36,28 @@ import java.util.TimeZone;
 
 public class TimesheetRepository {
 
-    private static final String PREF_TIMESHEET_CONFIG = "salah_timesheet_config_json";
     public static final String DEFAULT_DATE_FORMAT = "MMM dd";
+    private static final String PREF_TIMESHEET_CONFIG = "salah_timesheet_config_json";
     private static final int LEAP_YEAR = 2024; // Ensures 366 days including Feb 29
 
     // --- Memoization Cache Data Structures & Methods ---
 
-    public static class CalculationContext {
-        public final double latitude;
-        public final double longitude;
-        public final String calculationMethod;
-        public final String madhab;
-        public final boolean showBothAsr;
-        public final String timeZoneId;
-        public final int masjidDbHash;
-
-        public CalculationContext(double latitude, double longitude, String calculationMethod,
-                                  String madhab, boolean showBothAsr, String timeZoneId, int masjidDbHash) {
-            this.latitude = latitude;
-            this.longitude = longitude;
-            this.calculationMethod = calculationMethod;
-            this.madhab = madhab;
-            this.showBothAsr = showBothAsr;
-            this.timeZoneId = timeZoneId;
-            this.masjidDbHash = masjidDbHash;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (o == null || getClass() != o.getClass()) return false;
-            CalculationContext that = (CalculationContext) o;
-            return Double.compare(that.latitude, latitude) == 0 &&
-                    Double.compare(that.longitude, longitude) == 0 &&
-                    showBothAsr == that.showBothAsr &&
-                    masjidDbHash == that.masjidDbHash &&
-                    Objects.equals(calculationMethod, that.calculationMethod) &&
-                    Objects.equals(madhab, that.madhab) &&
-                    Objects.equals(timeZoneId, that.timeZoneId);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(latitude, longitude, calculationMethod, madhab, showBothAsr, timeZoneId, masjidDbHash);
-        }
-    }
+    public record CalculationContext(
+        double latitude,
+        double longitude,
+        String calculationMethod,
+        String madhab,
+        boolean showBothAsr,
+        String timeZoneId,
+        int masjidDbHash
+    ) {}
 
     private static final Object CACHE_LOCK = new Object();
-    private static CalculationContext sCachedContext = null;
-
     // Cache of astronomical SalahTimes per dateKey (midnight millis in target timezone)
     private static final Map<Long, SalahCalculator.SalahTimes> sSalahTimesCache = new HashMap<>();
-
     // Cache of raw event timestamps (timeMillis) per eventId per dateKey: Map<eventId, Map<dateKey, Long>>
     private static final Map<String, Map<Long, Long>> sEventValueCache = new HashMap<>();
-
+    private static CalculationContext sCachedContext = null;
     // Diagnostic / testing counters
     private static long sCacheHitCount = 0;
     private static long sCalculationCount = 0;
@@ -162,7 +130,7 @@ public class TimesheetRepository {
                     return format.trim();
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                LogUtils.e("Failed to load date format", e);
             }
         }
         return DEFAULT_DATE_FORMAT;
@@ -186,7 +154,7 @@ public class TimesheetRepository {
             root.put("dateFormat", validPattern);
             prefs.edit().putString(PREF_TIMESHEET_CONFIG, root.toString()).apply();
         } catch (Exception e) {
-            e.printStackTrace();
+            LogUtils.e("Failed to save date format", e);
         }
     }
 
@@ -266,7 +234,7 @@ public class TimesheetRepository {
             return result;
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LogUtils.e("Failed to load column configuration", e);
             return available;
         }
     }
@@ -302,7 +270,7 @@ public class TimesheetRepository {
             prefs.edit().putString(PREF_TIMESHEET_CONFIG, root.toString()).apply();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            LogUtils.e("Failed to save column configuration", e);
         }
     }
 

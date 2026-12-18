@@ -14,7 +14,6 @@ import android.app.NotificationChannel;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.os.Build;
-import android.util.Log;
 
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
@@ -125,7 +124,7 @@ public class NotificationUtils {
     @RequiresApi(api = Build.VERSION_CODES.O)
     public static void createChannel(Context context, String id) {
         if (!CHANNEL_PROPS.containsKey(id)) {
-            Log.e(TAG, "Invalid channel requested: " + id);
+            LogUtils.e("Invalid channel requested: " + id);
             return;
         }
 
