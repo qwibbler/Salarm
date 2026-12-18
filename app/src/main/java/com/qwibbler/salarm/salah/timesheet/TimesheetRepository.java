@@ -41,17 +41,6 @@ public class TimesheetRepository {
     private static final int LEAP_YEAR = 2024; // Ensures 366 days including Feb 29
 
     // --- Memoization Cache Data Structures & Methods ---
-
-    public record CalculationContext(
-        double latitude,
-        double longitude,
-        String calculationMethod,
-        String madhab,
-        boolean showBothAsr,
-        String timeZoneId,
-        int masjidDbHash
-    ) {}
-
     private static final Object CACHE_LOCK = new Object();
     // Cache of astronomical SalahTimes per dateKey (midnight millis in target timezone)
     private static final Map<Long, SalahCalculator.SalahTimes> sSalahTimesCache = new HashMap<>();
@@ -69,12 +58,6 @@ public class TimesheetRepository {
             sEventValueCache.clear();
             sCacheHitCount = 0;
             sCalculationCount = 0;
-        }
-    }
-
-    public static long getCacheHitCount() {
-        synchronized (CACHE_LOCK) {
-            return sCacheHitCount;
         }
     }
 
@@ -144,12 +127,12 @@ public class TimesheetRepository {
 
         try {
             JSONObject root = (jsonStr != null && !jsonStr.trim().isEmpty())
-                    ? new JSONObject(jsonStr)
-                    : new JSONObject();
+                ? new JSONObject(jsonStr)
+                : new JSONObject();
 
             String validPattern = (dateFormatPattern != null && !dateFormatPattern.trim().isEmpty())
-                    ? dateFormatPattern.trim()
-                    : DEFAULT_DATE_FORMAT;
+                ? dateFormatPattern.trim()
+                : DEFAULT_DATE_FORMAT;
 
             root.put("dateFormat", validPattern);
             prefs.edit().putString(PREF_TIMESHEET_CONFIG, root.toString()).apply();
@@ -246,8 +229,8 @@ public class TimesheetRepository {
             SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
             String jsonStr = prefs.getString(PREF_TIMESHEET_CONFIG, null);
             JSONObject root = (jsonStr != null && !jsonStr.trim().isEmpty())
-                    ? new JSONObject(jsonStr)
-                    : new JSONObject();
+                ? new JSONObject(jsonStr)
+                : new JSONObject();
 
             JSONArray orderedArray = new JSONArray();
             JSONArray deselectedArray = new JSONArray();
@@ -281,7 +264,7 @@ public class TimesheetRepository {
 
         SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
         boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
-                && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
+            && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
 
         // Basic Events
         list.add(new TimesheetColumnItem("BASIC:FAJR", appContext.getString(R.string.fajr_label), null, true, false, 0, null, RelationalRule.AnchorEvent.FAJR));
@@ -320,14 +303,10 @@ public class TimesheetRepository {
                     }
                 }
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
 
         return list;
-    }
-
-    @WorkerThread
-    public static List<TimesheetRow> generateTimesheetRows(Context context, List<TimesheetColumnItem> selectedColumns) {
-        return generateTimesheetRows(context, selectedColumns, null, null, null);
     }
 
     @WorkerThread
@@ -354,9 +333,9 @@ public class TimesheetRepository {
 
         SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
         String latStr = prefs.getString(PreferencesKeys.KEY_SALAH_VIEW_LATITUDE,
-                prefs.getString(PreferencesKeys.KEY_SALAH_LATITUDE, "0.0"));
+            prefs.getString(PreferencesKeys.KEY_SALAH_LATITUDE, "0.0"));
         String lonStr = prefs.getString(PreferencesKeys.KEY_SALAH_VIEW_LONGITUDE,
-                prefs.getString(PreferencesKeys.KEY_SALAH_LONGITUDE, "0.0"));
+            prefs.getString(PreferencesKeys.KEY_SALAH_LONGITUDE, "0.0"));
 
         double lat, lon;
         try {
@@ -383,7 +362,7 @@ public class TimesheetRepository {
             madhabStr = "HANAFI";
         }
         boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
-                && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
+            && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
 
         String tzId = prefs.getString(PreferencesKeys.KEY_SALAH_DISPLAY_TIMEZONE, TimeZone.getDefault().getID());
         if (tzId == null || tzId.trim().isEmpty()) {
@@ -558,5 +537,16 @@ public class TimesheetRepository {
         }
 
         return rows;
+    }
+
+    public record CalculationContext(
+        double latitude,
+        double longitude,
+        String calculationMethod,
+        String madhab,
+        boolean showBothAsr,
+        String timeZoneId,
+        int masjidDbHash
+    ) {
     }
 }

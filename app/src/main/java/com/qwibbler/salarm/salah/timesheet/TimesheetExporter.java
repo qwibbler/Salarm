@@ -114,15 +114,15 @@ public class TimesheetExporter {
         }
     }
 
-    private static int autoIndexString(String s, List<String> list, Map<String, Integer> map) {
+    private static void autoIndexString(String s, List<String> list, Map<String, Integer> map) {
         if (s == null) s = "";
         if (map.containsKey(s)) {
-            return map.get(s);
+            map.get(s);
+            return;
         }
         int index = list.size();
         list.add(s);
         map.put(s, index);
-        return index;
     }
 
     private static void addZipEntry(ZipOutputStream zos, String entryName, String content) throws IOException {

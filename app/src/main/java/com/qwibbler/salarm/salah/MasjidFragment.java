@@ -849,7 +849,7 @@ public class MasjidFragment extends SalarmFragment {
             return mItems.size() + (showTimesheetInList() && !mItems.isEmpty() ? 1 : 0);
         }
 
-        class TimesheetViewHolder extends RecyclerView.ViewHolder {
+        static class TimesheetViewHolder extends RecyclerView.ViewHolder {
             View button;
 
             TimesheetViewHolder(View view) {
@@ -858,7 +858,7 @@ public class MasjidFragment extends SalarmFragment {
             }
         }
 
-        class PrayerViewHolder extends RecyclerView.ViewHolder {
+        static class PrayerViewHolder extends RecyclerView.ViewHolder {
             CheckBox checkBox;
             TextView name;
             TextView summary;

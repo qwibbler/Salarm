@@ -30,14 +30,9 @@ import java.util.Locale;
 
 public class DateFormatDialogFragment extends DialogFragment {
 
-    public interface OnDateFormatSavedListener {
-        void onDateFormatSaved();
-    }
-
     private OnDateFormatSavedListener mListener;
     private String mSelectedFormat = TimesheetRepository.DEFAULT_DATE_FORMAT;
     private Date mSampleDate;
-
     private TextView mPreviewText;
     private RadioGroup mRadioGroup;
     private TextInputLayout mCustomInputLayout;
@@ -68,24 +63,22 @@ public class DateFormatDialogFragment extends DialogFragment {
 
         setupRadioAndInput(currentSavedFormat);
 
-        AlertDialog dialog = CustomDialog.create(
-                context,
-                null,
-                null,
-                getString(R.string.salah_timesheet_date_format_title),
-                null,
-                view,
-                getString(R.string.save),
-                (d, which) -> saveAndDismiss(),
-                getString(R.string.cancel),
-                null,
-                null,
-                null,
-                null,
-                CustomDialog.SoftInputMode.NONE
+        return CustomDialog.create(
+            context,
+            null,
+            null,
+            getString(R.string.salah_timesheet_date_format_title),
+            null,
+            view,
+            getString(R.string.save),
+            (d, which) -> saveAndDismiss(),
+            getString(R.string.cancel),
+            null,
+            null,
+            null,
+            null,
+            CustomDialog.SoftInputMode.NONE
         );
-
-        return dialog;
     }
 
     private void setupRadioAndInput(String currentFormat) {
@@ -133,7 +126,8 @@ public class DateFormatDialogFragment extends DialogFragment {
 
         mCustomInputEdit.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -145,18 +139,19 @@ public class DateFormatDialogFragment extends DialogFragment {
             }
 
             @Override
-            public void afterTextChanged(Editable s) {}
+            public void afterTextChanged(Editable s) {
+            }
         });
     }
 
-    private boolean updatePreview(String pattern) {
+    private void updatePreview(String pattern) {
         if (pattern == null || pattern.trim().isEmpty()) {
             mPreviewText.setText(getString(R.string.salah_timesheet_date_format_preview, "---"));
             if (mCustomInputLayout.getVisibility() == View.VISIBLE) {
                 mCustomInputLayout.setError(getString(R.string.salah_timesheet_invalid_date_format));
             }
             setPositiveButtonEnabled(false);
-            return false;
+            return;
         }
 
         try {
@@ -165,14 +160,12 @@ public class DateFormatDialogFragment extends DialogFragment {
             mPreviewText.setText(getString(R.string.salah_timesheet_date_format_preview, formatted));
             mCustomInputLayout.setError(null);
             setPositiveButtonEnabled(true);
-            return true;
         } catch (IllegalArgumentException e) {
             mPreviewText.setText(getString(R.string.salah_timesheet_date_format_preview, getString(R.string.salah_timesheet_invalid_date_format)));
             if (mCustomInputLayout.getVisibility() == View.VISIBLE) {
                 mCustomInputLayout.setError(getString(R.string.salah_timesheet_invalid_date_format));
             }
             setPositiveButtonEnabled(false);
-            return false;
         }
     }
 
@@ -200,5 +193,9 @@ public class DateFormatDialogFragment extends DialogFragment {
                 dismiss();
             });
         });
+    }
+
+    public interface OnDateFormatSavedListener {
+        void onDateFormatSaved();
     }
 }
