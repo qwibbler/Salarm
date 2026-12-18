@@ -101,22 +101,6 @@
         android:layout_weight="1"
         android:clipToPadding="false" />
 
-    <!-- View Timesheet Button -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingVertical="8dp">
-
-        <Button
-            android:id="@+id/view_timesheet_button"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/view_timesheet"
-            app:icon="@drawable/ic_calendar_clock" />
-    </LinearLayout>
-
     <TextView
         android:id="@+id/salah_timezone_warning"
         android:layout_width="match_parent"

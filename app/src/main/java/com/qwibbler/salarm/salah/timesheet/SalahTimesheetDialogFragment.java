@@ -223,6 +223,7 @@ public class SalahTimesheetDialogFragment extends DialogFragment {
             List<TimesheetRow> rows = TimesheetRepository.generateTimesheetRows(context, selected, dateFormatPattern);
 
             AppExecutors.getMainThread().post(() -> {
+                if (!isAdded() || getContext() == null) return;
                 mSelectedColumns = selected;
                 mRows = rows;
                 mLoadingState.setVisibility(View.GONE);
@@ -302,6 +303,7 @@ public class SalahTimesheetDialogFragment extends DialogFragment {
             }
 
             AppExecutors.getMainThread().post(() -> {
+                if (!isAdded() || getContext() == null) return;
                 mIsExporting = false;
                 setCancelable(true);
                 if (success) {

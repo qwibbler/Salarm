@@ -174,6 +174,12 @@ public abstract class CollapsingToolbarBaseActivity extends BaseActivity {
 
             v.setPadding(bars.left, bars.top, bars.right, 0);
         });
+
+        InsetsUtils.doOnApplyWindowInsets(mBaseBinding.contentFrame, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+
+            v.setPadding(bars.left, 0, bars.right, bars.bottom);
+        });
     }
 
 }
