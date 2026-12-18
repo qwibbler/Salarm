@@ -10,6 +10,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -72,7 +73,6 @@ public class MasjidFragment extends SalarmFragment {
     private View mNextMasjidButton;
     private View mMasjidTitleClickableArea;
     private TextView mMasjidTitleText;
-    private RecyclerView mRecyclerView;
     private MasjidPrayerAdapter mAdapter;
     private List<DisplayableMasjid> mMasjidItems = new ArrayList<>();
     private long mSelectedMasjidId = -1;
@@ -92,6 +92,29 @@ public class MasjidFragment extends SalarmFragment {
 
     public MasjidFragment() {
         super(MASJID);
+    }
+
+    private static final String PREF_SELECTED_MASJID_ID = "selected_masjid_id";
+    private static final String PREF_SELECTED_MASJID_IS_CUSTOM = "selected_masjid_is_custom";
+
+    private void saveSelectedMasjidToPrefs(long id, boolean isCustom) {
+        Context context = getContext();
+        if (context == null) return;
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
+        prefs.edit()
+            .putLong(PREF_SELECTED_MASJID_ID, id)
+            .putBoolean(PREF_SELECTED_MASJID_IS_CUSTOM, isCustom)
+            .apply();
+    }
+
+    private void loadSelectedMasjidFromPrefs() {
+        Context context = getContext();
+        if (context == null) return;
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
+        if (prefs.contains(PREF_SELECTED_MASJID_ID)) {
+            mSelectedMasjidId = prefs.getLong(PREF_SELECTED_MASJID_ID, -1);
+            mSelectedIsCustom = prefs.getBoolean(PREF_SELECTED_MASJID_IS_CUSTOM, false);
+        }
     }
 
     @Override
@@ -119,7 +142,7 @@ public class MasjidFragment extends SalarmFragment {
         mNextMasjidButton = view.findViewById(R.id.next_masjid_button);
         mMasjidTitleClickableArea = view.findViewById(R.id.masjid_title_clickable_area);
         mMasjidTitleText = view.findViewById(R.id.masjid_title_text);
-        mRecyclerView = view.findViewById(R.id.masjid_prayer_list);
+        RecyclerView mRecyclerView = view.findViewById(R.id.masjid_prayer_list);
 
         mBackPressedCallback = new OnBackPressedCallback(false) {
             @Override
@@ -233,24 +256,30 @@ public class MasjidFragment extends SalarmFragment {
 
         if (savedInstanceState != null) {
             mSelectedMasjidId = savedInstanceState.getLong("selected_masjid_id", -1);
+            mSelectedIsCustom = savedInstanceState.getBoolean("selected_is_custom", false);
             mSideButtonsVisible = savedInstanceState.getBoolean(KEY_SIDE_BUTTONS_VISIBLE, false);
             if (savedInstanceState.getBoolean("key_show_checkboxes", false)) {
                 enterCheckboxMode();
             }
+        } else {
+            loadSelectedMasjidFromPrefs();
         }
 
         UiDataModel.getUiDataModel().addTabListener(mTabListener);
 
         FragmentResultListener updateListener = (requestKey, result) -> {
             long selectedId = result.getLong("selected_masjid_id", -1);
+            boolean isCustom = result.getBoolean("selected_is_custom", false);
             if (selectedId != -1) {
                 mSelectedMasjidId = selectedId;
+                mSelectedIsCustom = isCustom;
+                saveSelectedMasjidToPrefs(mSelectedMasjidId, mSelectedIsCustom);
             }
             loadMasjids();
         };
 
-        getParentFragmentManager().setFragmentResultListener("masjid_updated", this, updateListener);
-        getParentFragmentManager().setFragmentResultListener("masjid_imported", this, updateListener);
+        getParentFragmentManager().setFragmentResultListener("masjid_updated", getViewLifecycleOwner(), updateListener);
+        getParentFragmentManager().setFragmentResultListener("masjid_imported", getViewLifecycleOwner(), updateListener);
 
         return view;
     }
@@ -279,6 +308,7 @@ public class MasjidFragment extends SalarmFragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putLong("selected_masjid_id", mSelectedMasjidId);
+        outState.putBoolean("selected_is_custom", mSelectedIsCustom);
         outState.putBoolean(KEY_SIDE_BUTTONS_VISIBLE, mSideButtonsVisible);
         outState.putBoolean("key_show_checkboxes", mShowCheckboxes);
     }
@@ -304,6 +334,9 @@ public class MasjidFragment extends SalarmFragment {
     private void loadMasjids() {
         Context context = getContext();
         if (context == null) return;
+        if (mSelectedMasjidId == -1) {
+            loadSelectedMasjidFromPrefs();
+        }
         final Context appContext = context.getApplicationContext();
         AppExecutors.getDiskIO().execute(() -> {
             SalahDatabase db = SalahDatabase.getDatabase(appContext);
@@ -340,6 +373,10 @@ public class MasjidFragment extends SalarmFragment {
         mEmptyStateLayout.setVisibility(View.GONE);
         mContentLayout.setVisibility(View.VISIBLE);
 
+        if (mSelectedMasjidId == -1) {
+            loadSelectedMasjidFromPrefs();
+        }
+
         boolean found = false;
         for (DisplayableMasjid item : mMasjidItems) {
             if (item.getId() == mSelectedMasjidId && item.isCustom() == mSelectedIsCustom) {
@@ -351,6 +388,8 @@ public class MasjidFragment extends SalarmFragment {
             DisplayableMasjid first = mMasjidItems.get(0);
             mSelectedMasjidId = first.getId();
             mSelectedIsCustom = first.isCustom();
+            saveSelectedMasjidToPrefs(mSelectedMasjidId, mSelectedIsCustom);
+            Log.i("CUSTOM_MASJID_REFRESH", "E. Selected masjid not found in list, defaulted to first item: id=" + mSelectedMasjidId + ", isCustom=" + mSelectedIsCustom);
         }
 
         DisplayableMasjid current = null;
@@ -544,6 +583,7 @@ public class MasjidFragment extends SalarmFragment {
         DisplayableMasjid target = mMasjidItems.get(newIndex);
         mSelectedMasjidId = target.getId();
         mSelectedIsCustom = target.isCustom();
+        saveSelectedMasjidToPrefs(mSelectedMasjidId, mSelectedIsCustom);
         updateUI();
     }
     private void showMasjidPickerDialog() {
@@ -569,6 +609,7 @@ public class MasjidFragment extends SalarmFragment {
                 DisplayableMasjid selected = mMasjidItems.get(which);
                 mSelectedMasjidId = selected.getId();
                 mSelectedIsCustom = selected.isCustom();
+                saveSelectedMasjidToPrefs(mSelectedMasjidId, mSelectedIsCustom);
                 updateUI();
                 dialog.dismiss();
             })
@@ -1020,7 +1061,6 @@ public class MasjidFragment extends SalarmFragment {
                             }
                             showCustomMasjidJumaTimePicker(item.displayableMasjid.getId(), defaultHour, defaultMinute);
                         }
-                        return;
                     } else {
                         Masjid masjid = item.displayableMasjid.getNormalMasjid();
                         if ("DHUHR".equals(item.type) || "JUMA".equals(item.type)) {

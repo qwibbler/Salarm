@@ -33,6 +33,7 @@ import com.qwibbler.salarm.salah.MasjidEvent;
 import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
 import com.qwibbler.salarm.salah.SalahDatabase;
 import com.qwibbler.salarm.uicomponents.CustomDialog;
+import com.qwibbler.salarm.uidata.UiDataModel;
 import com.qwibbler.salarm.utils.LogUtils;
 import com.qwibbler.salarm.utils.Utils;
 
@@ -43,14 +44,12 @@ import java.util.Locale;
 public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
 
     public static final String TAG = "CustomMasjidColumnMappingDialogFragment";
-
+    private final List<String> mColumnNames = new ArrayList<>();
     private List<String[]> mRows;
     private String mAutoName = "Custom Timetable Masjid";
-
     private EditText mNameEdit;
     private TableLayout mPreviewTableLayout;
     private TextView mPreviewMoreText;
-
     private AutoCompleteTextView mDateSpinner;
     private AutoCompleteTextView mFajrSpinner;
     private AutoCompleteTextView mDhuhrSpinner;
@@ -58,8 +57,6 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
     private AutoCompleteTextView mMaghribSpinner;
     private AutoCompleteTextView mIshaSpinner;
     private AutoCompleteTextView mJumaSpinner;
-
-    private final List<String> mColumnNames = new ArrayList<>();
 
     public static CustomMasjidColumnMappingDialogFragment newInstance(List<String[]> rows, String autoName) {
         CustomMasjidColumnMappingDialogFragment fragment = new CustomMasjidColumnMappingDialogFragment();
@@ -190,12 +187,12 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
             String[] tokens = mRows.get(r);
             TableRow tableRow = new TableRow(context);
             tableRow.setLayoutParams(new TableLayout.LayoutParams(
-                    TableLayout.LayoutParams.WRAP_CONTENT,
-                    TableLayout.LayoutParams.WRAP_CONTENT));
+                TableLayout.LayoutParams.WRAP_CONTENT,
+                TableLayout.LayoutParams.WRAP_CONTENT));
 
-            for (int c = 0; c < tokens.length; c++) {
+            for (String token : tokens) {
                 TextView cell = new TextView(context);
-                cell.setText(tokens[c] != null ? tokens[c] : "");
+                cell.setText(token != null ? token : "");
                 cell.setPadding(16, 10, 16, 10);
                 cell.setTextSize(12);
                 if (r == 0) {
@@ -304,6 +301,8 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
     private void processImport() {
         if (getContext() == null || mRows == null || mRows.isEmpty()) return;
         final Context appContext = getContext().getApplicationContext();
+        final FragmentManager fm = getParentFragmentManager();
+        final FragmentManager actFm = getActivity() != null ? getActivity().getSupportFragmentManager() : null;
 
         int dateCol = getSelectedColumnIndex(mDateSpinner);
         int fajrCol = getSelectedColumnIndex(mFajrSpinner);
@@ -321,7 +320,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         AppExecutors.getDiskIO().execute(() -> {
             try {
                 CustomMasjidCsvParser.ParsedResult result = CustomMasjidCsvParser.parseWithColumnMapping(
-                        mRows, 0, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol, finalName);
+                    mRows, 0, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol, finalName);
 
                 SalahDatabase db = SalahDatabase.getDatabase(appContext);
                 CustomMasjid customMasjid = new CustomMasjid();
@@ -362,13 +361,17 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
                 SalahAlarmSyncManager.scheduleAllMasjidDnd(appContext);
 
                 AppExecutors.getMainThread().post(() -> {
+                    Bundle res = new Bundle();
+                    res.putLong("selected_masjid_id", customMasjidId);
+                    res.putBoolean("selected_is_custom", true);
+                    fm.setFragmentResult("masjid_updated", res);
+                    fm.setFragmentResult("masjid_imported", res);
+                    if (actFm != null && actFm != fm) {
+                        actFm.setFragmentResult("masjid_updated", res);
+                        actFm.setFragmentResult("masjid_imported", res);
+                    }
+                    UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.MASJID);
                     if (isAdded()) {
-                        Bundle res = new Bundle();
-                        res.putLong("selected_masjid_id", customMasjidId);
-                        getParentFragmentManager().setFragmentResult("masjid_imported", res);
-                        if (getActivity() != null) {
-                            getActivity().getSupportFragmentManager().setFragmentResult("masjid_imported", res);
-                        }
                         Toast.makeText(requireContext(), "Imported " + result.entries.size() + " entries for " + result.masjidName, Toast.LENGTH_LONG).show();
                         dismiss();
                     }

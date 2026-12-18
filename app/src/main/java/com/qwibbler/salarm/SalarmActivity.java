@@ -37,8 +37,6 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
-import android.location.Address;
-import android.location.Geocoder;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -48,11 +46,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.Toast;
-
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
@@ -73,7 +66,6 @@ import com.google.android.material.tabs.TabLayout;
 import com.qwibbler.salarm.alarms.AlarmFragment;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.base.BaseActivity;
-
 import com.qwibbler.salarm.base.RunnableFragment;
 import com.qwibbler.salarm.base.SalarmFragment;
 import com.qwibbler.salarm.data.DataModel;
@@ -82,23 +74,20 @@ import com.qwibbler.salarm.data.OnSilentSettingsListener;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.databinding.SalarmActivityBinding;
 import com.qwibbler.salarm.events.Events;
-import com.qwibbler.salarm.salah.SalahUtils;
 import com.qwibbler.salarm.salah.Masjid;
 import com.qwibbler.salarm.salah.MasjidEvent;
 import com.qwibbler.salarm.salah.MasjidQrCodec;
 import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
 import com.qwibbler.salarm.salah.SalahDatabase;
 import com.qwibbler.salarm.salah.SalahLocationManager;
-import com.qwibbler.salarm.settings.PreferencesDefaultValues;
-import com.qwibbler.salarm.uidata.UiDataModel;
-import com.qwibbler.salarm.utils.LogUtils;
-import com.qwibbler.salarm.uicomponents.CustomDialog;
 import com.qwibbler.salarm.settings.PermissionsManagementActivity;
+import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.SettingsActivity;
 import com.qwibbler.salarm.setup.FirstLaunch;
 import com.qwibbler.salarm.stopwatch.StopwatchFragment;
 import com.qwibbler.salarm.stopwatch.StopwatchService;
 import com.qwibbler.salarm.timer.TimerService;
+import com.qwibbler.salarm.uicomponents.CustomDialog;
 import com.qwibbler.salarm.uicomponents.CustomTooltip;
 import com.qwibbler.salarm.uicomponents.FabContainer;
 import com.qwibbler.salarm.uicomponents.FragmentTabPagerAdapter;
@@ -118,8 +107,10 @@ import com.qwibbler.salarm.utils.ThemeUtils;
 import com.qwibbler.salarm.utils.Utils;
 import com.qwibbler.salarm.utils.WidgetUtils;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The main activity of the application which displays 4 different tabs contains alarms, world
@@ -198,6 +189,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
      * Used to trigger activity recreation only when relevant values actually change.
      */
     private SharedPreferences.OnSharedPreferenceChangeListener mPrefListener;
+    private String mLastProcessedIntentUri = null;
 
     @Override
     public void onNewIntent(@NonNull Intent newIntent) {
@@ -285,8 +277,6 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
             handleQrIntent(intent);
         }
     }
-
-    private String mLastProcessedIntentUri = null;
 
     private void handleQrIntent(Intent intent) {
         LogUtils.i("handleQrIntent: ENTERED. intent=%s, data=%s, action=%s", intent, intent != null ? intent.getData() : null, intent != null ? intent.getAction() : null);
@@ -443,6 +433,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
                     Toast.makeText(appContext, "Masjid added successfully.", Toast.LENGTH_SHORT).show();
                     Bundle resultBundle = new Bundle();
                     resultBundle.putLong("selected_masjid_id", newMasjidId);
+                    resultBundle.putBoolean("selected_is_custom", false);
                     try {
                         getSupportFragmentManager().setFragmentResult("masjid_updated", resultBundle);
                         getSupportFragmentManager().setFragmentResult("masjid_imported", resultBundle);
@@ -500,7 +491,6 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
         showTabFromNotifications();
 
         updateKeepScreenOn();
-
 
 
         if (SalahLocationManager.getLocationMode(this) == SalahLocationManager.LocationMode.GPS) {
@@ -962,10 +952,12 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
             }
 
             @Override
-            public void onTabUnselected(TabLayout.Tab tab) {}
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
 
             @Override
-            public void onTabReselected(TabLayout.Tab tab) {}
+            public void onTabReselected(TabLayout.Tab tab) {
+            }
         });
 
         String tabTitleVisibility = SettingsDAO.getTabTitleVisibility(mPrefs);

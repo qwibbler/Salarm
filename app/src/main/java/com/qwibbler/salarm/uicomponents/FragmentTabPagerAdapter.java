@@ -122,6 +122,11 @@ public final class FragmentTabPagerAdapter extends PagerAdapter {
             mCurrentTransaction.add(container.getId(), fragment, tab.name());
         }
 
+        if (fragment instanceof SalarmFragment salarmFragment) {
+            salarmFragment.setFabContainer(mSalarmActivity);
+            mFragmentCache.put(tab, salarmFragment);
+        }
+
         if (fragment != mCurrentPrimaryItem) {
             fragment.setMenuVisibility(false);
         }

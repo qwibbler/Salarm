@@ -14,6 +14,8 @@ import androidx.preference.PreferenceScreen;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
+import com.qwibbler.salarm.salah.CustomMasjid;
+import com.qwibbler.salarm.salah.DisplayableMasjid;
 import com.qwibbler.salarm.salah.Masjid;
 import com.qwibbler.salarm.salah.MasjidEvent;
 import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
@@ -43,6 +45,7 @@ public class SalahEventsShownFragment extends BaseSettingsScreenFragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getParentFragmentManager().setFragmentResultListener("masjid_updated", this, (requestKey, result) -> loadData());
+        getParentFragmentManager().setFragmentResultListener("masjid_imported", this, (requestKey, result) -> loadData());
         loadData();
     }
 
@@ -59,7 +62,16 @@ public class SalahEventsShownFragment extends BaseSettingsScreenFragment {
         final Context appContext = context.getApplicationContext();
         AppExecutors.getDiskIO().execute(() -> {
             List<Masjid> masjids = SalahDatabase.getDatabase(appContext).masjidDao().getAll();
+            List<CustomMasjid> customMasjids = SalahDatabase.getDatabase(appContext).customMasjidDao().getAll();
             List<MasjidEvent> masjidEvents = SalahDatabase.getDatabase(appContext).masjidEventDao().getAll();
+
+            List<DisplayableMasjid> displayableMasjids = new ArrayList<>();
+            for (Masjid m : masjids) {
+                displayableMasjids.add(new DisplayableMasjid(m));
+            }
+            for (CustomMasjid cm : customMasjids) {
+                displayableMasjids.add(new DisplayableMasjid(cm));
+            }
 
             Map<Long, String> eventSummaries = new HashMap<>();
             for (MasjidEvent e : masjidEvents) {
@@ -68,13 +80,13 @@ public class SalahEventsShownFragment extends BaseSettingsScreenFragment {
 
             AppExecutors.getMainThread().post(() -> {
                 if (isAdded()) {
-                    populateScreen(masjids, masjidEvents, eventSummaries);
+                    populateScreen(displayableMasjids, masjidEvents, eventSummaries);
                 }
             });
         });
     }
 
-    private void populateScreen(List<Masjid> masjids, List<MasjidEvent> masjidEvents, Map<Long, String> eventSummaries) {
+    private void populateScreen(List<DisplayableMasjid> masjids, List<MasjidEvent> masjidEvents, Map<Long, String> eventSummaries) {
         Context context = getContext();
         if (context == null || getPreferenceManager() == null) return;
 
@@ -83,10 +95,10 @@ public class SalahEventsShownFragment extends BaseSettingsScreenFragment {
         String[] salahTypes = {"FAJR", "DHUHR", "JUMA", "ASR", "MAGHRIB", "ISHA"};
 
         for (String type : salahTypes) {
-            List<Pair<MasjidEvent, Masjid>> activeMasjidEvents = new ArrayList<>();
-            for (Masjid masjid : masjids) {
-                if (masjid.showMasjidEvents) {
-                    MasjidEvent event = findMasjidEvent(masjidEvents, masjid.id, type);
+            List<Pair<MasjidEvent, DisplayableMasjid>> activeMasjidEvents = new ArrayList<>();
+            for (DisplayableMasjid masjid : masjids) {
+                if (masjid.isShowMasjidEvents()) {
+                    MasjidEvent event = findMasjidEvent(masjidEvents, masjid, type);
                     if (event != null) {
                         activeMasjidEvents.add(new Pair<>(event, masjid));
                     }
@@ -98,8 +110,8 @@ public class SalahEventsShownFragment extends BaseSettingsScreenFragment {
                 category.setTitle(SalahUtils.getLocalizedSalahName(context, type));
                 screen.addPreference(category);
 
-                for (Pair<MasjidEvent, Masjid> p : activeMasjidEvents) {
-                    addMasjidEventPreference(category, SalahUtils.getLocalizedSalahName(context, type), p.second.name, p.first, eventSummaries.get(p.first.id));
+                for (Pair<MasjidEvent, DisplayableMasjid> p : activeMasjidEvents) {
+                    addMasjidEventPreference(category, SalahUtils.getLocalizedSalahName(context, type), p.second().getName(), p.first(), eventSummaries.get(p.first().id));
                 }
             }
         }
@@ -108,10 +120,16 @@ public class SalahEventsShownFragment extends BaseSettingsScreenFragment {
         setDividerHeight(0);
     }
 
-    private MasjidEvent findMasjidEvent(List<MasjidEvent> events, long masjidId, String type) {
+    private MasjidEvent findMasjidEvent(List<MasjidEvent> events, DisplayableMasjid displayableMasjid, String type) {
         for (MasjidEvent e : events) {
-            if (e.masjidId == masjidId && type.equals(e.salahType)) {
-                return e;
+            if (displayableMasjid.isCustom()) {
+                if (e.customMasjidId == displayableMasjid.getId() && type.equals(e.salahType)) {
+                    return e;
+                }
+            } else {
+                if (e.masjidId == displayableMasjid.getId() && e.customMasjidId == 0 && type.equals(e.salahType)) {
+                    return e;
+                }
             }
         }
         return null;

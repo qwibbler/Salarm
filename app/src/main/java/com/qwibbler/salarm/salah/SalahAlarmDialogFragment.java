@@ -84,6 +84,7 @@ public class SalahAlarmDialogFragment extends DialogFragment {
 
     private final List<MasjidEvent> mMasjidEvents = new ArrayList<>();
     private final List<Masjid> mMasjids = new ArrayList<>();
+    private final List<CustomMasjid> mCustomMasjids = new ArrayList<>();
     private final List<SelectableEvent> mSelectableEvents = new ArrayList<>();
 
     public static SalahAlarmDialogFragment newInstance() {
@@ -278,8 +279,10 @@ public class SalahAlarmDialogFragment extends DialogFragment {
 
                 mMasjidEvents.clear();
                 mMasjids.clear();
+                mCustomMasjids.clear();
                 mMasjidEvents.addAll(masjidEvents);
                 mMasjids.addAll(masjids);
+                mCustomMasjids.addAll(customMasjids);
 
                 mSelectableEvents.clear();
                 mSelectableEvents.addAll(selectableEvents);
@@ -786,19 +789,27 @@ public class SalahAlarmDialogFragment extends DialogFragment {
 
     private void setAnchorFromLabel(RelationalAnchor anchor, String label) {
         for (MasjidEvent e : mMasjidEvents) {
-            Masjid masjid = null;
-            for (Masjid m : mMasjids) {
-                if (m.id == e.masjidId) {
-                    masjid = m;
-                    break;
+            if (e.customMasjidId > 0) {
+                for (CustomMasjid cm : mCustomMasjids) {
+                    if (cm.id == e.customMasjidId) {
+                        String masjidLabel = SalahUtils.getLocalizedSalahName(requireContext(), e.salahType) + " - " + cm.name;
+                        if (masjidLabel.equals(label)) {
+                            anchor.masjidEventId = e.id;
+                            anchor.basicEvent = null;
+                            return;
+                        }
+                    }
                 }
-            }
-            if (masjid != null) {
-                String masjidLabel = SalahUtils.getLocalizedSalahName(requireContext(), e.salahType) + " - " + masjid.name;
-                if (masjidLabel.equals(label)) {
-                    anchor.masjidEventId = e.id;
-                    anchor.basicEvent = null;
-                    return;
+            } else if (e.masjidId > 0) {
+                for (Masjid m : mMasjids) {
+                    if (m.id == e.masjidId) {
+                        String masjidLabel = SalahUtils.getLocalizedSalahName(requireContext(), e.salahType) + " - " + m.name;
+                        if (masjidLabel.equals(label)) {
+                            anchor.masjidEventId = e.id;
+                            anchor.basicEvent = null;
+                            return;
+                        }
+                    }
                 }
             }
         }
@@ -807,15 +818,5 @@ public class SalahAlarmDialogFragment extends DialogFragment {
         anchor.masjidEventId = null;
     }
 
-    private static class SelectableEvent {
-        final String label;
-        final long time;
-        final boolean isBasic;
-
-        SelectableEvent(String label, long time, boolean isBasic) {
-            this.label = label;
-            this.time = time;
-            this.isBasic = isBasic;
-        }
-    }
+    private record SelectableEvent(String label, long time, boolean isBasic) { }
 }

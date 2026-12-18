@@ -64,6 +64,8 @@ import com.qwibbler.salarm.salah.MapPickerDialogFragment;
 import com.qwibbler.salarm.salah.Masjid;
 import com.qwibbler.salarm.salah.MasjidEvent;
 import com.qwibbler.salarm.salah.NominatimClient;
+import com.qwibbler.salarm.salah.RelationalAnchor;
+import com.qwibbler.salarm.salah.RelationalCalculation;
 import com.qwibbler.salarm.salah.RelationalDefinition;
 import com.qwibbler.salarm.salah.RelationalRule;
 import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
@@ -564,6 +566,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                 long newId = SalahDatabase.getDatabase(appContext).masjidDao().insert(mMasjid);
                 mMasjid.id = newId;
                 mMasjidId = newId;
+                ensureDefaultMasjidEvents(SalahDatabase.getDatabase(appContext), newId, mMasjid.getMadhab(appContext));
             } else {
                 SalahDatabase.getDatabase(appContext).masjidDao().update(mMasjid);
             }
@@ -571,6 +574,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                 if (isAdded()) {
                     Bundle result = new Bundle();
                     result.putLong("selected_masjid_id", mMasjid.id);
+                    result.putBoolean("selected_is_custom", false);
                     fragmentManager.setFragmentResult("masjid_updated", result);
                     Intent intent = new Intent(requireContext(), MasjidCardEditorActivity.class);
                     intent.putExtra("masjid_id", mMasjid.id);
@@ -876,6 +880,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
             SalahDatabase db = SalahDatabase.getDatabase(appContext);
             if (mMasjid.id == 0) {
                 mMasjid.id = db.masjidDao().insert(mMasjid);
+                ensureDefaultMasjidEvents(db, mMasjid.id, mMasjid.getMadhab(appContext));
             } else {
                 db.masjidDao().update(mMasjid);
 
@@ -909,6 +914,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                 if (isAdded()) {
                     Bundle result = new Bundle();
                     result.putLong("selected_masjid_id", mMasjid.id);
+                    result.putBoolean("selected_is_custom", false);
                     fragmentManager.setFragmentResult("masjid_updated", result);
                     dismiss();
                 }
@@ -1032,11 +1038,43 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                 if (isAdded()) {
                     Bundle result = new Bundle();
                     result.putLong("selected_masjid_id", newId);
+                    result.putBoolean("selected_is_custom", false);
                     fragmentManager.setFragmentResult("masjid_updated", result);
                     dismiss();
                 }
             });
         });
+    }
+
+    public static void ensureDefaultMasjidEvents(SalahDatabase db, long masjidId, Madhab madhab) {
+        String[] types = {"FAJR", "DHUHR", "JUMA", "ASR", "MAGHRIB", "ISHA"};
+        RelationalRule.AnchorEvent[] anchors = {
+            RelationalRule.AnchorEvent.FAJR,
+            RelationalRule.AnchorEvent.DHUHR,
+            RelationalRule.AnchorEvent.DHUHR,
+            (madhab == Madhab.SHAFI ? RelationalRule.AnchorEvent.ASR_SHAFI : RelationalRule.AnchorEvent.ASR_HANAFI),
+            RelationalRule.AnchorEvent.MAGHRIB,
+            RelationalRule.AnchorEvent.ISHA
+        };
+        int[] offsets = {20, 15, 30, 15, 5, 15};
+
+        List<MasjidEvent> existing = db.masjidEventDao().getByMasjidId(masjidId);
+        if (existing != null && !existing.isEmpty()) return;
+
+        for (int i = 0; i < types.length; i++) {
+            MasjidEvent event = new MasjidEvent();
+            event.masjidId = masjidId;
+            event.customMasjidId = 0;
+            event.salahType = types[i];
+            event.isSelected = true;
+            event.isManuallyDeselected = false;
+            event.definition = new RelationalDefinition();
+            event.definition.isFixedTime = false;
+            event.definition.anchor = new RelationalAnchor(anchors[i]);
+            event.definition.calculation = new RelationalCalculation();
+            event.definition.calculation.offsetMinutes = offsets[i];
+            db.masjidEventDao().insert(event);
+        }
     }
 
     private void updateCalcMethodUI() {

@@ -18,12 +18,12 @@ import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -45,6 +45,7 @@ import com.qwibbler.salarm.utils.Utils;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
@@ -60,8 +61,6 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
     private TextView mNameText;
     private View mNameLayout;
     private TextInputEditText mNameEdit;
-    private View mExportCsvRow;
-    private View mSaveBtn;
 
     private ActivityResultLauncher<String> mPickIconLauncher;
     private ActivityResultLauncher<String> mExportCsvLauncher;
@@ -121,7 +120,8 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
         int visualPadding = (int) dpToPx(8, getResources().getDisplayMetrics());
 
         InsetsUtils.doOnApplyWindowInsets(view, (v, insets) -> {
-            behavior.setMaxHeight(screenHeight - insets.getSystemWindowInsetTop() - visualPadding);
+            int topInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top;
+            behavior.setMaxHeight(screenHeight - topInset - visualPadding);
         });
 
         mNameText = view.findViewById(R.id.masjid_name_text);
@@ -143,7 +143,7 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
         if (intervalSec != null) intervalSec.setVisibility(View.GONE);
         if (previewBtn != null) previewBtn.setVisibility(View.GONE);
 
-        mExportCsvRow = view.findViewById(R.id.masjid_export_xml_row);
+        View mExportCsvRow = view.findViewById(R.id.masjid_export_xml_row);
         if (mExportCsvRow != null) {
             mExportCsvRow.setVisibility(View.VISIBLE);
             TextView title = mExportCsvRow.findViewById(android.R.id.text1);
@@ -157,14 +157,14 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
             }
             mExportCsvRow.setOnClickListener(v -> {
                 String fileName = (mCustomMasjid != null && mCustomMasjid.name != null && !mCustomMasjid.name.trim().isEmpty())
-                        ? mCustomMasjid.name.trim().replaceAll("[^a-zA-Z0-9_-]", "_") + "_timetable.csv"
-                        : "custom_masjid_timetable.csv";
+                    ? mCustomMasjid.name.trim().replaceAll("[^a-zA-Z0-9_-]", "_") + "_timetable.csv"
+                    : "custom_masjid_timetable.csv";
                 mExportCsvLauncher.launch(fileName);
             });
         }
 
         View deleteBtn = view.findViewById(R.id.delete_button);
-        mSaveBtn = view.findViewById(R.id.save_button);
+        View mSaveBtn = view.findViewById(R.id.save_button);
 
         SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
         ThemeUtils.applyExpressiveBackgroundsToGroup(
@@ -189,6 +189,9 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
                     }
                 });
             });
+        } else {
+            mCustomMasjid = new CustomMasjid();
+            if (deleteBtn != null) deleteBtn.setVisibility(View.GONE);
         }
 
         View iconContainer = view.findViewById(R.id.masjid_icon_container);
@@ -219,9 +222,16 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
         mNameText.setOnClickListener(v -> showNameEdit());
 
         mNameEdit.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override public void afterTextChanged(Editable s) {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
                 updateNameFromEdit();
             }
         });
@@ -290,13 +300,20 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
         AppExecutors.getDiskIO().execute(() -> {
             try {
                 File dir = new File(context.getFilesDir(), "masjid_icons");
-                if (!dir.exists()) dir.mkdirs();
+                if (!dir.exists() && !dir.mkdirs()) {
+                    // Handle directory creation failure
+                    LogUtils.e("Export", "Failed to create directory: " + dir.getAbsolutePath());
+                }
 
                 File destFile = new File(dir, "custom_masjid_icon_" + System.currentTimeMillis() + ".png");
                 try (InputStream in = context.getContentResolver().openInputStream(uri);
                      OutputStream out = new FileOutputStream(destFile)) {
+                    if (in == null) {
+                        throw new IOException("Unable to open input stream for URI: " + uri);
+                    }
                     byte[] buffer = new byte[8192];
                     int read;
+
                     while ((read = in.read(buffer)) != -1) {
                         out.write(buffer, 0, read);
                     }
@@ -362,6 +379,7 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
                 if (isAdded()) {
                     Bundle result = new Bundle();
                     result.putLong("selected_masjid_id", mCustomMasjid.id);
+                    result.putBoolean("selected_is_custom", true);
                     getParentFragmentManager().setFragmentResult("masjid_updated", result);
                     dismiss();
                 }
