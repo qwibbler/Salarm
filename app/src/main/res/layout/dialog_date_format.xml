@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/scroll_view"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="?attr/dialogPreferredPadding"
+        android:paddingTop="8dp"
+        android:paddingBottom="0dp">
+
+        <TextView
+            android:id="@+id/date_format_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:alpha="0.8"
+            android:text="@string/salah_timesheet_date_format_subtitle"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <!-- Live Preview Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <TextView
+                android:id="@+id/date_format_preview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="?attr/colorPrimary"
+                android:textStyle="bold"
+                tools:text="Preview: Dec 17" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <RadioGroup
+            android:id="@+id/date_format_radio_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/radio_preset_1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:tag="MMM-dd"
+                android:text="MMM-dd  (Dec-17)" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/radio_preset_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:tag="MMM dd"
+                android:text="MMM dd  (Dec 17)" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/radio_preset_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:tag="MMM-d"
+                android:text="MMM-d  (Dec-7)" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/radio_preset_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:tag="MM-dd"
+                android:text="MM-dd  (12-17)" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/radio_preset_5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:tag="MM/dd"
+                android:text="MM/dd  (12/17)" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/radio_preset_6"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:tag="dd-MM"
+                android:text="dd-MM  (17-12)" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/radio_preset_7"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:tag="dd MMM"
+                android:text="dd MMM  (17 Dec)" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/radio_preset_8"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:tag="yyyy-MM-dd"
+                android:text="yyyy-MM-dd  (2026-12-17)" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/radio_preset_9"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:tag="dd/MM/yyyy"
+                android:text="dd/MM/yyyy  (17/12/2026)" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/radio_custom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/salah_timesheet_custom_date_format_option" />
+        </RadioGroup>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/custom_format_input_layout"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="@string/salah_timesheet_custom_date_format_hint"
+            android:visibility="gone">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/custom_format_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:singleLine="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

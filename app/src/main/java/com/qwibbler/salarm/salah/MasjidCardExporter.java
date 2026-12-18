@@ -11,6 +11,7 @@ import android.util.Base64;
 import android.widget.Toast;
 
 import com.qwibbler.salarm.base.AppExecutors;
+import com.qwibbler.salarm.utils.LogUtils;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -48,7 +49,7 @@ public class MasjidCardExporter {
                     Toast.makeText(context, "Saved PNG successfully", Toast.LENGTH_SHORT).show());
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LogUtils.e("Failed to save PNG", e);
             AppExecutors.getMainThread().post(() ->
                 Toast.makeText(context, "Failed to save PNG", Toast.LENGTH_SHORT).show());
         }
@@ -92,7 +93,7 @@ public class MasjidCardExporter {
                     Toast.makeText(context, "Saved PDF successfully", Toast.LENGTH_SHORT).show());
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LogUtils.e("Failed to save PDF", e);
             AppExecutors.getMainThread().post(() ->
                 Toast.makeText(context, "Failed to save PDF", Toast.LENGTH_SHORT).show());
         } finally {
@@ -114,7 +115,7 @@ public class MasjidCardExporter {
                     Toast.makeText(context, "Saved SVG successfully", Toast.LENGTH_SHORT).show());
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LogUtils.e("Failed to save SVG", e);
             AppExecutors.getMainThread().post(() ->
                 Toast.makeText(context, "Failed to save SVG", Toast.LENGTH_SHORT).show());
         }
@@ -125,14 +126,14 @@ public class MasjidCardExporter {
 
         public SvgDrawTarget(float virtualWidth, float virtualHeight) {
             sb.append(String.format(Locale.US, "<svg width=\"%.2f\" height=\"%.2f\" xmlns=\"http://www.w3.org/2000/svg\">\n",
-                    virtualWidth, virtualHeight));
+                virtualWidth, virtualHeight));
             sb.append("<rect width=\"100%\" height=\"100%\" fill=\"white\"/>\n");
         }
 
         @Override
         public void drawLine(float x1, float y1, float x2, float y2, float width, int color) {
             sb.append(String.format(Locale.US, "<line x1=\"%.2f\" y1=\"%.2f\" x2=\"%.2f\" y2=\"%.2f\" stroke=\"%s\" stroke-width=\"%.2f\" />\n",
-                    x1, y1, x2, y2, colorToHex(color), width));
+                x1, y1, x2, y2, colorToHex(color), width));
         }
 
         @Override
@@ -146,15 +147,15 @@ public class MasjidCardExporter {
             String transform = rotateDegrees != 0 ? String.format(Locale.US, " transform=\"rotate(%.2f, %.2f, %.2f)\"", rotateDegrees, x, y) : "";
 
             sb.append(String.format(Locale.US, "<text x=\"%.2f\" y=\"%.2f\" font-family=\"sans-serif\" font-size=\"%.2f\" text-anchor=\"%s\" fill=\"%s\" %s %s>%s</text>\n",
-                    x, y, size, anchor, colorToHex(color), fontWeight, transform, escapeXml(text)));
+                x, y, size, anchor, colorToHex(color), fontWeight, transform, escapeXml(text)));
         }
 
         @Override
         public void drawRect(float left, float top, float right, float bottom, float strokeWidth, int color, boolean fill) {
             String style = fill ? String.format(Locale.US, "fill=\"%s\"", colorToHex(color))
-                              : String.format(Locale.US, "fill=\"none\" stroke=\"%s\" stroke-width=\"%.2f\"", colorToHex(color), strokeWidth);
+                : String.format(Locale.US, "fill=\"none\" stroke=\"%s\" stroke-width=\"%.2f\"", colorToHex(color), strokeWidth);
             sb.append(String.format(Locale.US, "<rect x=\"%.2f\" y=\"%.2f\" width=\"%.2f\" height=\"%.2f\" %s />\n",
-                    left, top, right - left, bottom - top, style));
+                left, top, right - left, bottom - top, style));
         }
 
         @Override
@@ -165,9 +166,9 @@ public class MasjidCardExporter {
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream);
                 String base64 = Base64.encodeToString(outputStream.toByteArray(), Base64.NO_WRAP);
                 sb.append(String.format(Locale.US, "<image x=\"%.2f\" y=\"%.2f\" width=\"%.2f\" height=\"%.2f\" href=\"data:image/png;base64,%s\" />\n",
-                        left, top, right - left, bottom - top, base64));
+                    left, top, right - left, bottom - top, base64));
             } catch (Exception e) {
-                e.printStackTrace();
+                LogUtils.e("Failed to draw bitmap in SVG", e);
             }
         }
 

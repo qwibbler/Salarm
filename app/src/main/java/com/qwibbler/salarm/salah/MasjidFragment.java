@@ -198,6 +198,22 @@ public class MasjidFragment extends SalarmFragment {
             return true;
         });
 
+        View timesheetBtnLand = view.findViewById(R.id.view_masjid_timesheet_button);
+        if (timesheetBtnLand != null) {
+            timesheetBtnLand.setOnClickListener(v -> {
+                if (mShowCheckboxes) {
+                    exitCheckboxMode();
+                    return;
+                }
+                hideSideButtonsWithFabAnimation();
+                if (mSelectedMasjidId != -1) {
+                    Intent intent = new Intent(requireContext(), MasjidCardEditorActivity.class);
+                    intent.putExtra("masjid_id", mSelectedMasjidId);
+                    startActivity(intent);
+                }
+            });
+        }
+
         view.setOnClickListener(v -> {
             exitCheckboxMode();
             hideSideButtonsWithFabAnimation();
@@ -421,6 +437,10 @@ public class MasjidFragment extends SalarmFragment {
 
         View rootView = getView();
         if (rootView != null) {
+            View timesheetBtnLand = rootView.findViewById(R.id.view_masjid_timesheet_button);
+            if (timesheetBtnLand != null) {
+                timesheetBtnLand.setVisibility(displayable.isCustom() ? View.GONE : View.VISIBLE);
+            }
             ImageView masjidTitleIcon = rootView.findViewById(R.id.masjid_title_icon);
             if (masjidTitleIcon != null) {
                 String iconUri = displayable.getIconUri();
@@ -588,7 +608,8 @@ public class MasjidFragment extends SalarmFragment {
     }
     private void showMasjidPickerDialog() {
         exitCheckboxMode();
-        if (mMasjidItems.isEmpty()) return;
+        Context context = getContext();
+        if (context == null || mMasjidItems.isEmpty()) return;
         CharSequence[] names = new CharSequence[mMasjidItems.size()];
         for (int i = 0; i < mMasjidItems.size(); i++) {
             names[i] = mMasjidItems.get(i).getName();
@@ -603,7 +624,7 @@ public class MasjidFragment extends SalarmFragment {
             }
         }
 
-        new AlertDialog.Builder(requireContext())
+        new AlertDialog.Builder(context)
             .setTitle(R.string.masjids_category_title)
             .setSingleChoiceItems(names, checkedItem, (dialog, which) -> {
                 DisplayableMasjid selected = mMasjidItems.get(which);
@@ -639,12 +660,14 @@ public class MasjidFragment extends SalarmFragment {
 
     private void showAddOrImportDialog() {
         exitCheckboxMode();
+        Context context = getContext();
+        if (context == null) return;
         CharSequence[] options = new CharSequence[]{
             getString(R.string.salarm_add_new_masjid),
             getString(R.string.masjid_import_qr_title),
             "Import Masjid from spreadsheet"
         };
-        new AlertDialog.Builder(requireContext())
+        new AlertDialog.Builder(context)
             .setTitle(R.string.masjids_category_title)
             .setItems(options, (dialog, which) -> {
                 if (which == 0) {
@@ -782,12 +805,18 @@ public class MasjidFragment extends SalarmFragment {
 
     @Override
     public void onUpdateFabButtons(@NonNull ImageView left, @NonNull ImageView right) {
+        Context context = getContext();
+        if (context == null) {
+            left.setVisibility(View.INVISIBLE);
+            right.setVisibility(View.INVISIBLE);
+            return;
+        }
         if (mSideButtonsVisible) {
             left.setVisibility(View.VISIBLE);
             right.setVisibility(View.VISIBLE);
 
             left.setClickable(true);
-            left.setImageDrawable(AppCompatResources.getDrawable(requireContext(), R.drawable.ic_add_masjid));
+            left.setImageDrawable(AppCompatResources.getDrawable(context, R.drawable.ic_add_masjid));
             left.setContentDescription(getString(R.string.salarm_add_new_masjid));
             left.setOnClickListener(v -> {
                 hideSideButtonsWithFabAnimation();
@@ -799,8 +828,8 @@ public class MasjidFragment extends SalarmFragment {
             });
 
             right.setClickable(true);
-            right.setImageDrawable(AppCompatResources.getDrawable(requireContext(), R.drawable.ic_masjid_table));
-            right.setContentDescription("Import Masjid from spreadsheet");
+            right.setImageDrawable(AppCompatResources.getDrawable(context, R.drawable.ic_qr_code));
+            right.setContentDescription(getString(R.string.masjid_import_qr_title));
             right.setOnClickListener(v -> {
                 hideSideButtonsWithFabAnimation();
                 showSpreadsheetDialog();
@@ -827,7 +856,9 @@ public class MasjidFragment extends SalarmFragment {
     }
 
     private void showFixedTimePicker(Masjid masjid, String type, int hour, int minute) {
-        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(requireContext());
+        Context context = getContext();
+        if (context == null) return;
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
         if (SPINNER_TIME_PICKER_STYLE.equals(SettingsDAO.getMaterialTimePickerStyle(prefs))) {
             final SpinnerTimePickerDialogFragment fragment = SpinnerTimePickerDialogFragment.newInstance(hour, minute);
             getChildFragmentManager().setFragmentResultListener(SpinnerTimePickerDialogFragment.REQUEST_KEY, this, (requestKey, bundle) -> {
@@ -842,7 +873,7 @@ public class MasjidFragment extends SalarmFragment {
                 int m = bundle.getInt(MaterialTimePickerDialogFragment.BUNDLE_KEY_MINUTES);
                 MasjidDndDialogFragment.show(getParentFragmentManager(), masjid.id, type, h, m);
             });
-            MaterialTimePickerDialogFragment.show(requireContext(), getChildFragmentManager(), "fixed_time_picker", hour, minute, prefs);
+            MaterialTimePickerDialogFragment.show(context, getChildFragmentManager(), "fixed_time_picker", hour, minute, prefs);
         }
     }
 
@@ -926,19 +957,26 @@ public class MasjidFragment extends SalarmFragment {
         private List<PrayerItem> mItems = new ArrayList<>();
         private boolean mIsCustom = false;
 
+        private boolean showTimesheetInList() {
+            View view = getView();
+            return (view == null || view.findViewById(R.id.view_masjid_timesheet_button) == null) && !mIsCustom;
+        }
+
         void setItems(final List<PrayerItem> items, boolean isCustom) {
             final List<PrayerItem> oldItems = mItems;
+            final boolean oldShowInList = showTimesheetInList();
             mItems = items;
             mIsCustom = isCustom;
+            final boolean newShowInList = showTimesheetInList();
             DiffUtil.calculateDiff(new DiffUtil.Callback() {
                 @Override
                 public int getOldListSize() {
-                    return oldItems.size() + (oldItems.isEmpty() || mIsCustom ? 0 : 1);
+                    return oldItems.size() + (oldShowInList && !oldItems.isEmpty() ? 1 : 0);
                 }
 
                 @Override
                 public int getNewListSize() {
-                    return mItems.size() + (mItems.isEmpty() || mIsCustom ? 0 : 1);
+                    return mItems.size() + (newShowInList && !mItems.isEmpty() ? 1 : 0);
                 }
 
                 @Override
@@ -971,7 +1009,7 @@ public class MasjidFragment extends SalarmFragment {
 
         @Override
         public int getItemViewType(int position) {
-            if (position < mItems.size() || mIsCustom) {
+            if (position < mItems.size()) {
                 return VIEW_TYPE_PRAYER;
             }
             return VIEW_TYPE_TIMESHEET;
@@ -1121,10 +1159,10 @@ public class MasjidFragment extends SalarmFragment {
 
         @Override
         public int getItemCount() {
-            return mItems.size() + (mItems.isEmpty() || mIsCustom ? 0 : 1);
+            return mItems.size() + (showTimesheetInList() && !mItems.isEmpty() ? 1 : 0);
         }
 
-        class TimesheetViewHolder extends RecyclerView.ViewHolder {
+        static class TimesheetViewHolder extends RecyclerView.ViewHolder {
             View button;
 
             TimesheetViewHolder(View view) {
@@ -1133,7 +1171,7 @@ public class MasjidFragment extends SalarmFragment {
             }
         }
 
-        class PrayerViewHolder extends RecyclerView.ViewHolder {
+        static class PrayerViewHolder extends RecyclerView.ViewHolder {
             CheckBox checkBox;
             TextView name;
             TextView summary;

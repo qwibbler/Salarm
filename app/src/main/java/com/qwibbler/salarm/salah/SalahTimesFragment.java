@@ -31,6 +31,7 @@ import com.google.android.material.datepicker.MaterialDatePicker;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.base.SalarmFragment;
+import com.qwibbler.salarm.salah.timesheet.SalahTimesheetDialogFragment;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.utils.ThemeUtils;
 
@@ -160,6 +161,11 @@ public class SalahTimesFragment extends SalarmFragment {
         dialog.show(getParentFragmentManager(), "SALAH_SETTINGS_DIALOG");
     }
 
+    private void showTimesheetDialog() {
+        SalahTimesheetDialogFragment dialog = new SalahTimesheetDialogFragment();
+        dialog.show(getParentFragmentManager(), "SALAH_TIMESHEET_DIALOG");
+    }
+
     @Override
     public void setMenuVisibility(boolean menuVisible) {
         super.setMenuVisibility(menuVisible);
@@ -266,7 +272,9 @@ public class SalahTimesFragment extends SalarmFragment {
     }
 
     private void updateDateHeader() {
-        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(requireContext());
+        Context context = getContext();
+        if (context == null) return;
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
         String tzId = prefs.getString(PreferencesKeys.KEY_SALAH_DISPLAY_TIMEZONE, TimeZone.getDefault().getID());
         TimeZone tz = TimeZone.getTimeZone(tzId);
 
@@ -433,7 +441,10 @@ public class SalahTimesFragment extends SalarmFragment {
         }
     }
 
-    private class SalahAdapter extends RecyclerView.Adapter<SalahAdapter.ViewHolder> {
+    private class SalahAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        private static final int VIEW_TYPE_PRAYER = 0;
+        private static final int VIEW_TYPE_TIMESHEET = 1;
+
         private List<PrayerItem> mItems = new ArrayList<>();
 
         void setItems(final List<PrayerItem> items) {
@@ -442,21 +453,29 @@ public class SalahTimesFragment extends SalarmFragment {
             DiffUtil.calculateDiff(new DiffUtil.Callback() {
                 @Override
                 public int getOldListSize() {
-                    return oldItems.size();
+                    return oldItems.size() + (oldItems.isEmpty() ? 0 : 1);
                 }
 
                 @Override
                 public int getNewListSize() {
-                    return mItems.size();
+                    return mItems.size() + (mItems.isEmpty() ? 0 : 1);
                 }
 
                 @Override
                 public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                    boolean oldIsTimesheet = oldItemPosition >= oldItems.size();
+                    boolean newIsTimesheet = newItemPosition >= mItems.size();
+                    if (oldIsTimesheet && newIsTimesheet) return true;
+                    if (oldIsTimesheet || newIsTimesheet) return false;
                     return oldItems.get(oldItemPosition).name.equals(mItems.get(newItemPosition).name);
                 }
 
                 @Override
                 public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                    boolean oldIsTimesheet = oldItemPosition >= oldItems.size();
+                    boolean newIsTimesheet = newItemPosition >= mItems.size();
+                    if (oldIsTimesheet && newIsTimesheet) return true;
+                    if (oldIsTimesheet || newIsTimesheet) return false;
                     PrayerItem oldItem = oldItems.get(oldItemPosition);
                     PrayerItem newItem = mItems.get(newItemPosition);
                     return oldItem.name.equals(newItem.name) && oldItem.time.equals(newItem.time);
@@ -464,21 +483,40 @@ public class SalahTimesFragment extends SalarmFragment {
             }).dispatchUpdatesTo(this);
         }
 
+        @Override
+        public int getItemViewType(int position) {
+            if (position < mItems.size()) {
+                return VIEW_TYPE_PRAYER;
+            }
+            return VIEW_TYPE_TIMESHEET;
+        }
+
         @NonNull
         @Override
-        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.prayer_time_item, parent, false));
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            if (viewType == VIEW_TYPE_TIMESHEET) {
+                View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.masjid_timesheet_button_item, parent, false);
+                return new TimesheetViewHolder(view);
+            }
+            return new PrayerViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.prayer_time_item, parent, false));
         }
 
         @Override
-        public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-            PrayerItem item = mItems.get(position);
-            holder.name.setText(item.name);
-            holder.itemView.setOnClickListener(v -> { /* Just to trigger ripple */ });
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+            if (getItemViewType(position) == VIEW_TYPE_TIMESHEET) {
+                TimesheetViewHolder timesheetHolder = (TimesheetViewHolder) holder;
+                timesheetHolder.button.setOnClickListener(v -> showTimesheetDialog());
+                return;
+            }
 
-            holder.itemView.setOnLongClickListener(v -> {
-                int currentPos = holder.getBindingAdapterPosition();
-                if (currentPos != RecyclerView.NO_POSITION) {
+            PrayerViewHolder prayerHolder = (PrayerViewHolder) holder;
+            PrayerItem item = mItems.get(position);
+            prayerHolder.name.setText(item.name);
+            prayerHolder.itemView.setOnClickListener(v -> { /* Just to trigger ripple */ });
+
+            prayerHolder.itemView.setOnLongClickListener(v -> {
+                int currentPos = prayerHolder.getBindingAdapterPosition();
+                if (currentPos != RecyclerView.NO_POSITION && currentPos < mItems.size()) {
                     PrayerItem itemToEdit = mItems.get(currentPos);
                     SalahAlarmDialogFragment.showForEvent(getParentFragmentManager(), itemToEdit.name);
                     return true;
@@ -494,7 +532,7 @@ public class SalahTimesFragment extends SalarmFragment {
             TimeZone tz = TimeZone.getTimeZone(tzId);
             DateFormat format = android.text.format.DateFormat.getTimeFormat(context);
             format.setTimeZone(tz);
-            holder.time.setText(format.format(item.time));
+            prayerHolder.time.setText(format.format(item.time));
 
             // Highlight current prayer
             Date now = new Date();
@@ -515,31 +553,40 @@ public class SalahTimesFragment extends SalarmFragment {
                     com.google.android.material.R.attr.colorPrimaryContainer, Color.BLUE);
                 @ColorInt int onHighlightColor = MaterialColors.getColor(context,
                     com.google.android.material.R.attr.colorOnPrimaryContainer, Color.WHITE);
-                holder.itemView.setBackground(ThemeUtils.rippleDrawable(context, new ColorDrawable(highlightColor)));
-                holder.name.setTextColor(onHighlightColor);
-                holder.time.setTextColor(onHighlightColor);
+                prayerHolder.itemView.setBackground(ThemeUtils.rippleDrawable(context, new ColorDrawable(highlightColor)));
+                prayerHolder.name.setTextColor(onHighlightColor);
+                prayerHolder.time.setTextColor(onHighlightColor);
             } else {
                 TypedValue outValue = new TypedValue();
                 context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
-                holder.itemView.setBackgroundResource(outValue.resourceId);
+                prayerHolder.itemView.setBackgroundResource(outValue.resourceId);
 
                 @ColorInt int defaultTextColor = MaterialColors.getColor(context,
                     android.R.attr.textColorPrimary, Color.BLACK);
-                holder.name.setTextColor(defaultTextColor);
-                holder.time.setTextColor(defaultTextColor);
+                prayerHolder.name.setTextColor(defaultTextColor);
+                prayerHolder.time.setTextColor(defaultTextColor);
             }
         }
 
         @Override
         public int getItemCount() {
-            return mItems.size();
+            return mItems.size() + (mItems.isEmpty() ? 0 : 1);
         }
 
-        static class ViewHolder extends RecyclerView.ViewHolder {
+        static class TimesheetViewHolder extends RecyclerView.ViewHolder {
+            View button;
+
+            TimesheetViewHolder(View view) {
+                super(view);
+                button = view.findViewById(R.id.view_timesheet_button);
+            }
+        }
+
+        static class PrayerViewHolder extends RecyclerView.ViewHolder {
             TextView name;
             TextView time;
 
-            ViewHolder(View view) {
+            PrayerViewHolder(View view) {
                 super(view);
                 name = view.findViewById(R.id.prayer_name);
                 time = view.findViewById(R.id.prayer_time);

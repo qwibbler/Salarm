@@ -5,6 +5,7 @@ import com.google.zxing.EncodeHintType;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
+import com.qwibbler.salarm.utils.LogUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
@@ -39,7 +40,7 @@ public class QrCodeGenerator {
 
             return matrix;
         } catch (Exception e) {
-            e.printStackTrace();
+            LogUtils.e("Failed to generate QR code matrix", e);
             return new boolean[0][0];
         }
     }
