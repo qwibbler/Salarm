@@ -384,12 +384,18 @@ public class SalahAlarmDialogFragment extends DialogFragment {
         if (prefilledEvent == null || mSelectableEvents.isEmpty() || mBinding == null) return;
         int targetPos = -1;
         for (int i = 0; i < mSelectableEvents.size(); i++) {
-            SelectableEvent se = mSelectableEvents.get(i);
-            if (!se.isBasic) continue; // Ensure it is prefilled with a basic EVENT, not a masjid event
-            String label = se.label;
-            if (label.equalsIgnoreCase(prefilledEvent) || label.startsWith(prefilledEvent) || prefilledEvent.startsWith(label)) {
+            if (mSelectableEvents.get(i).label.equalsIgnoreCase(prefilledEvent)) {
                 targetPos = i;
                 break;
+            }
+        }
+        if (targetPos < 0) {
+            for (int i = 0; i < mSelectableEvents.size(); i++) {
+                String label = mSelectableEvents.get(i).label;
+                if (label.equalsIgnoreCase(prefilledEvent) || label.startsWith(prefilledEvent) || prefilledEvent.startsWith(label)) {
+                    targetPos = i;
+                    break;
+                }
             }
         }
         if (targetPos >= 0) {
@@ -656,18 +662,26 @@ public class SalahAlarmDialogFragment extends DialogFragment {
     }
 
     private String getLabelForAnchor(RelationalAnchor anchor) {
-        if (anchor.masjidEventId != null) {
+        if (anchor != null && anchor.masjidEventId != null) {
             for (MasjidEvent e : mMasjidEvents) {
                 if (e.id == anchor.masjidEventId) {
-                    for (Masjid m : mMasjids) {
-                        if (m.id == e.masjidId) {
-                            return SalahUtils.getLocalizedSalahName(requireContext(), e.salahType) + " - " + m.name;
+                    if (e.customMasjidId > 0) {
+                        for (CustomMasjid cm : mCustomMasjids) {
+                            if (cm.id == e.customMasjidId) {
+                                return SalahUtils.getLocalizedSalahName(requireContext(), e.salahType) + " - " + cm.name;
+                            }
+                        }
+                    } else if (e.masjidId > 0) {
+                        for (Masjid m : mMasjids) {
+                            if (m.id == e.masjidId) {
+                                return SalahUtils.getLocalizedSalahName(requireContext(), e.salahType) + " - " + m.name;
+                            }
                         }
                     }
                 }
             }
         }
-        if (anchor.basicEvent != null) {
+        if (anchor != null && anchor.basicEvent != null) {
             return RelationalRule.getEventName(requireContext(), anchor.basicEvent);
         }
         return "";

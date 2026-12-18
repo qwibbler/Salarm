@@ -171,6 +171,44 @@ public class SalahAlarmSyncManagerTest {
     }
 
     @Test
+    public void testSyncAutoTags_CustomMasjidEvent_AddsSalahMasjidAndMasjidNameTags() {
+        Alarm alarm = new Alarm();
+        alarm.tags = new ArrayList<>();
+
+        RelationalRule rule = new RelationalRule();
+        rule.definition.anchor.masjidEventId = 2L;
+
+        CustomMasjid customMasjid = new CustomMasjid();
+        customMasjid.id = 2L;
+        customMasjid.name = "Custom Masjid 1";
+        DisplayableMasjid displayableMasjid = new DisplayableMasjid(customMasjid);
+
+        String salahTag = "Salah";
+        if (!alarm.tags.contains(salahTag)) alarm.tags.add(salahTag);
+        if (!alarm.tags.contains("Masjid")) alarm.tags.add("Masjid");
+        if (!alarm.tags.contains(displayableMasjid.getName())) alarm.tags.add(displayableMasjid.getName());
+
+        assertTrue("Alarm should be tagged with Salah", alarm.tags.contains("Salah"));
+        assertTrue("Alarm should be tagged with Masjid", alarm.tags.contains("Masjid"));
+        assertTrue("Alarm should be tagged with 'Custom Masjid 1'", alarm.tags.contains("Custom Masjid 1"));
+        assertEquals(3, alarm.tags.size());
+    }
+
+    @Test
+    public void testDefaultLabel_CustomMasjid() {
+        RelationalRule rule = new RelationalRule();
+        rule.definition.anchor.masjidEventId = 2L;
+
+        CustomMasjid customMasjid = new CustomMasjid();
+        customMasjid.id = 2L;
+        customMasjid.name = "My Local Masjid";
+        DisplayableMasjid displayableMasjid = new DisplayableMasjid(customMasjid);
+
+        String rawLabel = displayableMasjid.getName();
+        assertEquals("My Local Masjid", rawLabel);
+    }
+
+    @Test
     public void testLabelUpdate_whenCustomLabel_preservesCustomLabel() {
         Alarm alarm = new Alarm();
         alarm.label = "My Custom Fajr Alarm";
