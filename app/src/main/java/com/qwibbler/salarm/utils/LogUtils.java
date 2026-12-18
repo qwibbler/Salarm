@@ -29,7 +29,7 @@ import java.util.Objects;
 public class LogUtils {
 
     /**
-     * Default logger used for generic logging, i.eTAG. when a specific log tag isn't specified.
+     * Default logger used for generic logging when a specific log tag isn't specified.
      */
     private final static Logger DEFAULT_LOGGER = new Logger("Clock");
 
@@ -69,7 +69,7 @@ public class LogUtils {
      * Retrieve locally saved custom logs via LogUtils.
      * These logs are usually stored in an internal file of the application.
      */
-    public static String getSavedLocalLogs(Context context) {
+    public static synchronized String getSavedLocalLogs(Context context) {
         File localLogFile = getLocalLogFile(context);
         if (!localLogFile.exists()) {
             return "";
@@ -92,7 +92,7 @@ public class LogUtils {
     /**
      * Delete the local file where custom logs are saved.
      */
-    public static void clearSavedLocalLogs(Context context) {
+    public static synchronized void clearSavedLocalLogs(Context context) {
         File localLogFile = getLocalLogFile(context);
         if (localLogFile.exists()) {
             boolean deleted = localLogFile.delete();
@@ -112,13 +112,32 @@ public class LogUtils {
     }
 
     /**
-     * Add a line of text to the end of the custom log file.
+     * Add a line of text to the end of the custom log file with bounded size and rotation.
      */
-    private static void appendToFile(Context context, String logLine) {
-        try (FileWriter writer = new FileWriter(getLocalLogFile(context), true)) {
+    private static synchronized void appendToFile(Context context, String logLine) {
+        File logFile = getLocalLogFile(context);
+
+        // Bounded size check (1 MB limit)
+        if (logFile.exists() && logFile.length() > 1024 * 1024) {
+            trimOrRotateLogFile(logFile);
+        }
+
+        try (FileWriter writer = new FileWriter(logFile, true)) {
             writer.write(logLine + "\n");
         } catch (IOException e) {
             Log.e("LogUtils", "Error writing to local log file", e);
+        }
+    }
+
+    private static void trimOrRotateLogFile(File logFile) {
+        try {
+            File backupFile = new File(logFile.getParent(), "log_utils_logs.old.txt");
+            if (backupFile.exists()) {
+                backupFile.delete();
+            }
+            logFile.renameTo(backupFile);
+        } catch (Exception e) {
+            Log.e("LogUtils", "Error rotating log file", e);
         }
     }
 
@@ -174,7 +193,9 @@ public class LogUtils {
             if (isVerboseLoggable()) {
                 String log = format("VERBOSE", message, args);
                 Log.v(logTag, log);
-                appendToFileCompat(log);
+                if (isLoggingEnabled()) {
+                    appendToFileCompat(log);
+                }
             }
         }
 
@@ -182,7 +203,9 @@ public class LogUtils {
             if (isDebugLoggable()) {
                 String log = format("DEBUG", message, args);
                 Log.d(logTag, log);
-                appendToFileCompat(log);
+                if (isLoggingEnabled()) {
+                    appendToFileCompat(log);
+                }
             }
         }
 
@@ -190,7 +213,9 @@ public class LogUtils {
             if (isInfoLoggable()) {
                 String log = format("INFO", message, args);
                 Log.i(logTag, log);
-                appendToFileCompat(log);
+                if (isLoggingEnabled()) {
+                    appendToFileCompat(log);
+                }
             }
         }
 
@@ -198,7 +223,9 @@ public class LogUtils {
             if (isWarnLoggable()) {
                 String log = format("WARN", message, args);
                 Log.w(logTag, log);
-                appendToFileCompat(log);
+                if (isLoggingEnabled()) {
+                    appendToFileCompat(log);
+                }
             }
         }
 
@@ -206,15 +233,19 @@ public class LogUtils {
             if (isErrorLoggable()) {
                 String log = format("ERROR", message, args);
                 Log.e(logTag, log);
-                appendToFileCompat(log);
+                if (isLoggingEnabled()) {
+                    appendToFileCompat(log);
+                }
             }
         }
 
         public void e(String message, Throwable e) {
             if (isErrorLoggable()) {
                 String log = format("ERROR", message) + " — " + Log.getStackTraceString(e);
-                Log.e(logTag, log);
-                appendToFileCompat(log);
+                Log.e(logTag, log, e);
+                if (isLoggingEnabled()) {
+                    appendToFileCompat(log);
+                }
             }
         }
 
@@ -222,15 +253,19 @@ public class LogUtils {
             if (isWtfLoggable()) {
                 String log = format("WTF", message, args);
                 Log.wtf(logTag, log);
-                appendToFileCompat(log);
+                if (isLoggingEnabled()) {
+                    appendToFileCompat(log);
+                }
             }
         }
 
         public void wtf(Throwable e) {
             if (isWtfLoggable()) {
                 String log = format("WTF", "Exception") + " — " + Log.getStackTraceString(e);
-                Log.wtf(logTag, log);
-                appendToFileCompat(log);
+                Log.wtf(logTag, e);
+                if (isLoggingEnabled()) {
+                    appendToFileCompat(log);
+                }
             }
         }
 
@@ -256,15 +291,15 @@ public class LogUtils {
         }
 
         public boolean isWarnLoggable() {
-            return isLoggingEnabled() || Log.isLoggable(logTag, Log.WARN);
+            return true; // WARN is always loggable in Logcat
         }
 
         public boolean isErrorLoggable() {
-            return isLoggingEnabled() || Log.isLoggable(logTag, Log.ERROR);
+            return true; // ERROR is always loggable in Logcat even in release builds
         }
 
         public boolean isWtfLoggable() {
-            return isLoggingEnabled() || Log.isLoggable(logTag, Log.ASSERT);
+            return true; // WTF is always loggable in Logcat even in release builds
         }
     }
 }

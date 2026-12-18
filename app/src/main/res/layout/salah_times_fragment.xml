@@ -20,8 +20,8 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_chevron_left"
             android:contentDescription="@string/salarm_previous_day"
+            android:src="@drawable/ic_chevron_left"
             app:tint="?attr/colorOnSurface" />
 
         <LinearLayout
@@ -29,11 +29,11 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="horizontal"
+            android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
-            android:background="?attr/selectableItemBackground">
+            android:gravity="center"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/selected_date_text"
@@ -47,9 +47,9 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:layout_marginStart="8dp"
-                android:src="@drawable/ic_calendar_clock"
                 android:alpha="0.7"
                 android:contentDescription="@null"
+                android:src="@drawable/ic_calendar_clock"
                 app:tint="?attr/colorOnSurface" />
         </LinearLayout>
 
@@ -58,8 +58,8 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_arrow_right"
             android:contentDescription="@string/salarm_next_day"
+            android:src="@drawable/ic_arrow_right"
             app:tint="?attr/colorOnSurface" />
     </LinearLayout>
 
@@ -72,9 +72,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center"
         android:orientation="vertical"
-        android:padding="16dp"
-        android:gravity="center">
+        android:padding="16dp">
 
         <TextView
             android:id="@+id/salah_countdown"
@@ -87,11 +87,11 @@
             android:id="@+id/salah_local_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
             android:alpha="0.7"
+            android:textSize="14sp"
             android:visibility="gone"
-            tools:visibility="visible"
-            tools:text="(10:24 PM in Africa/Casablanca)" />
+            tools:text="(10:24 PM in Africa/Casablanca)"
+            tools:visibility="visible" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -106,17 +106,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorErrorContainer"
-        android:textColor="?attr/colorOnErrorContainer"
+        android:drawablePadding="8dp"
+        android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
+        android:text="@string/salah_timezone_warning"
+        android:textColor="?attr/colorOnErrorContainer"
         android:textSize="12sp"
         android:textStyle="bold"
-        app:drawableStartCompat="@drawable/ic_error"
-        android:drawablePadding="8dp"
-        app:drawableTint="?attr/colorOnErrorContainer"
-        android:gravity="center_vertical"
-        android:text="@string/salah_timezone_warning"
         android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_error"
+        app:drawableTint="?attr/colorOnErrorContainer"
         tools:visibility="visible" />
 
     <View
@@ -131,30 +131,30 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:paddingVertical="4dp"
         android:paddingStart="16dp"
-        android:paddingEnd="8dp"
-        android:paddingVertical="4dp">
+        android:paddingEnd="8dp">
 
         <ImageView
             android:layout_width="16dp"
             android:layout_height="16dp"
-            android:src="@drawable/ic_tab_salah_static"
             android:contentDescription="@null"
+            android:src="@drawable/ic_tab_salah_static"
             app:tint="?attr/colorPrimary" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:layout_marginStart="8dp"
+            android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/location_info_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:singleLine="true"
                 android:ellipsize="end"
+                android:singleLine="true"
                 android:textAppearance="?attr/textAppearanceLabelSmall"
                 android:textStyle="bold"
                 tools:text="Casablanca (GPS)" />
@@ -163,9 +163,9 @@
                 android:id="@+id/timezone_info_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:singleLine="true"
-                android:ellipsize="end"
                 android:alpha="0.7"
+                android:ellipsize="end"
+                android:singleLine="true"
                 android:textAppearance="?attr/textAppearanceLabelSmall"
                 tools:text="Africa/Casablanca • GMT+01:00" />
         </LinearLayout>
@@ -175,8 +175,8 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_settings"
             android:contentDescription="@string/settings"
+            android:src="@drawable/ic_settings"
             app:tint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 

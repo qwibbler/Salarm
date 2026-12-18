@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat;
 
 import com.batoulapps.adhan.CalculationMethod;
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.utils.LogUtils;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -36,6 +37,38 @@ public class MasjidCardRenderer {
         this.context = context;
     }
 
+    private static Bitmap getBitmapFromDrawable(Context context, int drawableId, int sizePx) {
+        try {
+            Drawable drawable = ContextCompat.getDrawable(context, drawableId);
+            if (drawable == null) return null;
+            Bitmap bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            drawable.setBounds(0, 0, sizePx, sizePx);
+            drawable.draw(canvas);
+            return bitmap;
+        } catch (Exception e) {
+            LogUtils.e("Failed to get bitmap from drawable", e);
+            return null;
+        }
+    }
+
+    @NonNull
+    private static StringBuilder getStringBuilder(Masjid masjid) {
+        StringBuilder subSb = new StringBuilder();
+        if (masjid.address != null && !masjid.address.trim().isEmpty()) {
+            subSb.append(masjid.address.trim());
+        }
+        if (masjid.cityName != null && !masjid.cityName.trim().isEmpty()) {
+            if (subSb.length() > 0) subSb.append(", ");
+            subSb.append(masjid.cityName.trim());
+        }
+        if (masjid.countryName != null && !masjid.countryName.trim().isEmpty()) {
+            if (subSb.length() > 0) subSb.append(", ");
+            subSb.append(masjid.countryName.trim());
+        }
+        return subSb;
+    }
+
     public float getVirtualWidth(MasjidCardData data) {
         if (data == null || data.format == MasjidCardData.PaperFormat.CARD) {
             return CARD_WIDTH;
@@ -53,21 +86,6 @@ public class MasjidCardRenderer {
             return A4_HEIGHT;
         } else {
             return A4_WIDTH;
-        }
-    }
-
-    private static Bitmap getBitmapFromDrawable(Context context, int drawableId, int sizePx) {
-        try {
-            Drawable drawable = ContextCompat.getDrawable(context, drawableId);
-            if (drawable == null) return null;
-            Bitmap bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
-            Canvas canvas = new Canvas(bitmap);
-            drawable.setBounds(0, 0, sizePx, sizePx);
-            drawable.draw(canvas);
-            return bitmap;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         }
     }
 
@@ -585,7 +603,7 @@ public class MasjidCardRenderer {
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                LogUtils.e("Failed to decode icon bitmap", e);
             }
         }
         Bitmap defaultBm = getBitmapFromDrawable(context, R.drawable.ic_masjid_timings, 256);
@@ -611,7 +629,7 @@ public class MasjidCardRenderer {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LogUtils.e("Failed to generate QR code", e);
             target.drawRect(left, top, left + size, top + size, 1, color, false);
             target.drawText("QR", left + size / 2f, top + size / 2f + 5f, 16f, Paint.Align.CENTER, color, false, 0);
         }
@@ -810,7 +828,7 @@ public class MasjidCardRenderer {
             try {
                 events = SalahDatabase.getDatabase(context).masjidEventDao().getByMasjidId(masjid.id);
             } catch (Exception e) {
-                e.printStackTrace();
+                LogUtils.e("Failed to load masjid events", e);
             }
         }
         data.qrContent = MasjidQrCodec.encode(context, masjid, events);
@@ -818,23 +836,6 @@ public class MasjidCardRenderer {
         data.isFront = true;
         data.format = MasjidCardData.PaperFormat.CARD;
         return data;
-    }
-
-    @NonNull
-    private static StringBuilder getStringBuilder(Masjid masjid) {
-        StringBuilder subSb = new StringBuilder();
-        if (masjid.address != null && !masjid.address.trim().isEmpty()) {
-            subSb.append(masjid.address.trim());
-        }
-        if (masjid.cityName != null && !masjid.cityName.trim().isEmpty()) {
-            if (subSb.length() > 0) subSb.append(", ");
-            subSb.append(masjid.cityName.trim());
-        }
-        if (masjid.countryName != null && !masjid.countryName.trim().isEmpty()) {
-            if (subSb.length() > 0) subSb.append(", ");
-            subSb.append(masjid.countryName.trim());
-        }
-        return subSb;
     }
 
     public void populatePrayerTimes(MasjidCardData data, Masjid masjid) {
@@ -880,17 +881,17 @@ public class MasjidCardRenderer {
                 SalahCalculator.SalahTimes st = SalahCalculator.calculateAllSalahTimes(context, cal.getTime(), coords[0], coords[1], method, masjid.calcMethod, masjid.highLatitudeRule);
 
                 String fajr = (fajrEvent != null)
-                        ? formatTime(SalahCalculator.evaluateMasjidEvent(context, fajrEvent, st, cal.getTime()))
-                        : formatTime(0);
+                    ? formatTime(SalahCalculator.evaluateMasjidEvent(context, fajrEvent, st, cal.getTime()))
+                    : formatTime(0);
                 String asr = (asrEvent != null)
-                        ? formatTime(SalahCalculator.evaluateMasjidEvent(context, asrEvent, st, cal.getTime()))
-                        : formatTime(0);
+                    ? formatTime(SalahCalculator.evaluateMasjidEvent(context, asrEvent, st, cal.getTime()))
+                    : formatTime(0);
                 String maghrib = (maghribEvent != null)
-                        ? formatTime(SalahCalculator.evaluateMasjidEvent(context, maghribEvent, st, cal.getTime()))
-                        : formatTime(0);
+                    ? formatTime(SalahCalculator.evaluateMasjidEvent(context, maghribEvent, st, cal.getTime()))
+                    : formatTime(0);
                 String isha = (ishaEvent != null)
-                        ? formatTime(SalahCalculator.evaluateMasjidEvent(context, ishaEvent, st, cal.getTime()))
-                        : formatTime(0);
+                    ? formatTime(SalahCalculator.evaluateMasjidEvent(context, ishaEvent, st, cal.getTime()))
+                    : formatTime(0);
 
                 group.rows.add(new MasjidCardData.IntervalRow(interval.startDay, fajr, asr, maghrib, isha));
             }
@@ -914,11 +915,11 @@ public class MasjidCardRenderer {
         MasjidEvent jumaEvent = db.masjidEventDao().getMasjidEvent(masjid.id, "JUMA");
 
         String dhuhrTime = (dhuhrEvent != null && dhuhrEvent.definition != null)
-                ? formatTime(SalahCalculator.evaluateDefinition(context, dhuhrEvent.definition, null, new Date()))
-                : formatTime(0);
+            ? formatTime(SalahCalculator.evaluateDefinition(context, dhuhrEvent.definition, null, new Date()))
+            : formatTime(0);
         String jumaTime = (jumaEvent != null && jumaEvent.definition != null)
-                ? formatTime(SalahCalculator.evaluateDefinition(context, jumaEvent.definition, null, new Date()))
-                : formatTime(0);
+            ? formatTime(SalahCalculator.evaluateDefinition(context, jumaEvent.definition, null, new Date()))
+            : formatTime(0);
 
         String empty = formatTime(0);
 
@@ -1007,9 +1008,9 @@ public class MasjidCardRenderer {
     }
 
     public static class CanvasDrawTarget implements DrawTarget {
-        private Canvas canvas;
         private final Paint paint;
         private final RectF dstRect = new RectF();
+        private Canvas canvas;
 
         public CanvasDrawTarget() {
             this.paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);

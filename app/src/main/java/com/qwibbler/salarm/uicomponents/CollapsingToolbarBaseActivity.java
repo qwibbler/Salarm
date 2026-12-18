@@ -23,15 +23,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.qwibbler.salarm.R;
+import com.google.android.material.appbar.AppBarLayout;
 import com.qwibbler.salarm.base.BaseActivity;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.databinding.CollapsingToolbarBaseLayoutBinding;
 import com.qwibbler.salarm.settings.SettingsActivity;
 import com.qwibbler.salarm.utils.InsetsUtils;
-import com.qwibbler.salarm.utils.SdkUtils;
 import com.qwibbler.salarm.utils.ThemeUtils;
-import com.google.android.material.appbar.AppBarLayout;
 
 /**
  * A base Activity that has a collapsing toolbar layout is used for the activities intending to
@@ -173,6 +171,12 @@ public abstract class CollapsingToolbarBaseActivity extends BaseActivity {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
 
             v.setPadding(bars.left, bars.top, bars.right, 0);
+        });
+
+        InsetsUtils.doOnApplyWindowInsets(mBaseBinding.contentFrame, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+
+            v.setPadding(bars.left, 0, bars.right, bars.bottom);
         });
     }
 
