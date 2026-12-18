@@ -1027,8 +1027,7 @@ public class MasjidFragment extends SalarmFragment {
 
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-            if (getItemViewType(position) == VIEW_TYPE_TIMESHEET) {
-                TimesheetViewHolder timesheetHolder = (TimesheetViewHolder) holder;
+            if (holder instanceof TimesheetViewHolder timesheetHolder) {
                 timesheetHolder.button.setOnClickListener(v -> {
                     if (mShowCheckboxes) {
                         exitCheckboxMode();
@@ -1044,7 +1043,9 @@ public class MasjidFragment extends SalarmFragment {
                 return;
             }
 
-            PrayerViewHolder prayerHolder = (PrayerViewHolder) holder;
+            if (!(holder instanceof PrayerViewHolder prayerHolder)) return;
+            if (position < 0 || position >= mItems.size()) return;
+
             PrayerItem item = mItems.get(position);
             prayerHolder.name.setText(item.name);
 
@@ -1098,24 +1099,28 @@ public class MasjidFragment extends SalarmFragment {
                                 defaultMinute = cal.get(Calendar.MINUTE);
                             }
                             showCustomMasjidJumaTimePicker(item.displayableMasjid.getId(), defaultHour, defaultMinute);
+                        } else {
+                            SalahMasjidAlarmDialogFragment.showForCustomMasjid(getParentFragmentManager(), item.displayableMasjid.getId(), item.type);
                         }
                     } else {
                         Masjid masjid = item.displayableMasjid.getNormalMasjid();
-                        if ("DHUHR".equals(item.type) || "JUMA".equals(item.type)) {
-                            int defaultHour = 12;
-                            int defaultMinute = 30;
-                            if (item.event != null && item.event.definition != null && item.event.definition.isFixedTime) {
-                                defaultHour = item.event.definition.fixedHour;
-                                defaultMinute = item.event.definition.fixedMinute;
-                            } else if (item.timeMillis > 0) {
-                                Calendar cal = Calendar.getInstance();
-                                cal.setTimeInMillis(item.timeMillis);
-                                defaultHour = cal.get(Calendar.HOUR_OF_DAY);
-                                defaultMinute = cal.get(Calendar.MINUTE);
+                        if (masjid != null) {
+                            if ("DHUHR".equals(item.type) || "JUMA".equals(item.type)) {
+                                int defaultHour = 12;
+                                int defaultMinute = 30;
+                                if (item.event != null && item.event.definition != null && item.event.definition.isFixedTime) {
+                                    defaultHour = item.event.definition.fixedHour;
+                                    defaultMinute = item.event.definition.fixedMinute;
+                                } else if (item.timeMillis > 0) {
+                                    Calendar cal = Calendar.getInstance();
+                                    cal.setTimeInMillis(item.timeMillis);
+                                    defaultHour = cal.get(Calendar.HOUR_OF_DAY);
+                                    defaultMinute = cal.get(Calendar.MINUTE);
+                                }
+                                showFixedTimePicker(masjid, item.type, defaultHour, defaultMinute);
+                            } else {
+                                SalahMasjidAlarmDialogFragment.show(getParentFragmentManager(), masjid.id, item.type);
                             }
-                            showFixedTimePicker(masjid, item.type, defaultHour, defaultMinute);
-                        } else {
-                            SalahMasjidAlarmDialogFragment.show(getParentFragmentManager(), masjid.id, item.type);
                         }
                     }
                 }
