@@ -78,7 +78,7 @@ public class SalahAlarmSyncManagerTest {
 
         Masjid masjid = new Masjid();
         masjid.id = 1L;
-        masjid.name = "Masjid";
+        masjid.name = "Masjid 1";
 
         // Directly test tag sync logic for masjid event (e.g. 5 min after Fajr - Masjid 1 => Salah, Masjid, Masjid 1)
         String salahTag = "Salah";

@@ -16,7 +16,7 @@
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Masjid Name">
+            android:hint="@string/masjid_default_name">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/masjid_name_edit"
@@ -62,7 +62,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:text="MAP COLUMNS TO PRAYER TIMES"
+            android:text="@string/masjid_map_columns_title"
             android:textAppearance="?attr/textAppearanceLabelLarge"
             android:textColor="?attr/colorPrimary" />
 
@@ -81,7 +81,7 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="Date">
+                android:hint="@string/date_label">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_date"
@@ -97,7 +97,7 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="Fajr">
+                android:hint="@string/fajr_label">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_fajr"
@@ -113,7 +113,7 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="Dhuhr">
+                android:hint="@string/dhuhr_label">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_dhuhr"
@@ -129,7 +129,7 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="Asr">
+                android:hint="@string/asr_label">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_asr"
@@ -145,7 +145,7 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="Maghrib">
+                android:hint="@string/maghrib_label">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_maghrib"
@@ -161,7 +161,7 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="Isha">
+                android:hint="@string/isha_label">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_isha"
@@ -177,7 +177,7 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="Juma">
+                android:hint="@string/juma_label">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_juma"

@@ -1198,12 +1198,17 @@
     <string name="masjid_import_qr_grant_permission">منح الإذن</string>
     <string name="masjid_import_qr_rescan">إعادة المسح</string>
     <string name="masjid_import_qr_detected_prompt">تم اكتشاف رمز QR! انقر فوق استيراد لإضافة هذا المسجد.</string>
+    <string name="masjid_import_spreadsheet_title">استيراد مسجد من جدول بيانات</string>
+    <string name="masjid_import_spreadsheet_dialog_title">استيراد مسجد من جدول بيانات</string>
+    <string name="masjid_map_columns_title">تعيين الأعمدة لأوقات الصلاة</string>
+    <string name="date_label">التاريخ</string>
     <string name="masjid_name_title">اسم المسجد*</string>
     <string name="masjid_icon_title">أيقونة المسجد</string>
     <string name="masjid_select_icon">تحديد أيقونة</string>
     <string name="masjid_remove_icon">إزالة الأيقونة</string>
     <string name="masjid_location_title">موقع المسجد*</string>
     <string name="masjid_select_location">الموقع*</string>
+    <string name="masjid_select_location_optional">الموقع</string>
     <string name="masjid_select_location_dialog_title">تحديد طريقة الموقع</string>
     <string name="masjid_open_map_window">فتح الخريطة في نافذة</string>
     <string name="masjid_interactive_map">نافذة خريطة تفاعلية</string>

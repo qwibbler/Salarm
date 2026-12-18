@@ -19,7 +19,7 @@ public class CustomMasjidCsvTest {
 
         List<String[]> rows = CustomMasjidCsvParser.parseRawRows(new ByteArrayInputStream(csv.getBytes()));
         CustomMasjidCsvParser.ParsedResult result = CustomMasjidCsvParser.parseWithColumnMapping(
-                rows, 0, 0, 1, 2, 3, 4, 5, 6, "Custom Timetable Masjid");
+                rows, 0, 0, 1, 2, 3, 4, 5, 6, "Masjid");
 
         Assert.assertNotNull(result);
         Assert.assertEquals(2, result.entries().size());
@@ -67,7 +67,7 @@ public class CustomMasjidCsvTest {
         String csv = "Date,Fajr\n2025-05-15,05:30\nMAY-16,05:29\n";
         List<String[]> rows = CustomMasjidCsvParser.parseRawRows(new ByteArrayInputStream(csv.getBytes()));
         CustomMasjidCsvParser.ParsedResult result = CustomMasjidCsvParser.parseWithColumnMapping(
-                rows, 0, 0, 1, -1, -1, -1, -1, -1, "Custom Timetable Masjid");
+                rows, 0, 0, 1, -1, -1, -1, -1, -1, "Masjid");
         Assert.assertNotNull(result);
         Assert.assertEquals(2, result.entries().size());
         Assert.assertEquals("05:30", result.entries().get(0).fajr);

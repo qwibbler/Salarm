@@ -2,27 +2,36 @@ package com.qwibbler.salarm.settings;
 
 import static androidx.core.util.TypedValueCompat.dpToPx;
 import static com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_INTERNET_ACCESS_ALLOWED;
+import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_INTERNET_ACCESS_ALLOWED;
 
 import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.location.Address;
+import android.location.Geocoder;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.FragmentManager;
 
@@ -32,12 +41,18 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.textfield.TextInputEditText;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.AppExecutors;
+import com.qwibbler.salarm.salah.AndroidLocationProvider;
+import com.qwibbler.salarm.salah.CitySearchDialogFragment;
 import com.qwibbler.salarm.salah.CustomMasjid;
 import com.qwibbler.salarm.salah.CustomMasjidCsvExporter;
 import com.qwibbler.salarm.salah.CustomMasjidTimetableEntry;
+import com.qwibbler.salarm.salah.MapPickerDialogFragment;
 import com.qwibbler.salarm.salah.MasjidEvent;
+import com.qwibbler.salarm.salah.NominatimClient;
 import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
 import com.qwibbler.salarm.salah.SalahDatabase;
+import com.qwibbler.salarm.salah.SalahTimezoneUtils;
+import com.qwibbler.salarm.salah.SalahUtils;
 import com.qwibbler.salarm.utils.InsetsUtils;
 import com.qwibbler.salarm.utils.LogUtils;
 import com.qwibbler.salarm.utils.ThemeUtils;
@@ -48,7 +63,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
 
 public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
 
@@ -61,6 +79,13 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
     private TextView mNameText;
     private View mNameLayout;
     private TextInputEditText mNameEdit;
+
+    private TextView mCoordinatesText;
+    private TextView mTimezoneText;
+    private TextInputEditText mAddressEdit;
+    private TextInputEditText mCityEdit;
+    private TextInputEditText mCountryEdit;
+    private boolean mHasLocation = false;
 
     private ActivityResultLauncher<String> mPickIconLauncher;
     private ActivityResultLauncher<String> mExportCsvLauncher;
@@ -91,6 +116,66 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
                     List<CustomMasjidTimetableEntry> entries = db.customMasjidTimetableEntryDao().getByCustomMasjidId(mCustomMasjid.id);
                     CustomMasjidCsvExporter.exportCsv(appContext, mCustomMasjid, entries, uri);
                 });
+            }
+        });
+
+        getChildFragmentManager().setFragmentResultListener("city_location_picked", this, (requestKey, result) -> {
+            double lat = result.getDouble("latitude", 0.0);
+            double lon = result.getDouble("longitude", 0.0);
+            boolean hasLoc = result.getBoolean("has_location", true);
+            String cityName = result.getString("city", null);
+            String country = result.getString("country", null);
+            String tzId = result.getString("timezone_id", null);
+
+            if (mCustomMasjid != null && hasLoc && MapPickerDialogFragment.isValidCoordinates(lat, lon)) {
+                mCustomMasjid.latitude = lat;
+                mCustomMasjid.longitude = lon;
+                mHasLocation = true;
+
+                if (cityName != null && !cityName.trim().isEmpty() && mCityEdit != null) {
+                    String[] parts = cityName.split(",");
+                    mCityEdit.setText(parts[0].trim());
+                }
+                if (country != null && !country.trim().isEmpty() && mCountryEdit != null) {
+                    mCountryEdit.setText(country.trim());
+                }
+
+                if (tzId != null && !tzId.trim().isEmpty()) {
+                    mCustomMasjid.timezoneId = tzId;
+                } else {
+                    resolveLocationDetails(lat, lon);
+                }
+
+                updateLocationUI();
+            }
+        });
+
+        getChildFragmentManager().setFragmentResultListener("map_location_picked", this, (requestKey, result) -> {
+            double lat = result.getDouble("latitude", 0.0);
+            double lon = result.getDouble("longitude", 0.0);
+            boolean hasLoc = result.getBoolean("has_location", true);
+            String address = result.getString("address", "");
+            String cityName = result.getString("city", null);
+            String country = result.getString("country", null);
+
+            if (mCustomMasjid != null && hasLoc && MapPickerDialogFragment.isValidCoordinates(lat, lon)) {
+                mCustomMasjid.latitude = lat;
+                mCustomMasjid.longitude = lon;
+                mHasLocation = true;
+
+                if (address != null && mAddressEdit != null) {
+                    mAddressEdit.setText(address.trim());
+                }
+                if (cityName != null && !cityName.trim().isEmpty() && mCityEdit != null) {
+                    String[] parts = cityName.split(",");
+                    mCityEdit.setText(parts[0].trim());
+                }
+                if (country != null && !country.trim().isEmpty() && mCountryEdit != null) {
+                    mCountryEdit.setText(country.trim());
+                }
+
+                resolveLocationDetails(lat, lon);
+                updateLocationUI();
             }
         });
     }
@@ -129,6 +214,28 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
         mNameEdit = view.findViewById(R.id.masjid_name_edit);
         mIconPreview = view.findViewById(R.id.masjid_icon_preview);
         mBtnRemoveIcon = view.findViewById(R.id.btn_remove_masjid_icon);
+
+        View mSelectLocationBtn = view.findViewById(R.id.btn_select_location);
+        View mTimezoneRow = view.findViewById(R.id.masjid_timezone_row);
+        TextView mLocationLabel = view.findViewById(R.id.masjid_location_label);
+
+        mCoordinatesText = view.findViewById(R.id.masjid_coordinates_text);
+        mTimezoneText = view.findViewById(R.id.masjid_timezone_text);
+        mAddressEdit = view.findViewById(R.id.masjid_address_edit);
+        mCityEdit = view.findViewById(R.id.masjid_city_edit);
+        mCountryEdit = view.findViewById(R.id.masjid_country_edit);
+
+        if (mLocationLabel != null) {
+            mLocationLabel.setText(R.string.masjid_select_location_optional);
+        }
+
+        if (mSelectLocationBtn != null) {
+            mSelectLocationBtn.setOnClickListener(v -> showLocationOptionsDialog());
+        }
+
+        if (mTimezoneRow != null) {
+            mTimezoneRow.setOnClickListener(v -> showTimezonePicker());
+        }
 
         // Hide normal calculation rows
         View calcRow = view.findViewById(R.id.masjid_calc_method_row);
@@ -170,7 +277,9 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
         ThemeUtils.applyExpressiveBackgroundsToGroup(
             requireContext(),
             prefs,
-            mExportCsvRow
+            mExportCsvRow,
+            mSelectLocationBtn,
+            mTimezoneRow
         );
 
         setupNameEditToggle();
@@ -183,9 +292,15 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
                 mCustomMasjid = SalahDatabase.getDatabase(requireContext()).customMasjidDao().getById(mCustomMasjidId);
                 AppExecutors.getMainThread().post(() -> {
                     if (isAdded() && mCustomMasjid != null) {
+                        mHasLocation = MapPickerDialogFragment.isValidCoordinates(mCustomMasjid.latitude, mCustomMasjid.longitude)
+                            && (mCustomMasjid.latitude != 0.0 || mCustomMasjid.longitude != 0.0);
                         mNameText.setText(mCustomMasjid.name);
                         mNameEdit.setText(mCustomMasjid.name);
+                        if (mCustomMasjid.address != null && mAddressEdit != null) mAddressEdit.setText(mCustomMasjid.address);
+                        if (mCustomMasjid.cityName != null && mCityEdit != null) mCityEdit.setText(mCustomMasjid.cityName);
+                        if (mCustomMasjid.countryName != null && mCountryEdit != null) mCountryEdit.setText(mCustomMasjid.countryName);
                         updateIconUI();
+                        updateLocationUI();
                     }
                 });
             });
@@ -268,12 +383,213 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
         if (mNameEdit == null || mNameText == null) return;
         String newName = mNameEdit.getText() != null ? mNameEdit.getText().toString().trim() : "";
         if (newName.isEmpty()) {
-            newName = "Custom Masjid";
+            newName = getString(R.string.masjid_default_name);
         }
         mNameText.setText(newName);
         if (mCustomMasjid != null) {
             mCustomMasjid.name = newName;
         }
+    }
+
+    private void updateLocationUI() {
+        if (mCustomMasjid != null) {
+            boolean validLoc = mHasLocation && MapPickerDialogFragment.isValidCoordinates(mCustomMasjid.latitude, mCustomMasjid.longitude);
+            if (validLoc && mCoordinatesText != null) {
+                mCoordinatesText.setText(String.format(Locale.getDefault(), getString(R.string.masjid_location_coordinates_format), mCustomMasjid.latitude, mCustomMasjid.longitude));
+            } else if (mCoordinatesText != null) {
+                mCoordinatesText.setText("");
+            }
+
+            if (mTimezoneText != null) {
+                if (mCustomMasjid.timezoneId != null && !mCustomMasjid.timezoneId.isEmpty()) {
+                    mTimezoneText.setText(mCustomMasjid.timezoneId);
+                } else {
+                    mTimezoneText.setText(SalahTimezoneUtils.getPhoneTimeZoneId());
+                }
+            }
+        }
+    }
+
+    private void showLocationOptionsDialog() {
+        CharSequence[] options = new CharSequence[]{
+            getString(R.string.masjid_location_use_current),
+            getString(R.string.masjid_location_search_city),
+            getString(R.string.masjid_location_search_map),
+            getString(R.string.masjid_location_enter_manual)
+        };
+
+        new AlertDialog.Builder(requireContext())
+            .setTitle(R.string.masjid_select_location_dialog_title)
+            .setItems(options, (dialog, which) -> {
+                switch (which) {
+                    case 0 -> useCurrentLocation();
+                    case 1 -> searchCity();
+                    case 2 -> searchLocationOnMap();
+                    case 3 -> enterManualCoordinates();
+                }
+            })
+            .show();
+    }
+
+    private void useCurrentLocation() {
+        Context context = requireContext();
+        AndroidLocationProvider.requestSingleUpdate(context, 15000, location -> {
+            if (location != null && mCustomMasjid != null) {
+                double lat = location.getLatitude();
+                double lon = location.getLongitude();
+                if (MapPickerDialogFragment.isValidCoordinates(lat, lon)) {
+                    mCustomMasjid.latitude = lat;
+                    mCustomMasjid.longitude = lon;
+                    mHasLocation = true;
+                    resolveLocationDetails(lat, lon);
+                    updateLocationUI();
+                }
+            } else {
+                Toast.makeText(context, R.string.salarm_detecting_location, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void searchCity() {
+        CitySearchDialogFragment dialog = new CitySearchDialogFragment();
+        dialog.setPickerMode(true);
+        dialog.show(getChildFragmentManager(), "CitySearchDialogFragment");
+    }
+
+    private void searchLocationOnMap() {
+        double initLat = (mCustomMasjid != null && mHasLocation) ? mCustomMasjid.latitude : 0.0;
+        double initLon = (mCustomMasjid != null && mHasLocation) ? mCustomMasjid.longitude : 0.0;
+        MapPickerDialogFragment dialog = MapPickerDialogFragment.newInstance(initLat, initLon, mHasLocation);
+        dialog.show(getChildFragmentManager(), "MapPickerDialogFragment");
+    }
+
+    private void enterManualCoordinates() {
+        Context context = requireContext();
+        LinearLayout layout = new LinearLayout(context);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(32, 16, 32, 16);
+
+        final EditText latInput = new EditText(context);
+        latInput.setHint(R.string.masjid_latitude);
+        latInput.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL | InputType.TYPE_NUMBER_FLAG_SIGNED);
+        if (mCustomMasjid != null && mHasLocation) {
+            latInput.setText(String.valueOf(mCustomMasjid.latitude));
+        }
+        layout.addView(latInput);
+
+        final EditText lonInput = new EditText(context);
+        lonInput.setHint(R.string.masjid_longitude);
+        lonInput.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL | InputType.TYPE_NUMBER_FLAG_SIGNED);
+        if (mCustomMasjid != null && mHasLocation) {
+            lonInput.setText(String.valueOf(mCustomMasjid.longitude));
+        }
+        layout.addView(lonInput);
+
+        new AlertDialog.Builder(context)
+            .setTitle(R.string.masjid_manual_coords_dialog_title)
+            .setView(layout)
+            .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                try {
+                    double lat = Double.parseDouble(latInput.getText().toString().trim());
+                    double lon = Double.parseDouble(lonInput.getText().toString().trim());
+                    if (!MapPickerDialogFragment.isValidCoordinates(lat, lon)) {
+                        Toast.makeText(context, R.string.masjid_invalid_coords, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (mCustomMasjid != null) {
+                        mCustomMasjid.latitude = lat;
+                        mCustomMasjid.longitude = lon;
+                        mHasLocation = true;
+                        resolveLocationDetails(lat, lon);
+                        updateLocationUI();
+                    }
+                } catch (NumberFormatException e) {
+                    Toast.makeText(context, R.string.masjid_invalid_coords, Toast.LENGTH_SHORT).show();
+                }
+            })
+            .setNegativeButton(android.R.string.cancel, null)
+            .show();
+    }
+
+    private void resolveLocationDetails(double lat, double lon) {
+        Context context = requireContext();
+        final Context appContext = context.getApplicationContext();
+
+        AppExecutors.getNetworkIO().execute(() -> {
+            String city = null;
+            String country = null;
+            String tz = null;
+
+            SalahUtils.OfflineCity match = SalahUtils.findNearestOfflineCity(appContext, lat, lon);
+            if (match != null) {
+                city = match.name;
+                tz = match.timezoneId;
+            }
+
+            if (Geocoder.isPresent()) {
+                try {
+                    Geocoder geocoder = new Geocoder(appContext, Locale.getDefault());
+                    List<Address> addresses = geocoder.getFromLocation(lat, lon, 1);
+                    if (addresses != null && !addresses.isEmpty()) {
+                        Address addr = addresses.get(0);
+                        if (addr.getLocality() != null) city = addr.getLocality();
+                        else if (addr.getSubAdminArea() != null) city = addr.getSubAdminArea();
+                        if (addr.getCountryName() != null) country = addr.getCountryName();
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+
+            if ((city == null || country == null) && getDefaultSharedPreferences(appContext).getBoolean(KEY_INTERNET_ACCESS_ALLOWED, DEFAULT_INTERNET_ACCESS_ALLOWED)) {
+                NominatimClient.SearchResult res = NominatimClient.reverseGeocodeFull(lat, lon);
+                if (res != null) {
+                    if (city == null && res.name != null) city = res.name;
+                    if (country == null && res.country != null) country = res.country;
+                }
+            }
+
+            if (tz == null) {
+                tz = SalahTimezoneUtils.fetchTimeZoneId(appContext, lat, lon);
+            }
+            if (tz == null) {
+                tz = SalahTimezoneUtils.getPhoneTimeZoneId();
+            }
+
+            final String finalCity = city;
+            final String finalCountry = country;
+            final String finalTz = tz;
+
+            AppExecutors.getMainThread().post(() -> {
+                if (isAdded()) {
+                    if (finalCity != null && mCityEdit != null) {
+                        mCityEdit.setText(finalCity);
+                    }
+                    if (finalCountry != null && mCountryEdit != null) {
+                        mCountryEdit.setText(finalCountry);
+                    }
+                    if (finalTz != null) {
+                        if (mCustomMasjid != null) mCustomMasjid.timezoneId = finalTz;
+                        if (mTimezoneText != null) mTimezoneText.setText(finalTz);
+                    }
+                }
+            });
+        });
+    }
+
+    private void showTimezonePicker() {
+        String[] availableIds = TimeZone.getAvailableIDs();
+        Arrays.sort(availableIds);
+
+        new AlertDialog.Builder(requireContext())
+            .setTitle(R.string.masjid_select_timezone_title)
+            .setItems(availableIds, (dialog, which) -> {
+                String selectedTz = availableIds[which];
+                if (mCustomMasjid != null) {
+                    mCustomMasjid.timezoneId = selectedTz;
+                    if (mTimezoneText != null) mTimezoneText.setText(selectedTz);
+                }
+            })
+            .show();
     }
 
     private void updateIconUI() {
@@ -301,7 +617,6 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
             try {
                 File dir = new File(context.getFilesDir(), "masjid_icons");
                 if (!dir.exists() && !dir.mkdirs()) {
-                    // Handle directory creation failure
                     LogUtils.e("Export", "Failed to create directory: " + dir.getAbsolutePath());
                 }
 
@@ -341,7 +656,6 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
             db.customMasjidTimetableEntryDao().deleteByCustomMasjidId(mCustomMasjid.id);
             db.customMasjidDao().delete(mCustomMasjid);
 
-            // Clean up custom masjid events
             List<MasjidEvent> events = db.masjidEventDao().getByCustomMasjidId(mCustomMasjid.id);
             for (MasjidEvent e : events) {
                 db.masjidEventDao().delete(e);
@@ -363,6 +677,16 @@ public class CustomMasjidEditDialogFragment extends BottomSheetDialogFragment {
     private void saveCustomMasjid() {
         if (mCustomMasjid == null || getContext() == null) return;
         updateNameFromEdit();
+        if (mAddressEdit != null && mAddressEdit.getText() != null) {
+            mCustomMasjid.address = mAddressEdit.getText().toString().trim();
+        }
+        if (mCityEdit != null && mCityEdit.getText() != null) {
+            mCustomMasjid.cityName = mCityEdit.getText().toString().trim();
+        }
+        if (mCountryEdit != null && mCountryEdit.getText() != null) {
+            mCustomMasjid.countryName = mCountryEdit.getText().toString().trim();
+        }
+
         final Context appContext = getContext().getApplicationContext();
 
         AppExecutors.getDiskIO().execute(() -> {

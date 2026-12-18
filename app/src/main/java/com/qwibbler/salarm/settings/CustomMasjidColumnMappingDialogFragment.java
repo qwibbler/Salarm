@@ -46,7 +46,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
     public static final String TAG = "CustomMasjidColumnMappingDialogFragment";
     private final List<String> mColumnNames = new ArrayList<>();
     private List<String[]> mRows;
-    private String mAutoName = "Custom Timetable Masjid";
+    private String mAutoName = "Masjid";
     private EditText mNameEdit;
     private TableLayout mPreviewTableLayout;
     private TextView mPreviewMoreText;
@@ -97,7 +97,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
             context,
             R.style.RelationalAlarmDialogTheme,
             null,
-            "Import Masjid from Spreadsheet",
+            getString(R.string.masjid_import_spreadsheet_dialog_title),
             null,
             view,
             "Import",

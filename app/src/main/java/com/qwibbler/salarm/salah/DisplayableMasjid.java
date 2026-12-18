@@ -25,7 +25,7 @@ public class DisplayableMasjid {
     }
 
     public String getName() {
-        return isCustom() ? (customMasjid.name != null ? customMasjid.name : "Custom Masjid") : (masjid.name != null ? masjid.name : "Masjid");
+        return isCustom() ? (customMasjid.name != null ? customMasjid.name : "Masjid") : (masjid.name != null ? masjid.name : "Masjid");
     }
 
     public String getIconUri() {
@@ -50,7 +50,7 @@ public class DisplayableMasjid {
         if (o == null || getClass() != o.getClass()) return false;
         DisplayableMasjid that = (DisplayableMasjid) o;
         return Objects.equals(masjid, that.masjid) &&
-                Objects.equals(customMasjid, that.customMasjid);
+            Objects.equals(customMasjid, that.customMasjid);
     }
 
     @Override

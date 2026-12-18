@@ -1925,12 +1925,17 @@
     <string name="masjid_import_qr_grant_permission">Grant Permission</string>
     <string name="masjid_import_qr_rescan">Scan Again</string>
     <string name="masjid_import_qr_detected_prompt">QR code detected! Click Import to add this masjid.</string>
+    <string name="masjid_import_spreadsheet_title">Import Masjid from spreadsheet</string>
+    <string name="masjid_import_spreadsheet_dialog_title">Import Masjid from Spreadsheet</string>
+    <string name="masjid_map_columns_title">MAP COLUMNS TO PRAYER TIMES</string>
+    <string name="date_label">Date</string>
     <string name="masjid_name_title">Masjid Name*</string>
     <string name="masjid_icon_title">Masjid Icon</string>
     <string name="masjid_select_icon">Select Icon</string>
     <string name="masjid_remove_icon">Remove Icon</string>
     <string name="masjid_location_title">Masjid Location*</string>
     <string name="masjid_select_location">Location*</string>
+    <string name="masjid_select_location_optional">Location</string>
     <string name="masjid_select_location_dialog_title">Select Location Method</string>
     <string name="masjid_open_map_window">Open Map in Window</string>
     <string name="masjid_interactive_map">Interactive Map Window</string>

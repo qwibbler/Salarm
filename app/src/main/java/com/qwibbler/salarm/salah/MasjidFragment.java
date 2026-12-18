@@ -67,6 +67,8 @@ import java.util.Objects;
 public class MasjidFragment extends SalarmFragment {
 
     private static final String KEY_SIDE_BUTTONS_VISIBLE = "key_side_buttons_visible";
+    private static final String PREF_SELECTED_MASJID_ID = "selected_masjid_id";
+    private static final String PREF_SELECTED_MASJID_IS_CUSTOM = "selected_masjid_is_custom";
     private View mEmptyStateLayout;
     private View mContentLayout;
     private View mPrevMasjidButton;
@@ -80,22 +82,17 @@ public class MasjidFragment extends SalarmFragment {
     private boolean mShowCheckboxes = false;
     private boolean mSideButtonsVisible = false;
     private OnBackPressedCallback mBackPressedCallback;
-    private ActivityResultLauncher<String> mPickCsvLauncher;
-    private ActivityResultLauncher<String> mExportTemplateLauncher;
-
     private final TabListener mTabListener = newSelectedTab -> {
         if (newSelectedTab != MASJID) {
             exitCheckboxMode();
             hideSideButtonsOnlyAnimated();
         }
     };
-
+    private ActivityResultLauncher<String> mPickCsvLauncher;
+    private ActivityResultLauncher<String> mExportTemplateLauncher;
     public MasjidFragment() {
         super(MASJID);
     }
-
-    private static final String PREF_SELECTED_MASJID_ID = "selected_masjid_id";
-    private static final String PREF_SELECTED_MASJID_IS_CUSTOM = "selected_masjid_is_custom";
 
     private void saveSelectedMasjidToPrefs(long id, boolean isCustom) {
         Context context = getContext();
@@ -443,21 +440,26 @@ public class MasjidFragment extends SalarmFragment {
             }
             ImageView masjidTitleIcon = rootView.findViewById(R.id.masjid_title_icon);
             if (masjidTitleIcon != null) {
-                String iconUri = displayable.getIconUri();
-                if (iconUri != null && !iconUri.isEmpty()) {
-                    try {
-                        masjidTitleIcon.setImageURI(Uri.parse(iconUri));
-                        masjidTitleIcon.setImageTintList(null);
-                    } catch (Exception e) {
-                        LogUtils.e("Failed to load masjid icon URI", e);
+                if (displayable.isCustom()) {
+                    masjidTitleIcon.setVisibility(View.GONE);
+                } else {
+                    masjidTitleIcon.setVisibility(View.VISIBLE);
+                    String iconUri = displayable.getIconUri();
+                    if (iconUri != null && !iconUri.isEmpty()) {
+                        try {
+                            masjidTitleIcon.setImageURI(Uri.parse(iconUri));
+                            masjidTitleIcon.setImageTintList(null);
+                        } catch (Exception e) {
+                            LogUtils.e("Failed to load masjid icon URI", e);
+                            masjidTitleIcon.setImageResource(R.drawable.ic_masjid_timings);
+                            masjidTitleIcon.setImageTintList(ColorStateList.valueOf(
+                                MaterialColors.getColor(masjidTitleIcon, androidx.appcompat.R.attr.colorPrimary)));
+                        }
+                    } else {
                         masjidTitleIcon.setImageResource(R.drawable.ic_masjid_timings);
                         masjidTitleIcon.setImageTintList(ColorStateList.valueOf(
                             MaterialColors.getColor(masjidTitleIcon, androidx.appcompat.R.attr.colorPrimary)));
                     }
-                } else {
-                    masjidTitleIcon.setImageResource(R.drawable.ic_masjid_timings);
-                    masjidTitleIcon.setImageTintList(ColorStateList.valueOf(
-                        MaterialColors.getColor(masjidTitleIcon, androidx.appcompat.R.attr.colorPrimary)));
                 }
             }
         }
@@ -606,6 +608,7 @@ public class MasjidFragment extends SalarmFragment {
         saveSelectedMasjidToPrefs(mSelectedMasjidId, mSelectedIsCustom);
         updateUI();
     }
+
     private void showMasjidPickerDialog() {
         exitCheckboxMode();
         Context context = getContext();
@@ -665,7 +668,7 @@ public class MasjidFragment extends SalarmFragment {
         CharSequence[] options = new CharSequence[]{
             getString(R.string.salarm_add_new_masjid),
             getString(R.string.masjid_import_qr_title),
-            "Import Masjid from spreadsheet"
+            getString(R.string.masjid_import_spreadsheet_title)
         };
         new AlertDialog.Builder(context)
             .setTitle(R.string.masjids_category_title)
@@ -687,7 +690,7 @@ public class MasjidFragment extends SalarmFragment {
             "Export Template"
         };
         new AlertDialog.Builder(requireContext())
-            .setTitle("Import Masjid from Spreadsheet")
+            .setTitle(R.string.masjid_import_spreadsheet_dialog_title)
             .setItems(options, (dialog, which) -> {
                 if (which == 0) {
                     mPickCsvLauncher.launch("*/*");
@@ -752,16 +755,7 @@ public class MasjidFragment extends SalarmFragment {
                     return;
                 }
 
-                String fileName = "Custom Timetable Masjid";
-                String path = uri.getPath();
-                if (path != null) {
-                    int lastSlash = path.lastIndexOf('/');
-                    if (lastSlash >= 0 && lastSlash < path.length() - 1) {
-                        fileName = path.substring(lastSlash + 1).replace(".csv", "").replace(".tsv", "").replace("_", " ");
-                    }
-                }
-
-                final String autoName = fileName;
+                final String autoName = getString(R.string.masjid_default_name);
                 AppExecutors.getMainThread().post(() -> {
                     if (isAdded()) {
                         CustomMasjidColumnMappingDialogFragment.show(getParentFragmentManager(), rows, autoName);
@@ -835,7 +829,7 @@ public class MasjidFragment extends SalarmFragment {
                 showSpreadsheetDialog();
             });
             right.setOnLongClickListener(v -> {
-                CustomTooltip.showAbove(v, "Import Masjid from spreadsheet", true);
+                CustomTooltip.showAbove(v, getString(R.string.masjid_import_spreadsheet_title), true);
                 return true;
             });
         } else {

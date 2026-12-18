@@ -297,7 +297,7 @@ public class SalahAlarmSyncManager {
             if (event != null) {
                 if (event.customMasjidId > 0) {
                     CustomMasjid cm = SalahDatabase.getDatabase(context).customMasjidDao().getById(event.customMasjidId);
-                    String masjidName = cm != null ? cm.name : "Custom Masjid";
+                    String masjidName = cm != null ? cm.name : "Masjid";
                     String type = event.salahType != null ? event.salahType : "Salah";
                     return SalahUtils.getLocalizedSalahName(context, type) + " - " + masjidName;
                 } else if (masjid == null && event.masjidId > 0) {

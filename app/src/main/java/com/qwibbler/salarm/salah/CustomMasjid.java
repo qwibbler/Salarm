@@ -13,6 +13,12 @@ public class CustomMasjid {
     public String name;
     public String iconUri;
     public boolean showMasjidEvents;
+    public double latitude;
+    public double longitude;
+    public String address;
+    public String cityName;
+    public String countryName;
+    public String timezoneId;
 
     public CustomMasjid() {
         this.showMasjidEvents = true;
@@ -24,13 +30,19 @@ public class CustomMasjid {
         if (o == null || getClass() != o.getClass()) return false;
         CustomMasjid that = (CustomMasjid) o;
         return id == that.id &&
-                showMasjidEvents == that.showMasjidEvents &&
-                Objects.equals(name, that.name) &&
-                Objects.equals(iconUri, that.iconUri);
+            showMasjidEvents == that.showMasjidEvents &&
+            Double.compare(that.latitude, latitude) == 0 &&
+            Double.compare(that.longitude, longitude) == 0 &&
+            Objects.equals(name, that.name) &&
+            Objects.equals(iconUri, that.iconUri) &&
+            Objects.equals(address, that.address) &&
+            Objects.equals(cityName, that.cityName) &&
+            Objects.equals(countryName, that.countryName) &&
+            Objects.equals(timezoneId, that.timezoneId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, iconUri, showMasjidEvents);
+        return Objects.hash(id, name, iconUri, showMasjidEvents, latitude, longitude, address, cityName, countryName, timezoneId);
     }
 }

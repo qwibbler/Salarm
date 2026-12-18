@@ -40,7 +40,6 @@ public class CustomMasjidCsvParser {
     }
 
 
-
     public static ParsedResult parseWithColumnMapping(
         List<String[]> rows,
         int headerRowIndex,
@@ -104,7 +103,7 @@ public class CustomMasjidCsvParser {
             throw new ValidationException("CSV contains no valid timetable entries. Check column mapping and date formats.");
         }
 
-        String nameToUse = (masjidName != null && !masjidName.trim().isEmpty()) ? masjidName.trim() : "Custom Timetable Masjid";
+        String nameToUse = (masjidName != null && !masjidName.trim().isEmpty()) ? masjidName.trim() : "Masjid";
 
         return new ParsedResult(nameToUse, new ArrayList<>(entryMap.values()));
     }
@@ -212,10 +211,6 @@ public class CustomMasjidCsvParser {
     public static class ValidationException extends Exception {
         public ValidationException(String message) {
             super(message);
-        }
-
-        public ValidationException(String message, Throwable cause) {
-            super(message, cause);
         }
     }
 
