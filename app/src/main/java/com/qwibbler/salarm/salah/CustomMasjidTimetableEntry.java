@@ -27,7 +27,8 @@ public class CustomMasjidTimetableEntry {
     public String isha;
     public String juma;
 
-    public CustomMasjidTimetableEntry() {}
+    public CustomMasjidTimetableEntry() {
+    }
 
     public CustomMasjidTimetableEntry(long customMasjidId, String date, String fajr, String sunrise, String dhuhr, String asr, String maghrib, String isha, String juma) {
         this.customMasjidId = customMasjidId;
@@ -43,16 +44,16 @@ public class CustomMasjidTimetableEntry {
 
     public String getTimeForSalahType(String type) {
         if (type == null) return null;
-        switch (type.toUpperCase()) {
-            case "FAJR": return fajr;
-            case "SUNRISE": return sunrise;
-            case "DHUHR": return dhuhr;
-            case "ASR": return asr;
-            case "MAGHRIB": return maghrib;
-            case "ISHA": return isha;
-            case "JUMA": return (juma != null && !juma.trim().isEmpty()) ? juma : null;
-            default: return null;
-        }
+        return switch (type.toUpperCase()) {
+            case "FAJR" -> fajr;
+            case "SUNRISE" -> sunrise;
+            case "DHUHR" -> dhuhr;
+            case "ASR" -> asr;
+            case "MAGHRIB" -> maghrib;
+            case "ISHA" -> isha;
+            case "JUMA" -> (juma != null && !juma.trim().isEmpty()) ? juma : null;
+            default -> null;
+        };
     }
 
     @Override
@@ -61,15 +62,15 @@ public class CustomMasjidTimetableEntry {
         if (o == null || getClass() != o.getClass()) return false;
         CustomMasjidTimetableEntry that = (CustomMasjidTimetableEntry) o;
         return id == that.id &&
-                customMasjidId == that.customMasjidId &&
-                Objects.equals(date, that.date) &&
-                Objects.equals(fajr, that.fajr) &&
-                Objects.equals(sunrise, that.sunrise) &&
-                Objects.equals(dhuhr, that.dhuhr) &&
-                Objects.equals(asr, that.asr) &&
-                Objects.equals(maghrib, that.maghrib) &&
-                Objects.equals(isha, that.isha) &&
-                Objects.equals(juma, that.juma);
+            customMasjidId == that.customMasjidId &&
+            Objects.equals(date, that.date) &&
+            Objects.equals(fajr, that.fajr) &&
+            Objects.equals(sunrise, that.sunrise) &&
+            Objects.equals(dhuhr, that.dhuhr) &&
+            Objects.equals(asr, that.asr) &&
+            Objects.equals(maghrib, that.maghrib) &&
+            Objects.equals(isha, that.isha) &&
+            Objects.equals(juma, that.juma);
     }
 
     @Override

@@ -1972,7 +1972,7 @@
     <string name="masjid_intervals_3">3 Intervals</string>
     <string name="masjid_intervals_adjust_hint">Adjust the boundaries to set interval ranges (1 to 31)</string>
     <string name="masjid_edit_title">Edit Masjid</string>
-    <string name="masjid_default_name">Masjid 1</string>
+    <string name="masjid_default_name">Masjid</string>
     <string name="masjid_event_time_set_at">Event time set at</string>
     <string name="masjid_minutes">minutes</string>
     <string name="masjid_time_of">time of</string>

@@ -828,7 +828,7 @@ public class MasjidFragment extends SalarmFragment {
             });
 
             right.setClickable(true);
-            right.setImageDrawable(AppCompatResources.getDrawable(context, R.drawable.ic_qr_code));
+            right.setImageDrawable(AppCompatResources.getDrawable(context, R.drawable.ic_masjid_table));
             right.setContentDescription(getString(R.string.masjid_import_qr_title));
             right.setOnClickListener(v -> {
                 hideSideButtonsWithFabAnimation();

@@ -1067,7 +1067,7 @@
     <string name="masjid_intervals_3">3 وقفے</string>
     <string name="masjid_intervals_adjust_hint">وقفے کی حدود متعین کرنے کے لیے حدیں ایڈجسٹ کریں (1 سے 31)</string>
     <string name="masjid_edit_title">مسجد میں ترمیم کریں</string>
-    <string name="masjid_default_name">مسجد 1</string>
+    <string name="masjid_default_name">مسجد</string>
     <string name="masjid_event_time_set_at">جماعت کا وقت</string>
     <string name="masjid_minutes">منٹ</string>
     <string name="masjid_time_of">وقت</string>

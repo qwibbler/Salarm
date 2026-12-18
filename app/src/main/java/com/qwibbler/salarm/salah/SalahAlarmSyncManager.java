@@ -28,16 +28,11 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Principal Manager for synchronizing Relational Rules (Room) with the native AOSP Alarm database.
  */
 public class SalahAlarmSyncManager {
-
-    public interface OnRuleSyncListener {
-        void onRuleSynced(Alarm alarm);
-    }
 
     /**
      * Saves or updates a RelationalRule and synchronizes it with a native AOSP Alarm.
@@ -195,9 +190,9 @@ public class SalahAlarmSyncManager {
             masjid = db.masjidDao().getById(rule.masjidId);
         }
 
+        String genericMasjidTag = SettingsDAO.getAutoTagMasjidName(prefs);
         if (masjid != null) {
             // Anchor event was a masjid event: ALSO tag with generic masjid tag AND "[masjid name]"
-            String genericMasjidTag = SettingsDAO.getAutoTagMasjidName(prefs);
             if (genericMasjidTag != null && !genericMasjidTag.trim().isEmpty()) {
                 genericMasjidTag = genericMasjidTag.trim();
                 if (!nativeAlarm.tags.contains(genericMasjidTag)) {
@@ -219,7 +214,6 @@ public class SalahAlarmSyncManager {
             }
         } else {
             // Not a masjid event: remove generic masjid tag and any masjid name tags
-            String genericMasjidTag = SettingsDAO.getAutoTagMasjidName(prefs);
             if (genericMasjidTag != null && !genericMasjidTag.trim().isEmpty()) {
                 nativeAlarm.tags.remove(genericMasjidTag.trim());
             }
@@ -410,7 +404,7 @@ public class SalahAlarmSyncManager {
         }
 
         boolean isJuma = (event != null && "JUMA".equalsIgnoreCase(event.salahType))
-                || "JUMA".equalsIgnoreCase(rule.masjidSalahType);
+            || "JUMA".equalsIgnoreCase(rule.masjidSalahType);
 
         String label = getRawDefaultLabelForRule(context, rule, masjid);
 
@@ -724,8 +718,8 @@ public class SalahAlarmSyncManager {
                         }
 
                         double[] coords = (masjid.latitude != 0.0 || masjid.longitude != 0.0)
-                                ? new double[]{masjid.latitude, masjid.longitude}
-                                : SalahUtils.getCoordinates(appContext);
+                            ? new double[]{masjid.latitude, masjid.longitude}
+                            : SalahUtils.getCoordinates(appContext);
                         CalculationMethod method = masjid.getCalculationMethod(appContext);
                         SalahCalculator.SalahTimes times = SalahCalculator.calculateAllSalahTimes(appContext, date, coords[0], coords[1], method);
 
@@ -784,15 +778,6 @@ public class SalahAlarmSyncManager {
         return merged;
     }
 
-    private static class DndInterval {
-        final long start;
-        final long end;
-        DndInterval(long start, long end) {
-            this.start = start;
-            this.end = end;
-        }
-    }
-
     public static void recalculateAllActiveRules(Context context) {
         final Context appContext = context.getApplicationContext();
         AppExecutors.getDiskIO().execute(() -> {
@@ -824,5 +809,12 @@ public class SalahAlarmSyncManager {
         Calendar cal = Calendar.getInstance();
         cal.setTimeInMillis(millis);
         return cal;
+    }
+
+    public interface OnRuleSyncListener {
+        void onRuleSynced(Alarm alarm);
+    }
+
+    private record DndInterval(long start, long end) {
     }
 }

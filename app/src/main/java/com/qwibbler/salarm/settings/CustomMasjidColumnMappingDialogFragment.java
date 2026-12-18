@@ -324,17 +324,17 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
 
                 SalahDatabase db = SalahDatabase.getDatabase(appContext);
                 CustomMasjid customMasjid = new CustomMasjid();
-                customMasjid.name = result.masjidName;
+                customMasjid.name = result.masjidName();
 
                 long customMasjidId = db.customMasjidDao().insert(customMasjid);
 
-                for (CustomMasjidTimetableEntry entry : result.entries) {
+                for (CustomMasjidTimetableEntry entry : result.entries()) {
                     entry.customMasjidId = customMasjidId;
                 }
-                db.customMasjidTimetableEntryDao().insertAll(result.entries);
+                db.customMasjidTimetableEntryDao().insertAll(result.entries());
 
                 boolean hasFajr = false, hasDhuhr = false, hasAsr = false, hasMaghrib = false, hasIsha = false, hasJuma = false;
-                for (CustomMasjidTimetableEntry entry : result.entries) {
+                for (CustomMasjidTimetableEntry entry : result.entries()) {
                     if (entry.fajr != null && !entry.fajr.isEmpty()) hasFajr = true;
                     if (entry.dhuhr != null && !entry.dhuhr.isEmpty()) hasDhuhr = true;
                     if (entry.asr != null && !entry.asr.isEmpty()) hasAsr = true;
@@ -372,7 +372,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
                     }
                     UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.MASJID);
                     if (isAdded()) {
-                        Toast.makeText(requireContext(), "Imported " + result.entries.size() + " entries for " + result.masjidName, Toast.LENGTH_LONG).show();
+                        Toast.makeText(requireContext(), "Imported " + result.entries().size() + " entries for " + result.masjidName(), Toast.LENGTH_LONG).show();
                         dismiss();
                     }
                 });

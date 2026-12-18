@@ -17,26 +17,6 @@ public class CustomMasjidCsvParser {
         "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
     };
 
-    public static class ValidationException extends Exception {
-        public ValidationException(String message) {
-            super(message);
-        }
-
-        public ValidationException(String message, Throwable cause) {
-            super(message, cause);
-        }
-    }
-
-    public static class ParsedResult {
-        public final String masjidName;
-        public final List<CustomMasjidTimetableEntry> entries;
-
-        public ParsedResult(String masjidName, List<CustomMasjidTimetableEntry> entries) {
-            this.masjidName = masjidName;
-            this.entries = entries;
-        }
-    }
-
     public static List<String[]> parseRawRows(InputStream inputStream) throws Exception {
         BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
         List<String[]> rows = new ArrayList<>();
@@ -59,111 +39,19 @@ public class CustomMasjidCsvParser {
         return rows;
     }
 
-    public static ParsedResult parseAndValidate(InputStream inputStream) throws ValidationException {
-        try {
-            List<String[]> rows = parseRawRows(inputStream);
-            return parseAndValidateRows(rows);
-        } catch (ValidationException ve) {
-            throw ve;
-        } catch (Exception e) {
-            throw new ValidationException("Failed to read CSV content: " + e.getMessage(), e);
-        }
-    }
 
-    public static ParsedResult parseAndValidate(String csvContent) throws ValidationException {
-        if (csvContent == null || csvContent.trim().isEmpty()) {
-            throw new ValidationException("CSV file is empty.");
-        }
-
-        String[] rawLines = csvContent.split("\\r?\\n");
-        List<String[]> rows = new ArrayList<>();
-        String delimiter = ",";
-
-        for (String l : rawLines) {
-            String trimmed = l.trim();
-            if (trimmed.isEmpty()) continue;
-            if (trimmed.contains(";")) delimiter = ";";
-            else if (trimmed.contains("\t")) delimiter = "\t";
-            rows.add(l.split(delimiter, -1));
-        }
-
-        return parseAndValidateRows(rows);
-    }
-
-    public static ParsedResult parseAndValidateRows(List<String[]> rows) throws ValidationException {
-        if (rows == null || rows.isEmpty()) {
-            throw new ValidationException("CSV file contains no timetable data rows.");
-        }
-
-        String extractedName = null;
-        int headerIndex = -1;
-
-        int dateCol = -1;
-        int fajrCol = -1;
-        int dhuhrCol = -1;
-        int asrCol = -1;
-        int maghribCol = -1;
-        int ishaCol = -1;
-        int jumaCol = -1;
-
-        for (int r = 0; r < rows.size(); r++) {
-            String[] tokens = rows.get(r);
-            if (tokens.length == 0) continue;
-
-            String firstToken = tokens[0].trim();
-            if (firstToken.startsWith("#") || firstToken.toLowerCase(Locale.US).startsWith("name:")) {
-                if (extractedName == null) {
-                    extractedName = firstToken.replace("#", "").replace("name:", "").replace("Name:", "").trim();
-                }
-                continue;
-            }
-
-            // Check if this row is a header row
-            for (int i = 0; i < tokens.length; i++) {
-                String col = tokens[i].trim().toLowerCase(Locale.US);
-                if (col.contains("date") || col.contains("day")) dateCol = i;
-                else if (col.contains("fajr")) fajrCol = i;
-                else if (col.contains("dhuhr") || col.contains("zuhr") || col.contains("noon")) dhuhrCol = i;
-                else if (col.contains("asr")) asrCol = i;
-                else if (col.contains("maghrib") || col.contains("magrib")) maghribCol = i;
-                else if (col.contains("isha")) ishaCol = i;
-                else if (col.contains("juma") || col.contains("jummah") || col.contains("friday")) jumaCol = i;
-            }
-
-            if (dateCol != -1 || fajrCol != -1) {
-                headerIndex = r;
-                break;
-            }
-        }
-
-        if (headerIndex == -1) {
-            // Default column positions if no header found
-            headerIndex = -1;
-            dateCol = 0;
-            fajrCol = 1;
-            dhuhrCol = 2;
-            asrCol = 3;
-            maghribCol = 4;
-            ishaCol = 5;
-            jumaCol = 6;
-        }
-
-        String finalName = (extractedName != null && !extractedName.isEmpty()) ? extractedName : "Custom Timetable Masjid";
-
-        return parseWithColumnMapping(rows, headerIndex, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol, finalName);
-    }
 
     public static ParsedResult parseWithColumnMapping(
-            List<String[]> rows,
-            int headerRowIndex,
-            int dateCol,
-            int fajrCol,
-            int dhuhrCol,
-            int asrCol,
-            int maghribCol,
-            int ishaCol,
-            int jumaCol,
-            String masjidName) throws ValidationException {
+        List<String[]> rows,
+        int headerRowIndex,
+        int dateCol,
+        int fajrCol,
+        int dhuhrCol,
+        int asrCol,
+        int maghribCol,
+        int ishaCol,
+        int jumaCol,
+        String masjidName) throws ValidationException {
 
         if (rows == null || rows.isEmpty()) {
             throw new ValidationException("CSV rows are empty.");
@@ -234,8 +122,7 @@ public class CustomMasjidCsvParser {
         if (raw.isEmpty()) return null;
 
         // 1. Check for month name / abbreviation (e.g. JAN-01, JAN1, JAN 1, 1-JAN, 15 MAY, MAY 15)
-        for (int m = 0; m < MONTH_NAMES.length; m++) {
-            String monthName = MONTH_NAMES[m];
+        for (String monthName : MONTH_NAMES) {
             if (raw.contains(monthName)) {
                 String dayPart = raw.replace(monthName, "").replace("-", "").replace("/", "").replace(".", "").replace(" ", "").trim();
                 try {
@@ -243,7 +130,8 @@ public class CustomMasjidCsvParser {
                     if (day >= 1 && day <= 31) {
                         return String.format(Locale.US, "%s-%02d", monthName, day);
                     }
-                } catch (NumberFormatException ignored) {}
+                } catch (NumberFormatException ignored) {
+                }
             }
         }
 
@@ -270,7 +158,8 @@ public class CustomMasjidCsvParser {
                         return String.format(Locale.US, "%s-%02d", MONTH_NAMES[p1 - 1], p0);
                     }
                 }
-            } catch (NumberFormatException ignored) {}
+            } catch (NumberFormatException ignored) {
+            }
         } else if (parts.length == 2) {
             try {
                 int p0 = Integer.parseInt(parts[0].trim());
@@ -280,7 +169,8 @@ public class CustomMasjidCsvParser {
                 } else if (p1 >= 1 && p1 <= 12 && p0 >= 1 && p0 <= 31) {
                     return String.format(Locale.US, "%s-%02d", MONTH_NAMES[p1 - 1], p0);
                 }
-            } catch (NumberFormatException ignored) {}
+            } catch (NumberFormatException ignored) {
+            }
         }
 
         return null;
@@ -317,5 +207,18 @@ public class CustomMasjidCsvParser {
             return MONTH_NAMES[monthOneBased - 1];
         }
         return "JAN";
+    }
+
+    public static class ValidationException extends Exception {
+        public ValidationException(String message) {
+            super(message);
+        }
+
+        public ValidationException(String message, Throwable cause) {
+            super(message, cause);
+        }
+    }
+
+    public record ParsedResult(String masjidName, List<CustomMasjidTimetableEntry> entries) {
     }
 }

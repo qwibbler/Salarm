@@ -1245,7 +1245,7 @@
     <string name="masjid_intervals_3">3 فترات</string>
     <string name="masjid_intervals_adjust_hint">ضبط الحدود لتحديد نطاقات الفترات (1 إلى 31)</string>
     <string name="masjid_edit_title">تعديل المسجد</string>
-    <string name="masjid_default_name">المسجد 1</string>
+    <string name="masjid_default_name">المسجد</string>
     <string name="masjid_event_time_set_at">وقت الحدث المحدد عند</string>
     <string name="masjid_minutes">دقائق</string>
     <string name="masjid_time_of">وقت</string>

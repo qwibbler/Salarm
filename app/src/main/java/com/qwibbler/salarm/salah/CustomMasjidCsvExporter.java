@@ -5,6 +5,7 @@ import android.net.Uri;
 import android.widget.Toast;
 
 import com.qwibbler.salarm.base.AppExecutors;
+import com.qwibbler.salarm.utils.LogUtils;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -23,12 +24,12 @@ public class CustomMasjidCsvExporter {
         if (entries != null) {
             for (CustomMasjidTimetableEntry entry : entries) {
                 sb.append(entry.date != null ? entry.date : "").append(",")
-                        .append(entry.fajr != null ? entry.fajr : "").append(",")
-                        .append(entry.dhuhr != null ? entry.dhuhr : "").append(",")
-                        .append(entry.asr != null ? entry.asr : "").append(",")
-                        .append(entry.maghrib != null ? entry.maghrib : "").append(",")
-                        .append(entry.isha != null ? entry.isha : "").append(",")
-                        .append(entry.juma != null ? entry.juma : "").append("\n");
+                    .append(entry.fajr != null ? entry.fajr : "").append(",")
+                    .append(entry.dhuhr != null ? entry.dhuhr : "").append(",")
+                    .append(entry.asr != null ? entry.asr : "").append(",")
+                    .append(entry.maghrib != null ? entry.maghrib : "").append(",")
+                    .append(entry.isha != null ? entry.isha : "").append(",")
+                    .append(entry.juma != null ? entry.juma : "").append("\n");
             }
         }
 
@@ -41,12 +42,12 @@ public class CustomMasjidCsvExporter {
             if (out != null) {
                 out.write(csv.getBytes(StandardCharsets.UTF_8));
                 AppExecutors.getMainThread().post(() ->
-                        Toast.makeText(context, "Exported CSV timetable successfully", Toast.LENGTH_SHORT).show());
+                    Toast.makeText(context, "Exported CSV timetable successfully", Toast.LENGTH_SHORT).show());
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LogUtils.e("Failed to export CSV timetable", e);
             AppExecutors.getMainThread().post(() ->
-                    Toast.makeText(context, "Failed to export CSV timetable", Toast.LENGTH_SHORT).show());
+                Toast.makeText(context, "Failed to export CSV timetable", Toast.LENGTH_SHORT).show());
         }
     }
 }
