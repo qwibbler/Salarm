@@ -388,6 +388,35 @@
 
             </LinearLayout>
 
+            <!-- Export Timetable XML Setting Row -->
+            <LinearLayout
+                android:id="@+id/masjid_export_xml_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="10dp"
+                android:layout_marginTop="2dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="8dp"
+                android:visibility="gone">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:drawableStart="@drawable/ic_salah_settings"
+                    android:drawablePadding="10dp"
+                    android:gravity="center_vertical"
+                    android:text="Export Timetable XML"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    app:drawableTint="?attr/colorOnSurfaceVariant" />
+
+            </LinearLayout>
+
             <!-- 2. Inline Interval Picker Section -->
             <LinearLayout
                 android:id="@+id/interval_section_container"

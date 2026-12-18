@@ -9,6 +9,9 @@ import com.batoulapps.adhan.data.DateComponents;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+
+import androidx.annotation.NonNull;
+
 import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.PreferencesKeys;
@@ -16,6 +19,7 @@ import com.qwibbler.salarm.settings.PreferencesKeys;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Helper class to calculate prayer times using the Adhan library.
@@ -142,20 +146,7 @@ public class SalahCalculator {
         cal.setTime(date);
         int dayOfMonth = cal.get(Calendar.DAY_OF_MONTH);
 
-        Masjid.Interval targetInterval = null;
-        List<Masjid.Interval> intervals = masjid.getIntervals();
-        if (intervals != null) {
-            for (Masjid.Interval interval : intervals) {
-                if (interval != null && dayOfMonth >= interval.startDay && dayOfMonth <= interval.endDay) {
-                    targetInterval = interval;
-                    break;
-                }
-            }
-        }
-
-        if (targetInterval == null) {
-            targetInterval = new Masjid.Interval(1, 31);
-        }
+        Masjid.Interval targetInterval = getTargetInterval(masjid, dayOfMonth);
 
         Date extremeTime = null;
 
@@ -206,6 +197,25 @@ public class SalahCalculator {
         }
 
         return null;
+    }
+
+    @NonNull
+    private static Masjid.Interval getTargetInterval(Masjid masjid, int dayOfMonth) {
+        Masjid.Interval targetInterval = null;
+        List<Masjid.Interval> intervals = masjid.getIntervals();
+        if (intervals != null) {
+            for (Masjid.Interval interval : intervals) {
+                if (interval != null && dayOfMonth >= interval.startDay && dayOfMonth <= interval.endDay) {
+                    targetInterval = interval;
+                    break;
+                }
+            }
+        }
+
+        if (targetInterval == null) {
+            targetInterval = new Masjid.Interval(1, 31);
+        }
+        return targetInterval;
     }
 
     private static long getTimeOfDay(Date date) {
@@ -313,6 +323,37 @@ public class SalahCalculator {
                 }
             }
 
+            if (event.customMasjidId > 0 && context != null) {
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(evalDate);
+                String fullDate = String.format(Locale.US, "%04d-%02d-%02d", cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
+                String shortDate = String.format(Locale.US, "%s-%02d", CustomMasjidCsvParser.getMonthAbbreviation(cal.get(Calendar.MONTH) + 1), cal.get(Calendar.DAY_OF_MONTH));
+                String numericShortDate = String.format(Locale.US, "%02d-%02d", cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
+
+                CustomMasjidTimetableEntry entry = SalahDatabase.getDatabase(context).customMasjidTimetableEntryDao().getEntryForDate(event.customMasjidId, fullDate, shortDate, numericShortDate);
+                if (entry == null) {
+                    return 0; // CustomMasjid timetable is single source of truth; missing date returns 0, no Adhan fallback
+                }
+
+                String timeStr = entry.getTimeForSalahType(event.salahType);
+                if (timeStr == null || timeStr.trim().isEmpty()) {
+                    return 0;
+                }
+
+                long baseMillis = parseTimeToMillis(evalDate, timeStr);
+                if (baseMillis <= 0) return 0;
+
+                if (event.definition == null || event.definition.calculation == null) {
+                    return baseMillis;
+                }
+
+                return applyCalculation(baseMillis,
+                        event.definition.calculation.offsetMinutes,
+                        event.definition.calculation.roundingDirection,
+                        event.definition.calculation.roundingIntervalMinutes,
+                        event.definition.calculation.adjustmentMinutes);
+            }
+
             Masjid masjid = (context != null && event.masjidId > 0) ? SalahDatabase.getDatabase(context).masjidDao().getById(event.masjidId) : null;
 
             if (!event.definition.isFixedTime && event.definition.anchor != null && event.definition.anchor.basicEvent != null) {
@@ -372,6 +413,27 @@ public class SalahCalculator {
             case MAGHRIB -> times.maghrib;
             case ISHA -> times.isha;
         };
+    }
+
+    public static long parseTimeToMillis(Date baseDate, String timeStr) {
+        if (baseDate == null || timeStr == null) return 0;
+        String[] parts = timeStr.trim().split(":");
+        if (parts.length < 2) return 0;
+        try {
+            int hour = Integer.parseInt(parts[0].trim());
+            int minute = Integer.parseInt(parts[1].trim());
+            int second = parts.length > 2 ? Integer.parseInt(parts[2].trim()) : 0;
+
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(baseDate);
+            cal.set(Calendar.HOUR_OF_DAY, hour);
+            cal.set(Calendar.MINUTE, minute);
+            cal.set(Calendar.SECOND, second);
+            cal.set(Calendar.MILLISECOND, 0);
+            return cal.getTimeInMillis();
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     public static class SalahTimes {

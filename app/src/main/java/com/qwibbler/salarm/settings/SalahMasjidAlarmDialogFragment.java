@@ -27,6 +27,9 @@ import com.qwibbler.salarm.dialogfragment.MaterialTimePickerDialogFragment;
 import com.qwibbler.salarm.dialogfragment.SpinnerTimePickerDialogFragment;
 import com.qwibbler.salarm.data.SettingsDAO;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.SPINNER_TIME_PICKER_STYLE;
+import com.qwibbler.salarm.salah.CustomMasjid;
+import com.qwibbler.salarm.salah.CustomMasjidCsvParser;
+import com.qwibbler.salarm.salah.CustomMasjidTimetableEntry;
 import com.qwibbler.salarm.salah.Masjid;
 import com.qwibbler.salarm.salah.MasjidEvent;
 import com.qwibbler.salarm.salah.RelationalAlarmUiHelper;
@@ -52,9 +55,11 @@ import java.util.Locale;
 public class SalahMasjidAlarmDialogFragment extends DialogFragment {
 
     private static final String ARG_MASJID_ID = "arg_masjid_id";
+    private static final String ARG_CUSTOM_MASJID_ID = "arg_custom_masjid_id";
     private static final String ARG_SALAH_TYPE = "arg_salah_type";
 
     private long mMasjidId;
+    private long mCustomMasjidId;
     private String mSalahType;
     private MasjidEvent mEvent;
     private Madhab mMadhab = Madhab.SHAFI;
@@ -85,13 +90,23 @@ public class SalahMasjidAlarmDialogFragment extends DialogFragment {
         Utils.showDialogFragment(manager, fragment, "SalahMasjidAlarmDialogFragment");
     }
 
+    public static void showForCustomMasjid(FragmentManager manager, long customMasjidId, String salahType) {
+        SalahMasjidAlarmDialogFragment fragment = new SalahMasjidAlarmDialogFragment();
+        Bundle args = new Bundle();
+        args.putLong(ARG_CUSTOM_MASJID_ID, customMasjidId);
+        args.putString(ARG_SALAH_TYPE, salahType);
+        fragment.setArguments(args);
+        Utils.showDialogFragment(manager, fragment, "SalahMasjidAlarmDialogFragment");
+    }
+
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         mBinding = DialogMasjidAlarmBinding.inflate(getLayoutInflater());
 
-        mMasjidId = getArguments().getLong(ARG_MASJID_ID);
-        mSalahType = getArguments().getString(ARG_SALAH_TYPE);
+        mMasjidId = getArguments() != null ? getArguments().getLong(ARG_MASJID_ID, 0) : 0;
+        mCustomMasjidId = getArguments() != null ? getArguments().getLong(ARG_CUSTOM_MASJID_ID, 0) : 0;
+        mSalahType = getArguments() != null ? getArguments().getString(ARG_SALAH_TYPE) : "FAJR";
 
         final Context context = requireContext();
 
@@ -127,15 +142,45 @@ public class SalahMasjidAlarmDialogFragment extends DialogFragment {
         final Context appContext = requireContext().getApplicationContext();
         AppExecutors.getDiskIO().execute(() -> {
             SalahDatabase db = SalahDatabase.getDatabase(appContext);
-            mEvent = db.masjidEventDao().getMasjidEvent(mMasjidId, mSalahType);
+            if (mCustomMasjidId > 0) {
+                mEvent = db.masjidEventDao().getCustomMasjidEvent(mCustomMasjidId, mSalahType);
+            } else {
+                mEvent = db.masjidEventDao().getMasjidEvent(mMasjidId, mSalahType);
+            }
 
-            Masjid masjid = db.masjidDao().getById(mMasjidId);
+            Masjid masjid = mMasjidId > 0 ? db.masjidDao().getById(mMasjidId) : null;
+            CustomMasjid customMasjid = mCustomMasjidId > 0 ? db.customMasjidDao().getById(mCustomMasjidId) : null;
             Madhab madhab = (masjid != null) ? masjid.getMadhab(appContext) : SalahUtils.getMadhab(appContext);
-            double[] coords = (masjid != null && (masjid.latitude != 0.0 || masjid.longitude != 0.0))
-                    ? new double[]{masjid.latitude, masjid.longitude}
-                    : SalahUtils.getCoordinates(appContext);
-            CalculationMethod method = (masjid != null) ? masjid.getCalculationMethod(appContext) : SalahUtils.getCalculationMethod(appContext);
-            SalahCalculator.SalahTimes salahTimes = SalahCalculator.calculateAllSalahTimes(appContext, new Date(), coords[0], coords[1], method);
+
+            SalahCalculator.SalahTimes salahTimes;
+            if (mCustomMasjidId > 0 && customMasjid != null) {
+                salahTimes = new SalahCalculator.SalahTimes();
+                Date today = new Date();
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(today);
+                String fullDate = String.format(Locale.US, "%04d-%02d-%02d", cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
+                String shortDate = String.format(Locale.US, "%s-%02d", CustomMasjidCsvParser.getMonthAbbreviation(cal.get(Calendar.MONTH) + 1), cal.get(Calendar.DAY_OF_MONTH));
+                String numericShortDate = String.format(Locale.US, "%02d-%02d", cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
+
+                CustomMasjidTimetableEntry entry = db.customMasjidTimetableEntryDao().getEntryForDate(mCustomMasjidId, fullDate, shortDate, numericShortDate);
+                if (entry != null) {
+                    if (entry.fajr != null) salahTimes.fajr = new Date(SalahCalculator.parseTimeToMillis(today, entry.fajr));
+                    if (entry.sunrise != null) salahTimes.sunrise = new Date(SalahCalculator.parseTimeToMillis(today, entry.sunrise));
+                    if (entry.dhuhr != null) salahTimes.dhuhr = new Date(SalahCalculator.parseTimeToMillis(today, entry.dhuhr));
+                    if (entry.asr != null) {
+                        salahTimes.asrShafi = new Date(SalahCalculator.parseTimeToMillis(today, entry.asr));
+                        salahTimes.asrHanafi = salahTimes.asrShafi;
+                    }
+                    if (entry.maghrib != null) salahTimes.maghrib = new Date(SalahCalculator.parseTimeToMillis(today, entry.maghrib));
+                    if (entry.isha != null) salahTimes.isha = new Date(SalahCalculator.parseTimeToMillis(today, entry.isha));
+                }
+            } else {
+                double[] coords = (masjid != null && (masjid.latitude != 0.0 || masjid.longitude != 0.0))
+                        ? new double[]{masjid.latitude, masjid.longitude}
+                        : SalahUtils.getCoordinates(appContext);
+                CalculationMethod method = (masjid != null) ? masjid.getCalculationMethod(appContext) : SalahUtils.getCalculationMethod(appContext);
+                salahTimes = SalahCalculator.calculateAllSalahTimes(appContext, new Date(), coords[0], coords[1], method);
+            }
 
             if ("DHUHR".equals(mSalahType) && salahTimes.dhuhr != null) {
                 Calendar cal = Calendar.getInstance();
@@ -455,9 +500,20 @@ public class SalahMasjidAlarmDialogFragment extends DialogFragment {
 
         AppExecutors.getDiskIO().execute(() -> {
             SalahDatabase db = SalahDatabase.getDatabase(requireContext());
-            Masjid masjid = db.masjidDao().getById(mMasjidId);
-            if (event.id == 0 && masjid != null) {
-                event.isSelected = masjid.showMasjidEvents;
+            if (mCustomMasjidId > 0) {
+                event.customMasjidId = mCustomMasjidId;
+                event.masjidId = 0;
+                CustomMasjid customMasjid = db.customMasjidDao().getById(mCustomMasjidId);
+                if (event.id == 0 && customMasjid != null) {
+                    event.isSelected = customMasjid.showMasjidEvents;
+                }
+            } else {
+                event.masjidId = mMasjidId;
+                event.customMasjidId = 0;
+                Masjid masjid = db.masjidDao().getById(mMasjidId);
+                if (event.id == 0 && masjid != null) {
+                    event.isSelected = masjid.showMasjidEvents;
+                }
             }
 
             if (event.id == 0) {

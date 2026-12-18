@@ -83,6 +83,7 @@ public class SalahAlarmSyncManager {
                 SalahDatabase db = SalahDatabase.getDatabase(appContext);
                 List<RelationalRule> allRules = db.relationalRuleDao().getAll();
                 List<Masjid> allMasjids = db.masjidDao().getAll();
+                List<CustomMasjid> customMasjids = db.customMasjidDao().getAll();
 
                 for (RelationalRule rule : allRules) {
                     boolean shouldBeActive = rule.isSelected;
@@ -91,15 +92,28 @@ public class SalahAlarmSyncManager {
                     if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.masjidEventId != null) {
                         MasjidEvent event = db.masjidEventDao().getById(rule.definition.anchor.masjidEventId);
                         if (event != null) {
-                            for (Masjid m : allMasjids) {
-                                if (m.id == event.masjidId) {
-                                    masjid = m;
-                                    break;
+                            if (event.customMasjidId > 0) {
+                                CustomMasjid customMasjid = null;
+                                for (CustomMasjid cm : customMasjids) {
+                                    if (cm.id == event.customMasjidId) {
+                                        customMasjid = cm;
+                                        break;
+                                    }
+                                }
+                                if (customMasjid == null || !customMasjid.showMasjidEvents) {
+                                    shouldBeActive = false;
+                                }
+                            } else if (event.masjidId > 0) {
+                                for (Masjid m : allMasjids) {
+                                    if (m.id == event.masjidId) {
+                                        masjid = m;
+                                        break;
+                                    }
+                                }
+                                if (masjid == null || !masjid.showMasjidEvents) {
+                                    shouldBeActive = false;
                                 }
                             }
-                        }
-                        if (masjid == null || !masjid.showMasjidEvents) {
-                            shouldBeActive = false;
                         }
                     }
 
@@ -286,8 +300,15 @@ public class SalahAlarmSyncManager {
         MasjidEvent event = null;
         if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.masjidEventId != null) {
             event = SalahDatabase.getDatabase(context).masjidEventDao().getById(rule.definition.anchor.masjidEventId);
-            if (masjid == null && event != null) {
-                masjid = SalahDatabase.getDatabase(context).masjidDao().getById(event.masjidId);
+            if (event != null) {
+                if (event.customMasjidId > 0) {
+                    CustomMasjid cm = SalahDatabase.getDatabase(context).customMasjidDao().getById(event.customMasjidId);
+                    String masjidName = cm != null ? cm.name : "Custom Masjid";
+                    String type = event.salahType != null ? event.salahType : "Salah";
+                    return SalahUtils.getLocalizedSalahName(context, type) + " - " + masjidName;
+                } else if (masjid == null && event.masjidId > 0) {
+                    masjid = SalahDatabase.getDatabase(context).masjidDao().getById(event.masjidId);
+                }
             }
         }
         if (masjid == null && rule.masjidId > 0) {
@@ -646,6 +667,7 @@ public class SalahAlarmSyncManager {
             try {
                 SalahDatabase db = SalahDatabase.getDatabase(appContext);
                 List<Masjid> masjids = db.masjidDao().getAll();
+                List<CustomMasjid> customMasjids = db.customMasjidDao().getAll();
                 List<MasjidEvent> events = db.masjidEventDao().getAll();
 
                 List<DndInterval> intervals = new ArrayList<>();
@@ -662,6 +684,31 @@ public class SalahAlarmSyncManager {
                     Date date = cal.getTime();
                     for (MasjidEvent event : events) {
                         if (!event.dndEnabled) continue;
+
+                        if (event.customMasjidId > 0) {
+                            CustomMasjid customMasjid = null;
+                            for (CustomMasjid cm : customMasjids) {
+                                if (cm.id == event.customMasjidId) {
+                                    customMasjid = cm;
+                                    break;
+                                }
+                            }
+                            if (customMasjid == null || !customMasjid.showMasjidEvents) continue;
+
+                            if ("JUMA".equalsIgnoreCase(event.salahType) && cal.get(Calendar.DAY_OF_WEEK) != Calendar.FRIDAY) {
+                                continue;
+                            }
+
+                            long eventTime = SalahCalculator.evaluateMasjidEvent(appContext, event, null, date, true);
+                            if (eventTime > 0) {
+                                long start = eventTime - (event.dndBeforeMinutes * 60 * 1000L);
+                                long end = eventTime + (event.dndAfterMinutes * 60 * 1000L);
+                                if (end > now) {
+                                    intervals.add(new DndInterval(start, end));
+                                }
+                            }
+                            continue;
+                        }
 
                         Masjid masjid = null;
                         for (Masjid m : masjids) {

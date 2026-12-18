@@ -237,20 +237,36 @@ public class SalahAlarmDialogFragment extends DialogFragment {
                 selectableEvents.add(new SelectableEvent(label, time != null ? time.getTime() : 0, true));
             }
 
-            // Masjid events
+            // Masjid & CustomMasjid events
+            List<CustomMasjid> customMasjids = db.customMasjidDao().getAll();
             for (MasjidEvent e : masjidEvents) {
                 if (e.isSelected) {
-                    Masjid masjid = null;
-                    for (Masjid m : masjids) {
-                        if (m.id == e.masjidId) {
-                            masjid = m;
-                            break;
+                    if (e.customMasjidId > 0) {
+                        CustomMasjid customMasjid = null;
+                        for (CustomMasjid cm : customMasjids) {
+                            if (cm.id == e.customMasjidId) {
+                                customMasjid = cm;
+                                break;
+                            }
                         }
-                    }
-                    if (masjid != null) {
-                        String masjidLabel = SalahUtils.getLocalizedSalahName(appContext, e.salahType) + " - " + masjid.name;
-                        long time = SalahCalculator.evaluateMasjidEvent(appContext, e, salahTimes, new Date(), true);
-                        selectableEvents.add(new SelectableEvent(masjidLabel, time, false));
+                        if (customMasjid != null) {
+                            String masjidLabel = SalahUtils.getLocalizedSalahName(appContext, e.salahType) + " - " + customMasjid.name;
+                            long time = SalahCalculator.evaluateMasjidEvent(appContext, e, salahTimes, new Date(), true);
+                            selectableEvents.add(new SelectableEvent(masjidLabel, time, false));
+                        }
+                    } else if (e.masjidId > 0) {
+                        Masjid masjid = null;
+                        for (Masjid m : masjids) {
+                            if (m.id == e.masjidId) {
+                                masjid = m;
+                                break;
+                            }
+                        }
+                        if (masjid != null) {
+                            String masjidLabel = SalahUtils.getLocalizedSalahName(appContext, e.salahType) + " - " + masjid.name;
+                            long time = SalahCalculator.evaluateMasjidEvent(appContext, e, salahTimes, new Date(), true);
+                            selectableEvents.add(new SelectableEvent(masjidLabel, time, false));
+                        }
                     }
                 }
             }

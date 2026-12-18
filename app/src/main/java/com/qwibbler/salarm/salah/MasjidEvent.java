@@ -15,6 +15,7 @@ public class MasjidEvent {
     public long id;
 
     public long masjidId;
+    public long customMasjidId;
     public String salahType; // e.g. "FAJR", "JUMA"
 
     public boolean isSelected;

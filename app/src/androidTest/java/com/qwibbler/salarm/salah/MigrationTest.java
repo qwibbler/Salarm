@@ -42,4 +42,22 @@ public class MigrationTest {
         // Re-open the database with version 13 and provide MIGRATION_12_13
         helper.runMigrationsAndValidate(TEST_DB, 13, true, SalahDatabase.MIGRATION_12_13);
     }
+
+    @Test
+    public void migrate21To23() throws IOException {
+        SupportSQLiteDatabase db = helper.createDatabase(TEST_DB, 21);
+        db.close();
+
+        // Re-open the database with version 23 and validate migrations
+        helper.runMigrationsAndValidate(TEST_DB, 23, true, SalahDatabase.MIGRATION_21_22, SalahDatabase.MIGRATION_22_23);
+    }
+
+    @Test
+    public void migrate22To23() throws IOException {
+        SupportSQLiteDatabase db = helper.createDatabase(TEST_DB, 22);
+        db.close();
+
+        // Re-open the database with version 23 and validate migration
+        helper.runMigrationsAndValidate(TEST_DB, 23, true, SalahDatabase.MIGRATION_22_23);
+    }
 }

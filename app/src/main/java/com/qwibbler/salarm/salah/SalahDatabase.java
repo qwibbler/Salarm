@@ -9,7 +9,7 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(entities = {RelationalRule.class, CityCoordinate.class, Masjid.class, MasjidEvent.class}, version = 21)
+@Database(entities = {RelationalRule.class, CityCoordinate.class, Masjid.class, MasjidEvent.class, CustomMasjid.class, CustomMasjidTimetableEntry.class}, version = 23)
 public abstract class SalahDatabase extends RoomDatabase {
 
     private static volatile SalahDatabase INSTANCE;
@@ -21,6 +21,10 @@ public abstract class SalahDatabase extends RoomDatabase {
     public abstract MasjidDao masjidDao();
 
     public abstract MasjidEventDao masjidEventDao();
+
+    public abstract CustomMasjidDao customMasjidDao();
+
+    public abstract CustomMasjidTimetableEntryDao customMasjidTimetableEntryDao();
 
     static final Migration MIGRATION_6_8 = new Migration(6, 8) {
         @Override
@@ -310,6 +314,90 @@ public abstract class SalahDatabase extends RoomDatabase {
         }
     };
 
+    static final Migration MIGRATION_21_22 = new Migration(21, 22) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            try {
+                database.execSQL("ALTER TABLE `masjid_events` ADD COLUMN `customMasjidId` INTEGER NOT NULL DEFAULT 0");
+            } catch (Exception ignored) {}
+            database.execSQL("CREATE TABLE IF NOT EXISTS `custom_masjids` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`name` TEXT, " +
+                    "`iconUri` TEXT, " +
+                    "`showMasjidEvents` INTEGER NOT NULL DEFAULT 1)");
+            database.execSQL("CREATE TABLE IF NOT EXISTS `custom_masjid_timetable_entries` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`customMasjidId` INTEGER NOT NULL, " +
+                    "`date` TEXT, " +
+                    "`fajr` TEXT, " +
+                    "`sunrise` TEXT, " +
+                    "`dhuhr` TEXT, " +
+                    "`asr` TEXT, " +
+                    "`maghrib` TEXT, " +
+                    "`isha` TEXT, " +
+                    "`juma` TEXT)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_custom_masjid_timetable_entries_customMasjidId_date` ON `custom_masjid_timetable_entries` (`customMasjidId`, `date`)");
+        }
+    };
+
+    static final Migration MIGRATION_22_23 = new Migration(22, 23) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            try {
+                database.execSQL("ALTER TABLE `masjid_events` ADD COLUMN `customMasjidId` INTEGER NOT NULL DEFAULT 0");
+            } catch (Exception ignored) {}
+            database.execSQL("CREATE TABLE IF NOT EXISTS `custom_masjids` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`name` TEXT, " +
+                    "`iconUri` TEXT, " +
+                    "`showMasjidEvents` INTEGER NOT NULL DEFAULT 1)");
+            database.execSQL("CREATE TABLE IF NOT EXISTS `custom_masjid_timetable_entries` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`customMasjidId` INTEGER NOT NULL, " +
+                    "`date` TEXT, " +
+                    "`fajr` TEXT, " +
+                    "`sunrise` TEXT, " +
+                    "`dhuhr` TEXT, " +
+                    "`asr` TEXT, " +
+                    "`maghrib` TEXT, " +
+                    "`isha` TEXT, " +
+                    "`juma` TEXT)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_custom_masjid_timetable_entries_customMasjidId_date` ON `custom_masjid_timetable_entries` (`customMasjidId`, `date`)");
+            database.execSQL("DROP TABLE IF EXISTS `masjid_timetable_entries`");
+
+            try {
+                database.execSQL("CREATE TABLE IF NOT EXISTS `masjids_temp` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT, " +
+                        "`showMasjidEvents` INTEGER NOT NULL, " +
+                        "`intervalsCount` INTEGER NOT NULL, " +
+                        "`boundary1` INTEGER NOT NULL, " +
+                        "`boundary2` INTEGER NOT NULL, " +
+                        "`iconUri` TEXT, " +
+                        "`latitude` REAL NOT NULL, " +
+                        "`longitude` REAL NOT NULL, " +
+                        "`address` TEXT, " +
+                        "`cityName` TEXT, " +
+                        "`countryName` TEXT, " +
+                        "`timezoneId` TEXT, " +
+                        "`calcMethod` TEXT, " +
+                        "`madhab` TEXT, " +
+                        "`highLatitudeRule` TEXT, " +
+                        "`displayName` TEXT, " +
+                        "`subtitle` TEXT, " +
+                        "`footerTextFront` TEXT, " +
+                        "`footerTextBack` TEXT)");
+
+                database.execSQL("INSERT INTO `masjids_temp` (" +
+                        "id, name, showMasjidEvents, intervalsCount, boundary1, boundary2, iconUri, latitude, longitude, address, cityName, countryName, timezoneId, calcMethod, madhab, highLatitudeRule, displayName, subtitle, footerTextFront, footerTextBack) " +
+                        "SELECT id, name, showMasjidEvents, intervalsCount, boundary1, boundary2, iconUri, latitude, longitude, address, cityName, countryName, timezoneId, calcMethod, madhab, highLatitudeRule, displayName, subtitle, footerTextFront, footerTextBack FROM `masjids`");
+
+                database.execSQL("DROP TABLE `masjids`");
+                database.execSQL("ALTER TABLE `masjids_temp` RENAME TO `masjids`");
+            } catch (Exception ignored) {}
+        }
+    };
+
 
     public static SalahDatabase getDatabase(final Context context) {
         if (INSTANCE == null) {
@@ -317,7 +405,7 @@ public abstract class SalahDatabase extends RoomDatabase {
                 if (INSTANCE == null) {
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                                     SalahDatabase.class, "salah_database")
-                            .addMigrations(MIGRATION_6_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21)
+                            .addMigrations(MIGRATION_6_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23)
                             .fallbackToDestructiveMigration()
                             .build();
                 }
