@@ -48,7 +48,6 @@ public class TimesheetRepository {
     private static final Map<String, Map<Long, Long>> sEventValueCache = new HashMap<>();
     private static CalculationContext sCachedContext = null;
     // Diagnostic / testing counters
-    private static long sCacheHitCount = 0;
     private static long sCalculationCount = 0;
 
     public static void clearCache() {
@@ -56,7 +55,6 @@ public class TimesheetRepository {
             sCachedContext = null;
             sSalahTimesCache.clear();
             sEventValueCache.clear();
-            sCacheHitCount = 0;
             sCalculationCount = 0;
         }
     }
@@ -490,9 +488,7 @@ public class TimesheetRepository {
                         sEventValueCache.put(col.id, colMap);
                     }
 
-                    if (colMap.containsKey(dateKey)) {
-                        sCacheHitCount++;
-                    } else {
+                    if (!colMap.containsKey(dateKey)) {
                         sCalculationCount++;
                         long val;
                         if (!col.isMasjidEvent) {

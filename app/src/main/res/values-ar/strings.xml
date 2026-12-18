@@ -1347,7 +1347,7 @@
     <string name="salah_timesheet_custom_date_format_option">مخصص...</string>
     <string name="salah_timesheet_invalid_date_format">نمط تنسيق التاريخ غير صالح</string>
     <string name="salah_timesheet_empty_state_title">لم يتم تحديد أحداث</string>
-    <string name="salah_timesheet_empty_state_text">اضغط مطولاً على رؤوس الأعمدة أو انقر هنا لتخصيص الأعمدة وتحديد الأحداث للعرض.</string>
+    <string name="salah_timesheet_empty_state_text">انقر هنا لتخصيص الأعمدة وتحديد الأحداث للعرض.</string>
 
     <string name="salah_timesheet_export_csv">تصدير CSV</string>
     <string name="salah_timesheet_export_xlsx">تصدير XLSX</string>

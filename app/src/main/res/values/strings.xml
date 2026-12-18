@@ -2073,7 +2073,7 @@
     <string name="salah_timesheet_custom_date_format_option">Custom...</string>
     <string name="salah_timesheet_invalid_date_format">Invalid date format pattern</string>
     <string name="salah_timesheet_empty_state_title">No events selected</string>
-    <string name="salah_timesheet_empty_state_text">Long press column headers or tap here to customize columns and select events for display.</string>
+    <string name="salah_timesheet_empty_state_text">Tap here to customize columns and select events for display.</string>
 
     <string name="salah_timesheet_export_csv">Export CSV</string>
     <string name="salah_timesheet_export_xlsx">Export XLSX</string>

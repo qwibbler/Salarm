@@ -1164,7 +1164,7 @@
     <string name="salah_timesheet_custom_date_format_option">حسبِ منشا...</string>
     <string name="salah_timesheet_invalid_date_format">تاریخ کی شکل کا پیٹرن درست نہیں ہے</string>
     <string name="salah_timesheet_empty_state_title">کوئی ایونٹ منتخب نہیں کیا گیا</string>
-    <string name="salah_timesheet_empty_state_text">کالموں کو حسبِ منشا بنانے اور دکھانے کے لیے ایونٹس منتخب کرنے کی خاطر، کالم کے عنوانات پر دیر تک دبائیں یا یہاں چھوئیں کریں۔</string>
+    <string name="salah_timesheet_empty_state_text">کالموں کو حسبِ منشا بنانے اور دکھانے کے لیے ایونٹس منتخب کرنے کی خاطر، یہاں چھوئیں کریں۔</string>
 
     <string name="salah_timesheet_export_csv">CSV برآمد کریں</string>
     <string name="salah_timesheet_export_xlsx">XLSX برآمد کریں</string>
