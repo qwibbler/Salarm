@@ -1325,4 +1325,32 @@
     <string name="salah_high_lat_rule_middle_of_the_night">منتصف الليل</string>
     <string name="salah_high_lat_rule_seventh_of_the_night">سبع الليل</string>
     <string name="salah_high_lat_rule_twilight_angle">زاوية الشفق</string>
+
+    <!-- Timesheet -->
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="sort">فرز</string>
+    <string name="salah_timesheet_title">جدول مواقيت الصلاة</string>
+    <string name="salah_timesheet_instruction_subtitle">اضغط مطولاً على رؤوس الأعمدة لتخصيص الأعمدة وأسمائها. اضغط مطولاً على رأس التاريخ لتغيير تنسيق التاريخ.</string>
+    <string name="salah_timesheet_choose_columns">اختيار الأعمدة</string>
+    <string name="salah_timesheet_choose_columns_title">اختيار الأعمدة</string>
+    <string name="salah_timesheet_choose_columns_subtitle">حدد الأحداث لعرضها كأعمدة. اسحب لإعادة الترتيب. اضغط مطولاً لتعيين أسماء مخصصة.</string>
+    <string name="salah_timesheet_rename_column_title">إعادة تسمية %1$s</string>
+    <string name="salah_timesheet_custom_name_hint">اسم العرض المخصص</string>
+    <string name="salah_timesheet_reset_name">إعادة تعيين</string>
+
+    <!-- Date Format Customization -->
+    <string name="salah_timesheet_date_format_title">تنسيق التاريخ</string>
+    <string name="salah_timesheet_date_format_subtitle">اختر تنسيق تاريخ جاهز أو أدخل نمطاً مخصصاً.</string>
+    <string name="salah_timesheet_date_format_preview">معاينة: %s</string>
+    <string name="salah_timesheet_custom_date_format_hint">تنسيق تاريخ مخصص (مثل EEE، MMM d)</string>
+    <string name="salah_timesheet_custom_date_format_option">مخصص...</string>
+    <string name="salah_timesheet_invalid_date_format">نمط تنسيق التاريخ غير صالح</string>
+    <string name="salah_timesheet_empty_state_title">لم يتم تحديد أحداث</string>
+    <string name="salah_timesheet_empty_state_text">اضغط مطولاً على رؤوس الأعمدة أو انقر هنا لتخصيص الأعمدة وتحديد الأحداث للعرض.</string>
+
+    <string name="salah_timesheet_export_csv">تصدير CSV</string>
+    <string name="salah_timesheet_export_xlsx">تصدير XLSX</string>
+    <string name="salah_timesheet_export_success">تم تصدير جدول الأوقات بنجاح</string>
+    <string name="salah_timesheet_export_failed">فشل في تصدير جدول الأوقات</string>
 </resources>

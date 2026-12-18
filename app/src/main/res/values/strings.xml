@@ -2056,7 +2056,6 @@
     <!-- Timesheet -->
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
-    <string name="sort">Sort</string>
     <string name="salah_timesheet_title">Salah Timesheet</string>
     <string name="salah_timesheet_instruction_subtitle">Long press column headers to customize columns and their names. Long press the date header to change the date format.</string>
     <string name="salah_timesheet_choose_columns">Choose Columns</string>

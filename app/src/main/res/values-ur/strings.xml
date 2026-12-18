@@ -1142,4 +1142,32 @@
     <string name="salah_high_lat_rule_middle_of_the_night">نصف رات</string>
     <string name="salah_high_lat_rule_seventh_of_the_night">رات کا ساتواں حصہ</string>
     <string name="salah_high_lat_rule_twilight_angle">شفق کا زاویہ</string>
+
+    <!-- Timesheet -->
+    <string name="cancel">منسوخ کریں</string>
+    <string name="save">محفوظ کریں</string>
+    <string name="sort">ترتیب دیں</string>
+    <string name="salah_timesheet_title">نماز کا اوقات نامہ</string>
+    <string name="salah_timesheet_instruction_subtitle">کالم کے عنوانات کو حسب ضرورت بنانے اور ان کے نام تبدیل کرنے کے لیے ان پر دیر تک دبائیں۔ تاریخ کی شکل تبدیل کرنے کے لیے تاریخ کے ہیڈر پر دیر تک دبائیں۔</string>
+    <string name="salah_timesheet_choose_columns">کالم منتخب کریں</string>
+    <string name="salah_timesheet_choose_columns_title">کالم منتخب کریں</string>
+    <string name="salah_timesheet_choose_columns_subtitle">کالم کے طور پر دکھانے کے لیے ایونٹس کو چیک کریں۔ دوبارہ ترتیب دینے کے لیے گھسیٹیں۔ حسبِ منشا نام دینے کے لیے دیر تک دبائیں۔</string>
+    <string name="salah_timesheet_rename_column_title">%1$s کا نام تبدیل کریں</string>
+    <string name="salah_timesheet_custom_name_hint">حسبِ منشا نام</string>
+    <string name="salah_timesheet_reset_name">اصل نام بحال کریں</string>
+
+    <!-- Date Format Customization -->
+    <string name="salah_timesheet_date_format_title">تاریخ کی شکل</string>
+    <string name="salah_timesheet_date_format_subtitle">تاریخ کی پہلے سے طے شدہ شکل منتخب کریں یا حسبِ منشا نمونہ درج کریں۔</string>
+    <string name="salah_timesheet_date_format_preview">پیش منظر: %s</string>
+    <string name="salah_timesheet_custom_date_format_hint">حسبِ منشا تاریخ کی شکل (مثلاً EEE, MMM d)</string>
+    <string name="salah_timesheet_custom_date_format_option">حسبِ منشا...</string>
+    <string name="salah_timesheet_invalid_date_format">تاریخ کی شکل کا پیٹرن درست نہیں ہے</string>
+    <string name="salah_timesheet_empty_state_title">کوئی ایونٹ منتخب نہیں کیا گیا</string>
+    <string name="salah_timesheet_empty_state_text">کالموں کو حسبِ منشا بنانے اور دکھانے کے لیے ایونٹس منتخب کرنے کی خاطر، کالم کے عنوانات پر دیر تک دبائیں یا یہاں چھوئیں کریں۔</string>
+
+    <string name="salah_timesheet_export_csv">CSV برآمد کریں</string>
+    <string name="salah_timesheet_export_xlsx">XLSX برآمد کریں</string>
+    <string name="salah_timesheet_export_success">نماز کا اوقات نامہ کامیابی سے برآمد ہو گئی</string>
+    <string name="salah_timesheet_export_failed">نماز کا اوقات نامہ برآمد کرنے میں ناکامی</string>
 </resources>
