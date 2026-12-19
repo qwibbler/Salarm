@@ -200,9 +200,15 @@ public class LogUtils {
         try {
             File backupFile = new File(logFile.getParent(), "log_utils_logs.old.txt");
             if (backupFile.exists()) {
-                backupFile.delete();
+                boolean deleted = backupFile.delete();
+                if (!deleted) {
+                    Log.w("LogUtils", "Failed to delete backup log file");
+                }
             }
-            logFile.renameTo(backupFile);
+            boolean renamed = logFile.renameTo(backupFile);
+            if (!renamed) {
+                Log.w("LogUtils", "Failed to rename log file to backup");
+            }
         } catch (Exception e) {
             Log.e("LogUtils", "Error rotating log file", e);
         }

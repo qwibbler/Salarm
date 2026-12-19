@@ -1340,7 +1340,6 @@
     <!-- Timesheet -->
     <string name="cancel">إلغاء</string>
     <string name="save">حفظ</string>
-    <string name="sort">فرز</string>
     <string name="salah_timesheet_title">جدول مواقيت الصلاة</string>
     <string name="salah_timesheet_instruction_subtitle">اضغط مطولاً على رؤوس الأعمدة لتخصيص الأعمدة وأسمائها. اضغط مطولاً على رأس التاريخ لتغيير تنسيق التاريخ.</string>
     <string name="salah_timesheet_choose_columns">اختيار الأعمدة</string>
@@ -1355,7 +1354,7 @@
     <string name="salah_timesheet_date_format_subtitle">اختر تنسيق تاريخ جاهز أو أدخل نمطاً مخصصاً.</string>
     <string name="salah_timesheet_date_format_preview">معاينة: %s</string>
     <string name="salah_timesheet_custom_date_format_hint">تنسيق تاريخ مخصص (مثل EEE، MMM d)</string>
-    <string name="salah_timesheet_custom_date_format_option">مخصص...</string>
+    <string name="salah_timesheet_custom_date_format_option">مخصص…</string>
     <string name="salah_timesheet_invalid_date_format">نمط تنسيق التاريخ غير صالح</string>
     <string name="salah_timesheet_empty_state_title">لم يتم تحديد أحداث</string>
     <string name="salah_timesheet_empty_state_text">انقر هنا لتخصيص الأعمدة وتحديد الأحداث للعرض.</string>
@@ -1364,4 +1363,17 @@
     <string name="salah_timesheet_export_xlsx">تصدير XLSX</string>
     <string name="salah_timesheet_export_success">تم تصدير جدول الأوقات بنجاح</string>
     <string name="salah_timesheet_export_failed">فشل في تصدير جدول الأوقات</string>
+
+    <!-- Custom Masjid Column Mapping -->
+    <string name="masjid_import_no_rows">لم يتم العثور على صفوف في جدول البيانات.</string>
+    <string name="masjid_column_number">العمود %1$d</string>
+    <string name="masjid_column_name_format">العمود %1$d: %2$s</string>
+    <string name="masjid_ellipsis">…</string>
+    <string name="masjid_import_logs_exported_success">تم تصدير سجلات التشخيص بنجاح</string>
+    <string name="masjid_import_success_format">تم استيراد %1$d إدخالاً لـ %2$s</string>
+    <string name="masjid_column_mapping_error">خطأ في تعيين الأعمدة</string>
+    <string name="masjid_export_logs">تصدير السجلات</string>
+    <string name="masjid_import_error">خطأ في الاستيراد</string>
+    <string name="masjid_import_failed_format">فشل استيراد جدول البيانات: %1$s</string>
+    <string name="masjid_import_error_message_format">%1$s\n\nمعرف الاستيراد: %2$s</string>
 </resources>

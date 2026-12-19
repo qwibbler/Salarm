@@ -55,7 +55,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
                     LogUtils.exportLogsAsZip(requireContext().getApplicationContext(), uri);
                     AppExecutors.getMainThread().post(() -> {
                         if (isAdded()) {
-                            Toast.makeText(requireContext(), "Diagnostic logs exported successfully", Toast.LENGTH_LONG).show();
+                            Toast.makeText(requireContext(), R.string.masjid_import_logs_exported_success, Toast.LENGTH_LONG).show();
                         }
                     });
                 });
@@ -177,6 +177,9 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
                     if (v.getParent() != null) {
                         v.getParent().requestDisallowInterceptTouchEvent(false);
                     }
+                    if (action == MotionEvent.ACTION_UP) {
+                        v.performClick();
+                    }
                 }
                 return false;
             });
@@ -191,9 +194,9 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
             getString(R.string.masjid_import_spreadsheet_dialog_title),
             null,
             view,
-            "Import",
+            getString(R.string.masjid_import_qr_btn_import),
             (dialog, which) -> processImport(),
-            getString(android.R.string.cancel),
+            getString(R.string.cancel),
             null,
             null,
             null,
@@ -219,12 +222,12 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         mColumnNames.clear();
         for (int i = 0; i < headerTokens.length; i++) {
             String colName = headerTokens[i].trim();
-            if (colName.isEmpty()) colName = "Column " + (i + 1);
-            mColumnNames.add("Col " + (i + 1) + ": " + colName);
+            if (colName.isEmpty()) colName = getString(R.string.masjid_column_number, i + 1);
+            mColumnNames.add(getString(R.string.masjid_column_name_format, i + 1, colName));
         }
 
         List<String> optionsWithNone = new ArrayList<>(mColumnNames);
-        optionsWithNone.add(0, "None");
+        optionsWithNone.add(0, getString(R.string.none));
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), R.layout.dropdown_item_relational, mColumnNames);
         ArrayAdapter<String> adapterWithNone = new ArrayAdapter<>(requireContext(), R.layout.dropdown_item_relational, optionsWithNone);
@@ -331,7 +334,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         if (mRows == null || mRows.isEmpty()) {
             TableRow row = new TableRow(requireContext());
             TextView tv = new TextView(requireContext());
-            tv.setText("No rows found in spreadsheet.");
+            tv.setText(R.string.masjid_import_no_rows);
             tv.setPadding(16, 10, 16, 10);
             row.addView(tv);
             mPreviewTableLayout.addView(row);
@@ -369,7 +372,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
 
             if (pRow.isEllipsis()) {
                 TextView cell = new TextView(context);
-                cell.setText("...");
+                cell.setText(R.string.masjid_ellipsis);
                 cell.setPadding(16, 10, 16, 10);
                 cell.setTextSize(12);
                 cell.setTypeface(null, Typeface.ITALIC);
@@ -449,13 +452,13 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         if (rawColIndex >= 0 && rawColIndex < mColumnNames.size()) {
             spinner.setText(mColumnNames.get(rawColIndex), false);
         } else {
-            spinner.setText("None", false);
+            spinner.setText(getString(R.string.none), false);
         }
     }
 
     private int getSelectedColumnIndex(AutoCompleteTextView spinner) {
         String text = spinner.getText().toString();
-        if (text.equals("None") || text.isEmpty()) return -1;
+        if (text.equals(getString(R.string.none)) || text.isEmpty()) return -1;
         for (int i = 0; i < mColumnNames.size(); i++) {
             if (mColumnNames.get(i).equals(text)) return i;
         }
@@ -472,7 +475,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         }
 
         List<String> optionsWithNone = new ArrayList<>(availableColumns);
-        optionsWithNone.add(0, "None");
+        optionsWithNone.add(0, getString(R.string.none));
 
         ArrayAdapter<String> adapterWithNone = new ArrayAdapter<>(requireContext(), R.layout.dropdown_item_relational, optionsWithNone);
 
@@ -494,7 +497,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
     private void checkAndResetSpinner(AutoCompleteTextView spinner, int excludedColIndex) {
         int selIdx = getSelectedColumnIndex(spinner);
         if (selIdx == excludedColIndex) {
-            spinner.setText("None", false);
+            spinner.setText(getString(R.string.none), false);
         }
     }
 
@@ -591,7 +594,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
                     }
                     UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.MASJID);
                     if (isAdded()) {
-                        Toast.makeText(requireContext(), "Imported " + result.entries().size() + " entries for " + result.masjidName(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(requireContext(), getString(R.string.masjid_import_success_format, result.entries().size(), result.masjidName()), Toast.LENGTH_LONG).show();
                         dismiss();
                     }
                 });
@@ -600,10 +603,10 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
                 AppExecutors.getMainThread().post(() -> {
                     if (isAdded()) {
                         new AlertDialog.Builder(requireContext())
-                            .setTitle("Column Mapping Error")
-                            .setMessage(ve.getMessage() + "\n\nImport ID: " + mImportId)
+                            .setTitle(R.string.masjid_column_mapping_error)
+                            .setMessage(getString(R.string.masjid_import_error_message_format, ve.getMessage(), mImportId))
                             .setPositiveButton(android.R.string.ok, null)
-                            .setNeutralButton("Export Logs", (d, w) -> {
+                            .setNeutralButton(R.string.masjid_export_logs, (d, w) -> {
                                 try {
                                     mExportLogLauncher.launch("Salarm_Logs_" + mImportId + ".zip");
                                 } catch (Exception ignored) {
@@ -617,10 +620,10 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
                 AppExecutors.getMainThread().post(() -> {
                     if (isAdded()) {
                         new AlertDialog.Builder(requireContext())
-                            .setTitle("Import Error")
-                            .setMessage("Failed to import spreadsheet: " + e.getMessage() + "\n\nImport ID: " + mImportId)
+                            .setTitle(R.string.masjid_import_error)
+                            .setMessage(getString(R.string.masjid_import_error_message_format, getString(R.string.masjid_import_failed_format, e.getMessage()), mImportId))
                             .setPositiveButton(android.R.string.ok, null)
-                            .setNeutralButton("Export Logs", (d, w) -> {
+                            .setNeutralButton(R.string.masjid_export_logs, (d, w) -> {
                                 try {
                                     mExportLogLauncher.launch("Salarm_Logs_" + mImportId + ".zip");
                                 } catch (Exception ignored) {

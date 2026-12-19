@@ -2081,7 +2081,7 @@
     <string name="salah_timesheet_date_format_subtitle">Choose a preset date format or enter a custom pattern.</string>
     <string name="salah_timesheet_date_format_preview">Preview: %s</string>
     <string name="salah_timesheet_custom_date_format_hint">Custom Date Format (e.g. EEE, MMM d)</string>
-    <string name="salah_timesheet_custom_date_format_option">Custom...</string>
+    <string name="salah_timesheet_custom_date_format_option">Custom…</string>
     <string name="salah_timesheet_invalid_date_format">Invalid date format pattern</string>
     <string name="salah_timesheet_empty_state_title">No events selected</string>
     <string name="salah_timesheet_empty_state_text">Tap here to customize columns and select events for display.</string>
@@ -2090,4 +2090,17 @@
     <string name="salah_timesheet_export_xlsx">Export XLSX</string>
     <string name="salah_timesheet_export_success">Timesheet exported successfully</string>
     <string name="salah_timesheet_export_failed">Failed to export timesheet</string>
+
+    <!-- Custom Masjid Column Mapping -->
+    <string name="masjid_import_no_rows">No rows found in spreadsheet.</string>
+    <string name="masjid_column_number">Column %1$d</string>
+    <string name="masjid_column_name_format">Col %1$d: %2$s</string>
+    <string name="masjid_ellipsis">…</string>
+    <string name="masjid_import_logs_exported_success">Diagnostic logs exported successfully</string>
+    <string name="masjid_import_success_format">Imported %1$d entries for %2$s</string>
+    <string name="masjid_column_mapping_error">Column Mapping Error</string>
+    <string name="masjid_export_logs">Export Logs</string>
+    <string name="masjid_import_error">Import Error</string>
+    <string name="masjid_import_failed_format">Failed to import spreadsheet: %1$s</string>
+    <string name="masjid_import_error_message_format">%1$s\n\nImport ID: %2$s</string>
 </resources>

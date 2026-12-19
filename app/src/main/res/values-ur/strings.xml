@@ -1157,7 +1157,6 @@
     <!-- Timesheet -->
     <string name="cancel">منسوخ کریں</string>
     <string name="save">محفوظ کریں</string>
-    <string name="sort">ترتیب دیں</string>
     <string name="salah_timesheet_title">نماز کا اوقات نامہ</string>
     <string name="salah_timesheet_instruction_subtitle">کالم کے عنوانات کو حسب ضرورت بنانے اور ان کے نام تبدیل کرنے کے لیے ان پر دیر تک دبائیں۔ تاریخ کی شکل تبدیل کرنے کے لیے تاریخ کے ہیڈر پر دیر تک دبائیں۔</string>
     <string name="salah_timesheet_choose_columns">کالم منتخب کریں</string>
@@ -1172,7 +1171,7 @@
     <string name="salah_timesheet_date_format_subtitle">تاریخ کی پہلے سے طے شدہ شکل منتخب کریں یا حسبِ منشا نمونہ درج کریں۔</string>
     <string name="salah_timesheet_date_format_preview">پیش منظر: %s</string>
     <string name="salah_timesheet_custom_date_format_hint">حسبِ منشا تاریخ کی شکل (مثلاً EEE, MMM d)</string>
-    <string name="salah_timesheet_custom_date_format_option">حسبِ منشا...</string>
+    <string name="salah_timesheet_custom_date_format_option">حسبِ منشا…</string>
     <string name="salah_timesheet_invalid_date_format">تاریخ کی شکل کا پیٹرن درست نہیں ہے</string>
     <string name="salah_timesheet_empty_state_title">کوئی ایونٹ منتخب نہیں کیا گیا</string>
     <string name="salah_timesheet_empty_state_text">کالموں کو حسبِ منشا بنانے اور دکھانے کے لیے ایونٹس منتخب کرنے کی خاطر، یہاں چھوئیں کریں۔</string>
@@ -1181,4 +1180,17 @@
     <string name="salah_timesheet_export_xlsx">XLSX برآمد کریں</string>
     <string name="salah_timesheet_export_success">نماز کا اوقات نامہ کامیابی سے برآمد ہو گئی</string>
     <string name="salah_timesheet_export_failed">نماز کا اوقات نامہ برآمد کرنے میں ناکامی</string>
+
+    <!-- Custom Masjid Column Mapping -->
+    <string name="masjid_import_no_rows">اسپریڈشیٹ میں کوئی قطار نہیں ملی۔</string>
+    <string name="masjid_column_number">کالم %1$d</string>
+    <string name="masjid_column_name_format">کالم %1$d: %2$s</string>
+    <string name="masjid_ellipsis">…</string>
+    <string name="masjid_import_logs_exported_success">تشخیصی لاگز کامیابی سے برآمد ہو گئے</string>
+    <string name="masjid_import_success_format">%2$s کے لیے %1$d اندراجات برآمد کیے گئے</string>
+    <string name="masjid_column_mapping_error">کالم میپنگ کی خرابی</string>
+    <string name="masjid_export_logs">لاگز برآمد کریں</string>
+    <string name="masjid_import_error">برآمد کرنے کی خرابی</string>
+    <string name="masjid_import_failed_format">اسپریڈشیٹ برآمد کرنے میں ناکام: %1$s</string>
+    <string name="masjid_import_error_message_format">%1$s\n\nامپورٹ ID: %2$s</string>
 </resources>
