@@ -63,6 +63,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.UUID;
 
 public class MasjidFragment extends SalarmFragment {
 
@@ -737,10 +738,13 @@ public class MasjidFragment extends SalarmFragment {
     private void processImportedCsv(Uri uri) {
         if (getContext() == null) return;
         final Context appContext = getContext().getApplicationContext();
+        final String importId = "IMPORT-" + UUID.randomUUID().toString().substring(0, 8);
+        LogUtils.i("STAGE 1 [%s]: Starting CSV file import from URI: %s", importId, uri);
 
         AppExecutors.getDiskIO().execute(() -> {
             try (InputStream is = appContext.getContentResolver().openInputStream(uri)) {
                 if (is == null) {
+                    LogUtils.e("STAGE 1 ERROR [%s]: openInputStream returned null for URI: %s", importId, uri);
                     AppExecutors.getMainThread().post(() -> {
                         if (isAdded()) Toast.makeText(requireContext(), "Unable to open CSV file", Toast.LENGTH_SHORT).show();
                     });
@@ -748,7 +752,9 @@ public class MasjidFragment extends SalarmFragment {
                 }
 
                 List<String[]> rows = CustomMasjidCsvParser.parseRawRows(is);
+                LogUtils.i("STAGE 2 SUCCESS [%s]: Parsed %d raw rows from CSV", importId, rows.size());
                 if (rows.isEmpty()) {
+                    LogUtils.w("STAGE 2 WARNING [%s]: CSV file contains no data rows", importId);
                     AppExecutors.getMainThread().post(() -> {
                         if (isAdded()) Toast.makeText(requireContext(), "CSV file contains no data rows", Toast.LENGTH_SHORT).show();
                     });
@@ -758,11 +764,12 @@ public class MasjidFragment extends SalarmFragment {
                 final String autoName = getString(R.string.masjid_default_name);
                 AppExecutors.getMainThread().post(() -> {
                     if (isAdded()) {
-                        CustomMasjidColumnMappingDialogFragment.show(getParentFragmentManager(), rows, autoName);
+                        LogUtils.i("STAGE 3 [%s]: Opening CustomMasjidColumnMappingDialogFragment", importId);
+                        CustomMasjidColumnMappingDialogFragment.show(getParentFragmentManager(), rows, autoName, importId);
                     }
                 });
-            } catch (Exception e) {
-                LogUtils.e("Failed to read CSV file for column mapping", e);
+            } catch (Throwable e) {
+                LogUtils.e("STAGE 1/2 FATAL ERROR [%s]: Failed to read CSV file for column mapping", importId, e);
                 AppExecutors.getMainThread().post(() -> {
                     if (isAdded()) {
                         Toast.makeText(requireContext(), "Failed to read CSV file: " + e.getMessage(), Toast.LENGTH_SHORT).show();

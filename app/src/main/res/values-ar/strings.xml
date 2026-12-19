@@ -1200,6 +1200,12 @@
     <string name="masjid_import_qr_detected_prompt">تم اكتشاف رمز QR! انقر فوق استيراد لإضافة هذا المسجد.</string>
     <string name="masjid_import_spreadsheet_title">استيراد مسجد من جدول بيانات</string>
     <string name="masjid_import_spreadsheet_dialog_title">استيراد مسجد من جدول بيانات</string>
+    <string name="masjid_missing_entries_handling_title">التعامل مع الإدخالات المفقودة</string>
+    <string name="masjid_missing_entries_fill_forward">تعبئة للأمام</string>
+    <string name="masjid_missing_entries_fill_backward">تعبئة للخلف</string>
+    <string name="masjid_missing_entries_interpolate">استيفاء</string>
+    <string name="masjid_missing_entries_prompt">يحتوي جدول المواقيت هذا على تواريخ أو أوقات صلاة مفقودة. اختر كيفية التعامل مع الإدخالات المفقودة:</string>
+    <string name="masjid_missing_rows_indicator">%d صفوف مفقودة</string>
     <string name="masjid_map_columns_title">تعيين الأعمدة لأوقات الصلاة</string>
     <string name="date_label">التاريخ</string>
     <string name="masjid_name_title">اسم المسجد*</string>

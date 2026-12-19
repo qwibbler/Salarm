@@ -120,4 +120,188 @@ public class CustomMasjidCsvTest {
         Assert.assertEquals("05:45", CustomMasjidCsvParser.normalizeTime("5:45 AM"));
         Assert.assertEquals("12:30", CustomMasjidCsvParser.normalizeTime("12:30"));
     }
+
+    @Test
+    public void testMissingValuesDetectionAndStrategies() throws Exception {
+        String csv = """
+            Date,Fajr,Dhuhr
+            MAY-15,05:30,12:30
+            , ,
+            MAY-17,05:28,
+            MAY-18,05:27,12:28
+            """;
+        List<String[]> rows = CustomMasjidCsvParser.parseRawRows(new ByteArrayInputStream(csv.getBytes()));
+        boolean hasMissing = CustomMasjidCsvParser.hasMissingValues(rows, 0, 0, 1, 2, -1, -1, -1, -1);
+        Assert.assertTrue(hasMissing);
+
+        // Test Fill Forward
+        CustomMasjidCsvParser.ParsedResult resultFwd = CustomMasjidCsvParser.parseWithColumnMapping(
+                rows, 0, 0, 1, 2, -1, -1, -1, -1, "Masjid", CustomMasjidCsvParser.STRATEGY_FILL_FORWARD);
+        Assert.assertNotNull(resultFwd);
+        Assert.assertEquals(4, resultFwd.entries().size());
+        Assert.assertEquals("MAY-16", resultFwd.entries().get(1).date);
+        Assert.assertEquals("05:30", resultFwd.entries().get(1).fajr);
+        Assert.assertEquals("12:30", resultFwd.entries().get(1).dhuhr);
+
+        // Test Interpolate
+        CustomMasjidCsvParser.ParsedResult resultInterp = CustomMasjidCsvParser.parseWithColumnMapping(
+                rows, 0, 0, 1, 2, -1, -1, -1, -1, "Masjid", CustomMasjidCsvParser.STRATEGY_INTERPOLATE);
+        Assert.assertNotNull(resultInterp);
+        Assert.assertEquals(4, resultInterp.entries().size());
+    }
+
+    @Test
+    public void testPreviewRowsStructureWithMissingValues() throws Exception {
+        String csv = """
+            Date,Fajr
+            MAY-01,05:00
+            ,
+            MAY-03,05:02
+            """;
+        List<String[]> rows = CustomMasjidCsvParser.parseRawRows(new ByteArrayInputStream(csv.getBytes()));
+        List<CustomMasjidCsvParser.PreviewRow> previewRows = CustomMasjidCsvParser.generatePreviewRows(
+                rows, 0, 0, 1, -1, -1, -1, -1, -1, null);
+
+        Assert.assertFalse(previewRows.isEmpty());
+        Assert.assertTrue(previewRows.get(0).isHeader());
+        boolean hasMissingRow = false;
+        for (CustomMasjidCsvParser.PreviewRow pr : previewRows) {
+            if (pr.isMissing()) {
+                hasMissingRow = true;
+                break;
+            }
+        }
+        Assert.assertTrue(hasMissingRow);
+    }
+
+    @Test
+    public void testHasMissingValuesReturnFalseForCompleteCsv() throws Exception {
+        String csv = """
+            Date,Fajr,Dhuhr
+            MAY-01,05:00,12:30
+            MAY-02,05:01,12:30
+            MAY-03,05:02,12:30
+            """;
+        List<String[]> rows = CustomMasjidCsvParser.parseRawRows(new ByteArrayInputStream(csv.getBytes()));
+        boolean hasMissing = CustomMasjidCsvParser.hasMissingValues(rows, 0, 0, 1, 2, -1, -1, -1, -1);
+        Assert.assertFalse(hasMissing);
+    }
+
+    @Test
+    public void testFullDatasetPreservedWithoutTruncation() throws Exception {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Date,Fajr,Dhuhr\n");
+        for (int i = 1; i <= 25; i++) {
+            sb.append(String.format("MAY-%02d,05:00,12:30\n", i));
+        }
+        sb.append("MAY-30,,12:30\n");
+
+        List<String[]> rows = CustomMasjidCsvParser.parseRawRows(new ByteArrayInputStream(sb.toString().getBytes()));
+
+        List<CustomMasjidCsvParser.PreviewRow> rawPreview = CustomMasjidCsvParser.generatePreviewRows(
+                rows, 0, 0, 1, 2, -1, -1, -1, -1, null);
+
+        Assert.assertEquals(28, rawPreview.size());
+        Assert.assertTrue(rawPreview.get(0).isHeader());
+
+        boolean foundIndicator = false;
+        for (CustomMasjidCsvParser.PreviewRow pr : rawPreview) {
+            if (pr.isIndicator()) {
+                foundIndicator = true;
+                Assert.assertEquals(4, pr.missingCount());
+            }
+        }
+        Assert.assertTrue(foundIndicator);
+
+        CustomMasjidCsvParser.PreviewRow lastRow = rawPreview.get(rawPreview.size() - 1);
+        Assert.assertTrue(lastRow.isMissing());
+        Assert.assertTrue(lastRow.missingCells()[1]);
+
+        List<CustomMasjidCsvParser.PreviewRow> strategyPreview = CustomMasjidCsvParser.generatePreviewRows(
+                rows, 0, 0, 1, 2, -1, -1, -1, -1, CustomMasjidCsvParser.STRATEGY_FILL_FORWARD);
+
+        Assert.assertEquals(31, strategyPreview.size());
+
+        CustomMasjidCsvParser.PreviewRow rowMay26 = strategyPreview.get(26);
+        Assert.assertEquals("MAY-26", rowMay26.tokens()[0]);
+        Assert.assertEquals("05:00", rowMay26.tokens()[1]);
+        Assert.assertTrue(rowMay26.isMissing());
+    }
+
+    @Test
+    public void testBomAndCommentsHandling() throws Exception {
+        String csv = """
+            \uFEFF# Name: Al-Noor Masjid
+            # Comment row to ignore
+            Date,Fajr,Dhuhr,Asr,Maghrib,Isha
+            MAY-15,05:30,12:30,16:00,18:45,20:15
+            """;
+
+        List<String[]> rows = CustomMasjidCsvParser.parseRawRows(new ByteArrayInputStream(csv.getBytes()));
+        int headerIdx = CustomMasjidCsvParser.findHeaderRowIndex(rows);
+        Assert.assertEquals(2, headerIdx);
+
+        String extractedName = CustomMasjidCsvParser.extractMasjidNameFromComments(rows);
+        Assert.assertEquals("Al-Noor Masjid", extractedName);
+
+        CustomMasjidCsvParser.ParsedResult result = CustomMasjidCsvParser.parseWithColumnMapping(
+                rows, headerIdx, 0, 1, 2, 3, 4, 5, -1, extractedName);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals("Al-Noor Masjid", result.masjidName());
+        Assert.assertEquals(1, result.entries().size());
+        Assert.assertEquals("MAY-15", result.entries().get(0).date);
+    }
+
+    @Test
+    public void testQuotedCsvValuesAndCustomDelimiters() throws Exception {
+        String csv = """
+            # Name: "Masjid Al-Taqwa, City Center"
+            "Date";"Fajr";"Dhuhr";"Asr";"Maghrib";"Isha"
+            "MAY-15";"05:30";"12:30";"16:00";"18:45";"20:15"
+            """;
+
+        List<String[]> rows = CustomMasjidCsvParser.parseRawRows(new ByteArrayInputStream(csv.getBytes()));
+        int headerIdx = CustomMasjidCsvParser.findHeaderRowIndex(rows);
+        Assert.assertEquals(1, headerIdx);
+
+        CustomMasjidCsvParser.ParsedResult result = CustomMasjidCsvParser.parseWithColumnMapping(
+                rows, headerIdx, 0, 1, 2, 3, 4, 5, -1, "Masjid");
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.entries().size());
+        Assert.assertEquals("05:30", result.entries().get(0).fajr);
+    }
+
+    @Test
+    public void testExpandedDateNormalization() {
+        Assert.assertEquals("MAY-15", CustomMasjidCsvParser.normalizeDate("15-MAY-2025"));
+        Assert.assertEquals("MAY-15", CustomMasjidCsvParser.normalizeDate("MAY-15-2025"));
+        Assert.assertEquals("MAY-15", CustomMasjidCsvParser.normalizeDate("15/05/2025"));
+        Assert.assertEquals("MAY-15", CustomMasjidCsvParser.normalizeDate("15.05.2025"));
+        Assert.assertEquals("MAY-15", CustomMasjidCsvParser.normalizeDate("2025-05-15"));
+    }
+
+    @Test
+    public void testShorterRowsThanHeader() throws Exception {
+        String csv = """
+            Date,Fajr,Dhuhr,Asr,Maghrib,Isha,Juma,Notes
+            MAY-15,05:30,12:30
+            MAY-16,05:29,12:30,16:00,18:45,20:15,13:00,Extra Note
+            """;
+
+        List<String[]> rows = CustomMasjidCsvParser.parseRawRows(new ByteArrayInputStream(csv.getBytes()));
+        List<CustomMasjidCsvParser.EntryHolder> rawHolders = CustomMasjidCsvParser.parseRawHolders(rows, 0, 0, 1, 2, 3, 4, 5, 6);
+        Assert.assertEquals(2, rawHolders.size());
+        Assert.assertEquals("05:30", rawHolders.get(0).fajr);
+        Assert.assertNull(rawHolders.get(0).asr);
+
+        CustomMasjidCsvParser.ParsedResult result = CustomMasjidCsvParser.parseWithColumnMapping(
+                rows, 0, 0, 1, 2, 3, 4, 5, 6, "Masjid", CustomMasjidCsvParser.STRATEGY_FILL_FORWARD);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(2, result.entries().size());
+        Assert.assertEquals("05:30", result.entries().get(0).fajr);
+        Assert.assertEquals("16:00", result.entries().get(0).asr);
+    }
 }

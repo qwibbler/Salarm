@@ -1927,6 +1927,12 @@
     <string name="masjid_import_qr_detected_prompt">QR code detected! Click Import to add this masjid.</string>
     <string name="masjid_import_spreadsheet_title">Import Masjid from spreadsheet</string>
     <string name="masjid_import_spreadsheet_dialog_title">Import Masjid from Spreadsheet</string>
+    <string name="masjid_missing_entries_handling_title">Missing Entries Handling</string>
+    <string name="masjid_missing_entries_fill_forward">Fill Forward</string>
+    <string name="masjid_missing_entries_fill_backward">Fill Backward</string>
+    <string name="masjid_missing_entries_interpolate">Interpolate</string>
+    <string name="masjid_missing_entries_prompt">This timesheet contains missing dates or prayer times. Choose how to handle missing entries:</string>
+    <string name="masjid_missing_rows_indicator">%d missing rows</string>
     <string name="masjid_map_columns_title">MAP COLUMNS TO PRAYER TIMES</string>
     <string name="date_label">Date</string>
     <string name="masjid_name_title">Masjid Name*</string>

@@ -1023,6 +1023,12 @@
     <string name="masjid_import_qr_detected_prompt">QR کوڈ مل گیا! اس مسجد کو شامل کرنے کے لیے برآمد پر کلک کریں۔</string>
     <string name="masjid_import_spreadsheet_title">اسپریڈشیٹ سے مسجد برآمد کریں</string>
     <string name="masjid_import_spreadsheet_dialog_title">اسپریڈشیٹ سے مسجد برآمد کریں</string>
+    <string name="masjid_missing_entries_handling_title">غائب اندراجات کو ہینڈل کرنا</string>
+    <string name="masjid_missing_entries_fill_forward">آگے کی طرف پُر کریں</string>
+    <string name="masjid_missing_entries_fill_backward">پیچھے کی طرف پُر کریں</string>
+    <string name="masjid_missing_entries_interpolate">انٹرپولیٹ کریں</string>
+    <string name="masjid_missing_entries_prompt">اس ٹائم شیٹ میں تاریخیں یا نماز کے اوقات غائب ہیں۔ غائب اندراجات کو ہینڈل کرنے کا طریقہ منتخب کریں:</string>
+    <string name="masjid_missing_rows_indicator">%d غائب قطاریں</string>
     <string name="masjid_map_columns_title">کالموں کو اوقاتِ نماز کے ساتھ جوڑیں</string>
     <string name="date_label">تاریخ</string>
     <string name="masjid_name_title">مسجد کا نام*</string>

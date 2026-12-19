@@ -7,7 +7,7 @@ import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
@@ -17,6 +17,8 @@ import android.widget.TableRow;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -45,11 +47,29 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
 
     public static final String TAG = "CustomMasjidColumnMappingDialogFragment";
     private final List<String> mColumnNames = new ArrayList<>();
+    private final ActivityResultLauncher<String> mExportLogLauncher = registerForActivityResult(
+        new ActivityResultContracts.CreateDocument("application/zip"),
+        uri -> {
+            if (uri != null && getContext() != null) {
+                AppExecutors.getDiskIO().execute(() -> {
+                    LogUtils.exportLogsAsZip(requireContext().getApplicationContext(), uri);
+                    AppExecutors.getMainThread().post(() -> {
+                        if (isAdded()) {
+                            Toast.makeText(requireContext(), "Diagnostic logs exported successfully", Toast.LENGTH_LONG).show();
+                        }
+                    });
+                });
+            }
+        }
+    );
     private List<String[]> mRows;
     private String mAutoName = "Masjid";
+    private String mImportId = "IMPORT-DEFAULT";
     private EditText mNameEdit;
     private TableLayout mPreviewTableLayout;
     private TextView mPreviewMoreText;
+    private View mMissingHandlingContainer;
+    private AutoCompleteTextView mSpinnerMissingHandling;
     private AutoCompleteTextView mDateSpinner;
     private AutoCompleteTextView mFajrSpinner;
     private AutoCompleteTextView mDhuhrSpinner;
@@ -58,28 +78,82 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
     private AutoCompleteTextView mIshaSpinner;
     private AutoCompleteTextView mJumaSpinner;
 
-    public static CustomMasjidColumnMappingDialogFragment newInstance(List<String[]> rows, String autoName) {
+    public static CustomMasjidColumnMappingDialogFragment newInstance(List<String[]> rows, String autoName, String importId) {
         CustomMasjidColumnMappingDialogFragment fragment = new CustomMasjidColumnMappingDialogFragment();
+        Bundle args = new Bundle();
+        if (rows != null) {
+            args.putSerializable("key_rows", new ArrayList<>(rows));
+        }
+        if (autoName != null && !autoName.trim().isEmpty()) {
+            args.putString("key_auto_name", autoName.trim());
+        }
+        if (importId != null && !importId.trim().isEmpty()) {
+            args.putString("key_import_id", importId.trim());
+        }
+        fragment.setArguments(args);
         fragment.mRows = rows;
         if (autoName != null && !autoName.trim().isEmpty()) {
             fragment.mAutoName = autoName.trim();
         }
+        if (importId != null && !importId.trim().isEmpty()) {
+            fragment.mImportId = importId.trim();
+        }
         return fragment;
     }
 
-    public static void show(FragmentManager manager, List<String[]> rows, String autoName) {
-        Utils.showDialogFragment(manager, newInstance(rows, autoName), TAG);
+    public static void show(FragmentManager manager, List<String[]> rows, String autoName, String importId) {
+        Utils.showDialogFragment(manager, newInstance(rows, autoName, importId), TAG);
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            mImportId = savedInstanceState.getString("key_import_id", mImportId);
+            if (mRows == null || mRows.isEmpty()) {
+                mRows = (List<String[]>) savedInstanceState.getSerializable("key_rows");
+            }
+            String autoName = savedInstanceState.getString("key_auto_name");
+            if (autoName != null && !autoName.trim().isEmpty()) {
+                mAutoName = autoName.trim();
+            }
+        }
+        if (getArguments() != null) {
+            String argImportId = getArguments().getString("key_import_id");
+            if (argImportId != null && !argImportId.isEmpty()) {
+                mImportId = argImportId;
+            }
+            if (mRows == null || mRows.isEmpty()) {
+                mRows = (List<String[]>) getArguments().getSerializable("key_rows");
+            }
+            String autoName = getArguments().getString("key_auto_name");
+            if (autoName != null && !autoName.trim().isEmpty()) {
+                mAutoName = autoName.trim();
+            }
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("key_import_id", mImportId);
+        if (mRows != null) {
+            outState.putSerializable("key_rows", new ArrayList<>(mRows));
+        }
+        outState.putString("key_auto_name", mAutoName);
     }
 
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         Context context = requireContext();
-        View view = LayoutInflater.from(context).inflate(R.layout.dialog_custom_masjid_column_mapping, null);
+        View view = getLayoutInflater().inflate(R.layout.dialog_custom_masjid_column_mapping, null);
 
         mNameEdit = view.findViewById(R.id.masjid_name_edit);
         mPreviewTableLayout = view.findViewById(R.id.preview_table_layout);
         mPreviewMoreText = view.findViewById(R.id.preview_more_text);
+        mMissingHandlingContainer = view.findViewById(R.id.missing_handling_container);
+        mSpinnerMissingHandling = view.findViewById(R.id.spinner_missing_handling);
 
         mDateSpinner = view.findViewById(R.id.spinner_date);
         mFajrSpinner = view.findViewById(R.id.spinner_fajr);
@@ -91,7 +165,24 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
 
         mNameEdit.setText("");
 
-        setupPreviewAndColumns();
+        View tableScrollView = view.findViewById(R.id.table_scroll_view);
+        if (tableScrollView != null) {
+            tableScrollView.setOnTouchListener((v, event) -> {
+                int action = event.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
+                    if (v.getParent() != null) {
+                        v.getParent().requestDisallowInterceptTouchEvent(true);
+                    }
+                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                    if (v.getParent() != null) {
+                        v.getParent().requestDisallowInterceptTouchEvent(false);
+                    }
+                }
+                return false;
+            });
+        }
+
+        initColumnsAndSpinners();
 
         return CustomDialog.create(
             context,
@@ -111,23 +202,19 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         );
     }
 
-    private void setupPreviewAndColumns() {
-        if (mPreviewTableLayout == null) return;
-        mPreviewTableLayout.removeAllViews();
+    private void initColumnsAndSpinners() {
+        if (mRows == null || mRows.isEmpty()) return;
 
-        if (mRows == null || mRows.isEmpty()) {
-            TableRow row = new TableRow(requireContext());
-            TextView tv = new TextView(requireContext());
-            tv.setText("No rows found in spreadsheet.");
-            tv.setPadding(16, 10, 16, 10);
-            row.addView(tv);
-            mPreviewTableLayout.addView(row);
-            if (mPreviewMoreText != null) mPreviewMoreText.setVisibility(View.GONE);
-            return;
+        int headerRowIdx = CustomMasjidCsvParser.findHeaderRowIndex(mRows);
+        String[] headerTokens = mRows.get(headerRowIdx);
+
+        String extractedName = CustomMasjidCsvParser.extractMasjidNameFromComments(mRows);
+        if (extractedName != null && !extractedName.isEmpty()) {
+            mAutoName = extractedName;
+            if (mNameEdit != null) {
+                mNameEdit.setText(extractedName);
+            }
         }
-
-        // Determine header row and column names
-        String[] headerTokens = mRows.get(0);
 
         mColumnNames.clear();
         for (int i = 0; i < headerTokens.length; i++) {
@@ -152,7 +239,6 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
 
         setupDropdownClickListeners();
 
-        // Auto-detect best column indices based on header tokens
         int dateIdx = findBestMatch(headerTokens, "date", "day");
         int fajrIdx = findBestMatch(headerTokens, "fajr");
         int dhuhrIdx = findBestMatch(headerTokens, "dhuhr", "zuhr", "noon");
@@ -171,50 +257,162 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         setSpinnerSelectionWithNone(mIshaSpinner, ishaIdx);
         setSpinnerSelectionWithNone(mJumaSpinner, jumaIdx);
 
-        mDateSpinner.setOnItemClickListener((parent, view1, position, id) -> updatePrayerAdapters());
+        List<String> strategies = new ArrayList<>();
+        strategies.add(CustomMasjidCsvParser.STRATEGY_FILL_FORWARD);
+        strategies.add(CustomMasjidCsvParser.STRATEGY_FILL_BACKWARD);
+        strategies.add(CustomMasjidCsvParser.STRATEGY_INTERPOLATE);
+        ArrayAdapter<String> strategyAdapter = new ArrayAdapter<>(requireContext(), R.layout.dropdown_item_relational, strategies);
+        mSpinnerMissingHandling.setAdapter(strategyAdapter);
+        mSpinnerMissingHandling.setText(CustomMasjidCsvParser.STRATEGY_FILL_FORWARD, false);
+
+        // Attach listeners once to prevent recursion
+        mDateSpinner.setOnItemClickListener((parent, view1, position, id) -> {
+            updatePrayerAdapters();
+            setupPreviewAndColumns();
+        });
         mDateSpinner.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override public void afterTextChanged(Editable s) {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
                 updatePrayerAdapters();
+                setupPreviewAndColumns();
             }
         });
 
-        // Build preview table showing header + first 3-5 rows
+        AutoCompleteTextView[] prayerSpinners = {mFajrSpinner, mDhuhrSpinner, mAsrSpinner, mMaghribSpinner, mIshaSpinner, mJumaSpinner};
+        for (AutoCompleteTextView spinner : prayerSpinners) {
+            spinner.setOnItemClickListener((parent, view1, position, id) -> setupPreviewAndColumns());
+            spinner.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+
+                @Override
+                public void afterTextChanged(Editable s) {
+                    setupPreviewAndColumns();
+                }
+            });
+        }
+
+        mSpinnerMissingHandling.setOnItemClickListener((parent, view1, position, id) -> setupPreviewAndColumns());
+        mSpinnerMissingHandling.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                setupPreviewAndColumns();
+            }
+        });
+
+        setupPreviewAndColumns();
+    }
+
+    private void setupPreviewAndColumns() {
+        if (mPreviewTableLayout == null) return;
+        mPreviewTableLayout.removeAllViews();
+
+        if (mRows == null || mRows.isEmpty()) {
+            TableRow row = new TableRow(requireContext());
+            TextView tv = new TextView(requireContext());
+            tv.setText("No rows found in spreadsheet.");
+            tv.setPadding(16, 10, 16, 10);
+            row.addView(tv);
+            mPreviewTableLayout.addView(row);
+            if (mPreviewMoreText != null) mPreviewMoreText.setVisibility(View.GONE);
+            return;
+        }
+
+        int dateCol = getSelectedColumnIndex(mDateSpinner);
+        int fajrCol = getSelectedColumnIndex(mFajrSpinner);
+        int dhuhrCol = getSelectedColumnIndex(mDhuhrSpinner);
+        int asrCol = getSelectedColumnIndex(mAsrSpinner);
+        int maghribCol = getSelectedColumnIndex(mMaghribSpinner);
+        int ishaCol = getSelectedColumnIndex(mIshaSpinner);
+        int jumaCol = getSelectedColumnIndex(mJumaSpinner);
+
+        int headerRowIdx = CustomMasjidCsvParser.findHeaderRowIndex(mRows);
+        boolean hasMissing = CustomMasjidCsvParser.hasMissingValues(mRows, headerRowIdx, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol);
+        if (mMissingHandlingContainer != null) {
+            mMissingHandlingContainer.setVisibility(hasMissing ? View.VISIBLE : View.GONE);
+        }
+
+        String selectedStrategy = mSpinnerMissingHandling != null && mSpinnerMissingHandling.getText() != null
+            ? mSpinnerMissingHandling.getText().toString().trim()
+            : null;
+
         Context context = requireContext();
-        int previewLines = Math.min(6, mRows.size());
-        for (int r = 0; r < previewLines; r++) {
-            String[] tokens = mRows.get(r);
+        List<CustomMasjidCsvParser.PreviewRow> previewRows = CustomMasjidCsvParser.generatePreviewRows(
+            mRows, headerRowIdx, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol, selectedStrategy);
+
+        for (CustomMasjidCsvParser.PreviewRow pRow : previewRows) {
             TableRow tableRow = new TableRow(context);
             tableRow.setLayoutParams(new TableLayout.LayoutParams(
                 TableLayout.LayoutParams.WRAP_CONTENT,
                 TableLayout.LayoutParams.WRAP_CONTENT));
 
-            for (String token : tokens) {
+            if (pRow.isEllipsis()) {
                 TextView cell = new TextView(context);
-                cell.setText(token != null ? token : "");
+                cell.setText("...");
                 cell.setPadding(16, 10, 16, 10);
                 cell.setTextSize(12);
-                if (r == 0) {
-                    cell.setTypeface(null, Typeface.BOLD);
-                    cell.setTextColor(MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, Color.BLACK));
-                } else {
-                    cell.setTextColor(MaterialColors.getColor(context, android.R.attr.textColorPrimary, Color.BLACK));
-                }
+                cell.setTypeface(null, Typeface.ITALIC);
+                cell.setTextColor(MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, Color.GRAY));
                 tableRow.addView(cell);
+            } else if (pRow.isIndicator()) {
+                TextView cell = new TextView(context);
+                cell.setText(getString(R.string.masjid_missing_rows_indicator, pRow.missingCount()));
+                cell.setPadding(16, 10, 16, 10);
+                cell.setTextSize(12);
+                cell.setTypeface(null, Typeface.BOLD_ITALIC);
+                cell.setTextColor(Color.parseColor("#856404"));
+                cell.setBackgroundColor(Color.parseColor("#FFF3CD"));
+                tableRow.addView(cell);
+            } else {
+                for (int c = 0; c < pRow.tokens().length; c++) {
+                    String token = pRow.tokens()[c];
+                    TextView cell = new TextView(context);
+                    cell.setText(token != null ? token : "");
+                    cell.setPadding(16, 10, 16, 10);
+                    cell.setTextSize(12);
+
+                    if (pRow.isHeader()) {
+                        cell.setTypeface(null, Typeface.BOLD);
+                        cell.setTextColor(MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, Color.BLACK));
+                    } else {
+                        boolean isCellMissing = pRow.isMissing() && c < pRow.missingCells().length && pRow.missingCells()[c];
+                        if (isCellMissing) {
+                            cell.setBackgroundColor(Color.parseColor("#FFF3CD")); // Soft amber highlight for missing/predicted values
+                            cell.setTextColor(Color.parseColor("#856404")); // Dark amber text for contrast
+                            cell.setTypeface(null, Typeface.BOLD);
+                        } else {
+                            cell.setTextColor(MaterialColors.getColor(context, android.R.attr.textColorPrimary, Color.BLACK));
+                        }
+                    }
+                    tableRow.addView(cell);
+                }
             }
             mPreviewTableLayout.addView(tableRow);
         }
 
-        if (mRows.size() > previewLines) {
-            if (mPreviewMoreText != null) {
-                mPreviewMoreText.setVisibility(View.VISIBLE);
-                mPreviewMoreText.setText("... (" + (mRows.size() - previewLines) + " more rows)");
-            }
-        } else {
-            if (mPreviewMoreText != null) {
-                mPreviewMoreText.setVisibility(View.GONE);
-            }
+        if (mPreviewMoreText != null) {
+            mPreviewMoreText.setVisibility(View.GONE);
         }
     }
 
@@ -226,6 +424,9 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         mMaghribSpinner.setOnClickListener(v -> mMaghribSpinner.showDropDown());
         mIshaSpinner.setOnClickListener(v -> mIshaSpinner.showDropDown());
         mJumaSpinner.setOnClickListener(v -> mJumaSpinner.showDropDown());
+        if (mSpinnerMissingHandling != null) {
+            mSpinnerMissingHandling.setOnClickListener(v -> mSpinnerMissingHandling.showDropDown());
+        }
     }
 
     private int findBestMatch(String[] tokens, String... keywords) {
@@ -245,11 +446,10 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
     }
 
     private void setSpinnerSelectionWithNone(AutoCompleteTextView spinner, int rawColIndex) {
-        int index = rawColIndex + 1; // "None" is at position 0
-        if (index >= 0 && index < mColumnNames.size() + 1) {
-            List<String> options = new ArrayList<>(mColumnNames);
-            options.add(0, "None");
-            spinner.setText(options.get(index), false);
+        if (rawColIndex >= 0 && rawColIndex < mColumnNames.size()) {
+            spinner.setText(mColumnNames.get(rawColIndex), false);
+        } else {
+            spinner.setText("None", false);
         }
     }
 
@@ -315,23 +515,41 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         String name = mNameEdit.getText() != null ? mNameEdit.getText().toString().trim() : "";
         if (name.isEmpty()) name = mAutoName;
 
+        String missingStrategy = mSpinnerMissingHandling != null && mSpinnerMissingHandling.getText() != null
+            ? mSpinnerMissingHandling.getText().toString().trim()
+            : CustomMasjidCsvParser.STRATEGY_FILL_FORWARD;
+        if (missingStrategy.isEmpty()) {
+            missingStrategy = CustomMasjidCsvParser.STRATEGY_FILL_FORWARD;
+        }
+
         final String finalName = name;
+        final String finalStrategy = missingStrategy;
+        final int headerRowIdx = CustomMasjidCsvParser.findHeaderRowIndex(mRows);
+
+        LogUtils.i("STAGE 4 [%s]: Column mapping configured (dateCol=%d, fajrCol=%d, dhuhrCol=%d, asrCol=%d, maghribCol=%d, ishaCol=%d, jumaCol=%d, name=%s, strategy=%s)",
+            mImportId, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol, finalName, finalStrategy);
 
         AppExecutors.getDiskIO().execute(() -> {
             try {
+                LogUtils.i("STAGE 5 [%s]: Starting parseWithColumnMapping (rows=%d, headerIdx=%d)",
+                    mImportId, mRows.size(), headerRowIdx);
+
                 CustomMasjidCsvParser.ParsedResult result = CustomMasjidCsvParser.parseWithColumnMapping(
-                    mRows, 0, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol, finalName);
+                    mRows, headerRowIdx, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol, finalName, finalStrategy);
+                LogUtils.i("STAGE 5 SUCCESS [%s]: Parsed %d entries for masjid '%s'", mImportId, result.entries().size(), result.masjidName());
 
                 SalahDatabase db = SalahDatabase.getDatabase(appContext);
                 CustomMasjid customMasjid = new CustomMasjid();
                 customMasjid.name = result.masjidName();
 
                 long customMasjidId = db.customMasjidDao().insert(customMasjid);
+                LogUtils.i("STAGE 6 [%s]: Inserted CustomMasjid into DB with ID: %d", mImportId, customMasjidId);
 
                 for (CustomMasjidTimetableEntry entry : result.entries()) {
                     entry.customMasjidId = customMasjidId;
                 }
                 db.customMasjidTimetableEntryDao().insertAll(result.entries());
+                LogUtils.i("STAGE 6 [%s]: Inserted %d timetable entries into DB", mImportId, result.entries().size());
 
                 boolean hasFajr = false, hasDhuhr = false, hasAsr = false, hasMaghrib = false, hasIsha = false, hasJuma = false;
                 for (CustomMasjidTimetableEntry entry : result.entries()) {
@@ -356,19 +574,20 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
                         db.masjidEventDao().insert(event);
                     }
                 }
+                LogUtils.i("STAGE 6 [%s]: Created MasjidEvents for configured prayer types", mImportId);
 
                 SalahAlarmSyncManager.syncSelectedRulesToAlarms(appContext);
                 SalahAlarmSyncManager.scheduleAllMasjidDnd(appContext);
+                LogUtils.i("STAGE 6 SUCCESS [%s]: Alarm rules and DND scheduled", mImportId);
 
                 AppExecutors.getMainThread().post(() -> {
+                    LogUtils.i("STAGE 7 [%s]: Dispatching fragment result for masjid import", mImportId);
                     Bundle res = new Bundle();
                     res.putLong("selected_masjid_id", customMasjidId);
                     res.putBoolean("selected_is_custom", true);
                     fm.setFragmentResult("masjid_updated", res);
-                    fm.setFragmentResult("masjid_imported", res);
                     if (actFm != null && actFm != fm) {
                         actFm.setFragmentResult("masjid_updated", res);
-                        actFm.setFragmentResult("masjid_imported", res);
                     }
                     UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.MASJID);
                     if (isAdded()) {
@@ -377,23 +596,36 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
                     }
                 });
             } catch (CustomMasjidCsvParser.ValidationException ve) {
+                LogUtils.e("STAGE 5/6 VALIDATION ERROR [%s] during spreadsheet import", mImportId, ve);
                 AppExecutors.getMainThread().post(() -> {
                     if (isAdded()) {
                         new AlertDialog.Builder(requireContext())
                             .setTitle("Column Mapping Error")
-                            .setMessage(ve.getMessage())
+                            .setMessage(ve.getMessage() + "\n\nImport ID: " + mImportId)
                             .setPositiveButton(android.R.string.ok, null)
+                            .setNeutralButton("Export Logs", (d, w) -> {
+                                try {
+                                    mExportLogLauncher.launch("Salarm_Logs_" + mImportId + ".zip");
+                                } catch (Exception ignored) {
+                                }
+                            })
                             .show();
                     }
                 });
-            } catch (Exception e) {
-                LogUtils.e("Failed to import spreadsheet with custom mapping", e);
+            } catch (Throwable e) {
+                LogUtils.e("STAGE 5/6 FATAL ERROR [%s]: Failed to import spreadsheet with custom mapping", mImportId, e);
                 AppExecutors.getMainThread().post(() -> {
                     if (isAdded()) {
                         new AlertDialog.Builder(requireContext())
                             .setTitle("Import Error")
-                            .setMessage("Failed to import spreadsheet: " + e.getMessage())
+                            .setMessage("Failed to import spreadsheet: " + e.getMessage() + "\n\nImport ID: " + mImportId)
                             .setPositiveButton(android.R.string.ok, null)
+                            .setNeutralButton("Export Logs", (d, w) -> {
+                                try {
+                                    mExportLogLauncher.launch("Salarm_Logs_" + mImportId + ".zip");
+                                } catch (Exception ignored) {
+                                }
+                            })
                             .show();
                     }
                 });
