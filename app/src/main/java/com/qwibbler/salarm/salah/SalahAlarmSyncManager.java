@@ -118,7 +118,7 @@ public class SalahAlarmSyncManager {
                     }
 
                     if (shouldBeActive) {
-                        syncRuleToNativeAlarmInternal(appContext, rule, null, displayableMasjid);
+                        syncRuleToNativeAlarmInternal(appContext, rule, displayableMasjid);
                     } else {
                         disableNativeAlarmForRule(appContext, rule.id);
                     }
@@ -422,8 +422,8 @@ public class SalahAlarmSyncManager {
         return false;
     }
 
-    private static void syncRuleToNativeAlarmInternal(Context context, RelationalRule rule, Uri defaultRingtone, DisplayableMasjid providedDisplayableMasjid) {
-        syncRuleToNativeAlarmInternal(context, rule, defaultRingtone, providedDisplayableMasjid, null);
+    private static void syncRuleToNativeAlarmInternal(Context context, RelationalRule rule, DisplayableMasjid providedDisplayableMasjid) {
+        syncRuleToNativeAlarmInternal(context, rule, null, providedDisplayableMasjid, null);
     }
 
     private static Alarm syncRuleToNativeAlarmInternal(Context context, RelationalRule rule, Uri defaultRingtone, DisplayableMasjid providedDisplayableMasjid, RelationalRule previousRule) {

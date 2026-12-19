@@ -10,6 +10,9 @@ import java.util.List;
 @Dao
 public interface CustomMasjidTimetableEntryDao {
 
+    @Query("SELECT * FROM custom_masjid_timetable_entries")
+    List<CustomMasjidTimetableEntry> getAll();
+
     @Query("SELECT * FROM custom_masjid_timetable_entries WHERE customMasjidId = :customMasjidId")
     List<CustomMasjidTimetableEntry> getByCustomMasjidId(long customMasjidId);
 

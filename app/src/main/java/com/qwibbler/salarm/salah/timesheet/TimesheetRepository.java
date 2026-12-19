@@ -9,6 +9,8 @@ import androidx.annotation.WorkerThread;
 import com.batoulapps.adhan.CalculationMethod;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.SalarmApplication;
+import com.qwibbler.salarm.salah.CustomMasjid;
+import com.qwibbler.salarm.salah.CustomMasjidTimetableEntry;
 import com.qwibbler.salarm.salah.Masjid;
 import com.qwibbler.salarm.salah.MasjidEvent;
 import com.qwibbler.salarm.salah.RelationalRule;
@@ -65,12 +67,24 @@ public class TimesheetRepository {
         }
     }
 
-    private static int computeMasjidDbHash(List<Masjid> masjids, List<MasjidEvent> events) {
+    private static int computeMasjidDbHash(List<Masjid> masjids, List<CustomMasjid> customMasjids, List<CustomMasjidTimetableEntry> timetableEntries, List<MasjidEvent> events) {
         int result = 1;
         if (masjids != null) {
             for (Masjid m : masjids) {
                 if (m == null) continue;
                 result = 31 * result + Objects.hash(m.id, m.latitude, m.longitude, m.timezoneId, m.calcMethod, m.madhab, m.highLatitudeRule, m.intervalsCount, m.boundary1, m.boundary2);
+            }
+        }
+        if (customMasjids != null) {
+            for (CustomMasjid cm : customMasjids) {
+                if (cm == null) continue;
+                result = 31 * result + Objects.hash(cm.id, cm.latitude, cm.longitude, cm.timezoneId, cm.showMasjidEvents, cm.name);
+            }
+        }
+        if (timetableEntries != null) {
+            for (CustomMasjidTimetableEntry entry : timetableEntries) {
+                if (entry == null) continue;
+                result = 31 * result + entry.hashCode();
             }
         }
         if (events != null) {
@@ -301,6 +315,24 @@ public class TimesheetRepository {
                     }
                 }
             }
+
+            // Custom Masjid Events
+            List<CustomMasjid> customMasjids = db != null ? db.customMasjidDao().getAll() : null;
+            if (customMasjids != null) {
+                for (CustomMasjid customMasjid : customMasjids) {
+                    if (customMasjid == null) continue;
+                    List<MasjidEvent> events = db.masjidEventDao().getByCustomMasjidId(customMasjid.id);
+                    if (events != null) {
+                        for (MasjidEvent e : events) {
+                            if (e == null || e.salahType == null) continue;
+                            String id = "CUSTOM_MASJID:" + customMasjid.id + ":" + e.salahType;
+                            String localizedSalahName = SalahUtils.getLocalizedSalahName(appContext, e.salahType);
+                            String origName = localizedSalahName + " (" + customMasjid.name + ")";
+                            list.add(new TimesheetColumnItem(id, origName, null, true, true, customMasjid.id, e.salahType, null));
+                        }
+                    }
+                }
+            }
         } catch (Exception ignored) {
         }
 
@@ -370,11 +402,15 @@ public class TimesheetRepository {
 
         // Pre-fetch Masjid/MasjidEvents for fast cell evaluation safely
         List<Masjid> masjids = null;
+        List<CustomMasjid> customMasjids = null;
+        List<CustomMasjidTimetableEntry> customMasjidTimetableEntries = null;
         List<MasjidEvent> allMasjidEvents = null;
         try {
             SalahDatabase db = SalahDatabase.getDatabase(appContext);
             if (db != null) {
                 masjids = db.masjidDao().getAll();
+                customMasjids = db.customMasjidDao().getAll();
+                customMasjidTimetableEntries = db.customMasjidTimetableEntryDao().getAll();
                 allMasjidEvents = db.masjidEventDao().getAll();
             }
         } catch (Exception e) {
@@ -385,12 +421,16 @@ public class TimesheetRepository {
         if (allMasjidEvents != null) {
             for (MasjidEvent me : allMasjidEvents) {
                 if (me != null && me.salahType != null) {
-                    masjidEventMap.put("MASJID:" + me.masjidId + ":" + me.salahType, me);
+                    if (me.customMasjidId > 0) {
+                        masjidEventMap.put("CUSTOM_MASJID:" + me.customMasjidId + ":" + me.salahType, me);
+                    } else if (me.masjidId > 0) {
+                        masjidEventMap.put("MASJID:" + me.masjidId + ":" + me.salahType, me);
+                    }
                 }
             }
         }
 
-        int masjidDbHash = computeMasjidDbHash(masjids, allMasjidEvents);
+        int masjidDbHash = computeMasjidDbHash(masjids, customMasjids, customMasjidTimetableEntries, allMasjidEvents);
 
         CalculationContext currentContext = new CalculationContext(lat, lon, methodStr, madhabStr, showBothAsr, tzId, masjidDbHash);
 
