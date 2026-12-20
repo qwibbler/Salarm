@@ -34,7 +34,6 @@ public class PreferencesKeys {
     public static final String KEY_AUTO_TAG_MASJID_NAME = "key_auto_tag_masjid_name";
     public static final String KEY_AUTO_TAG_INTERNATIONAL_NAME = "key_auto_tag_international_name";
 
-    public static final String KEY_SALAH_ALARM_STYLE_OVERRIDE = "key_salah_alarm_style_override";
     public static final String KEY_SALAH_ALARM_DISPLAY_STYLE_OVERRIDE = "key_salah_alarm_display_style_override";
     public static final String KEY_SALAH_ALARM_COLORS_OVERRIDE = "key_salah_alarm_colors_override";
     public static final String KEY_SALAH_ALARM_FONT_OVERRIDE = "key_salah_alarm_font_override";

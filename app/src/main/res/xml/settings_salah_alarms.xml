@@ -52,14 +52,6 @@
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
 
-        <androidx.preference.SwitchPreferenceCompat
-            android:key="key_salah_alarm_style_override"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/salah_alarm_style_override_title"
-            android:defaultValue="false"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
         <Preference
             android:key="key_salah_alarm_display_customization"
             android:layout="@layout/settings_preference_layout"

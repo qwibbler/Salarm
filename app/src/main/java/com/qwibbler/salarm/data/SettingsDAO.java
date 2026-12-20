@@ -450,17 +450,10 @@ public final class SettingsDAO {
     }
 
     /**
-     * @return {@code true} if the Salah alarm style override is enabled.
-     */
-    public static boolean isSalahAlarmStyleOverrideEnabled(SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_SALAH_ALARM_STYLE_OVERRIDE, DEFAULT_SALAH_ALARM_STYLE_OVERRIDE);
-    }
-
-    /**
      * @return {@code true} if the Salah alarm display style override is enabled.
      */
     public static boolean isSalahAlarmDisplayStyleOverrideEnabled(SharedPreferences prefs) {
-        return isSalahAlarmStyleOverrideEnabled(prefs) && prefs.getBoolean(KEY_SALAH_ALARM_DISPLAY_STYLE_OVERRIDE, DEFAULT_SALAH_ALARM_DISPLAY_STYLE_OVERRIDE);
+        return prefs.getBoolean(KEY_SALAH_ALARM_DISPLAY_STYLE_OVERRIDE, DEFAULT_SALAH_ALARM_DISPLAY_STYLE_OVERRIDE);
     }
 
     /**
@@ -474,21 +467,21 @@ public final class SettingsDAO {
      * @return {@code true} if the Salah alarm colors override is enabled.
      */
     public static boolean isSalahAlarmColorsOverrideEnabled(SharedPreferences prefs) {
-        return isSalahAlarmStyleOverrideEnabled(prefs) && prefs.getBoolean(KEY_SALAH_ALARM_COLORS_OVERRIDE, DEFAULT_SALAH_ALARM_COLORS_OVERRIDE);
+        return prefs.getBoolean(KEY_SALAH_ALARM_COLORS_OVERRIDE, DEFAULT_SALAH_ALARM_COLORS_OVERRIDE);
     }
 
     /**
      * @return {@code true} if the Salah alarm font override is enabled.
      */
     public static boolean isSalahAlarmFontOverrideEnabled(SharedPreferences prefs) {
-        return isSalahAlarmStyleOverrideEnabled(prefs) && prefs.getBoolean(KEY_SALAH_ALARM_FONT_OVERRIDE, DEFAULT_SALAH_ALARM_FONT_OVERRIDE);
+        return prefs.getBoolean(KEY_SALAH_ALARM_FONT_OVERRIDE, DEFAULT_SALAH_ALARM_FONT_OVERRIDE);
     }
 
     /**
      * @return {@code true} if the Salah alarm background image override is enabled.
      */
     public static boolean isSalahAlarmBackgroundImageOverrideEnabled(SharedPreferences prefs) {
-        return isSalahAlarmStyleOverrideEnabled(prefs) && prefs.getBoolean(KEY_SALAH_ALARM_BACKGROUND_IMAGE_OVERRIDE, DEFAULT_SALAH_ALARM_BACKGROUND_IMAGE_OVERRIDE);
+        return prefs.getBoolean(KEY_SALAH_ALARM_BACKGROUND_IMAGE_OVERRIDE, DEFAULT_SALAH_ALARM_BACKGROUND_IMAGE_OVERRIDE);
     }
 
     /**
@@ -1109,7 +1102,7 @@ public final class SettingsDAO {
     }
 
     private static boolean getBooleanSetting(SharedPreferences prefs, boolean isSalah, boolean overrideEnabled,
-                                            String salahKey, String basicKey, boolean defaultValue) {
+                                             String salahKey, String basicKey, boolean defaultValue) {
         if (isSalah && overrideEnabled && prefs.contains(salahKey)) {
             return prefs.getBoolean(salahKey, defaultValue);
         }
@@ -1185,7 +1178,7 @@ public final class SettingsDAO {
 
     public static boolean isPerAlarmVolumeEnabled(SharedPreferences prefs, boolean isSalah) {
         return getBooleanSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_ENABLE_PER_ALARM_VOLUME, KEY_ENABLE_PER_ALARM_VOLUME, DEFAULT_ENABLE_PER_ALARM_VOLUME);
+            KEY_SALAH_ENABLE_PER_ALARM_VOLUME, KEY_ENABLE_PER_ALARM_VOLUME, DEFAULT_ENABLE_PER_ALARM_VOLUME);
     }
 
     /**
