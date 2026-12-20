@@ -1344,6 +1344,9 @@
     <string name="salah_timesheet_instruction_subtitle">اضغط مطولاً على رؤوس الأعمدة لتخصيص الأعمدة وأسمائها. اضغط مطولاً على رأس التاريخ لتغيير تنسيق التاريخ.</string>
     <string name="salah_timesheet_choose_columns">اختيار الأعمدة</string>
     <string name="salah_timesheet_choose_columns_title">اختيار الأعمدة</string>
+    <string name="salah_ringtone_same_as_normal">تلقائي (مثل المنبه العادي)</string>
+    <string name="auto_ringtone_summary">تلقائي (%s)</string>
+    <string name="salah_ringtone_takbir">تكبير</string>
     <string name="salah_timesheet_choose_columns_subtitle">حدد الأحداث لعرضها كأعمدة. اسحب لإعادة الترتيب. اضغط مطولاً لتعيين أسماء مخصصة.</string>
     <string name="salah_timesheet_rename_column_title">إعادة تسمية %1$s</string>
     <string name="salah_timesheet_custom_name_hint">اسم العرض المخصص</string>

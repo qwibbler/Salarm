@@ -50,6 +50,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.alarms.AlarmUpdateHandler;
 import com.qwibbler.salarm.base.AppExecutors;
@@ -65,9 +66,7 @@ import com.qwibbler.salarm.uicomponents.CustomDialog;
 import com.qwibbler.salarm.utils.InsetsUtils;
 import com.qwibbler.salarm.utils.LogUtils;
 import com.qwibbler.salarm.utils.RingtoneUtils;
-import com.qwibbler.salarm.utils.SdkUtils;
 import com.qwibbler.salarm.utils.ThemeUtils;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,31 +84,27 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     implements LoaderManager.LoaderCallbacks<List<RingtoneAdapter.RingtoneItem>> {
 
     /**
-     * Key to an extra that defines resource id to the title of this activity.
-     */
-    private static final String EXTRA_TITLE = "extra_title";
-
-    /**
-     * Key to an extra that identifies the selected ringtone.
-     */
-    private static final String EXTRA_RINGTONE_URI = "extra_ringtone_uri";
-
-    /**
-     * Key to an extra that defines the uri representing the default ringtone.
-     */
-    private static final String EXTRA_DEFAULT_RINGTONE_URI = "extra_default_ringtone_uri";
-
-    /**
-     * Key to an extra that defines the name of the default ringtone.
-     */
-    private static final String EXTRA_DEFAULT_RINGTONE_NAME = "extra_default_ringtone_name";
-
-    /**
      * Extra key used to indicate that the ringtone picker should only return the selected URI
      * as an activity result, rather than automatically saving it to the data model.
      */
     public static final String EXTRA_RETURN_RESULT_ONLY = "extra_return_result_only";
-
+    /**
+     * Key to an extra that defines resource id to the title of this activity.
+     */
+    private static final String EXTRA_TITLE = "extra_title";
+    private static final String EXTRA_IS_SALAH = "extra_is_salah";
+    /**
+     * Key to an extra that identifies the selected ringtone.
+     */
+    private static final String EXTRA_RINGTONE_URI = "extra_ringtone_uri";
+    /**
+     * Key to an extra that defines the uri representing the default ringtone.
+     */
+    private static final String EXTRA_DEFAULT_RINGTONE_URI = "extra_default_ringtone_uri";
+    /**
+     * Key to an extra that defines the name of the default ringtone.
+     */
+    private static final String EXTRA_DEFAULT_RINGTONE_NAME = "extra_default_ringtone_name";
     /**
      * Key to an instance state value indicating if the selected ringtone is currently playing.
      */
@@ -139,22 +134,6 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
      * {@code true} indicates the {@link #mSelectedRingtoneUri} must be played after data load.
      */
     private boolean mIsPlaying;
-
-    /**
-     * Identifies the title of the ringtone picker activity that appears in the action bar.
-     */
-    private int mTitleResourceId;
-
-    private boolean mReturnResultOnly;
-
-    private RingtonePickerBinding mRingtonePickerBinding;
-    private RingtoneAddButtonBinding mAddButtonBinding;
-    private DialogProgressBinding mDialogProgressBinding;
-
-    private FragmentManager mFragmentManager;
-    private DisplayMetrics mDisplayMetrics;
-    private AlertDialog mProgressDialog;
-
     /**
      * Callback for getting the result from Activity
      */
@@ -179,7 +158,17 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
             // Start a task to fetch the display name of the audio content and add the custom ringtone.
             addCustomRingtoneAsync(uri);
         });
-
+    /**
+     * Identifies the title of the ringtone picker activity that appears in the action bar.
+     */
+    private int mTitleResourceId;
+    private boolean mReturnResultOnly;
+    private RingtonePickerBinding mRingtonePickerBinding;
+    private RingtoneAddButtonBinding mAddButtonBinding;
+    private DialogProgressBinding mDialogProgressBinding;
+    private FragmentManager mFragmentManager;
+    private DisplayMetrics mDisplayMetrics;
+    private AlertDialog mProgressDialog;
     /**
      * Callback for getting the result from Activity
      */
@@ -197,7 +186,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
 
             // Take persistent permission
             getContentResolver().takePersistableUriPermission(
-                treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                treeUri, FLAG_GRANT_READ_URI_PERMISSION
             );
 
             // Start a task to fetch the display name of the audio content and add the custom ringtone.
@@ -209,12 +198,24 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
      * {@code alarm}
      */
     public static Intent createAlarmRingtonePickerIntent(Context context, Alarm alarm) {
+        boolean isSalah = alarm != null && alarm.relationalRuleId != -1;
         return new Intent(context, RingtonePickerActivity.class)
             .putExtra(EXTRA_TITLE, R.string.alarm_sound)
-            .putExtra(EXTRA_RINGTONE_URI, alarm.alert)
-            .putExtra(EXTRA_DEFAULT_RINGTONE_URI, RingtoneManager.getDefaultUri(TYPE_ALARM))
+            .putExtra(EXTRA_RINGTONE_URI, alarm != null ? alarm.alert : null)
+            .putExtra(EXTRA_DEFAULT_RINGTONE_URI, RingtoneUtils.getTakbirRingtoneUri(context))
             .putExtra(EXTRA_DEFAULT_RINGTONE_NAME, R.string.default_alarm_ringtone_title)
-            .putExtra(EXTRA_RETURN_RESULT_ONLY, true);
+            .putExtra(EXTRA_RETURN_RESULT_ONLY, true)
+            .putExtra(EXTRA_IS_SALAH, isSalah);
+    }
+
+    public static Intent createSalahAlarmRingtonePickerIntentForSettings(Context context) {
+        final DataModel dataModel = DataModel.getDataModel();
+        return new Intent(context, RingtonePickerActivity.class)
+            .putExtra(EXTRA_TITLE, R.string.default_alarm_ringtone_title)
+            .putExtra(EXTRA_RINGTONE_URI, dataModel.getAlarmRingtoneUriFromSettings(true))
+            .putExtra(EXTRA_DEFAULT_RINGTONE_URI, RingtoneUtils.getTakbirRingtoneUri(context))
+            .putExtra(EXTRA_DEFAULT_RINGTONE_NAME, R.string.default_alarm_ringtone_title)
+            .putExtra(EXTRA_IS_SALAH, true);
     }
 
     /**
@@ -335,38 +336,38 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         mRingtoneAdapter = new RingtoneAdapter(this, generalTypeface, isAmoledDarkMode,
             new RingtoneAdapter.OnRingtoneClickListener() {
 
-            @Override
-            public void onRingtoneClick(RingtoneHolder newSelection) {
-                final RingtoneHolder oldSelection = getSelectedRingtoneHolder();
+                @Override
+                public void onRingtoneClick(RingtoneHolder newSelection) {
+                    final RingtoneHolder oldSelection = getSelectedRingtoneHolder();
 
-                if (oldSelection == newSelection) {
-                    if (newSelection.isPlaying()) {
-                        stopPlayingRingtone(newSelection, false);
+                    if (oldSelection == newSelection) {
+                        if (newSelection.isPlaying()) {
+                            stopPlayingRingtone(newSelection, false);
+                        } else {
+                            startPlayingRingtone(newSelection);
+                        }
                     } else {
+                        stopPlayingRingtone(oldSelection, true);
                         startPlayingRingtone(newSelection);
                     }
-                } else {
-                    stopPlayingRingtone(oldSelection, true);
-                    startPlayingRingtone(newSelection);
                 }
-            }
 
-            @Override
-            public void onRemoveRingtoneClick(RingtoneHolder toRemove) {
-                ConfirmRemoveCustomRingtoneDialogFragment.show(mFragmentManager, toRemove.getUri());
-            }
-
-            @Override
-            public void onDownloadAdhanClick() {
-                stopPlayingRingtone(getSelectedRingtoneHolder(), false);
-                try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.assabile.com/adhan-call-prayer"));
-                    startActivity(intent);
-                } catch (Exception e) {
-                    LogUtils.e("Could not open Adhan download URL", e);
+                @Override
+                public void onRemoveRingtoneClick(RingtoneHolder toRemove) {
+                    ConfirmRemoveCustomRingtoneDialogFragment.show(mFragmentManager, toRemove.getUri());
                 }
-            }
-        });
+
+                @Override
+                public void onDownloadAdhanClick() {
+                    stopPlayingRingtone(getSelectedRingtoneHolder(), false);
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.assabile.com/adhan-call-prayer"));
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        LogUtils.e("Could not open Adhan download URL", e);
+                    }
+                }
+            });
 
         mRingtonePickerBinding.ringtoneContent.setAdapter(mRingtoneAdapter);
 
@@ -382,8 +383,13 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     @Override
     protected void onPause() {
         if (mSelectedRingtoneUri != null && !mReturnResultOnly) {
+            boolean isSalah = getIntent().getBooleanExtra(EXTRA_IS_SALAH, false);
             if (mTitleResourceId == R.string.default_alarm_ringtone_title) {
-                DataModel.getDataModel().setAlarmRingtoneUriFromSettings(mSelectedRingtoneUri);
+                if (isSalah) {
+                    DataModel.getDataModel().setSalahAlarmRingtoneUriFromSettings(mSelectedRingtoneUri);
+                } else {
+                    DataModel.getDataModel().setAlarmRingtoneUriFromSettings(mSelectedRingtoneUri);
+                }
             } else {
                 DataModel.getDataModel().setTimerRingtoneUri(mSelectedRingtoneUri);
             }
@@ -422,7 +428,8 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
     @NonNull
     @Override
     public Loader<List<RingtoneAdapter.RingtoneItem>> onCreateLoader(int id, Bundle args) {
-        return new RingtoneLoader(getApplicationContext(), mDefaultRingtoneUri, mDefaultRingtoneTitle);
+        boolean isSalah = getIntent().getBooleanExtra(EXTRA_IS_SALAH, false);
+        return new RingtoneLoader(getApplicationContext(), mDefaultRingtoneUri, mDefaultRingtoneTitle, isSalah);
     }
 
     @Override
@@ -560,59 +567,6 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         int position = findPositionByHolder(ringtone);
         if (position != -1) {
             mRingtoneAdapter.notifyItemChanged(position);
-        }
-    }
-
-    /**
-     * This DialogFragment informs the user of the side effects of removing a custom ringtone while
-     * it is in use by alarms and/or timers and prompts them to confirm the removal.
-     */
-    public static class ConfirmRemoveCustomRingtoneDialogFragment extends DialogFragment {
-
-        private static final String ARG_RINGTONE_URI_TO_REMOVE = "arg_ringtone_uri_to_remove";
-
-        static void show(FragmentManager manager, Uri toRemove) {
-            if (manager.isDestroyed()) {
-                return;
-            }
-
-            final Bundle args = new Bundle();
-            args.putParcelable(ARG_RINGTONE_URI_TO_REMOVE, toRemove);
-
-            final DialogFragment fragment = new ConfirmRemoveCustomRingtoneDialogFragment();
-            fragment.setArguments(args);
-            fragment.show(manager, "confirm_ringtone_remove");
-        }
-
-        @NonNull
-        @Override
-        public Dialog onCreateDialog(Bundle savedInstanceState) {
-            final Bundle arguments = requireArguments();
-            final Uri toRemove = BundleCompat.getParcelable(arguments, ARG_RINGTONE_URI_TO_REMOVE, Uri.class);
-
-            final DialogInterface.OnClickListener okListener = (dialog, which) ->
-                ((RingtonePickerActivity) requireActivity()).removeCustomRingtoneAsync(toRemove);
-
-            final int message = RingtoneUtils.isRingtoneUriReadable(requireContext(), toRemove)
-                ? R.string.confirm_remove_custom_ringtone
-                : R.string.custom_ringtone_lost_permissions;
-
-            return CustomDialog.create(
-                requireContext(),
-                null,
-                AppCompatResources.getDrawable(requireContext(), R.drawable.ic_error),
-                getString(R.string.warning),
-                getString(message),
-                null,
-                getString(R.string.remove_sound),
-                okListener,
-                getString(android.R.string.cancel),
-                null,
-                null,
-                null,
-                null,
-                CustomDialog.SoftInputMode.NONE
-            );
         }
     }
 
@@ -790,7 +744,7 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
         final Context appContext = getApplicationContext();
 
         AppExecutors.getDiskIO().execute(() -> {
-            final Uri systemDefaultRingtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            final Uri systemDefaultRingtoneUri = RingtoneManager.getDefaultUri(TYPE_ALARM);
 
             // Update all alarms that use the custom ringtone to use the system default.
             final ContentResolver cr = appContext.getContentResolver();
@@ -891,5 +845,58 @@ public class RingtonePickerActivity extends CollapsingToolbarBaseActivity
                 LoaderManager.getInstance(this).restartLoader(0, null, RingtonePickerActivity.this);
             });
         });
+    }
+
+    /**
+     * This DialogFragment informs the user of the side effects of removing a custom ringtone while
+     * it is in use by alarms and/or timers and prompts them to confirm the removal.
+     */
+    public static class ConfirmRemoveCustomRingtoneDialogFragment extends DialogFragment {
+
+        private static final String ARG_RINGTONE_URI_TO_REMOVE = "arg_ringtone_uri_to_remove";
+
+        static void show(FragmentManager manager, Uri toRemove) {
+            if (manager.isDestroyed()) {
+                return;
+            }
+
+            final Bundle args = new Bundle();
+            args.putParcelable(ARG_RINGTONE_URI_TO_REMOVE, toRemove);
+
+            final DialogFragment fragment = new ConfirmRemoveCustomRingtoneDialogFragment();
+            fragment.setArguments(args);
+            fragment.show(manager, "confirm_ringtone_remove");
+        }
+
+        @NonNull
+        @Override
+        public Dialog onCreateDialog(Bundle savedInstanceState) {
+            final Bundle arguments = requireArguments();
+            final Uri toRemove = BundleCompat.getParcelable(arguments, ARG_RINGTONE_URI_TO_REMOVE, Uri.class);
+
+            final DialogInterface.OnClickListener okListener = (dialog, which) ->
+                ((RingtonePickerActivity) requireActivity()).removeCustomRingtoneAsync(toRemove);
+
+            final int message = RingtoneUtils.isRingtoneUriReadable(requireContext(), toRemove)
+                ? R.string.confirm_remove_custom_ringtone
+                : R.string.custom_ringtone_lost_permissions;
+
+            return CustomDialog.create(
+                requireContext(),
+                null,
+                AppCompatResources.getDrawable(requireContext(), R.drawable.ic_error),
+                getString(R.string.warning),
+                getString(message),
+                null,
+                getString(R.string.remove_sound),
+                okListener,
+                getString(android.R.string.cancel),
+                null,
+                null,
+                null,
+                null,
+                CustomDialog.SoftInputMode.NONE
+            );
+        }
     }
 }

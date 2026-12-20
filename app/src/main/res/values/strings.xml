@@ -113,6 +113,9 @@
     <string name="alarm_log_snoozed">Alarm snoozed</string>
     <string name="alarm_log_snoozed_until">Alarm snoozed till %1$s</string>
     <string name="alarm_log_clear">Clear history</string>
+    <string name="salah_ringtone_same_as_normal">Auto (Same as normal alarm)</string>
+    <string name="auto_ringtone_summary">Auto (%s)</string>
+    <string name="salah_ringtone_takbir">Takbir</string>
     <string name="alarm_log_clear_confirm">Are you sure you want to clear the alarm history?</string>
     <string name="alarm_log_view_timeline">Timeline</string>
     <string name="alarm_log_view_grouped">Grouped</string>

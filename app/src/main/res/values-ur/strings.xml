@@ -856,7 +856,8 @@
     <string name="adjust_alarm_after_rounding_title">گول کرنے کے بعد الارم کو ایڈجسٹ کریں</string>
     <string name="adjust_alarm_after_rounding_summary">گول کرنے کے قواعد کی بنیاد پر الارم بجنے کے وقت کو ایڈجسٹ کریں</string>
     <string name="salah_display_next_event_info_title">اگلی نماز کا وقت دکھائیں</string>
-    <string name="salah_display_next_event_info_summary">منتخب کریں کہ الارم بجنے پر اگلے نماز کے وقت کے بارے میں کون سی معلومات دکھائی جائیں</string>    <string name="salah_display_next_event_info_countdown">اگلی نماز کا ریورس کاؤنٹ ڈاؤن دکھائیں</string>
+    <string name="salah_display_next_event_info_summary">منتخب کریں کہ الارم بجنے پر اگلے نماز کے وقت کے بارے میں کون سی معلومات دکھائی جائیں</string>
+    <string name="salah_display_next_event_info_countdown">اگلی نماز کا ریورس کاؤنٹ ڈاؤن دکھائیں</string>
     <string name="salah_display_next_event_info_time">اگلی نماز کا وقت دکھائیں</string>
     <string name="salah_display_next_event_info_nothing">اگلی نماز مت دکھائیں</string>
     <string name="salah_next_event_info_countdown_format">%1$s سے %2$s</string>
@@ -1159,6 +1160,9 @@
     <string name="save">محفوظ کریں</string>
     <string name="salah_timesheet_title">نماز کا اوقات نامہ</string>
     <string name="salah_timesheet_instruction_subtitle">کالم کے عنوانات کو حسب ضرورت بنانے اور ان کے نام تبدیل کرنے کے لیے ان پر دیر تک دبائیں۔ تاریخ کی شکل تبدیل کرنے کے لیے تاریخ کے ہیڈر پر دیر تک دبائیں۔</string>
+    <string name="salah_ringtone_same_as_normal">خودکار (عام الارم کی طرح)</string>
+    <string name="auto_ringtone_summary">خودکار (%s)</string>
+    <string name="salah_ringtone_takbir">تکبیر</string>
     <string name="salah_timesheet_choose_columns">کالم منتخب کریں</string>
     <string name="salah_timesheet_choose_columns_title">کالم منتخب کریں</string>
     <string name="salah_timesheet_choose_columns_subtitle">کالم کے طور پر دکھانے کے لیے ایونٹس کو چیک کریں۔ دوبارہ ترتیب دینے کے لیے گھسیٹیں۔ حسبِ منشا نام دینے کے لیے دیر تک دبائیں۔</string>

@@ -111,6 +111,24 @@ public final class RingtoneModel {
         } else {
             mContext.registerReceiver(mLocaleChangedReceiver, localeBroadcastFilter);
         }
+
+        ensureTakbirPreAdded();
+    }
+
+    private void ensureTakbirPreAdded() {
+        boolean hasTakbir = false;
+        for (CustomRingtone ringtone : getMutableCustomRingtones()) {
+            if ("Takbir".equalsIgnoreCase(ringtone.getTitle()) || RingtoneUtils.isTakbirRingtone(ringtone.getUri())) {
+                hasTakbir = true;
+                break;
+            }
+        }
+        if (!hasTakbir) {
+            Uri takbirUri = RingtoneUtils.getTakbirRingtoneUri(mContext);
+            CustomRingtone ringtone = CustomRingtoneDAO.addCustomRingtone(mPrefs, takbirUri, "Takbir");
+            getMutableCustomRingtones().add(ringtone);
+            Collections.sort(getMutableCustomRingtones());
+        }
     }
 
     Uri customRingtoneToAdd(Uri uri, String title) {
@@ -253,6 +271,16 @@ public final class RingtoneModel {
         // Special case: no ringtone has a title of "random" or "random_custom.
         if (RANDOM_RINGTONE.equals(uri) || RANDOM_CUSTOM_RINGTONE.equals(uri)) {
             return localizedContext.getString(R.string.random_ringtone_title);
+        }
+
+        if (RingtoneUtils.isSameAsNormalRingtone(uri)) {
+            Uri normalUri = SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), false);
+            String normalTitle = getRingtoneTitle(normalUri);
+            return localizedContext.getString(R.string.auto_ringtone_summary, normalTitle);
+        }
+
+        if (RingtoneUtils.isTakbirRingtone(uri)) {
+            return localizedContext.getString(R.string.salah_ringtone_takbir);
         }
 
         // Special case: no ringtone has a title of "Silent".

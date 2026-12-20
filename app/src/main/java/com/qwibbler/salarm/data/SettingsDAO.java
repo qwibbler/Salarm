@@ -25,12 +25,14 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.data.DataModel.CitySort;
 import com.qwibbler.salarm.data.DataModel.ClockStyle;
 import com.qwibbler.salarm.data.DataModel.HeadphonesButtonBehavior;
 import com.qwibbler.salarm.data.DataModel.PowerButtonBehavior;
 import com.qwibbler.salarm.data.DataModel.VolumeButtonBehavior;
 import com.qwibbler.salarm.utils.SdkUtils;
+import com.qwibbler.salarm.utils.RingtoneUtils;
 
 import java.util.Arrays;
 import java.util.Calendar;
@@ -1139,11 +1141,13 @@ public final class SettingsDAO {
     }
 
     public static Uri getAlarmRingtoneUriFromSettings(SharedPreferences prefs, Uri defaultUri, boolean isSalah) {
-        if (isSalah && isSalahAlarmRingtoneOverrideEnabled(prefs) && prefs.contains(KEY_SALAH_DEFAULT_ALARM_RINGTONE)) {
+        if (isSalah) {
             final String uriString = prefs.getString(KEY_SALAH_DEFAULT_ALARM_RINGTONE, null);
-            if (uriString != null) {
-                return Uri.parse(uriString);
+            if (uriString == null || "same_as_normal".equals(uriString) || RingtoneUtils.SAME_AS_NORMAL_RINGTONE.toString().equals(uriString)) {
+                final String normalUriString = prefs.getString(KEY_DEFAULT_ALARM_RINGTONE, null);
+                return normalUriString == null ? defaultUri : Uri.parse(normalUriString);
             }
+            return Uri.parse(uriString);
         }
         final String uriString = prefs.getString(KEY_DEFAULT_ALARM_RINGTONE, null);
         return uriString == null ? defaultUri : Uri.parse(uriString);
@@ -1153,14 +1157,22 @@ public final class SettingsDAO {
      * @param uri the uri of the ringtone from the settings to play for all alarms
      */
     public static void setAlarmRingtoneUriFromSettings(SharedPreferences prefs, Uri uri) {
-        prefs.edit().putString(KEY_DEFAULT_ALARM_RINGTONE, uri.toString()).apply();
+        if (uri == null) {
+            prefs.edit().remove(KEY_DEFAULT_ALARM_RINGTONE).apply();
+        } else {
+            prefs.edit().putString(KEY_DEFAULT_ALARM_RINGTONE, uri.toString()).apply();
+        }
     }
 
     /**
      * @param uri the uri of the ringtone from the settings to play for Salah alarms
      */
     public static void setSalahAlarmRingtoneUriFromSettings(SharedPreferences prefs, Uri uri) {
-        prefs.edit().putString(KEY_SALAH_DEFAULT_ALARM_RINGTONE, uri.toString()).apply();
+        if (uri == null) {
+            prefs.edit().remove(KEY_SALAH_DEFAULT_ALARM_RINGTONE).apply();
+        } else {
+            prefs.edit().putString(KEY_SALAH_DEFAULT_ALARM_RINGTONE, uri.toString()).apply();
+        }
     }
 
     /**

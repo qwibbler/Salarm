@@ -2,7 +2,6 @@
 
 package com.qwibbler.salarm.settings;
 
-import static android.app.Activity.RESULT_OK;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.ALARM_SNOOZE_DURATION_DISABLED;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_ALARM_VOLUME;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_VIBRATION_START_DELAY;
@@ -18,20 +17,15 @@ import android.hardware.SensorManager;
 import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
-import android.media.RingtoneManager;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.content.res.AppCompatResources;
-import androidx.core.content.IntentCompat;
 import androidx.core.view.HapticFeedbackConstantsCompat;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.LifecycleOwner;
@@ -78,27 +72,16 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
     implements Preference.OnPreferenceChangeListener, Preference.OnPreferenceClickListener, SharedPreferences.OnSharedPreferenceChangeListener {
 
     private static final String KEY_PENDING_DIALOG_PREF_KEY = "pending_dialog_pref_key";
-
-    private String mPendingDialogPrefKey = null;
-
-    private AudioManager mAudioManager;
-    private AudioDeviceCallback mAudioDeviceCallback;
-    private AlarmUpdateHandler mAlarmUpdateHandler;
-
-    private boolean mHasExternalAudioDeviceConnected;
-
     SwitchPreferenceCompat mAlarmShowRoundingPref;
     SwitchPreferenceCompat mAlarmShowCapPref;
     SwitchPreferenceCompat mAdjustAlarmAfterRoundingPref;
     SwitchPreferenceCompat mAutoDismissByDefaultPref;
-
     SwitchPreferenceCompat mStyleOverridePref;
     SwitchPreferenceCompat mRingtoneOverridePref;
     SwitchPreferenceCompat mAdvancedAudioOverridePref;
     SwitchPreferenceCompat mVibrationOverridePref;
     SwitchPreferenceCompat mActionsOverridePref;
     SwitchPreferenceCompat mMiscOverridePref;
-
     Preference mAlarmDisplayCustomizationPref;
     Preference mAlarmRingtonePref;
     AutoSilenceDurationPreference mAlarmAutoSilencePref;
@@ -133,19 +116,11 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
     SwitchPreferenceCompat mTurnOnBackFlashForTriggeredAlarmPref;
     SwitchPreferenceCompat mDisplayLowAlarmVolumeWarningPref;
     Preference mAlarmPreviewPref;
-
-    private final ActivityResultLauncher<Intent> ringtonePickerLauncher =
-        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-            if (result.getResultCode() != RESULT_OK || result.getData() == null) {
-                return;
-            }
-
-            Uri uri = IntentCompat.getParcelableExtra(result.getData(), RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri.class);
-            if (uri != null) {
-                SettingsDAO.setSalahAlarmRingtoneUriFromSettings(mPrefs, uri);
-                updateRingtonePreferences();
-            }
-        });
+    private String mPendingDialogPrefKey = null;
+    private AudioManager mAudioManager;
+    private AudioDeviceCallback mAudioDeviceCallback;
+    private AlarmUpdateHandler mAlarmUpdateHandler;
+    private boolean mHasExternalAudioDeviceConnected;
 
     @Override
     protected String getFragmentTitle() {
@@ -312,8 +287,12 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
                 }
             }
 
-            case KEY_SALAH_ALARM_SHOW_CAP ->
-                Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+            case KEY_SALAH_DEFAULT_ALARM_RINGTONE, KEY_SALAH_VOLUME_BUTTONS, KEY_SALAH_POWER_BUTTON, KEY_SALAH_HEADPHONES_BUTTON,
+                 KEY_SALAH_FLIP_ACTION -> {
+                final ListPreference preference = (ListPreference) pref;
+                final int index = preference.findIndexOfValue((String) newValue);
+                preference.setSummary(preference.getEntries()[index]);
+            }
 
             case KEY_SALAH_ALARM_STYLE_OVERRIDE,
                  KEY_SALAH_ALARM_VIBRATION_OVERRIDE, KEY_SALAH_ALARM_ACTIONS_OVERRIDE,
@@ -530,12 +509,6 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
                 }
             }
 
-            case KEY_SALAH_VOLUME_BUTTONS, KEY_SALAH_POWER_BUTTON, KEY_SALAH_HEADPHONES_BUTTON, KEY_SALAH_FLIP_ACTION -> {
-                final ListPreference preference = (ListPreference) pref;
-                final int index = preference.findIndexOfValue((String) newValue);
-                preference.setSummary(preference.getEntries()[index]);
-            }
-
             case KEY_SALAH_SHAKE_ACTION -> {
                 final int index = mShakeActionPref.findIndexOfValue((String) newValue);
                 mShakeActionPref.setSummary(mShakeActionPref.getEntries()[index]);
@@ -571,11 +544,8 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
         switch (key) {
             case KEY_SALAH_ALARM_DISPLAY_CUSTOMIZATION -> animateAndShowFragment(new SalahAlarmDisplayCustomizationFragment());
-            case KEY_SALAH_DEFAULT_ALARM_RINGTONE -> {
-                Intent intent = RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings(context);
-                intent.putExtra(RingtonePickerActivity.EXTRA_RETURN_RESULT_ONLY, true);
-                ringtonePickerLauncher.launch(intent);
-            }
+            case KEY_SALAH_DEFAULT_ALARM_RINGTONE ->
+                startActivity(RingtonePickerActivity.createSalahAlarmRingtonePickerIntentForSettings(context));
             case KEY_SALAH_ALARM_PREVIEW -> {
                 Intent previewIntent = new Intent(context, AlarmDisplayPreviewActivity.class);
                 Calendar now = Calendar.getInstance();
@@ -653,6 +623,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
         mAlarmDisplayCustomizationPref.setOnPreferenceClickListener(this);
 
         mAlarmRingtonePref.setOnPreferenceClickListener(this);
+        updateRingtonePreferences();
 
         mEnablePerAlarmAutoSilencePref.setOnPreferenceChangeListener(this);
         mEnablePerAlarmSnoozeDurationPref.setOnPreferenceChangeListener(this);
@@ -728,7 +699,6 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
         if (mAlarmDisplayCustomizationPref != null) mAlarmDisplayCustomizationPref.setVisible(styleOverride);
 
-        if (mAlarmRingtonePref != null) mAlarmRingtonePref.setVisible(ringtoneOverride);
         if (mAlarmAutoSilencePref != null) mAlarmAutoSilencePref.setVisible(ringtoneOverride);
         if (mEnablePerAlarmAutoSilencePref != null) mEnablePerAlarmAutoSilencePref.setVisible(ringtoneOverride);
         if (mAlarmSnoozeDurationPref != null) mAlarmSnoozeDurationPref.setVisible(ringtoneOverride);
@@ -743,8 +713,10 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
         if (mEnablePerAlarmVolumeCrescendoDurationPref != null) mEnablePerAlarmVolumeCrescendoDurationPref.setVisible(ringtoneOverride);
 
         if (mAdvancedAudioPlaybackPref != null) mAdvancedAudioPlaybackPref.setVisible(advancedAudioOverride);
-        if (mAutoRoutingToExternalAudioDevicePref != null) mAutoRoutingToExternalAudioDevicePref.setVisible(advancedAudioOverride && SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs, true));
-        if (mSystemMediaVolumePref != null) mSystemMediaVolumePref.setVisible(advancedAudioOverride && SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs, true));
+        if (mAutoRoutingToExternalAudioDevicePref != null)
+            mAutoRoutingToExternalAudioDevicePref.setVisible(advancedAudioOverride && SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs, true));
+        if (mSystemMediaVolumePref != null)
+            mSystemMediaVolumePref.setVisible(advancedAudioOverride && SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs, true));
         if (mExternalAudioDeviceVolumePref != null) mExternalAudioDeviceVolumePref.setVisible(advancedAudioOverride
             && SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs, true)
             && SettingsDAO.shouldUseCustomMediaVolume(mPrefs, true));
@@ -753,18 +725,21 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
         if (mVibrationPatternPref != null) mVibrationPatternPref.setVisible(vibrationOverride);
         if (mEnablePerAlarmVibrationPatternPref != null) mEnablePerAlarmVibrationPatternPref.setVisible(vibrationOverride);
         if (mVibrationStartDelayPref != null) mVibrationStartDelayPref.setVisible(vibrationOverride);
-        if (mEnableSnoozedOrDismissedAlarmVibrationsPref != null) mEnableSnoozedOrDismissedAlarmVibrationsPref.setVisible(vibrationOverride);
+        if (mEnableSnoozedOrDismissedAlarmVibrationsPref != null)
+            mEnableSnoozedOrDismissedAlarmVibrationsPref.setVisible(vibrationOverride);
 
         if (mVolumeButtonsPref != null) mVolumeButtonsPref.setVisible(actionsOverride);
         if (mPowerButtonPref != null) mPowerButtonPref.setVisible(actionsOverride);
-        if (mHeadphonesButtonPref != null) mHeadphonesButtonPref.setVisible(actionsOverride && SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs, true));
+        if (mHeadphonesButtonPref != null)
+            mHeadphonesButtonPref.setVisible(actionsOverride && SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs, true));
         if (mFlipActionPref != null) mFlipActionPref.setVisible(actionsOverride);
         if (mShakeActionPref != null) mShakeActionPref.setVisible(actionsOverride);
         if (mShakeIntensityPref != null) mShakeIntensityPref.setVisible(actionsOverride && SettingsDAO.getShakeAction(mPrefs, true) != 2);
 
         if (mDisplayDismissButtonPref != null) mDisplayDismissButtonPref.setVisible(miscOverride);
         if (mAlarmNotificationReminderPref != null) mAlarmNotificationReminderPref.setVisible(miscOverride);
-        if (mTurnOnBackFlashForTriggeredAlarmPref != null) mTurnOnBackFlashForTriggeredAlarmPref.setVisible(miscOverride && DeviceUtils.hasBackFlash(requireContext()));
+        if (mTurnOnBackFlashForTriggeredAlarmPref != null)
+            mTurnOnBackFlashForTriggeredAlarmPref.setVisible(miscOverride && DeviceUtils.hasBackFlash(requireContext()));
         if (mDisplayLowAlarmVolumeWarningPref != null) mDisplayLowAlarmVolumeWarningPref.setVisible(miscOverride);
 
         updateMissedAlarmPrefsVisibility(SettingsDAO.getAlarmTimeout(mPrefs, true), SettingsDAO.getSnoozeLength(mPrefs, true), (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_RINGTONE_OVERRIDE)) ? newValue : null);
@@ -1015,6 +990,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
                     }
                 }
             }
+
             @Override
             public void onAudioDevicesRemoved(AudioDeviceInfo[] removedDevices) {
                 mExternalAudioDeviceVolumePref.stopRingtonePreviewForExternalAudioDevices();
@@ -1038,8 +1014,10 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
     }
 
     private void updateRingtonePreferences() {
-        mAlarmRingtonePref.setSummary(DataModel.getDataModel().getAlarmRingtoneTitle(true));
-        mAlarmRingtonePref.setIntent(RingtonePickerActivity.createAlarmRingtonePickerIntentForSettings(requireContext()));
+        if (mAlarmRingtonePref != null) {
+            mAlarmRingtonePref.setSummary(DataModel.getDataModel().getAlarmRingtoneTitle(true));
+            mAlarmRingtonePref.setIntent(RingtonePickerActivity.createSalahAlarmRingtonePickerIntentForSettings(requireContext()));
+        }
     }
 
     private void updateSummaries() {
@@ -1054,23 +1032,45 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
         mAlarmShowCapPref = null;
         mAdjustAlarmAfterRoundingPref = null;
         mAutoDismissByDefaultPref = null;
-        mStyleOverridePref = null; mRingtoneOverridePref = null; mAdvancedAudioOverridePref = null;
-        mVibrationOverridePref = null; mActionsOverridePref = null; mMiscOverridePref = null;
-        mAlarmDisplayCustomizationPref = null; mAlarmRingtonePref = null;
-        mAlarmAutoSilencePref = null; mEnablePerAlarmAutoSilencePref = null; mAlarmSnoozeDurationPref = null;
+        mStyleOverridePref = null;
+        mRingtoneOverridePref = null;
+        mAdvancedAudioOverridePref = null;
+        mVibrationOverridePref = null;
+        mActionsOverridePref = null;
+        mMiscOverridePref = null;
+        mAlarmDisplayCustomizationPref = null;
+        mAlarmRingtonePref = null;
+        mAlarmAutoSilencePref = null;
+        mEnablePerAlarmAutoSilencePref = null;
+        mAlarmSnoozeDurationPref = null;
         mEnablePerAlarmSnoozeDurationPref = null;
         mDismissAfterPref = null;
         mEnablePerAlarmDismissAfterPref = null;
-        mRepeatMissedAlarmPref = null; mEnablePerAlarmMissedRepeatLimitPref = null;
-        mAlarmVolumePref = null; mEnablePerAlarmVolumePref = null; mAlarmVolumeCrescendoDurationPref = null;
-        mEnablePerAlarmVolumeCrescendoDurationPref = null; mAdvancedAudioPlaybackPref = null;
-        mAutoRoutingToExternalAudioDevicePref = null; mSystemMediaVolumePref = null; mExternalAudioDeviceVolumePref = null;
-        mEnableAlarmVibrationsByDefaultPref = null; mVibrationPatternPref = null; mEnablePerAlarmVibrationPatternPref = null;
-        mVibrationStartDelayPref = null; mEnableSnoozedOrDismissedAlarmVibrationsPref = null;
-        mVolumeButtonsPref = null; mPowerButtonPref = null; mHeadphonesButtonPref = null;
-        mFlipActionPref = null; mShakeActionPref = null; mShakeIntensityPref = null;
-        mDisplayDismissButtonPref = null; mAlarmNotificationReminderPref = null;
-        mTurnOnBackFlashForTriggeredAlarmPref = null; mDisplayLowAlarmVolumeWarningPref = null;
+        mRepeatMissedAlarmPref = null;
+        mEnablePerAlarmMissedRepeatLimitPref = null;
+        mAlarmVolumePref = null;
+        mEnablePerAlarmVolumePref = null;
+        mAlarmVolumeCrescendoDurationPref = null;
+        mEnablePerAlarmVolumeCrescendoDurationPref = null;
+        mAdvancedAudioPlaybackPref = null;
+        mAutoRoutingToExternalAudioDevicePref = null;
+        mSystemMediaVolumePref = null;
+        mExternalAudioDeviceVolumePref = null;
+        mEnableAlarmVibrationsByDefaultPref = null;
+        mVibrationPatternPref = null;
+        mEnablePerAlarmVibrationPatternPref = null;
+        mVibrationStartDelayPref = null;
+        mEnableSnoozedOrDismissedAlarmVibrationsPref = null;
+        mVolumeButtonsPref = null;
+        mPowerButtonPref = null;
+        mHeadphonesButtonPref = null;
+        mFlipActionPref = null;
+        mShakeActionPref = null;
+        mShakeIntensityPref = null;
+        mDisplayDismissButtonPref = null;
+        mAlarmNotificationReminderPref = null;
+        mTurnOnBackFlashForTriggeredAlarmPref = null;
+        mDisplayLowAlarmVolumeWarningPref = null;
     }
 
     private interface AlarmUpdater {

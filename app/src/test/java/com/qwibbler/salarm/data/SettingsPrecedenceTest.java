@@ -9,6 +9,7 @@ import android.net.Uri;
 import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.PreferencesKeys;
+import com.qwibbler.salarm.utils.RingtoneUtils;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -255,6 +256,66 @@ public class SettingsPrecedenceTest {
 
         assertEquals(15, regularVolume);
         assertEquals(8, salahVolume);
+    }
+
+    @Test
+    public void testDecoupledNormalAndSalahAlarmDefaultSounds() {
+        Uri soundA = Uri.parse("content://settings/alarm/soundA");
+        Uri soundB = Uri.parse("content://settings/alarm/soundB");
+
+        SettingsDAO.setAlarmRingtoneUriFromSettings(mPrefs, soundA);
+        SettingsDAO.setSalahAlarmRingtoneUriFromSettings(mPrefs, soundB);
+
+        assertEquals(soundA, SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, null, false));
+        assertEquals(soundB, SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, null, true));
+
+        Uri soundC = Uri.parse("content://settings/alarm/soundC");
+        SettingsDAO.setAlarmRingtoneUriFromSettings(mPrefs, soundC);
+
+        assertEquals(soundC, SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, null, false));
+        assertEquals(soundB, SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, null, true));
+
+        Uri soundD = Uri.parse("content://settings/alarm/soundD");
+        SettingsDAO.setSalahAlarmRingtoneUriFromSettings(mPrefs, soundD);
+
+        assertEquals(soundC, SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, null, false));
+        assertEquals(soundD, SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, null, true));
+    }
+
+    @Test
+    public void testSalahAutoSoundFollowsNormalAlarmDefault() {
+        Uri soundA = Uri.parse("content://settings/alarm/soundA");
+        Uri soundB = Uri.parse("content://settings/alarm/soundB");
+
+        SettingsDAO.setAlarmRingtoneUriFromSettings(mPrefs, soundA);
+        SettingsDAO.setSalahAlarmRingtoneUriFromSettings(mPrefs, RingtoneUtils.SAME_AS_NORMAL_RINGTONE);
+
+        assertEquals(soundA, SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, null, true));
+
+        SettingsDAO.setAlarmRingtoneUriFromSettings(mPrefs, soundB);
+
+        assertEquals(soundB, SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, null, true));
+    }
+
+    @Test
+    public void testSalahSpecificSoundAndTakbirPersistence() {
+        Uri takbirUri = Uri.parse("file:///data/user/0/com.qwibbler.salarm/files/takbir_ringtone.ogg");
+        Uri customSound = Uri.parse("content://media/external/audio/media/123");
+
+        SettingsDAO.setSalahAlarmRingtoneUriFromSettings(mPrefs, customSound);
+        assertEquals(customSound, SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, null, true));
+
+        SettingsDAO.setSalahAlarmRingtoneUriFromSettings(mPrefs, takbirUri);
+        assertEquals(takbirUri, SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, null, true));
+
+        FakeSharedPreferences newPrefsInstance = new FakeSharedPreferences();
+        for (Map.Entry<String, ?> entry : mPrefs.getAll().entrySet()) {
+            Object val = entry.getValue();
+            if (val instanceof String) {
+                newPrefsInstance.edit().putString(entry.getKey(), (String) val).apply();
+            }
+        }
+        assertEquals(takbirUri, SettingsDAO.getAlarmRingtoneUriFromSettings(newPrefsInstance, null, true));
     }
 
     /**
