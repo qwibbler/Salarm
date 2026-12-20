@@ -815,7 +815,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
                 mAlarmVolumeCrescendoDurationPref.setVolumeCrescendoDuration(newValue);
 
-                if (!SettingsDAO.isPerAlarmCrescendoDurationEnabled(mPrefs, true)) {
+                if (SettingsDAO.isPerAlarmCrescendoDurationDisabled(mPrefs, true)) {
                     AppExecutors.getDiskIO().execute(() -> {
                         List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                         for (Alarm alarm : currentAlarms) {
