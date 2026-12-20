@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <integer name="salah_widget_min_narrow_width_dp">140</integer>
+    <integer name="salah_widget_min_narrow_width_dp">120</integer>
 </resources>

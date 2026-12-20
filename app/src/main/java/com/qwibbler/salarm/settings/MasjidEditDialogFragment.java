@@ -12,6 +12,7 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.location.Address;
 import android.location.Geocoder;
 import android.net.Uri;
@@ -28,6 +29,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -48,16 +50,14 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
-import com.google.android.material.radiobutton.MaterialRadioButton;
-import android.graphics.Typeface;
-import android.widget.RadioGroup;
-import com.qwibbler.salarm.data.SettingsDAO;
-import com.qwibbler.salarm.dialogfragment.SalahCustomCalcMethodDialogFragment;
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.radiobutton.MaterialRadioButton;
 import com.google.android.material.slider.RangeSlider;
 import com.google.android.material.textfield.TextInputEditText;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.AppExecutors;
+import com.qwibbler.salarm.data.SettingsDAO;
+import com.qwibbler.salarm.dialogfragment.SalahCustomCalcMethodDialogFragment;
 import com.qwibbler.salarm.salah.AndroidLocationProvider;
 import com.qwibbler.salarm.salah.CitySearchDialogFragment;
 import com.qwibbler.salarm.salah.MapPickerDialogFragment;
@@ -105,11 +105,8 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
     private TextInputEditText mCityEdit;
     private TextInputEditText mCountryEdit;
     private TextView mTimezoneText;
-    private View mCalcMethodRow;
     private TextView mCalcMethodText;
-    private View mHighLatRuleRow;
     private TextView mHighLatRuleText;
-    private View mMadhabRow;
     private TextView mMadhabText;
     private TextView mIntervalsSummary;
     private MaterialButtonToggleGroup mIntervalToggleGroup;
@@ -245,15 +242,15 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
         mCityEdit = view.findViewById(R.id.masjid_city_edit);
         mCountryEdit = view.findViewById(R.id.masjid_country_edit);
         mTimezoneText = view.findViewById(R.id.masjid_timezone_text);
-        mCalcMethodRow = view.findViewById(R.id.masjid_calc_method_row);
         mCalcMethodText = view.findViewById(R.id.masjid_calc_method_text);
-        mHighLatRuleRow = view.findViewById(R.id.masjid_high_lat_rule_row);
         mHighLatRuleText = view.findViewById(R.id.masjid_high_lat_rule_text);
-        mMadhabRow = view.findViewById(R.id.masjid_madhab_row);
         mMadhabText = view.findViewById(R.id.masjid_madhab_text);
         mIntervalsSummary = view.findViewById(R.id.masjid_intervals_summary);
         mIntervalToggleGroup = view.findViewById(R.id.interval_toggle_group);
         mIntervalSlider = view.findViewById(R.id.interval_slider);
+        View mCalcMethodRow = view.findViewById(R.id.masjid_calc_method_row);
+        View mMadhabRow = view.findViewById(R.id.masjid_madhab_row);
+        View mHighLatRuleRow = view.findViewById(R.id.masjid_high_lat_rule_row);
 
         View deleteBtn = view.findViewById(R.id.delete_button);
         View copyBtn = view.findViewById(R.id.copy_button);
@@ -383,9 +380,16 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
         mNameText.setOnClickListener(v -> showNameEdit());
 
         mNameEdit.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override public void afterTextChanged(Editable s) {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
                 updateNameFromEdit();
                 updateLocationUI();
             }
@@ -571,6 +575,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                 if (isAdded()) {
                     Bundle result = new Bundle();
                     result.putLong("selected_masjid_id", mMasjid.id);
+                    result.putBoolean("selected_is_custom", false);
                     fragmentManager.setFragmentResult("masjid_updated", result);
                     Intent intent = new Intent(requireContext(), MasjidCardEditorActivity.class);
                     intent.putExtra("masjid_id", mMasjid.id);
@@ -786,7 +791,8 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                         else if (addr.getSubAdminArea() != null) city = addr.getSubAdminArea();
                         if (addr.getCountryName() != null) country = addr.getCountryName();
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) {
+                }
             }
 
             // 3. Online fallback if needed and allowed
@@ -909,6 +915,7 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                 if (isAdded()) {
                     Bundle result = new Bundle();
                     result.putLong("selected_masjid_id", mMasjid.id);
+                    result.putBoolean("selected_is_custom", false);
                     fragmentManager.setFragmentResult("masjid_updated", result);
                     dismiss();
                 }
@@ -1032,12 +1039,14 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                 if (isAdded()) {
                     Bundle result = new Bundle();
                     result.putLong("selected_masjid_id", newId);
+                    result.putBoolean("selected_is_custom", false);
                     fragmentManager.setFragmentResult("masjid_updated", result);
                     dismiss();
                 }
             });
         });
     }
+
 
     private void updateCalcMethodUI() {
         if (mMasjid != null && mCalcMethodText != null && isAdded()) {
@@ -1121,8 +1130,8 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
                 editButton.setOnClickListener(v -> {
                     SalahUtils.CustomCalcParams params = SalahUtils.parseCustomCalcMethod(mMasjid != null ? mMasjid.calcMethod : null);
                     SalahCustomCalcMethodDialogFragment customDialog = (params != null)
-                            ? SalahCustomCalcMethodDialogFragment.newInstance(params.fajrAngle, params.ishaAngle, params.ishaInterval)
-                            : SalahCustomCalcMethodDialogFragment.newInstance();
+                        ? SalahCustomCalcMethodDialogFragment.newInstance(params.fajrAngle, params.ishaAngle, params.ishaInterval)
+                        : SalahCustomCalcMethodDialogFragment.newInstance();
 
                     customDialog.setOnCustomAnglesSavedListener((fajrAngle, ishaAngle, ishaInterval, encodedCustomStr) -> {
                         if (mMasjid != null) {
@@ -1164,20 +1173,20 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
         }
 
         dialogHolder[0] = CustomDialog.create(
-                context,
-                null,
-                null,
-                getString(R.string.masjid_select_calc_method_title),
-                null,
-                listView,
-                null,
-                null,
-                getString(android.R.string.cancel),
-                null,
-                null,
-                null,
-                null,
-                CustomDialog.SoftInputMode.NONE
+            context,
+            null,
+            null,
+            getString(R.string.masjid_select_calc_method_title),
+            null,
+            listView,
+            null,
+            null,
+            getString(android.R.string.cancel),
+            null,
+            null,
+            null,
+            null,
+            CustomDialog.SoftInputMode.NONE
         );
         dialogHolder[0].show();
     }
@@ -1270,20 +1279,20 @@ public class MasjidEditDialogFragment extends BottomSheetDialogFragment {
         }
 
         dialogHolder[0] = CustomDialog.create(
-                context,
-                null,
-                null,
-                getString(R.string.masjid_select_high_lat_rule_title),
-                null,
-                listView,
-                null,
-                null,
-                getString(android.R.string.cancel),
-                null,
-                null,
-                null,
-                null,
-                CustomDialog.SoftInputMode.NONE
+            context,
+            null,
+            null,
+            getString(R.string.masjid_select_high_lat_rule_title),
+            null,
+            listView,
+            null,
+            null,
+            getString(android.R.string.cancel),
+            null,
+            null,
+            null,
+            null,
+            CustomDialog.SoftInputMode.NONE
         );
         dialogHolder[0].show();
     }

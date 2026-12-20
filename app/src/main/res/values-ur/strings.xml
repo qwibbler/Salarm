@@ -1011,22 +1011,33 @@
     <string name="masjid_events_shown_summary">چنیں کہ کون سے نماز کے اوقات سسٹم میں ظاہر ہوں</string>
     <string name="masjids_category_title">مساجد</string>
     <string name="salarm_add_new_masjid">نئی مسجد شامل کریں</string>
-    <string name="masjid_import_qr_title">QR کوڈ سے مسجد برآمد (امپورٹ) کریں</string>
+    <string name="masjid_import_qr_title">QR کوڈ سے مسجد برآمد کریں</string>
     <string name="masjid_import_qr_hint">QR کوڈ ٹیکسٹ اسٹرنگ (https://salarm.meafar.com/mc?…)</string>
     <string name="masjid_import_qr_btn_paste">کلپ بورڈ سے پیسٹ کریں</string>
-    <string name="masjid_import_qr_btn_import">امپورٹ کریں</string>
+    <string name="masjid_import_qr_btn_import">برآمد کریں</string>
     <string name="masjid_import_qr_invalid_toast">غلط یا غیر تسلیم شدہ صلارم QR کوڈ اسٹرنگ</string>
-    <string name="masjid_import_qr_success_toast">%s کامیابی سے امپورٹ ہو گئی</string>
+    <string name="masjid_import_qr_success_toast">%s کامیابی سے برآمد ہو گئی</string>
     <string name="masjid_import_qr_camera_permission_needed">QR کوڈ اسکین کرنے کے لیے کیمرے کی اجازت ضروری ہے</string>
     <string name="masjid_import_qr_grant_permission">اجازت دیں</string>
     <string name="masjid_import_qr_rescan">دوبارہ اسکین کریں</string>
-    <string name="masjid_import_qr_detected_prompt">QR کوڈ مل گیا! اس مسجد کو شامل کرنے کے لیے امپورٹ پر کلک کریں۔</string>
+    <string name="masjid_import_qr_detected_prompt">QR کوڈ مل گیا! اس مسجد کو شامل کرنے کے لیے برآمد پر کلک کریں۔</string>
+    <string name="masjid_import_spreadsheet_title">اسپریڈشیٹ سے مسجد برآمد کریں</string>
+    <string name="masjid_import_spreadsheet_dialog_title">اسپریڈشیٹ سے مسجد برآمد کریں</string>
+    <string name="masjid_missing_entries_handling_title">غائب اندراجات کو ہینڈل کرنا</string>
+    <string name="masjid_missing_entries_fill_forward">آگے کی طرف پُر کریں</string>
+    <string name="masjid_missing_entries_fill_backward">پیچھے کی طرف پُر کریں</string>
+    <string name="masjid_missing_entries_interpolate">انٹرپولیٹ کریں</string>
+    <string name="masjid_missing_entries_prompt">اس ٹائم شیٹ میں تاریخیں یا نماز کے اوقات غائب ہیں۔ غائب اندراجات کو ہینڈل کرنے کا طریقہ منتخب کریں:</string>
+    <string name="masjid_missing_rows_indicator">%d غائب قطاریں</string>
+    <string name="masjid_map_columns_title">کالموں کو اوقاتِ نماز کے ساتھ جوڑیں</string>
+    <string name="date_label">تاریخ</string>
     <string name="masjid_name_title">مسجد کا نام*</string>
     <string name="masjid_icon_title">مسجد کا آئیکن</string>
     <string name="masjid_select_icon">آئیکن منتخب کریں</string>
     <string name="masjid_remove_icon">آئیکن ہٹائیں</string>
     <string name="masjid_location_title">مسجد کی لوکیشن*</string>
     <string name="masjid_select_location">لوکیشن*</string>
+    <string name="masjid_select_location_optional">لوکیشن</string>
     <string name="masjid_select_location_dialog_title">لوکیشن کا طریقہ منتخب کریں</string>
     <string name="masjid_open_map_window">ونڈو میں نقشہ کھولیں</string>
     <string name="masjid_interactive_map">انٹرایکٹو میپ ونڈو</string>
@@ -1067,7 +1078,7 @@
     <string name="masjid_intervals_3">3 وقفے</string>
     <string name="masjid_intervals_adjust_hint">وقفے کی حدود متعین کرنے کے لیے حدیں ایڈجسٹ کریں (1 سے 31)</string>
     <string name="masjid_edit_title">مسجد میں ترمیم کریں</string>
-    <string name="masjid_default_name">مسجد 1</string>
+    <string name="masjid_default_name">مسجد</string>
     <string name="masjid_event_time_set_at">جماعت کا وقت</string>
     <string name="masjid_minutes">منٹ</string>
     <string name="masjid_time_of">وقت</string>
@@ -1146,7 +1157,6 @@
     <!-- Timesheet -->
     <string name="cancel">منسوخ کریں</string>
     <string name="save">محفوظ کریں</string>
-    <string name="sort">ترتیب دیں</string>
     <string name="salah_timesheet_title">نماز کا اوقات نامہ</string>
     <string name="salah_timesheet_instruction_subtitle">کالم کے عنوانات کو حسب ضرورت بنانے اور ان کے نام تبدیل کرنے کے لیے ان پر دیر تک دبائیں۔ تاریخ کی شکل تبدیل کرنے کے لیے تاریخ کے ہیڈر پر دیر تک دبائیں۔</string>
     <string name="salah_timesheet_choose_columns">کالم منتخب کریں</string>
@@ -1161,7 +1171,7 @@
     <string name="salah_timesheet_date_format_subtitle">تاریخ کی پہلے سے طے شدہ شکل منتخب کریں یا حسبِ منشا نمونہ درج کریں۔</string>
     <string name="salah_timesheet_date_format_preview">پیش منظر: %s</string>
     <string name="salah_timesheet_custom_date_format_hint">حسبِ منشا تاریخ کی شکل (مثلاً EEE, MMM d)</string>
-    <string name="salah_timesheet_custom_date_format_option">حسبِ منشا...</string>
+    <string name="salah_timesheet_custom_date_format_option">حسبِ منشا…</string>
     <string name="salah_timesheet_invalid_date_format">تاریخ کی شکل کا پیٹرن درست نہیں ہے</string>
     <string name="salah_timesheet_empty_state_title">کوئی ایونٹ منتخب نہیں کیا گیا</string>
     <string name="salah_timesheet_empty_state_text">کالموں کو حسبِ منشا بنانے اور دکھانے کے لیے ایونٹس منتخب کرنے کی خاطر، یہاں چھوئیں کریں۔</string>
@@ -1170,4 +1180,17 @@
     <string name="salah_timesheet_export_xlsx">XLSX برآمد کریں</string>
     <string name="salah_timesheet_export_success">نماز کا اوقات نامہ کامیابی سے برآمد ہو گئی</string>
     <string name="salah_timesheet_export_failed">نماز کا اوقات نامہ برآمد کرنے میں ناکامی</string>
+
+    <!-- Custom Masjid Column Mapping -->
+    <string name="masjid_import_no_rows">اسپریڈشیٹ میں کوئی قطار نہیں ملی۔</string>
+    <string name="masjid_column_number">کالم %1$d</string>
+    <string name="masjid_column_name_format">کالم %1$d: %2$s</string>
+    <string name="masjid_ellipsis">…</string>
+    <string name="masjid_import_logs_exported_success">تشخیصی لاگز کامیابی سے برآمد ہو گئے</string>
+    <string name="masjid_import_success_format">%2$s کے لیے %1$d اندراجات برآمد کیے گئے</string>
+    <string name="masjid_column_mapping_error">کالم میپنگ کی خرابی</string>
+    <string name="masjid_export_logs">لاگز برآمد کریں</string>
+    <string name="masjid_import_error">برآمد کرنے کی خرابی</string>
+    <string name="masjid_import_failed_format">اسپریڈشیٹ برآمد کرنے میں ناکام: %1$s</string>
+    <string name="masjid_import_error_message_format">%1$s\n\nامپورٹ ID: %2$s</string>
 </resources>

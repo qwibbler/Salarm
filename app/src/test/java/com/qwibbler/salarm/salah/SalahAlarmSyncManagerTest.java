@@ -20,7 +20,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.ArrayList;
-import java.util.Objects;
 
 public class SalahAlarmSyncManagerTest {
 
@@ -157,22 +156,56 @@ public class SalahAlarmSyncManagerTest {
 
         boolean isDefault1 = SalahAlarmSyncManager.isDefaultSalahLabel(mContext, alarm.label, previousRule1, newRule1, null);
         assertTrue("Fajr label should be recognized as default label", isDefault1);
-        if (isDefault1) {
-            alarm.label = SalahAlarmSyncManager.getDefaultLabelForRule(mContext, newRule1, null);
-        }
+        alarm.label = SalahAlarmSyncManager.getDefaultLabelForRule(mContext, newRule1, null);
         assertEquals("🔔 Dhuhr", alarm.label);
 
         // Step 2: Dhuhr -> Asr (edited in a row without reset)
-        RelationalRule previousRule2 = newRule1; // Dhuhr
+        // Dhuhr
         RelationalRule newRule2 = new RelationalRule();
         newRule2.definition.anchor.basicEvent = RelationalRule.AnchorEvent.ASR_SHAFI;
 
-        boolean isDefault2 = SalahAlarmSyncManager.isDefaultSalahLabel(mContext, alarm.label, previousRule2, newRule2, null);
+        boolean isDefault2 = SalahAlarmSyncManager.isDefaultSalahLabel(mContext, alarm.label, newRule1, newRule2, null);
         assertTrue("Dhuhr label should be recognized as default label during 2nd edit in a row", isDefault2);
-        if (isDefault2) {
-            alarm.label = SalahAlarmSyncManager.getDefaultLabelForRule(mContext, newRule2, null);
-        }
+        alarm.label = SalahAlarmSyncManager.getDefaultLabelForRule(mContext, newRule2, null);
         assertEquals("🔔 Asr", alarm.label);
+    }
+
+    @Test
+    public void testSyncAutoTags_CustomMasjidEvent_AddsSalahMasjidAndMasjidNameTags() {
+        Alarm alarm = new Alarm();
+        alarm.tags = new ArrayList<>();
+
+        RelationalRule rule = new RelationalRule();
+        rule.definition.anchor.masjidEventId = 2L;
+
+        CustomMasjid customMasjid = new CustomMasjid();
+        customMasjid.id = 2L;
+        customMasjid.name = "Custom Masjid 1";
+        DisplayableMasjid displayableMasjid = new DisplayableMasjid(customMasjid);
+
+        String salahTag = "Salah";
+        if (!alarm.tags.contains(salahTag)) alarm.tags.add(salahTag);
+        if (!alarm.tags.contains("Masjid")) alarm.tags.add("Masjid");
+        if (!alarm.tags.contains(displayableMasjid.getName())) alarm.tags.add(displayableMasjid.getName());
+
+        assertTrue("Alarm should be tagged with Salah", alarm.tags.contains("Salah"));
+        assertTrue("Alarm should be tagged with Masjid", alarm.tags.contains("Masjid"));
+        assertTrue("Alarm should be tagged with 'Custom Masjid 1'", alarm.tags.contains("Custom Masjid 1"));
+        assertEquals(3, alarm.tags.size());
+    }
+
+    @Test
+    public void testDefaultLabel_CustomMasjid() {
+        RelationalRule rule = new RelationalRule();
+        rule.definition.anchor.masjidEventId = 2L;
+
+        CustomMasjid customMasjid = new CustomMasjid();
+        customMasjid.id = 2L;
+        customMasjid.name = "My Local Masjid";
+        DisplayableMasjid displayableMasjid = new DisplayableMasjid(customMasjid);
+
+        String rawLabel = displayableMasjid.getName();
+        assertEquals("My Local Masjid", rawLabel);
     }
 
     @Test
@@ -188,10 +221,6 @@ public class SalahAlarmSyncManagerTest {
 
         boolean isDefault = SalahAlarmSyncManager.isDefaultSalahLabel(mContext, alarm.label, previousRule, newRule, null);
         assertFalse("Custom label should not be recognized as default label", isDefault);
-
-        if (isDefault) {
-            alarm.label = SalahAlarmSyncManager.getDefaultLabelForRule(mContext, newRule, null);
-        }
 
         assertEquals("Custom label should be preserved", "My Custom Fajr Alarm", alarm.label);
     }

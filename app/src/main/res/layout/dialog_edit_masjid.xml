@@ -118,11 +118,11 @@
 
             </LinearLayout>
 
-            <!-- 3. Settings Section: Location / Timezone / Address / City / Country -->
+            <!-- 3. Settings Section: Export / Location / Timezone / Address / City / Country -->
 
-            <!-- Location Setting Row -->
+            <!-- Export Timetable XML / CSV Setting Row -->
             <LinearLayout
-                android:id="@+id/btn_select_location"
+                android:id="@+id/masjid_export_xml_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="10dp"
@@ -133,9 +133,39 @@
                 android:minHeight="48dp"
                 android:orientation="horizontal"
                 android:paddingHorizontal="10dp"
+                android:paddingVertical="8dp"
+                android:visibility="gone">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:drawableStart="@drawable/ic_salah_settings"
+                    android:drawablePadding="10dp"
+                    android:gravity="center_vertical"
+                    android:text="Export Timetable XML"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    app:drawableTint="?attr/colorOnSurfaceVariant" />
+
+            </LinearLayout>
+
+            <!-- Location Setting Row -->
+            <LinearLayout
+                android:id="@+id/btn_select_location"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="10dp"
+                android:layout_marginTop="2dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp"
                 android:paddingVertical="8dp">
 
                 <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/masjid_location_label"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"

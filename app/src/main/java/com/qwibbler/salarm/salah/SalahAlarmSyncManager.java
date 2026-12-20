@@ -28,16 +28,11 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Principal Manager for synchronizing Relational Rules (Room) with the native AOSP Alarm database.
  */
 public class SalahAlarmSyncManager {
-
-    public interface OnRuleSyncListener {
-        void onRuleSynced(Alarm alarm);
-    }
 
     /**
      * Saves or updates a RelationalRule and synchronizes it with a native AOSP Alarm.
@@ -83,28 +78,47 @@ public class SalahAlarmSyncManager {
                 SalahDatabase db = SalahDatabase.getDatabase(appContext);
                 List<RelationalRule> allRules = db.relationalRuleDao().getAll();
                 List<Masjid> allMasjids = db.masjidDao().getAll();
+                List<CustomMasjid> customMasjids = db.customMasjidDao().getAll();
 
                 for (RelationalRule rule : allRules) {
                     boolean shouldBeActive = rule.isSelected;
 
-                    Masjid masjid = null;
+                    DisplayableMasjid displayableMasjid = null;
                     if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.masjidEventId != null) {
                         MasjidEvent event = db.masjidEventDao().getById(rule.definition.anchor.masjidEventId);
                         if (event != null) {
-                            for (Masjid m : allMasjids) {
-                                if (m.id == event.masjidId) {
-                                    masjid = m;
-                                    break;
+                            if (event.customMasjidId > 0) {
+                                CustomMasjid customMasjid = null;
+                                for (CustomMasjid cm : customMasjids) {
+                                    if (cm.id == event.customMasjidId) {
+                                        customMasjid = cm;
+                                        break;
+                                    }
+                                }
+                                if (customMasjid == null || !customMasjid.showMasjidEvents) {
+                                    shouldBeActive = false;
+                                } else {
+                                    displayableMasjid = new DisplayableMasjid(customMasjid);
+                                }
+                            } else if (event.masjidId > 0) {
+                                Masjid masjid = null;
+                                for (Masjid m : allMasjids) {
+                                    if (m.id == event.masjidId) {
+                                        masjid = m;
+                                        break;
+                                    }
+                                }
+                                if (masjid == null || !masjid.showMasjidEvents) {
+                                    shouldBeActive = false;
+                                } else {
+                                    displayableMasjid = new DisplayableMasjid(masjid);
                                 }
                             }
-                        }
-                        if (masjid == null || !masjid.showMasjidEvents) {
-                            shouldBeActive = false;
                         }
                     }
 
                     if (shouldBeActive) {
-                        syncRuleToNativeAlarmInternal(appContext, rule, null, masjid);
+                        syncRuleToNativeAlarmInternal(appContext, rule, displayableMasjid);
                     } else {
                         disableNativeAlarmForRule(appContext, rule.id);
                     }
@@ -128,7 +142,7 @@ public class SalahAlarmSyncManager {
         }
     }
 
-    public static void syncAutoTagsForAlarm(Context context, Alarm nativeAlarm, RelationalRule rule, Masjid providedMasjid) {
+    public static void syncAutoTagsForAlarm(Context context, Alarm nativeAlarm, RelationalRule rule, DisplayableMasjid providedDisplayableMasjid) {
         if (nativeAlarm == null || rule == null) return;
 
         SharedPreferences prefs = getDefaultSharedPreferences(context);
@@ -155,6 +169,12 @@ public class SalahAlarmSyncManager {
                     nativeAlarm.tags.remove(m.name.trim());
                 }
             }
+            List<CustomMasjid> allCustomMasjids = db.customMasjidDao().getAll();
+            for (CustomMasjid cm : allCustomMasjids) {
+                if (cm.name != null) {
+                    nativeAlarm.tags.remove(cm.name.trim());
+                }
+            }
             return;
         }
 
@@ -170,20 +190,27 @@ public class SalahAlarmSyncManager {
         AlarmUtils.syncInternationalAutoTag(prefs, nativeAlarm);
 
         // 2. Determine if the anchor event was a masjid event
-        Masjid masjid = providedMasjid;
+        DisplayableMasjid displayableMasjid = providedDisplayableMasjid;
         if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.masjidEventId != null) {
             MasjidEvent event = db.masjidEventDao().getById(rule.definition.anchor.masjidEventId);
-            if (masjid == null && event != null) {
-                masjid = db.masjidDao().getById(event.masjidId);
+            if (displayableMasjid == null && event != null) {
+                if (event.customMasjidId > 0) {
+                    CustomMasjid cm = db.customMasjidDao().getById(event.customMasjidId);
+                    if (cm != null) displayableMasjid = new DisplayableMasjid(cm);
+                } else if (event.masjidId > 0) {
+                    Masjid m = db.masjidDao().getById(event.masjidId);
+                    if (m != null) displayableMasjid = new DisplayableMasjid(m);
+                }
             }
         }
-        if (masjid == null && rule.masjidId > 0) {
-            masjid = db.masjidDao().getById(rule.masjidId);
+        if (displayableMasjid == null && rule.masjidId > 0) {
+            Masjid m = db.masjidDao().getById(rule.masjidId);
+            if (m != null) displayableMasjid = new DisplayableMasjid(m);
         }
 
-        if (masjid != null) {
+        String genericMasjidTag = SettingsDAO.getAutoTagMasjidName(prefs);
+        if (displayableMasjid != null) {
             // Anchor event was a masjid event: ALSO tag with generic masjid tag AND "[masjid name]"
-            String genericMasjidTag = SettingsDAO.getAutoTagMasjidName(prefs);
             if (genericMasjidTag != null && !genericMasjidTag.trim().isEmpty()) {
                 genericMasjidTag = genericMasjidTag.trim();
                 if (!nativeAlarm.tags.contains(genericMasjidTag)) {
@@ -191,7 +218,7 @@ public class SalahAlarmSyncManager {
                 }
             }
 
-            String masjidName = masjid.name != null ? masjid.name.trim() : "";
+            String masjidName = displayableMasjid.getName() != null ? displayableMasjid.getName().trim() : "";
             if (!masjidName.isEmpty() && !nativeAlarm.tags.contains(masjidName)) {
                 nativeAlarm.tags.add(masjidName);
             }
@@ -203,9 +230,14 @@ public class SalahAlarmSyncManager {
                     nativeAlarm.tags.remove(m.name.trim());
                 }
             }
+            List<CustomMasjid> allCustomMasjids = db.customMasjidDao().getAll();
+            for (CustomMasjid cm : allCustomMasjids) {
+                if (cm.name != null && !cm.name.trim().equalsIgnoreCase(masjidName)) {
+                    nativeAlarm.tags.remove(cm.name.trim());
+                }
+            }
         } else {
             // Not a masjid event: remove generic masjid tag and any masjid name tags
-            String genericMasjidTag = SettingsDAO.getAutoTagMasjidName(prefs);
             if (genericMasjidTag != null && !genericMasjidTag.trim().isEmpty()) {
                 nativeAlarm.tags.remove(genericMasjidTag.trim());
             }
@@ -217,10 +249,16 @@ public class SalahAlarmSyncManager {
                     nativeAlarm.tags.remove(m.name.trim());
                 }
             }
+            List<CustomMasjid> allCustomMasjids = db.customMasjidDao().getAll();
+            for (CustomMasjid cm : allCustomMasjids) {
+                if (cm.name != null) {
+                    nativeAlarm.tags.remove(cm.name.trim());
+                }
+            }
         }
     }
 
-    public static void syncAutoTagsForAnchorChange(Context context, Alarm nativeAlarm, RelationalRule rule, Masjid masjid) {
+    public static void syncAutoTagsForAnchorChange(Context context, Alarm nativeAlarm, RelationalRule rule, DisplayableMasjid displayableMasjid) {
         if (nativeAlarm == null || rule == null) return;
 
         SharedPreferences prefs = getDefaultSharedPreferences(context);
@@ -230,7 +268,7 @@ public class SalahAlarmSyncManager {
             nativeAlarm.tags = new ArrayList<>();
         }
 
-        if (masjid != null) {
+        if (displayableMasjid != null) {
             // Switched to or updated a Masjid event anchor
             if (SettingsDAO.isAutoTagAlarmsEnabled(prefs)) {
                 String genericMasjidTag = SettingsDAO.getAutoTagMasjidName(prefs);
@@ -241,18 +279,24 @@ public class SalahAlarmSyncManager {
                     }
                 }
 
-                String masjidName = masjid.name != null ? masjid.name.trim() : "";
+                String masjidName = displayableMasjid.getName() != null ? displayableMasjid.getName().trim() : "";
                 if (!masjidName.isEmpty() && !nativeAlarm.tags.contains(masjidName)) {
                     nativeAlarm.tags.add(masjidName);
                 }
             }
 
             // Remove tags of any other masjids in case the masjid anchor was changed
-            String currentMasjidName = masjid.name != null ? masjid.name.trim() : "";
+            String currentMasjidName = displayableMasjid.getName() != null ? displayableMasjid.getName().trim() : "";
             List<Masjid> allMasjids = db.masjidDao().getAll();
             for (Masjid m : allMasjids) {
                 if (m.name != null && !m.name.trim().equalsIgnoreCase(currentMasjidName)) {
                     nativeAlarm.tags.remove(m.name.trim());
+                }
+            }
+            List<CustomMasjid> allCustomMasjids = db.customMasjidDao().getAll();
+            for (CustomMasjid cm : allCustomMasjids) {
+                if (cm.name != null && !cm.name.trim().equalsIgnoreCase(currentMasjidName)) {
+                    nativeAlarm.tags.remove(cm.name.trim());
                 }
             }
         } else {
@@ -269,33 +313,46 @@ public class SalahAlarmSyncManager {
                     nativeAlarm.tags.remove(m.name.trim());
                 }
             }
+            List<CustomMasjid> allCustomMasjids = db.customMasjidDao().getAll();
+            for (CustomMasjid cm : allCustomMasjids) {
+                if (cm.name != null) {
+                    nativeAlarm.tags.remove(cm.name.trim());
+                }
+            }
         }
     }
 
-    public static String getDefaultLabelForRule(Context context, RelationalRule rule, Masjid providedMasjid) {
-        String raw = getRawDefaultLabelForRule(context, rule, providedMasjid);
+    public static String getDefaultLabelForRule(Context context, RelationalRule rule, DisplayableMasjid providedDisplayableMasjid) {
+        String raw = getRawDefaultLabelForRule(context, rule, providedDisplayableMasjid);
         return "🔔 " + raw;
     }
 
-    public static String getRawDefaultLabelForRule(Context context, RelationalRule rule, Masjid providedMasjid) {
+    public static String getRawDefaultLabelForRule(Context context, RelationalRule rule, DisplayableMasjid providedDisplayableMasjid) {
         if (rule == null || context == null) {
             return "Salah";
         }
 
-        Masjid masjid = providedMasjid;
+        DisplayableMasjid displayableMasjid = providedDisplayableMasjid;
         MasjidEvent event = null;
         if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.masjidEventId != null) {
             event = SalahDatabase.getDatabase(context).masjidEventDao().getById(rule.definition.anchor.masjidEventId);
-            if (masjid == null && event != null) {
-                masjid = SalahDatabase.getDatabase(context).masjidDao().getById(event.masjidId);
+            if (displayableMasjid == null && event != null) {
+                if (event.customMasjidId > 0) {
+                    CustomMasjid cm = SalahDatabase.getDatabase(context).customMasjidDao().getById(event.customMasjidId);
+                    if (cm != null) displayableMasjid = new DisplayableMasjid(cm);
+                } else if (event.masjidId > 0) {
+                    Masjid m = SalahDatabase.getDatabase(context).masjidDao().getById(event.masjidId);
+                    if (m != null) displayableMasjid = new DisplayableMasjid(m);
+                }
             }
         }
-        if (masjid == null && rule.masjidId > 0) {
-            masjid = SalahDatabase.getDatabase(context).masjidDao().getById(rule.masjidId);
+        if (displayableMasjid == null && rule.masjidId > 0) {
+            Masjid m = SalahDatabase.getDatabase(context).masjidDao().getById(rule.masjidId);
+            if (m != null) displayableMasjid = new DisplayableMasjid(m);
         }
 
         if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.masjidEventId != null) {
-            String masjidName = masjid != null ? masjid.name : "Masjid";
+            String masjidName = displayableMasjid != null ? displayableMasjid.getName() : "Masjid";
             String type = event != null ? event.salahType : "Salah";
             return SalahUtils.getLocalizedSalahName(context, type) + " - " + masjidName;
         } else if (rule.masjidSalahType != null) {
@@ -307,7 +364,7 @@ public class SalahAlarmSyncManager {
         }
     }
 
-    public static boolean isDefaultSalahLabel(Context context, String currentLabel, RelationalRule previousRule, RelationalRule newRule, Masjid masjid) {
+    public static boolean isDefaultSalahLabel(Context context, String currentLabel, RelationalRule previousRule, RelationalRule newRule, DisplayableMasjid displayableMasjid) {
         if (currentLabel == null || currentLabel.trim().isEmpty()) {
             return true;
         }
@@ -316,8 +373,8 @@ public class SalahAlarmSyncManager {
 
         // 1. Check previous rule's default label
         if (previousRule != null) {
-            String prevWithBell = getDefaultLabelForRule(context, previousRule, masjid);
-            String prevRaw = getRawDefaultLabelForRule(context, previousRule, masjid);
+            String prevWithBell = getDefaultLabelForRule(context, previousRule, displayableMasjid);
+            String prevRaw = getRawDefaultLabelForRule(context, previousRule, displayableMasjid);
             if (labelToTest.equals(prevWithBell) || labelToTest.equals(prevRaw)) {
                 return true;
             }
@@ -325,8 +382,8 @@ public class SalahAlarmSyncManager {
 
         // 2. Check new rule's default label
         if (newRule != null) {
-            String newWithBell = getDefaultLabelForRule(context, newRule, masjid);
-            String newRaw = getRawDefaultLabelForRule(context, newRule, masjid);
+            String newWithBell = getDefaultLabelForRule(context, newRule, displayableMasjid);
+            String newRaw = getRawDefaultLabelForRule(context, newRule, displayableMasjid);
             if (labelToTest.equals(newWithBell) || labelToTest.equals(newRaw)) {
                 return true;
             }
@@ -365,40 +422,46 @@ public class SalahAlarmSyncManager {
         return false;
     }
 
-    private static void syncRuleToNativeAlarmInternal(Context context, RelationalRule rule, Uri defaultRingtone, Masjid providedMasjid) {
-        syncRuleToNativeAlarmInternal(context, rule, defaultRingtone, providedMasjid, null);
+    private static void syncRuleToNativeAlarmInternal(Context context, RelationalRule rule, DisplayableMasjid providedDisplayableMasjid) {
+        syncRuleToNativeAlarmInternal(context, rule, null, providedDisplayableMasjid, null);
     }
 
-    private static Alarm syncRuleToNativeAlarmInternal(Context context, RelationalRule rule, Uri defaultRingtone, Masjid providedMasjid, RelationalRule previousRule) {
+    private static Alarm syncRuleToNativeAlarmInternal(Context context, RelationalRule rule, Uri defaultRingtone, DisplayableMasjid providedDisplayableMasjid, RelationalRule previousRule) {
         ContentResolver cr = context.getContentResolver();
 
         // Find existing alarm mapped to this rule
         List<Alarm> alarms = Alarm.getAlarms(cr, Alarm.RELATIONAL_RULE_ID + "=?", String.valueOf(rule.id));
         Alarm nativeAlarm;
 
-        Masjid masjid = providedMasjid;
+        DisplayableMasjid displayableMasjid = providedDisplayableMasjid;
         MasjidEvent event = null;
         if (rule.definition != null && rule.definition.anchor != null && rule.definition.anchor.masjidEventId != null) {
             event = SalahDatabase.getDatabase(context).masjidEventDao().getById(rule.definition.anchor.masjidEventId);
-            if (masjid == null && event != null) {
-                masjid = SalahDatabase.getDatabase(context).masjidDao().getById(event.masjidId);
+            if (displayableMasjid == null && event != null) {
+                if (event.customMasjidId > 0) {
+                    CustomMasjid cm = SalahDatabase.getDatabase(context).customMasjidDao().getById(event.customMasjidId);
+                    if (cm != null) displayableMasjid = new DisplayableMasjid(cm);
+                } else if (event.masjidId > 0) {
+                    Masjid m = SalahDatabase.getDatabase(context).masjidDao().getById(event.masjidId);
+                    if (m != null) displayableMasjid = new DisplayableMasjid(m);
+                }
             }
         }
-        if (masjid == null && rule.masjidId > 0) {
-            masjid = SalahDatabase.getDatabase(context).masjidDao().getById(rule.masjidId);
+        if (displayableMasjid == null && rule.masjidId > 0) {
+            Masjid m = SalahDatabase.getDatabase(context).masjidDao().getById(rule.masjidId);
+            if (m != null) displayableMasjid = new DisplayableMasjid(m);
         }
 
         boolean isJuma = (event != null && "JUMA".equalsIgnoreCase(event.salahType))
-                || "JUMA".equalsIgnoreCase(rule.masjidSalahType);
+            || "JUMA".equalsIgnoreCase(rule.masjidSalahType);
 
-        String label = getRawDefaultLabelForRule(context, rule, masjid);
+        String label = getRawDefaultLabelForRule(context, rule, displayableMasjid);
 
         if (alarms.isEmpty()) {
             LogUtils.i("Creating new native alarm for rule: " + rule.id);
 
             Uri ringtoneToUse = defaultRingtone;
             if (ringtoneToUse == null) {
-                // Solution B: Fallback to thread-hopping fetcher if not provided
                 ringtoneToUse = AppExecutors.getOnMainThread(() ->
                     DataModel.getDataModel().getAlarmRingtoneUriFromSettings(true));
             }
@@ -409,7 +472,7 @@ public class SalahAlarmSyncManager {
             nativeAlarm.daysOfWeek = isJuma ? Weekdays.fromCalendarDays(Calendar.FRIDAY) : Weekdays.fromBits(0x7F);
             nativeAlarm.label = "🔔 " + label;
 
-            syncAutoTagsForAlarm(context, nativeAlarm, rule, masjid);
+            syncAutoTagsForAlarm(context, nativeAlarm, rule, displayableMasjid);
 
             nativeAlarm.addAlarm(cr);
             LogUtils.i("Created new native alarm with ID: " + nativeAlarm.id);
@@ -422,13 +485,13 @@ public class SalahAlarmSyncManager {
 
             String newDefaultLabel = "🔔 " + label;
 
-            boolean isDefaultLabel = isDefaultSalahLabel(context, nativeAlarm.label, previousRule, rule, masjid);
+            boolean isDefaultLabel = isDefaultSalahLabel(context, nativeAlarm.label, previousRule, rule, displayableMasjid);
 
             if (isDefaultLabel) {
                 nativeAlarm.label = newDefaultLabel;
             }
 
-            syncAutoTagsForAnchorChange(context, nativeAlarm, rule, masjid);
+            syncAutoTagsForAnchorChange(context, nativeAlarm, rule, displayableMasjid);
 
             nativeAlarm.updateAlarm(cr);
             LogUtils.i("Updating existing native alarm: " + nativeAlarm.id);
@@ -646,6 +709,7 @@ public class SalahAlarmSyncManager {
             try {
                 SalahDatabase db = SalahDatabase.getDatabase(appContext);
                 List<Masjid> masjids = db.masjidDao().getAll();
+                List<CustomMasjid> customMasjids = db.customMasjidDao().getAll();
                 List<MasjidEvent> events = db.masjidEventDao().getAll();
 
                 List<DndInterval> intervals = new ArrayList<>();
@@ -663,6 +727,31 @@ public class SalahAlarmSyncManager {
                     for (MasjidEvent event : events) {
                         if (!event.dndEnabled) continue;
 
+                        if (event.customMasjidId > 0) {
+                            CustomMasjid customMasjid = null;
+                            for (CustomMasjid cm : customMasjids) {
+                                if (cm.id == event.customMasjidId) {
+                                    customMasjid = cm;
+                                    break;
+                                }
+                            }
+                            if (customMasjid == null || !customMasjid.showMasjidEvents) continue;
+
+                            if ("JUMA".equalsIgnoreCase(event.salahType) && cal.get(Calendar.DAY_OF_WEEK) != Calendar.FRIDAY) {
+                                continue;
+                            }
+
+                            long eventTime = SalahCalculator.evaluateMasjidEvent(appContext, event, null, date, true);
+                            if (eventTime > 0) {
+                                long start = eventTime - (event.dndBeforeMinutes * 60 * 1000L);
+                                long end = eventTime + (event.dndAfterMinutes * 60 * 1000L);
+                                if (end > now) {
+                                    intervals.add(new DndInterval(start, end));
+                                }
+                            }
+                            continue;
+                        }
+
                         Masjid masjid = null;
                         for (Masjid m : masjids) {
                             if (m.id == event.masjidId) {
@@ -677,8 +766,8 @@ public class SalahAlarmSyncManager {
                         }
 
                         double[] coords = (masjid.latitude != 0.0 || masjid.longitude != 0.0)
-                                ? new double[]{masjid.latitude, masjid.longitude}
-                                : SalahUtils.getCoordinates(appContext);
+                            ? new double[]{masjid.latitude, masjid.longitude}
+                            : SalahUtils.getCoordinates(appContext);
                         CalculationMethod method = masjid.getCalculationMethod(appContext);
                         SalahCalculator.SalahTimes times = SalahCalculator.calculateAllSalahTimes(appContext, date, coords[0], coords[1], method);
 
@@ -737,15 +826,6 @@ public class SalahAlarmSyncManager {
         return merged;
     }
 
-    private static class DndInterval {
-        final long start;
-        final long end;
-        DndInterval(long start, long end) {
-            this.start = start;
-            this.end = end;
-        }
-    }
-
     public static void recalculateAllActiveRules(Context context) {
         final Context appContext = context.getApplicationContext();
         AppExecutors.getDiskIO().execute(() -> {
@@ -777,5 +857,12 @@ public class SalahAlarmSyncManager {
         Calendar cal = Calendar.getInstance();
         cal.setTimeInMillis(millis);
         return cal;
+    }
+
+    public interface OnRuleSyncListener {
+        void onRuleSynced(Alarm alarm);
+    }
+
+    private record DndInterval(long start, long end) {
     }
 }

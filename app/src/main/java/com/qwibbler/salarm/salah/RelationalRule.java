@@ -65,8 +65,18 @@ public class RelationalRule {
         if (anchor.masjidEventId != null) {
             MasjidEvent masjidEvent = SalahDatabase.getDatabase(context).masjidEventDao().getById(anchor.masjidEventId);
             if (masjidEvent != null) {
-                Masjid masjid = SalahDatabase.getDatabase(context).masjidDao().getById(masjidEvent.masjidId);
-                String masjidName = masjid != null ? masjid.name : "Masjid";
+                String masjidName = context.getString(R.string.masjid_default_name);
+                if (masjidEvent.customMasjidId > 0) {
+                    CustomMasjid customMasjid = SalahDatabase.getDatabase(context).customMasjidDao().getById(masjidEvent.customMasjidId);
+                    if (customMasjid != null && customMasjid.name != null) {
+                        masjidName = customMasjid.name;
+                    }
+                } else if (masjidEvent.masjidId > 0) {
+                    Masjid masjid = SalahDatabase.getDatabase(context).masjidDao().getById(masjidEvent.masjidId);
+                    if (masjid != null && masjid.name != null) {
+                        masjidName = masjid.name;
+                    }
+                }
                 return SalahUtils.getLocalizedSalahName(context, masjidEvent.salahType) + " - " + masjidName;
             }
         }

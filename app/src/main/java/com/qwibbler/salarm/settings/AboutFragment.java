@@ -8,6 +8,7 @@ import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEBUG_LANGUA
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.PURPLE_ACCENT_COLOR;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.RED_ACCENT_COLOR;
 import static com.qwibbler.salarm.settings.PreferencesKeys.*;
+import static com.qwibbler.salarm.utils.LogUtils.exportLogsAsZip;
 import static com.qwibbler.salarm.utils.WidgetUtils.EXTRA_UPDATE_WIDGETS;
 
 import android.annotation.SuppressLint;
@@ -39,12 +40,11 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.qwibbler.salarm.BuildConfig;
-import com.qwibbler.salarm.SalarmActivity;
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.SalarmActivity;
 import com.qwibbler.salarm.alarms.AlarmStateManager;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
-
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.provider.ClockContract;
@@ -61,21 +61,11 @@ import com.qwibbler.salarm.utils.NotificationUtils;
 import com.qwibbler.salarm.utils.SdkUtils;
 import com.qwibbler.salarm.utils.Utils;
 
-import java.io.BufferedOutputStream;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 public class AboutFragment extends BaseSettingsScreenFragment implements Preference.OnPreferenceChangeListener, Preference.OnPreferenceClickListener {
 
@@ -83,12 +73,23 @@ public class AboutFragment extends BaseSettingsScreenFragment implements Prefere
     private static final String KEY_PENDING_LINK_DIALOG = "pending_link_dialog";
     private static final String KEY_SHOW_KEEP_ANDROID_OPEN_DIALOG = "show_keep_android_open_dialog";
     private static final String KEY_SHOW_EXPORT_COMPLETE_DIALOG = "show_export_complete_dialog";
-
+    CustomAboutTitlePreference mTitlePref;
+    Preference mVersionPref;
+    Preference mWhatsNewPref;
+    Preference mAboutFeaturesPref;
+    Preference mViewOnGitHubPref;
+    Preference mReadLicencePref;
+    Preference mKeepAndroidOpenPref;
+    PreferenceCategory mDebugCategoryPref;
+    SwitchPreferenceCompat mEnableLocalLoggingPref;
+    /**
+     * Used only for release versions.
+     */
+    int tapCountOnVersion = 0;
     private boolean mShowResetSettingsDialog = false;
     private String mPendingLinkDialogPrefKey = null;
     private boolean mShowKeepAndroidOpenDialog = false;
     private boolean mShowExportCompleteDialog = false;
-
     /**
      * Callback to get the log export result.
      */
@@ -123,23 +124,7 @@ public class AboutFragment extends BaseSettingsScreenFragment implements Prefere
                 });
             });
         });
-
-    CustomAboutTitlePreference mTitlePref;
-    Preference mVersionPref;
-    Preference mWhatsNewPref;
-    Preference mAboutFeaturesPref;
-    Preference mViewOnGitHubPref;
-    Preference mReadLicencePref;
-    Preference mKeepAndroidOpenPref;
-    PreferenceCategory mDebugCategoryPref;
-    SwitchPreferenceCompat mEnableLocalLoggingPref;
-
     private AlertDialog mRestartDialog;
-
-    /**
-     * Used only for release versions.
-     */
-    int tapCountOnVersion = 0;
 
     @Override
     protected String getFragmentTitle() {
@@ -578,75 +563,6 @@ public class AboutFragment extends BaseSettingsScreenFragment implements Prefere
                 }
             }
         }
-    }
-
-    /**
-     * Export the application logs to a ZIP archive containing two files:
-     * - logcat_logs.txt: system logs retrieved via logcat
-     * - local_logs.txt: custom logs saved via LogUtils
-     */
-    private void exportLogsAsZip(Context context, Uri zipUri) {
-        try {
-            // Temp files
-            File logcatFile = new File(context.getCacheDir(), "logcat_logs.txt");
-            File localLogFile = new File(context.getCacheDir(), "local_logs.txt");
-
-            // 1. Save Logcat logs
-            Process process = Runtime.getRuntime().exec("logcat -d -v threadtime");
-            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            FileWriter logcatWriter = new FileWriter(logcatFile);
-            String line;
-            while ((line = reader.readLine()) != null) {
-                logcatWriter.write(line + "\n");
-            }
-            reader.close();
-            logcatWriter.close();
-
-            // 2. Save LogUtils logs
-            String logsWithHeader = LogUtils.generateLocalLogFileHeader() + LogUtils.getSavedLocalLogs(context);
-            FileWriter localLogWriter = new FileWriter(localLogFile);
-            localLogWriter.write(logsWithHeader);
-            localLogWriter.close();
-
-            // 3. Write both files into the zip
-            OutputStream outputStream = context.getContentResolver().openOutputStream(zipUri);
-            if (outputStream == null) {
-                return;
-            }
-
-            ZipOutputStream zipOut = new ZipOutputStream(new BufferedOutputStream(outputStream));
-
-            addFileToZip(logcatFile, "logcat_logs.txt", zipOut);
-            addFileToZip(localLogFile, "local_logs.txt", zipOut);
-
-            zipOut.close();
-
-            if (!logcatFile.delete()) {
-                LogUtils.w("Failed to delete temporary logcat file: " + logcatFile.getAbsolutePath());
-            }
-            if (!localLogFile.delete()) {
-                LogUtils.w("Failed to delete temporary local log file: " + localLogFile.getAbsolutePath());
-            }
-
-        } catch (IOException e) {
-            LogUtils.e("Error exporting logs", e);
-        }
-    }
-
-    /**
-     * Helper method to add a given file into a ZIP archive under a specific entry name.
-     */
-    private void addFileToZip(File file, String entryName, ZipOutputStream zipOut) throws IOException {
-        byte[] buffer = new byte[1024];
-        FileInputStream fileInputStream = new FileInputStream(file);
-        ZipEntry zipEntry = new ZipEntry(entryName);
-        zipOut.putNextEntry(zipEntry);
-        int length;
-        while ((length = fileInputStream.read(buffer)) > 0) {
-            zipOut.write(buffer, 0, length);
-        }
-        zipOut.closeEntry();
-        fileInputStream.close();
     }
 
     /**

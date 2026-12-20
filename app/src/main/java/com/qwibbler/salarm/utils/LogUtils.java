@@ -8,6 +8,7 @@ package com.qwibbler.salarm.utils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 
@@ -16,15 +17,21 @@ import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.data.SettingsDAO;
 
+import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 public class LogUtils {
 
@@ -112,6 +119,66 @@ public class LogUtils {
     }
 
     /**
+     * Export the application logs to a ZIP archive containing two files:
+     * - logcat_logs.txt: system logs retrieved via logcat
+     * - local_logs.txt: custom logs saved via LogUtils
+     */
+    public static void exportLogsAsZip(Context context, Uri zipUri) {
+        try {
+            File logcatFile = new File(context.getCacheDir(), "logcat_logs.txt");
+            File localLogFile = new File(context.getCacheDir(), "local_logs.txt");
+
+            // 1. Save Logcat logs
+            Process process = Runtime.getRuntime().exec("logcat -d -v threadtime");
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+                 FileWriter logcatWriter = new FileWriter(logcatFile)) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    logcatWriter.write(line + "\n");
+                }
+            }
+
+            // 2. Save LogUtils logs
+            String logsWithHeader = generateLocalLogFileHeader() + getSavedLocalLogs(context);
+            try (FileWriter localLogWriter = new FileWriter(localLogFile)) {
+                localLogWriter.write(logsWithHeader);
+            }
+
+            // 3. Write both files into the zip
+            try (OutputStream outputStream = context.getContentResolver().openOutputStream(zipUri);
+                 ZipOutputStream zipOut = new ZipOutputStream(new BufferedOutputStream(outputStream))) {
+                if (outputStream != null) {
+                    addFileToZip(logcatFile, "logcat_logs.txt", zipOut);
+                    addFileToZip(localLogFile, "local_logs.txt", zipOut);
+                }
+            }
+
+            if (!logcatFile.delete()) {
+                Log.w("LogUtils", "Failed to delete temporary logcat file");
+            }
+            if (!localLogFile.delete()) {
+                Log.w("LogUtils", "Failed to delete temporary local log file");
+            }
+
+        } catch (IOException e) {
+            Log.e("LogUtils", "Error exporting logs", e);
+        }
+    }
+
+    private static void addFileToZip(File file, String entryName, ZipOutputStream zipOut) throws IOException {
+        byte[] buffer = new byte[1024];
+        try (FileInputStream fileInputStream = new FileInputStream(file)) {
+            ZipEntry zipEntry = new ZipEntry(entryName);
+            zipOut.putNextEntry(zipEntry);
+            int length;
+            while ((length = fileInputStream.read(buffer)) > 0) {
+                zipOut.write(buffer, 0, length);
+            }
+            zipOut.closeEntry();
+        }
+    }
+
+    /**
      * Add a line of text to the end of the custom log file with bounded size and rotation.
      */
     private static synchronized void appendToFile(Context context, String logLine) {
@@ -133,9 +200,15 @@ public class LogUtils {
         try {
             File backupFile = new File(logFile.getParent(), "log_utils_logs.old.txt");
             if (backupFile.exists()) {
-                backupFile.delete();
+                boolean deleted = backupFile.delete();
+                if (!deleted) {
+                    Log.w("LogUtils", "Failed to delete backup log file");
+                }
             }
-            logFile.renameTo(backupFile);
+            boolean renamed = logFile.renameTo(backupFile);
+            if (!renamed) {
+                Log.w("LogUtils", "Failed to rename log file to backup");
+            }
         } catch (Exception e) {
             Log.e("LogUtils", "Error rotating log file", e);
         }

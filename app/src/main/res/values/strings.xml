@@ -1925,12 +1925,23 @@
     <string name="masjid_import_qr_grant_permission">Grant Permission</string>
     <string name="masjid_import_qr_rescan">Scan Again</string>
     <string name="masjid_import_qr_detected_prompt">QR code detected! Click Import to add this masjid.</string>
+    <string name="masjid_import_spreadsheet_title">Import Masjid from spreadsheet</string>
+    <string name="masjid_import_spreadsheet_dialog_title">Import Masjid from Spreadsheet</string>
+    <string name="masjid_missing_entries_handling_title">Missing Entries Handling</string>
+    <string name="masjid_missing_entries_fill_forward">Fill Forward</string>
+    <string name="masjid_missing_entries_fill_backward">Fill Backward</string>
+    <string name="masjid_missing_entries_interpolate">Interpolate</string>
+    <string name="masjid_missing_entries_prompt">This timesheet contains missing dates or prayer times. Choose how to handle missing entries:</string>
+    <string name="masjid_missing_rows_indicator">%d missing rows</string>
+    <string name="masjid_map_columns_title">MAP COLUMNS TO PRAYER TIMES</string>
+    <string name="date_label">Date</string>
     <string name="masjid_name_title">Masjid Name*</string>
     <string name="masjid_icon_title">Masjid Icon</string>
     <string name="masjid_select_icon">Select Icon</string>
     <string name="masjid_remove_icon">Remove Icon</string>
     <string name="masjid_location_title">Masjid Location*</string>
     <string name="masjid_select_location">Location*</string>
+    <string name="masjid_select_location_optional">Location</string>
     <string name="masjid_select_location_dialog_title">Select Location Method</string>
     <string name="masjid_open_map_window">Open Map in Window</string>
     <string name="masjid_interactive_map">Interactive Map Window</string>
@@ -1972,7 +1983,7 @@
     <string name="masjid_intervals_3">3 Intervals</string>
     <string name="masjid_intervals_adjust_hint">Adjust the boundaries to set interval ranges (1 to 31)</string>
     <string name="masjid_edit_title">Edit Masjid</string>
-    <string name="masjid_default_name">Masjid 1</string>
+    <string name="masjid_default_name">Masjid</string>
     <string name="masjid_event_time_set_at">Event time set at</string>
     <string name="masjid_minutes">minutes</string>
     <string name="masjid_time_of">time of</string>
@@ -2070,7 +2081,7 @@
     <string name="salah_timesheet_date_format_subtitle">Choose a preset date format or enter a custom pattern.</string>
     <string name="salah_timesheet_date_format_preview">Preview: %s</string>
     <string name="salah_timesheet_custom_date_format_hint">Custom Date Format (e.g. EEE, MMM d)</string>
-    <string name="salah_timesheet_custom_date_format_option">Custom...</string>
+    <string name="salah_timesheet_custom_date_format_option">Custom…</string>
     <string name="salah_timesheet_invalid_date_format">Invalid date format pattern</string>
     <string name="salah_timesheet_empty_state_title">No events selected</string>
     <string name="salah_timesheet_empty_state_text">Tap here to customize columns and select events for display.</string>
@@ -2079,4 +2090,17 @@
     <string name="salah_timesheet_export_xlsx">Export XLSX</string>
     <string name="salah_timesheet_export_success">Timesheet exported successfully</string>
     <string name="salah_timesheet_export_failed">Failed to export timesheet</string>
+
+    <!-- Custom Masjid Column Mapping -->
+    <string name="masjid_import_no_rows">No rows found in spreadsheet.</string>
+    <string name="masjid_column_number">Column %1$d</string>
+    <string name="masjid_column_name_format">Col %1$d: %2$s</string>
+    <string name="masjid_ellipsis">…</string>
+    <string name="masjid_import_logs_exported_success">Diagnostic logs exported successfully</string>
+    <string name="masjid_import_success_format">Imported %1$d entries for %2$s</string>
+    <string name="masjid_column_mapping_error">Column Mapping Error</string>
+    <string name="masjid_export_logs">Export Logs</string>
+    <string name="masjid_import_error">Import Error</string>
+    <string name="masjid_import_failed_format">Failed to import spreadsheet: %1$s</string>
+    <string name="masjid_import_error_message_format">%1$s\n\nImport ID: %2$s</string>
 </resources>

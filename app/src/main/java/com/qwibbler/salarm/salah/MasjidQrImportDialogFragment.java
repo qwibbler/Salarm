@@ -462,6 +462,7 @@ public class MasjidQrImportDialogFragment extends DialogFragment {
                     Toast.makeText(appContext, "Masjid added successfully.", Toast.LENGTH_SHORT).show();
                     Bundle resultBundle = new Bundle();
                     resultBundle.putLong("selected_masjid_id", newMasjidId);
+                    resultBundle.putBoolean("selected_is_custom", false);
                     if (finalFm != null) {
                         try {
                             finalFm.setFragmentResult("masjid_updated", resultBundle);
