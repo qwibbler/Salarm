@@ -28,6 +28,7 @@
 
         <!-- Spreadsheet Header & Sample Rows Preview -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/table_card_view"
             style="?attr/materialCardViewFilledStyle"
             android:layout_width="match_parent"
             android:layout_height="220dp"
@@ -86,7 +87,8 @@
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/masjid_missing_entries_handling_title">
+                android:hint="@string/masjid_missing_entries_handling_title"
+                android:labelFor="@id/spinner_missing_handling">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_missing_handling"
@@ -119,13 +121,15 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="@string/date_label">
+                android:hint="@string/date_label"
+                android:labelFor="@id/spinner_date">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_date"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="none" />
+
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Fajr -->
@@ -135,7 +139,8 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="@string/fajr_label">
+                android:hint="@string/fajr_label"
+                android:labelFor="@+id/spinner_fajr">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_fajr"
@@ -151,7 +156,8 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="@string/dhuhr_label">
+                android:hint="@string/dhuhr_label"
+                android:labelFor="@id/spinner_dhuhr">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_dhuhr"
@@ -167,7 +173,8 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="@string/asr_label">
+                android:hint="@string/asr_label"
+                android:labelFor="@id/spinner_asr">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_asr"
@@ -183,7 +190,8 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="@string/maghrib_label">
+                android:hint="@string/maghrib_label"
+                android:labelFor="@id/spinner_maghrib">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_maghrib"
@@ -199,7 +207,8 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="@string/isha_label">
+                android:hint="@string/isha_label"
+                android:labelFor="@id/spinner_isha">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_isha"
@@ -215,7 +224,8 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                android:hint="@string/juma_label">
+                android:hint="@string/juma_label"
+                android:labelFor="@id/spinner_juma">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinner_juma"

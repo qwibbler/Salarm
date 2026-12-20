@@ -188,44 +188,55 @@ public class CustomMasjidCsvTest {
     }
 
     @Test
-    public void testFullDatasetPreservedWithoutTruncation() throws Exception {
+    public void testCompleteSpreadsheetTruncation() throws Exception {
         StringBuilder sb = new StringBuilder();
         sb.append("Date,Fajr,Dhuhr\n");
-        for (int i = 1; i <= 25; i++) {
+        for (int i = 1; i <= 30; i++) {
             sb.append(String.format("MAY-%02d,05:00,12:30\n", i));
         }
-        sb.append("MAY-30,,12:30\n");
 
         List<String[]> rows = CustomMasjidCsvParser.parseRawRows(new ByteArrayInputStream(sb.toString().getBytes()));
-
-        List<CustomMasjidCsvParser.PreviewRow> rawPreview = CustomMasjidCsvParser.generatePreviewRows(
+        List<CustomMasjidCsvParser.PreviewRow> preview = CustomMasjidCsvParser.generatePreviewRows(
                 rows, 0, 0, 1, 2, -1, -1, -1, -1, null);
 
-        Assert.assertEquals(28, rawPreview.size());
-        Assert.assertTrue(rawPreview.get(0).isHeader());
+        // Header + first 4 rows + 1 ellipsis = 6 rows
+        Assert.assertEquals(6, preview.size());
+        Assert.assertTrue(preview.get(0).isHeader());
+        Assert.assertTrue(preview.get(5).isEllipsis());
+    }
 
-        boolean foundIndicator = false;
-        for (CustomMasjidCsvParser.PreviewRow pr : rawPreview) {
-            if (pr.isIndicator()) {
-                foundIndicator = true;
-                Assert.assertEquals(4, pr.missingCount());
+    @Test
+    public void testIncompleteSpreadsheetTruncation() throws Exception {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Date,Fajr,Dhuhr\n");
+        for (int i = 1; i <= 60; i++) {
+            if (i >= 51 && i <= 52) continue; // date gap / missing numbers
+            if (i == 57 || i == 58 || i == 60) {
+                sb.append(String.format("MAY-%02d,,12:30\n", i)); // missing values
+            } else {
+                sb.append(String.format("MAY-%02d,05:00,12:30\n", i));
             }
         }
-        Assert.assertTrue(foundIndicator);
 
-        CustomMasjidCsvParser.PreviewRow lastRow = rawPreview.get(rawPreview.size() - 1);
-        Assert.assertTrue(lastRow.isMissing());
-        Assert.assertTrue(lastRow.missingCells()[1]);
+        List<String[]> rows = CustomMasjidCsvParser.parseRawRows(new ByteArrayInputStream(sb.toString().getBytes()));
+        List<CustomMasjidCsvParser.PreviewRow> preview = CustomMasjidCsvParser.generatePreviewRows(
+                rows, 0, 0, 1, 2, -1, -1, -1, -1, null);
 
-        List<CustomMasjidCsvParser.PreviewRow> strategyPreview = CustomMasjidCsvParser.generatePreviewRows(
-                rows, 0, 0, 1, 2, -1, -1, -1, -1, CustomMasjidCsvParser.STRATEGY_FILL_FORWARD);
+        Assert.assertFalse(preview.isEmpty());
+        Assert.assertTrue(preview.get(0).isHeader());
 
-        Assert.assertEquals(31, strategyPreview.size());
-
-        CustomMasjidCsvParser.PreviewRow rowMay26 = strategyPreview.get(26);
-        Assert.assertEquals("MAY-26", rowMay26.tokens()[0]);
-        Assert.assertEquals("05:00", rowMay26.tokens()[1]);
-        Assert.assertTrue(rowMay26.isMissing());
+        boolean hasEllipsis = false;
+        boolean hasMissingNeighborhood = false;
+        for (CustomMasjidCsvParser.PreviewRow pr : preview) {
+            if (pr.isEllipsis()) {
+                hasEllipsis = true;
+            }
+            if (pr.isMissing()) {
+                hasMissingNeighborhood = true;
+            }
+        }
+        Assert.assertTrue(hasEllipsis);
+        Assert.assertTrue(hasMissingNeighborhood);
     }
 
     @Test

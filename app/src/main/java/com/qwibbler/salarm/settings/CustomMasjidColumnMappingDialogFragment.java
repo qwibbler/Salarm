@@ -7,8 +7,10 @@ import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
@@ -66,6 +68,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
     private String mAutoName = "Masjid";
     private String mImportId = "IMPORT-DEFAULT";
     private EditText mNameEdit;
+    private View mTableCardView;
     private TableLayout mPreviewTableLayout;
     private TextView mPreviewMoreText;
     private View mMissingHandlingContainer;
@@ -111,7 +114,16 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         if (savedInstanceState != null) {
             mImportId = savedInstanceState.getString("key_import_id", mImportId);
             if (mRows == null || mRows.isEmpty()) {
-                mRows = (List<String[]>) savedInstanceState.getSerializable("key_rows");
+                Object savedRows = savedInstanceState.getSerializable("key_rows");
+                if (savedRows instanceof List<?> rows) {
+                    List<String[]> validatedRows = new ArrayList<>();
+                    for (Object row : rows) {
+                        if (row instanceof String[]) {
+                            validatedRows.add((String[]) row);
+                        }
+                    }
+                    mRows = validatedRows;
+                }
             }
             String autoName = savedInstanceState.getString("key_auto_name");
             if (autoName != null && !autoName.trim().isEmpty()) {
@@ -124,7 +136,16 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
                 mImportId = argImportId;
             }
             if (mRows == null || mRows.isEmpty()) {
-                mRows = (List<String[]>) getArguments().getSerializable("key_rows");
+                Object savedRows = getArguments().getSerializable("key_rows");
+                if (savedRows instanceof List<?> rows) {
+                    List<String[]> validatedRows = new ArrayList<>();
+                    for (Object row : rows) {
+                        if (row instanceof String[]) {
+                            validatedRows.add((String[]) row);
+                        }
+                    }
+                    mRows = validatedRows;
+                }
             }
             String autoName = getArguments().getString("key_auto_name");
             if (autoName != null && !autoName.trim().isEmpty()) {
@@ -150,6 +171,7 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         View view = getLayoutInflater().inflate(R.layout.dialog_custom_masjid_column_mapping, null);
 
         mNameEdit = view.findViewById(R.id.masjid_name_edit);
+        mTableCardView = view.findViewById(R.id.table_card_view);
         mPreviewTableLayout = view.findViewById(R.id.preview_table_layout);
         mPreviewMoreText = view.findViewById(R.id.preview_more_text);
         mMissingHandlingContainer = view.findViewById(R.id.missing_handling_container);
@@ -363,6 +385,17 @@ public class CustomMasjidColumnMappingDialogFragment extends DialogFragment {
         Context context = requireContext();
         List<CustomMasjidCsvParser.PreviewRow> previewRows = CustomMasjidCsvParser.generatePreviewRows(
             mRows, headerRowIdx, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol, selectedStrategy);
+
+        if (mTableCardView != null) {
+            ViewGroup.LayoutParams params = mTableCardView.getLayoutParams();
+            if (previewRows.size() <= 6) {
+                params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            } else {
+                params.height = (int) TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP, 220, getResources().getDisplayMetrics());
+            }
+            mTableCardView.setLayoutParams(params);
+        }
 
         for (CustomMasjidCsvParser.PreviewRow pRow : previewRows) {
             TableRow tableRow = new TableRow(context);

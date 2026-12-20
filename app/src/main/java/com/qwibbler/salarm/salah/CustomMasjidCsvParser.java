@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeSet;
 
 public class CustomMasjidCsvParser {
 
@@ -368,7 +369,10 @@ public class CustomMasjidCsvParser {
         if (headerTokens == null) headerTokens = new String[0];
         int maxMappedCol = Math.max(dateCol, Math.max(fajrCol, Math.max(dhuhrCol, Math.max(asrCol, Math.max(maghribCol, Math.max(ishaCol, jumaCol))))));
         int colCount = Math.max(headerTokens.length, maxMappedCol + 1);
-        result.add(new PreviewRow(headerTokens, true, false, false, 0, false, new boolean[colCount]));
+        PreviewRow headerRow = new PreviewRow(headerTokens, true, false, false, 0, false, new boolean[colCount]);
+        result.add(headerRow);
+
+        List<PreviewRow> dataRows = new ArrayList<>();
 
         // If an extrapolation strategy is selected, parse and fill missing rows and values, then preview results with selective highlighting
         if (selectedStrategy != null && !selectedStrategy.trim().isEmpty() &&
@@ -416,37 +420,129 @@ public class CustomMasjidCsvParser {
                             rowHasMissingOrFilled = true;
                         }
                     }
-                    result.add(new PreviewRow(tokens, false, false, false, 0, rowHasMissingOrFilled, missingCells));
+                    dataRows.add(new PreviewRow(tokens, false, false, false, 0, rowHasMissingOrFilled, missingCells));
                 }
-                return result;
             } catch (Exception ignored) {
             }
         }
 
-        // When no strategy is selected (or as raw preview), show ALL data rows and detect missing values/date gaps
-        int prevDoy = -1;
-        for (int i = headerIdx + 1; i < rows.size(); i++) {
-            String[] tokens = rows.get(i);
-            if (tokens == null || tokens.length == 0) continue;
+        if (dataRows.isEmpty()) {
+            for (int i = headerIdx + 1; i < rows.size(); i++) {
+                String[] tokens = rows.get(i);
+                if (tokens == null || tokens.length == 0) continue;
 
-            String rawDate = getValueSafe(tokens, dateCol);
-            if (rawDate != null && rawDate.startsWith("#")) continue;
+                String rawDate = getValueSafe(tokens, dateCol);
+                if (rawDate != null && rawDate.startsWith("#")) continue;
 
-            if (dateCol != -1 && rawDate != null && !rawDate.isEmpty()) {
-                String normalizedDate = normalizeDate(rawDate);
-                int doy = dateToDayOfYear(normalizedDate);
-                if (doy != -1) {
-                    if (prevDoy != -1 && doy > prevDoy + 1) {
-                        int missingCount = doy - prevDoy - 1;
-                        result.add(new PreviewRow(new String[0], false, false, true, missingCount, true, new boolean[colCount]));
-                    }
-                    prevDoy = doy;
+                boolean isMiss = isRowMissing(tokens, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol);
+                boolean[] cells = getMissingCells(tokens, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol);
+                dataRows.add(new PreviewRow(tokens, false, false, false, 0, isMiss, cells));
+            }
+        }
+
+        result.addAll(filterAndTruncateDataRows(dataRows, dateCol, colCount));
+        return result;
+    }
+
+    private static int getRowDayOfYear(String[] tokens, int dateCol) {
+        if (dateCol >= 0 && tokens != null && dateCol < tokens.length) {
+            String val = tokens[dateCol];
+            if (val != null && !val.isEmpty()) {
+                String norm = normalizeDate(val);
+                return dateToDayOfYear(norm);
+            }
+        }
+        return -1;
+    }
+
+    private static boolean hasDateGap(String[] tokens1, String[] tokens2, int dateCol) {
+        int doy1 = getRowDayOfYear(tokens1, dateCol);
+        int doy2 = getRowDayOfYear(tokens2, dateCol);
+        return doy1 != -1 && doy2 != -1 && doy2 > doy1 + 1;
+    }
+
+    private static List<PreviewRow> filterAndTruncateDataRows(List<PreviewRow> dataRows, int dateCol, int colCount) {
+        List<PreviewRow> result = new ArrayList<>();
+        if (dataRows == null || dataRows.isEmpty()) return result;
+
+        int m = dataRows.size();
+        final int FIRST_ROWS_COUNT = 4;
+
+        boolean hasMissingOrGaps = false;
+        for (int i = 0; i < m; i++) {
+            PreviewRow row = dataRows.get(i);
+            if (row.isMissing() || row.isIndicator()) {
+                hasMissingOrGaps = true;
+                break;
+            }
+            if (i < m - 1 && hasDateGap(row.tokens(), dataRows.get(i + 1).tokens(), dateCol)) {
+                hasMissingOrGaps = true;
+                break;
+            }
+        }
+
+        if (!hasMissingOrGaps) {
+            int count = Math.min(m, FIRST_ROWS_COUNT);
+            for (int i = 0; i < count; i++) {
+                result.add(dataRows.get(i));
+            }
+            if (m > FIRST_ROWS_COUNT) {
+                result.add(new PreviewRow(new String[0], false, true, false, 0, false, new boolean[colCount]));
+            }
+            return result;
+        }
+
+        TreeSet<Integer> includedIndices = new TreeSet<>();
+        for (int i = 0; i < Math.min(m, FIRST_ROWS_COUNT); i++) {
+            includedIndices.add(i);
+        }
+
+        for (int i = 0; i < m; i++) {
+            PreviewRow row = dataRows.get(i);
+            boolean isMissingOrInd = row.isMissing() || row.isIndicator();
+            boolean hasGap = (i < m - 1) && hasDateGap(row.tokens(), dataRows.get(i + 1).tokens(), dateCol);
+
+            if (isMissingOrInd) {
+                includedIndices.add(Math.max(0, i - 1));
+                int endIdx = i;
+                while (endIdx < m && (dataRows.get(endIdx).isMissing() || dataRows.get(endIdx).isIndicator())) {
+                    includedIndices.add(endIdx);
+                    endIdx++;
+                }
+                includedIndices.add(Math.min(m - 1, endIdx));
+                i = endIdx - 1;
+            } else if (hasGap) {
+                includedIndices.add(i);
+                includedIndices.add(i + 1);
+            }
+        }
+
+        List<Integer> sortedIndices = new ArrayList<>(includedIndices);
+        int lastAddedIdx = -1;
+
+        for (int idx : sortedIndices) {
+            boolean needsEllipsis = false;
+            if (lastAddedIdx == -1) {
+                if (idx > 0) {
+                    needsEllipsis = true;
+                }
+            } else {
+                if (idx > lastAddedIdx + 1) {
+                    needsEllipsis = true;
+                } else if (hasDateGap(dataRows.get(lastAddedIdx).tokens(), dataRows.get(idx).tokens(), dateCol)) {
+                    needsEllipsis = true;
                 }
             }
 
-            boolean isMiss = isRowMissing(tokens, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol);
-            boolean[] cells = getMissingCells(tokens, dateCol, fajrCol, dhuhrCol, asrCol, maghribCol, ishaCol, jumaCol);
-            result.add(new PreviewRow(tokens, false, false, false, 0, isMiss, cells));
+            if (needsEllipsis) {
+                result.add(new PreviewRow(new String[0], false, true, false, 0, false, new boolean[colCount]));
+            }
+            result.add(dataRows.get(idx));
+            lastAddedIdx = idx;
+        }
+
+        if (lastAddedIdx < m - 1) {
+            result.add(new PreviewRow(new String[0], false, true, false, 0, false, new boolean[colCount]));
         }
 
         return result;
