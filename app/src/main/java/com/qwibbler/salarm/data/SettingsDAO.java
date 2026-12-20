@@ -25,14 +25,13 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 
 import com.qwibbler.salarm.R;
-import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.data.DataModel.CitySort;
 import com.qwibbler.salarm.data.DataModel.ClockStyle;
 import com.qwibbler.salarm.data.DataModel.HeadphonesButtonBehavior;
 import com.qwibbler.salarm.data.DataModel.PowerButtonBehavior;
 import com.qwibbler.salarm.data.DataModel.VolumeButtonBehavior;
-import com.qwibbler.salarm.utils.SdkUtils;
 import com.qwibbler.salarm.utils.RingtoneUtils;
+import com.qwibbler.salarm.utils.SdkUtils;
 
 import java.util.Arrays;
 import java.util.Calendar;
@@ -46,15 +45,13 @@ import java.util.TimeZone;
 public final class SettingsDAO {
 
     /**
-     * Key to a preference that stores the preferred sort order of world cities.
-     */
-    private static final String KEY_SORT_PREFERENCE = "sort_preference";
-
-    /**
      * Key to a preference that stores the ringtone of an existing alarm.
      */
     public static final String KEY_SELECTED_ALARM_RINGTONE_URI = "selected_alarm_ringtone_uri";
-
+    /**
+     * Key to a preference that stores the preferred sort order of world cities.
+     */
+    private static final String KEY_SORT_PREFERENCE = "sort_preference";
     /**
      * Key to a preference that stores the global broadcast id.
      */
@@ -1189,17 +1186,9 @@ public final class SettingsDAO {
         return !isPerAlarmCrescendoDurationEnabled(prefs, false);
     }
 
-    /**
-     * @return {@code true} if a custom volume increase duration cannot be set for each alarm.
-     * {@code false} otherwise.
-     */
-    public static boolean isPerAlarmCrescendoDurationEnabled(SharedPreferences prefs) {
-        return isPerAlarmCrescendoDurationEnabled(prefs, false);
-    }
-
     public static boolean isPerAlarmCrescendoDurationEnabled(SharedPreferences prefs, boolean isSalah) {
         return getBooleanSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION, KEY_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION, DEFAULT_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION);
+            KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION, KEY_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION, DEFAULT_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION);
     }
 
     /**
@@ -1212,7 +1201,7 @@ public final class SettingsDAO {
 
     public static int getAlarmVolumeCrescendoDuration(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_VOLUME_CRESCENDO_DURATION, KEY_ALARM_VOLUME_CRESCENDO_DURATION, DEFAULT_VOLUME_CRESCENDO_DURATION);
+            KEY_SALAH_ALARM_VOLUME_CRESCENDO_DURATION, KEY_ALARM_VOLUME_CRESCENDO_DURATION, DEFAULT_VOLUME_CRESCENDO_DURATION);
     }
 
     /**
@@ -1225,7 +1214,7 @@ public final class SettingsDAO {
 
     public static boolean isAdvancedAudioPlaybackEnabled(SharedPreferences prefs, boolean isSalah) {
         return getBooleanSetting(prefs, isSalah, isSalahAlarmAdvancedAudioOverrideEnabled(prefs),
-                KEY_SALAH_ADVANCED_AUDIO_PLAYBACK, KEY_ADVANCED_AUDIO_PLAYBACK, DEFAULT_ADVANCED_AUDIO_PLAYBACK);
+            KEY_SALAH_ADVANCED_AUDIO_PLAYBACK, KEY_ADVANCED_AUDIO_PLAYBACK, DEFAULT_ADVANCED_AUDIO_PLAYBACK);
     }
 
     /**
@@ -1238,7 +1227,7 @@ public final class SettingsDAO {
 
     public static boolean isAutoRoutingToExternalAudioDevice(SharedPreferences prefs, boolean isSalah) {
         return getBooleanSetting(prefs, isSalah, isSalahAlarmAdvancedAudioOverrideEnabled(prefs),
-                KEY_SALAH_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE, KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE, DEFAULT_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE);
+            KEY_SALAH_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE, KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE, DEFAULT_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE);
     }
 
     /**
@@ -1251,7 +1240,7 @@ public final class SettingsDAO {
 
     public static boolean shouldUseCustomMediaVolume(SharedPreferences prefs, boolean isSalah) {
         return !getBooleanSetting(prefs, isSalah, isSalahAlarmAdvancedAudioOverrideEnabled(prefs),
-                KEY_SALAH_SYSTEM_MEDIA_VOLUME, KEY_SYSTEM_MEDIA_VOLUME, DEFAULT_SYSTEM_MEDIA_VOLUME);
+            KEY_SALAH_SYSTEM_MEDIA_VOLUME, KEY_SYSTEM_MEDIA_VOLUME, DEFAULT_SYSTEM_MEDIA_VOLUME);
     }
 
     /**
@@ -1263,7 +1252,7 @@ public final class SettingsDAO {
 
     public static int getExternalAudioDeviceVolumeValue(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmAdvancedAudioOverrideEnabled(prefs),
-                KEY_SALAH_EXTERNAL_AUDIO_DEVICE_VOLUME, KEY_EXTERNAL_AUDIO_DEVICE_VOLUME, DEFAULT_EXTERNAL_AUDIO_DEVICE_VOLUME);
+            KEY_SALAH_EXTERNAL_AUDIO_DEVICE_VOLUME, KEY_EXTERNAL_AUDIO_DEVICE_VOLUME, DEFAULT_EXTERNAL_AUDIO_DEVICE_VOLUME);
     }
 
     /**
@@ -1291,8 +1280,8 @@ public final class SettingsDAO {
     }
 
     public static boolean isSwipeActionEnabled(SharedPreferences pref, boolean isSalah) {
-        return getBooleanSetting(pref, isSalah, isSalahAlarmStyleOverrideEnabled(pref) && isSalahAlarmDisplayStyleOverrideEnabled(pref),
-                KEY_SALAH_SWIPE_ACTION, KEY_SWIPE_ACTION, DEFAULT_SWIPE_ACTION);
+        return getBooleanSetting(pref, isSalah, isSalahAlarmDisplayStyleOverrideEnabled(pref),
+            KEY_SALAH_SWIPE_ACTION, KEY_SWIPE_ACTION, DEFAULT_SWIPE_ACTION);
     }
 
     /**
@@ -1343,7 +1332,7 @@ public final class SettingsDAO {
 
     public static VolumeButtonBehavior getAlarmVolumeButtonBehavior(SharedPreferences prefs, boolean isSalah) {
         final String value = getStringSetting(prefs, isSalah, isSalahAlarmActionsOverrideEnabled(prefs),
-                KEY_SALAH_VOLUME_BUTTONS, KEY_VOLUME_BUTTONS, DEFAULT_VOLUME_BEHAVIOR);
+            KEY_SALAH_VOLUME_BUTTONS, KEY_VOLUME_BUTTONS, DEFAULT_VOLUME_BEHAVIOR);
         return switch (value) {
             case DEFAULT_VOLUME_BEHAVIOR -> VolumeButtonBehavior.NOTHING;
             case VOLUME_BEHAVIOR_CHANGE_VOLUME -> VolumeButtonBehavior.CHANGE_VOLUME;
@@ -1362,7 +1351,7 @@ public final class SettingsDAO {
 
     public static PowerButtonBehavior getAlarmPowerButtonBehavior(SharedPreferences prefs, boolean isSalah) {
         final String value = getStringSetting(prefs, isSalah, isSalahAlarmActionsOverrideEnabled(prefs),
-                KEY_SALAH_POWER_BUTTON, KEY_POWER_BUTTON, DEFAULT_POWER_BEHAVIOR);
+            KEY_SALAH_POWER_BUTTON, KEY_POWER_BUTTON, DEFAULT_POWER_BEHAVIOR);
         return switch (value) {
             case DEFAULT_POWER_BEHAVIOR -> PowerButtonBehavior.NOTHING;
             case POWER_BEHAVIOR_SNOOZE -> PowerButtonBehavior.SNOOZE;
@@ -1380,7 +1369,7 @@ public final class SettingsDAO {
 
     public static HeadphonesButtonBehavior getHeadphonesButtonBehavior(SharedPreferences prefs, boolean isSalah) {
         final String value = getStringSetting(prefs, isSalah, isSalahAlarmActionsOverrideEnabled(prefs),
-                KEY_SALAH_HEADPHONES_BUTTON, KEY_HEADPHONES_BUTTON, DEFAULT_HEADPHONES_BUTTON_BEHAVIOR);
+            KEY_SALAH_HEADPHONES_BUTTON, KEY_HEADPHONES_BUTTON, DEFAULT_HEADPHONES_BUTTON_BEHAVIOR);
         return switch (value) {
             case DEFAULT_HEADPHONES_BUTTON_BEHAVIOR -> HeadphonesButtonBehavior.NOTHING;
             case HEADPHONES_BUTTON_BEHAVIOR_SNOOZE -> HeadphonesButtonBehavior.SNOOZE;
@@ -1391,7 +1380,7 @@ public final class SettingsDAO {
 
     public static boolean isPerAlarmAutoSilenceDisabled(SharedPreferences prefs, boolean isSalah) {
         return !getBooleanSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE, KEY_ENABLE_PER_ALARM_AUTO_SILENCE, DEFAULT_ENABLE_PER_ALARM_AUTO_SILENCE);
+            KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE, KEY_ENABLE_PER_ALARM_AUTO_SILENCE, DEFAULT_ENABLE_PER_ALARM_AUTO_SILENCE);
     }
 
     /**
@@ -1414,12 +1403,12 @@ public final class SettingsDAO {
 
     public static int getAlarmTimeout(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_AUTO_SILENCE_DURATION, KEY_AUTO_SILENCE_DURATION, DEFAULT_AUTO_SILENCE_DURATION);
+            KEY_SALAH_AUTO_SILENCE_DURATION, KEY_AUTO_SILENCE_DURATION, DEFAULT_AUTO_SILENCE_DURATION);
     }
 
     public static boolean isPerAlarmSnoozeDurationDisabled(SharedPreferences prefs, boolean isSalah) {
         return !getBooleanSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_ENABLE_PER_ALARM_SNOOZE_DURATION, KEY_ENABLE_PER_ALARM_SNOOZE_DURATION, DEFAULT_ENABLE_PER_ALARM_SNOOZE_DURATION);
+            KEY_SALAH_ENABLE_PER_ALARM_SNOOZE_DURATION, KEY_ENABLE_PER_ALARM_SNOOZE_DURATION, DEFAULT_ENABLE_PER_ALARM_SNOOZE_DURATION);
     }
 
     /**
@@ -1436,7 +1425,7 @@ public final class SettingsDAO {
 
     public static boolean isPerAlarmDismissAfterDisabled(SharedPreferences prefs, boolean isSalah) {
         return !getBooleanSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_ENABLE_PER_ALARM_DISMISS_AFTER, KEY_ENABLE_PER_ALARM_DISMISS_AFTER, DEFAULT_ENABLE_PER_ALARM_DISMISS_AFTER);
+            KEY_SALAH_ENABLE_PER_ALARM_DISMISS_AFTER, KEY_ENABLE_PER_ALARM_DISMISS_AFTER, DEFAULT_ENABLE_PER_ALARM_DISMISS_AFTER);
     }
 
     /**
@@ -1460,7 +1449,7 @@ public final class SettingsDAO {
 
     public static int getSnoozeLength(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_SNOOZE_DURATION, KEY_ALARM_SNOOZE_DURATION, DEFAULT_ALARM_SNOOZE_DURATION);
+            KEY_SALAH_ALARM_SNOOZE_DURATION, KEY_ALARM_SNOOZE_DURATION, DEFAULT_ALARM_SNOOZE_DURATION);
     }
 
     /**
@@ -1472,12 +1461,12 @@ public final class SettingsDAO {
 
     public static int getAlarmDismissAfter(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_DISMISS_AFTER, KEY_ALARM_DISMISS_AFTER, DEFAULT_ALARM_DISMISS_AFTER);
+            KEY_SALAH_ALARM_DISMISS_AFTER, KEY_ALARM_DISMISS_AFTER, DEFAULT_ALARM_DISMISS_AFTER);
     }
 
     public static boolean isPerAlarmMissedRepeatLimitDisabled(SharedPreferences prefs, boolean isSalah) {
         return !getBooleanSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT, KEY_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT, DEFAULT_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT);
+            KEY_SALAH_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT, KEY_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT, DEFAULT_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT);
     }
 
     /**
@@ -1501,7 +1490,7 @@ public final class SettingsDAO {
 
     public static int getMissedAlarmRepeatLimit(SharedPreferences prefs, boolean isSalah) {
         final String string = getStringSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_REPEAT_MISSED_ALARM, KEY_REPEAT_MISSED_ALARM, DEFAULT_MISSED_ALARM_REPEAT_LIMIT);
+            KEY_SALAH_REPEAT_MISSED_ALARM, KEY_REPEAT_MISSED_ALARM, DEFAULT_MISSED_ALARM_REPEAT_LIMIT);
         return Integer.parseInt(string);
     }
 
@@ -1514,7 +1503,7 @@ public final class SettingsDAO {
 
     public static int getFlipAction(SharedPreferences prefs, boolean isSalah) {
         final String string = getStringSetting(prefs, isSalah, isSalahAlarmActionsOverrideEnabled(prefs),
-                KEY_SALAH_FLIP_ACTION, KEY_FLIP_ACTION, DEFAULT_FLIP_ACTION);
+            KEY_SALAH_FLIP_ACTION, KEY_FLIP_ACTION, DEFAULT_FLIP_ACTION);
         return Integer.parseInt(string);
     }
 
@@ -1527,7 +1516,7 @@ public final class SettingsDAO {
 
     public static int getShakeAction(SharedPreferences prefs, boolean isSalah) {
         final String string = getStringSetting(prefs, isSalah, isSalahAlarmActionsOverrideEnabled(prefs),
-                KEY_SALAH_SHAKE_ACTION, KEY_SHAKE_ACTION, DEFAULT_SHAKE_ACTION);
+            KEY_SALAH_SHAKE_ACTION, KEY_SHAKE_ACTION, DEFAULT_SHAKE_ACTION);
         return Integer.parseInt(string);
     }
 
@@ -1540,7 +1529,7 @@ public final class SettingsDAO {
 
     public static int getShakeIntensity(SharedPreferences pref, boolean isSalah) {
         return getIntSetting(pref, isSalah, isSalahAlarmActionsOverrideEnabled(pref),
-                KEY_SALAH_SHAKE_INTENSITY, KEY_SHAKE_INTENSITY, DEFAULT_SHAKE_INTENSITY);
+            KEY_SALAH_SHAKE_INTENSITY, KEY_SHAKE_INTENSITY, DEFAULT_SHAKE_INTENSITY);
     }
 
     /**
@@ -1553,7 +1542,7 @@ public final class SettingsDAO {
 
     public static boolean isDismissButtonDisplayedWhenAlarmEnabled(SharedPreferences pref, boolean isSalah) {
         return getBooleanSetting(pref, isSalah, isSalahAlarmMiscOverrideEnabled(pref),
-                KEY_SALAH_DISPLAY_DISMISS_BUTTON, KEY_DISPLAY_DISMISS_BUTTON, DEFAULT_DISPLAY_DISMISS_BUTTON);
+            KEY_SALAH_DISPLAY_DISMISS_BUTTON, KEY_DISPLAY_DISMISS_BUTTON, DEFAULT_DISPLAY_DISMISS_BUTTON);
     }
 
     /**
@@ -1565,7 +1554,7 @@ public final class SettingsDAO {
 
     public static int getAlarmNotificationReminderTime(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmMiscOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_NOTIFICATION_REMINDER, KEY_ALARM_NOTIFICATION_REMINDER, DEFAULT_ALARM_NOTIFICATION_REMINDER);
+            KEY_SALAH_ALARM_NOTIFICATION_REMINDER, KEY_ALARM_NOTIFICATION_REMINDER, DEFAULT_ALARM_NOTIFICATION_REMINDER);
     }
 
     /**
@@ -1600,7 +1589,7 @@ public final class SettingsDAO {
 
     public static boolean isPerAlarmVibrationPatternEnabled(SharedPreferences prefs, boolean isSalah) {
         return getBooleanSetting(prefs, isSalah, isSalahAlarmVibrationOverrideEnabled(prefs),
-                KEY_SALAH_ENABLE_PER_ALARM_VIBRATION_PATTERN, KEY_ENABLE_PER_ALARM_VIBRATION_PATTERN, DEFAULT_ENABLE_PER_ALARM_VIBRATION_PATTERN);
+            KEY_SALAH_ENABLE_PER_ALARM_VIBRATION_PATTERN, KEY_ENABLE_PER_ALARM_VIBRATION_PATTERN, DEFAULT_ENABLE_PER_ALARM_VIBRATION_PATTERN);
     }
 
     /**
@@ -1624,7 +1613,7 @@ public final class SettingsDAO {
 
     public static int getVibrationStartDelay(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmVibrationOverrideEnabled(prefs),
-                KEY_SALAH_VIBRATION_START_DELAY, KEY_VIBRATION_START_DELAY, DEFAULT_VIBRATION_START_DELAY);
+            KEY_SALAH_VIBRATION_START_DELAY, KEY_VIBRATION_START_DELAY, DEFAULT_VIBRATION_START_DELAY);
     }
 
     /**
@@ -1636,7 +1625,7 @@ public final class SettingsDAO {
 
     public static boolean areAlarmVibrationsEnabledByDefault(SharedPreferences pref, boolean isSalah) {
         return getBooleanSetting(pref, isSalah, isSalahAlarmVibrationOverrideEnabled(pref),
-                KEY_SALAH_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT, KEY_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT, DEFAULT_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT);
+            KEY_SALAH_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT, KEY_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT, DEFAULT_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT);
     }
 
     /**
@@ -1649,7 +1638,7 @@ public final class SettingsDAO {
 
     public static boolean areSnoozedOrDismissedAlarmVibrationsEnabled(SharedPreferences pref, boolean isSalah) {
         return getBooleanSetting(pref, isSalah, isSalahAlarmVibrationOverrideEnabled(pref),
-                KEY_SALAH_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, KEY_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, DEFAULT_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS);
+            KEY_SALAH_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, KEY_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, DEFAULT_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS);
     }
 
     /**
@@ -1662,7 +1651,7 @@ public final class SettingsDAO {
 
     public static boolean shouldTurnOnBackFlashForTriggeredAlarm(SharedPreferences pref, boolean isSalah) {
         return getBooleanSetting(pref, isSalah, isSalahAlarmMiscOverrideEnabled(pref),
-                KEY_SALAH_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM, KEY_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM, DEFAULT_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM);
+            KEY_SALAH_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM, KEY_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM, DEFAULT_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM);
     }
 
     /**
@@ -1682,7 +1671,7 @@ public final class SettingsDAO {
 
     public static boolean isLowAlarmVolumeWarningDisplayed(SharedPreferences pref, boolean isSalah) {
         return getBooleanSetting(pref, isSalah, isSalahAlarmMiscOverrideEnabled(pref),
-                KEY_SALAH_DISPLAY_LOW_ALARM_VOLUME_WARNING, KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING, DEFAULT_DISPLAY_LOW_ALARM_VOLUME_WARNING);
+            KEY_SALAH_DISPLAY_LOW_ALARM_VOLUME_WARNING, KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING, DEFAULT_DISPLAY_LOW_ALARM_VOLUME_WARNING);
     }
 
     /**
@@ -1709,7 +1698,7 @@ public final class SettingsDAO {
     }
 
     public static ClockStyle getAlarmClockStyle(SharedPreferences prefs, boolean isSalah) {
-        boolean override = isSalah && isSalahAlarmStyleOverrideEnabled(prefs) && isSalahAlarmDisplayStyleOverrideEnabled(prefs);
+        boolean override = isSalah && isSalahAlarmDisplayStyleOverrideEnabled(prefs);
         String key = (override && prefs.contains(KEY_SALAH_ALARM_CLOCK_STYLE)) ? KEY_SALAH_ALARM_CLOCK_STYLE : KEY_ALARM_CLOCK_STYLE;
         return getClockStyle(prefs, key);
     }
@@ -1722,8 +1711,8 @@ public final class SettingsDAO {
     }
 
     public static String getAlarmClockDial(SharedPreferences prefs, boolean isSalah) {
-        return getStringSetting(prefs, isSalah, isSalahAlarmStyleOverrideEnabled(prefs) && isSalahAlarmDisplayStyleOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_CLOCK_DIAL, KEY_ALARM_CLOCK_DIAL, DEFAULT_CLOCK_DIAL);
+        return getStringSetting(prefs, isSalah, isSalahAlarmDisplayStyleOverrideEnabled(prefs),
+            KEY_SALAH_ALARM_CLOCK_DIAL, KEY_ALARM_CLOCK_DIAL, DEFAULT_CLOCK_DIAL);
     }
 
     /**
@@ -1734,8 +1723,8 @@ public final class SettingsDAO {
     }
 
     public static String getAlarmClockSecondHand(SharedPreferences prefs, boolean isSalah) {
-        return getStringSetting(prefs, isSalah, isSalahAlarmStyleOverrideEnabled(prefs) && isSalahAlarmDisplayStyleOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_CLOCK_SECOND_HAND, KEY_ALARM_CLOCK_SECOND_HAND, DEFAULT_CLOCK_SECOND_HAND);
+        return getStringSetting(prefs, isSalah, isSalahAlarmDisplayStyleOverrideEnabled(prefs),
+            KEY_SALAH_ALARM_CLOCK_SECOND_HAND, KEY_ALARM_CLOCK_SECOND_HAND, DEFAULT_CLOCK_SECOND_HAND);
     }
 
     /**
@@ -1758,8 +1747,8 @@ public final class SettingsDAO {
     }
 
     public static int getAlarmAnalogClockSize(SharedPreferences prefs, boolean isSalah) {
-        return getIntSetting(prefs, isSalah, isSalahAlarmStyleOverrideEnabled(prefs) && isSalahAlarmDisplayStyleOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_ANALOG_CLOCK_SIZE, KEY_ALARM_ANALOG_CLOCK_SIZE, DEFAULT_ANALOG_CLOCK_SIZE);
+        return getIntSetting(prefs, isSalah, isSalahAlarmDisplayStyleOverrideEnabled(prefs),
+            KEY_SALAH_ALARM_ANALOG_CLOCK_SIZE, KEY_ALARM_ANALOG_CLOCK_SIZE, DEFAULT_ANALOG_CLOCK_SIZE);
     }
 
     /**
@@ -1771,8 +1760,8 @@ public final class SettingsDAO {
     }
 
     public static boolean isAlarmSecondHandDisplayed(SharedPreferences prefs, boolean isSalah) {
-        return getBooleanSetting(prefs, isSalah, isSalahAlarmStyleOverrideEnabled(prefs) && isSalahAlarmDisplayStyleOverrideEnabled(prefs),
-                KEY_SALAH_DISPLAY_ALARM_SECOND_HAND, KEY_DISPLAY_ALARM_SECOND_HAND, DEFAULT_DISPLAY_ALARM_SECOND_HAND);
+        return getBooleanSetting(prefs, isSalah, isSalahAlarmDisplayStyleOverrideEnabled(prefs),
+            KEY_SALAH_DISPLAY_ALARM_SECOND_HAND, KEY_DISPLAY_ALARM_SECOND_HAND, DEFAULT_DISPLAY_ALARM_SECOND_HAND);
     }
 
     /**
@@ -1784,8 +1773,8 @@ public final class SettingsDAO {
     }
 
     public static boolean isSnoozeSelectorDisplayed(SharedPreferences prefs, boolean isSalah) {
-        return getBooleanSetting(prefs, isSalah, isSalahAlarmStyleOverrideEnabled(prefs) && isSalahAlarmDisplayStyleOverrideEnabled(prefs),
-                KEY_SALAH_DISPLAY_SNOOZE_SELECTOR, KEY_DISPLAY_SNOOZE_SELECTOR, DEFAULT_DISPLAY_SNOOZE_SELECTOR);
+        return getBooleanSetting(prefs, isSalah, isSalahAlarmDisplayStyleOverrideEnabled(prefs),
+            KEY_SALAH_DISPLAY_SNOOZE_SELECTOR, KEY_DISPLAY_SNOOZE_SELECTOR, DEFAULT_DISPLAY_SNOOZE_SELECTOR);
     }
 
     /**
@@ -1809,7 +1798,7 @@ public final class SettingsDAO {
 
     public static int getAlarmBackgroundColor(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmColorsOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_BACKGROUND_COLOR, KEY_ALARM_BACKGROUND_COLOR, DEFAULT_ALARM_BACKGROUND_COLOR);
+            KEY_SALAH_ALARM_BACKGROUND_COLOR, KEY_ALARM_BACKGROUND_COLOR, DEFAULT_ALARM_BACKGROUND_COLOR);
     }
 
     /**
@@ -1821,7 +1810,7 @@ public final class SettingsDAO {
 
     public static int getAlarmBackgroundAmoledColor(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmColorsOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_BACKGROUND_AMOLED_COLOR, KEY_ALARM_BACKGROUND_AMOLED_COLOR, DEFAULT_ALARM_BACKGROUND_AMOLED_COLOR);
+            KEY_SALAH_ALARM_BACKGROUND_AMOLED_COLOR, KEY_ALARM_BACKGROUND_AMOLED_COLOR, DEFAULT_ALARM_BACKGROUND_AMOLED_COLOR);
     }
 
     /**
@@ -1833,7 +1822,7 @@ public final class SettingsDAO {
 
     public static int getAlarmClockColor(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmColorsOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_CLOCK_COLOR, KEY_ALARM_CLOCK_COLOR, DEFAULT_ALARM_CLOCK_COLOR);
+            KEY_SALAH_ALARM_CLOCK_COLOR, KEY_ALARM_CLOCK_COLOR, DEFAULT_ALARM_CLOCK_COLOR);
     }
 
     /**
@@ -2073,8 +2062,8 @@ public final class SettingsDAO {
     }
 
     public static boolean isAlarmActionMessageHidden(SharedPreferences prefs, boolean isSalah) {
-        boolean displayed = getBooleanSetting(prefs, isSalah, isSalahAlarmStyleOverrideEnabled(prefs),
-                KEY_SALAH_DISPLAY_ALARM_ACTION_MESSAGE, KEY_DISPLAY_ALARM_ACTION_MESSAGE, DEFAULT_DISPLAY_ALARM_ACTION_MESSAGE);
+        boolean displayed = getBooleanSetting(prefs, isSalah, isSalahAlarmDisplayStyleOverrideEnabled(prefs),
+            KEY_SALAH_DISPLAY_ALARM_ACTION_MESSAGE, KEY_DISPLAY_ALARM_ACTION_MESSAGE, DEFAULT_DISPLAY_ALARM_ACTION_MESSAGE);
         return !displayed;
     }
 
@@ -2086,8 +2075,8 @@ public final class SettingsDAO {
     }
 
     public static boolean isAlarmTitleDisplayedOnSingleLine(SharedPreferences prefs, boolean isSalah) {
-        return getBooleanSetting(prefs, isSalah, isSalahAlarmStyleOverrideEnabled(prefs),
-                KEY_SALAH_DISPLAY_ALARM_TITLE_ON_SINGLE_LINE, KEY_DISPLAY_ALARM_TITLE_ON_SINGLE_LINE, DEFAULT_DISPLAY_ALARM_TITLE_ON_SINGLE_LINE);
+        return getBooleanSetting(prefs, isSalah, isSalahAlarmDisplayStyleOverrideEnabled(prefs),
+            KEY_SALAH_DISPLAY_ALARM_TITLE_ON_SINGLE_LINE, KEY_DISPLAY_ALARM_TITLE_ON_SINGLE_LINE, DEFAULT_DISPLAY_ALARM_TITLE_ON_SINGLE_LINE);
     }
 
     /**
@@ -2111,8 +2100,8 @@ public final class SettingsDAO {
     }
 
     public static int getRingtoneTitleColor(SharedPreferences prefs, boolean isSalah) {
-        return getIntSetting(prefs, isSalah, isSalahAlarmStyleOverrideEnabled(prefs),
-                KEY_SALAH_RINGTONE_TITLE_COLOR, KEY_RINGTONE_TITLE_COLOR, DEFAULT_RINGTONE_TITLE_COLOR);
+        return getIntSetting(prefs, isSalah, isSalahAlarmDisplayStyleOverrideEnabled(prefs),
+            KEY_SALAH_RINGTONE_TITLE_COLOR, KEY_RINGTONE_TITLE_COLOR, DEFAULT_RINGTONE_TITLE_COLOR);
     }
 
     /**
@@ -2124,7 +2113,7 @@ public final class SettingsDAO {
 
     public static String getAlarmBackgroundImage(SharedPreferences prefs, boolean isSalah) {
         return getStringSetting(prefs, isSalah, isSalahAlarmBackgroundImageOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_BACKGROUND_IMAGE, KEY_ALARM_BACKGROUND_IMAGE, DEFAULT_ALARM_BACKGROUND_IMAGE);
+            KEY_SALAH_ALARM_BACKGROUND_IMAGE, KEY_ALARM_BACKGROUND_IMAGE, DEFAULT_ALARM_BACKGROUND_IMAGE);
     }
 
     /**
@@ -2136,7 +2125,7 @@ public final class SettingsDAO {
 
     public static int getAlarmBlurIntensity(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmBackgroundImageOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_BLUR_INTENSITY, KEY_ALARM_BLUR_INTENSITY, DEFAULT_BLUR_INTENSITY);
+            KEY_SALAH_ALARM_BLUR_INTENSITY, KEY_ALARM_BLUR_INTENSITY, DEFAULT_BLUR_INTENSITY);
     }
 
     /**
@@ -2161,7 +2150,7 @@ public final class SettingsDAO {
 
     public static int getAlarmVolume(SharedPreferences prefs, boolean isSalah) {
         return getIntSetting(prefs, isSalah, isSalahAlarmRingtoneOverrideEnabled(prefs),
-                KEY_SALAH_ALARM_VOLUME_SETTING, KEY_ALARM_VOLUME_SETTING, DEFAULT_ALARM_VOLUME);
+            KEY_SALAH_ALARM_VOLUME_SETTING, KEY_ALARM_VOLUME_SETTING, DEFAULT_ALARM_VOLUME);
     }
 
     private static ClockStyle getClockStyle(SharedPreferences prefs, String key) {
