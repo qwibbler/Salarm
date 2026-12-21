@@ -84,7 +84,15 @@ public class AlarmVolumePreference extends Preference implements SharedPreferenc
 
     private int getEffectiveVolume() {
         if (isSalah()) {
-            return SettingsDAO.getAlarmVolume(mPrefs, true);
+            if (isOverridden()) {
+                return SettingsDAO.getAlarmVolume(mPrefs, true);
+            }
+            if (mPrefs != null && mPrefs.contains(KEY_ALARM_VOLUME_SETTING)) {
+                return SettingsDAO.getAlarmVolume(mPrefs, false);
+            }
+            int currentStreamVol = mAudioManager.getStreamVolume(STREAM_ALARM);
+            int maxStreamVol = mAudioManager.getStreamMaxVolume(STREAM_ALARM);
+            return Math.max(mMinVolume, Math.min(currentStreamVol, maxStreamVol));
         }
         int currentStreamVol = mAudioManager.getStreamVolume(STREAM_ALARM);
         int initialVol = getPersistedInt(currentStreamVol);
