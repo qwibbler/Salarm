@@ -307,7 +307,11 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
             case KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE -> {
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE, (boolean) newValue).apply();
+                if (newValue != null) {
+                    mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE, (boolean) newValue).apply();
+                } else {
+                    mPrefs.edit().remove(KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE).apply();
+                }
                 AppExecutors.getDiskIO().execute(() -> {
                     List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                     for (Alarm alarm : currentAlarms) {
@@ -321,7 +325,11 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
             case KEY_SALAH_ENABLE_PER_ALARM_SNOOZE_DURATION -> {
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_SNOOZE_DURATION, (boolean) newValue).apply();
+                if (newValue != null) {
+                    mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_SNOOZE_DURATION, (boolean) newValue).apply();
+                } else {
+                    mPrefs.edit().remove(KEY_SALAH_ENABLE_PER_ALARM_SNOOZE_DURATION).apply();
+                }
                 AppExecutors.getDiskIO().execute(() -> {
                     List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                     for (Alarm alarm : currentAlarms) {
@@ -335,7 +343,11 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
             case KEY_SALAH_ENABLE_PER_ALARM_DISMISS_AFTER -> {
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_DISMISS_AFTER, (boolean) newValue).apply();
+                if (newValue != null) {
+                    mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_DISMISS_AFTER, (boolean) newValue).apply();
+                } else {
+                    mPrefs.edit().remove(KEY_SALAH_ENABLE_PER_ALARM_DISMISS_AFTER).apply();
+                }
                 AppExecutors.getDiskIO().execute(() -> {
                     List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                     for (Alarm alarm : currentAlarms) {
@@ -349,7 +361,11 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
             case KEY_SALAH_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT -> {
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT, (boolean) newValue).apply();
+                if (newValue != null) {
+                    mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT, (boolean) newValue).apply();
+                } else {
+                    mPrefs.edit().remove(KEY_SALAH_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT).apply();
+                }
                 AppExecutors.getDiskIO().execute(() -> {
                     List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                     for (Alarm alarm : currentAlarms) {
@@ -389,7 +405,11 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
             case KEY_SALAH_ENABLE_PER_ALARM_VOLUME -> {
                 stopRingtonePreview();
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_VOLUME, (boolean) newValue).apply();
+                if (newValue != null) {
+                    mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_VOLUME, (boolean) newValue).apply();
+                } else {
+                    mPrefs.edit().remove(KEY_SALAH_ENABLE_PER_ALARM_VOLUME).apply();
+                }
                 AppExecutors.getDiskIO().execute(() -> {
                     List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                     for (Alarm alarm : currentAlarms) {
@@ -403,7 +423,11 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
             case KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION -> {
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION, (boolean) newValue).apply();
+                if (newValue != null) {
+                    mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION, (boolean) newValue).apply();
+                } else {
+                    mPrefs.edit().remove(KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION).apply();
+                }
                 AppExecutors.getDiskIO().execute(() -> {
                     List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                     for (Alarm alarm : currentAlarms) {
@@ -1024,7 +1048,16 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
         if (key.startsWith("key_salah_") || key.equals(KEY_DEFAULT_ALARM_RINGTONE) || key.equals(KEY_AUTO_SILENCE_DURATION)
             || key.equals(KEY_ALARM_SNOOZE_DURATION) || key.equals(KEY_ALARM_DISMISS_AFTER)
             || key.equals(KEY_REPEAT_MISSED_ALARM) || key.equals(KEY_ALARM_VOLUME_SETTING)
-            || key.equals(KEY_ALARM_VOLUME_CRESCENDO_DURATION)) {
+            || key.equals(KEY_ALARM_VOLUME_CRESCENDO_DURATION)
+            || key.equals(KEY_ENABLE_PER_ALARM_AUTO_SILENCE)
+            || key.equals(KEY_ENABLE_PER_ALARM_SNOOZE_DURATION)
+            || key.equals(KEY_ENABLE_PER_ALARM_DISMISS_AFTER)
+            || key.equals(KEY_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT)
+            || key.equals(KEY_ENABLE_PER_ALARM_VOLUME)
+            || key.equals(KEY_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION)
+            || key.equals(KEY_ENABLE_PER_ALARM_VIBRATION_PATTERN)
+            || key.equals(KEY_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT)) {
+            updateSummaries();
             updateRingtonePreferences();
         }
     }

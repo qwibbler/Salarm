@@ -21,7 +21,7 @@ import androidx.preference.SwitchPreferenceCompat;
 import com.qwibbler.salarm.R;
 
 public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
-        implements SharedPreferences.OnSharedPreferenceChangeListener {
+    implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     private String mNormalKey;
     private boolean mDefaultValue = false;
@@ -30,12 +30,14 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
 
     public AutoOverrideSwitchPreference(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
+        setPersistent(false);
         setWidgetLayoutResource(R.layout.settings_preference_switch_auto_override_widget);
 
         if (attrs != null) {
             TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.AutoOverrideSwitchPreference);
             mNormalKey = a.getString(R.styleable.AutoOverrideSwitchPreference_normalKey);
             a.recycle();
+            mDefaultValue = attrs.getAttributeBooleanValue("http://schemas.android.com/apk/res/android", "defaultValue", false);
         }
     }
 
@@ -43,13 +45,13 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
         this(context, null);
     }
 
+    public String getNormalKey() {
+        return mNormalKey;
+    }
+
     public void setNormalKey(String normalKey) {
         mNormalKey = normalKey;
         updateState();
-    }
-
-    public String getNormalKey() {
-        return mNormalKey;
     }
 
     public void setDefaultValue(boolean defaultValue) {
@@ -84,7 +86,7 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
                 mResetButton.setVisibility(View.GONE);
             }
             updateState();
-            callChangeListener(getEffectiveValue());
+            callChangeListener(null);
         }
     }
 
@@ -93,7 +95,7 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
         mIsUpdatingState = true;
         try {
             boolean effectiveValue = getEffectiveValue();
-            setChecked(effectiveValue);
+            super.setChecked(effectiveValue);
             if (mResetButton != null) {
                 mResetButton.setVisibility(isOverridden() ? View.VISIBLE : View.GONE);
             }
@@ -130,13 +132,12 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
     protected void onClick() {
         boolean currentEffective = getEffectiveValue();
         boolean newValue = !currentEffective;
-        if (callChangeListener(newValue)) {
-            SharedPreferences prefs = getSharedPreferences();
-            if (prefs != null) {
-                prefs.edit().putBoolean(getKey(), newValue).apply();
-            }
-            updateState();
+        SharedPreferences prefs = getSharedPreferences();
+        if (prefs != null) {
+            prefs.edit().putBoolean(getKey(), newValue).apply();
         }
+        callChangeListener(newValue);
+        updateState();
     }
 
     @Override

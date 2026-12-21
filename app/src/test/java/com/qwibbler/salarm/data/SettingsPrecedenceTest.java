@@ -365,6 +365,80 @@ public class SettingsPrecedenceTest {
     }
 
     @Test
+    public void testResetToggleTrueAndFalseRemovesOverride() {
+        // Test resetting explicit TRUE override
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_ENABLE_PER_ALARM_AUTO_SILENCE, false)
+                .putBoolean(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE, true)
+                .apply();
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE));
+        assertFalse(SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, true));
+
+        // Reset action (remove override)
+        mPrefs.edit().remove(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE).apply();
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE));
+        // Effective value now inherits normal alarm (false -> disabled is true)
+        assertTrue(SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, true));
+
+        // Test resetting explicit FALSE override
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_ENABLE_PER_ALARM_AUTO_SILENCE, true)
+                .putBoolean(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE, false)
+                .apply();
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE));
+        assertTrue(SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, true));
+
+        // Reset action (remove override)
+        mPrefs.edit().remove(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE).apply();
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE));
+        // Effective value now inherits normal alarm (true -> disabled is false)
+        assertFalse(SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, true));
+    }
+
+    @Test
+    public void testToggleResetPersistenceAcrossReload() {
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_ENABLE_PER_ALARM_AUTO_SILENCE, true)
+                .putBoolean(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE, false)
+                .apply();
+
+        // Reset to Auto
+        mPrefs.edit().remove(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE).apply();
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE));
+
+        // Simulate app reload / navigation by copying to a new FakeSharedPreferences instance
+        FakeSharedPreferences reloadedPrefs = new FakeSharedPreferences();
+        for (Map.Entry<String, ?> entry : mPrefs.getAll().entrySet()) {
+            if (entry.getValue() instanceof Boolean) {
+                reloadedPrefs.edit().putBoolean(entry.getKey(), (Boolean) entry.getValue()).apply();
+            }
+        }
+
+        assertFalse(reloadedPrefs.contains(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE));
+        assertFalse(SettingsDAO.isPerAlarmAutoSilenceDisabled(reloadedPrefs, true));
+    }
+
+    @Test
+    public void testVolumeCrescendoDurationResetBehavior() {
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION, true)
+                .putBoolean(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION, false)
+                .apply();
+
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION));
+        assertTrue(SettingsDAO.isPerAlarmCrescendoDurationDisabled(mPrefs, true));
+
+        // Reset to Auto
+        mPrefs.edit().remove(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION).apply();
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION));
+        assertFalse(SettingsDAO.isPerAlarmCrescendoDurationDisabled(mPrefs, true));
+
+        // Change normal alarm setting to false
+        mPrefs.edit().putBoolean(PreferencesKeys.KEY_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION, false).apply();
+        assertTrue(SettingsDAO.isPerAlarmCrescendoDurationDisabled(mPrefs, true));
+    }
+
+    @Test
     public void testAutoListPreferenceFollowsNormalAlarmSetting() {
         mPrefs.edit()
                 .putString(PreferencesKeys.KEY_REPEAT_MISSED_ALARM, "3")
