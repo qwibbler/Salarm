@@ -475,13 +475,6 @@ public final class SettingsDAO {
     }
 
     /**
-     * @return {@code true} if the Salah alarm advanced audio override is enabled.
-     */
-    public static boolean isSalahAlarmAdvancedAudioOverrideEnabled(SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE, DEFAULT_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE);
-    }
-
-    /**
      * @return {@code true} if the Salah alarm vibration override is enabled.
      */
     public static boolean isSalahAlarmVibrationOverrideEnabled(SharedPreferences prefs) {
@@ -1237,7 +1230,7 @@ public final class SettingsDAO {
     }
 
     public static boolean isAdvancedAudioPlaybackEnabled(SharedPreferences prefs, boolean isSalah) {
-        return getBooleanSetting(prefs, isSalah, isSalahAlarmAdvancedAudioOverrideEnabled(prefs),
+        return getBooleanSetting(prefs, isSalah,
             KEY_SALAH_ADVANCED_AUDIO_PLAYBACK, KEY_ADVANCED_AUDIO_PLAYBACK, DEFAULT_ADVANCED_AUDIO_PLAYBACK);
     }
 
@@ -1250,7 +1243,7 @@ public final class SettingsDAO {
     }
 
     public static boolean isAutoRoutingToExternalAudioDevice(SharedPreferences prefs, boolean isSalah) {
-        return getBooleanSetting(prefs, isSalah, isSalahAlarmAdvancedAudioOverrideEnabled(prefs),
+        return getBooleanSetting(prefs, isSalah,
             KEY_SALAH_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE, KEY_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE, DEFAULT_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE);
     }
 
@@ -1263,7 +1256,7 @@ public final class SettingsDAO {
     }
 
     public static boolean shouldUseCustomMediaVolume(SharedPreferences prefs, boolean isSalah) {
-        return !getBooleanSetting(prefs, isSalah, isSalahAlarmAdvancedAudioOverrideEnabled(prefs),
+        return !getBooleanSetting(prefs, isSalah,
             KEY_SALAH_SYSTEM_MEDIA_VOLUME, KEY_SYSTEM_MEDIA_VOLUME, DEFAULT_SYSTEM_MEDIA_VOLUME);
     }
 
@@ -1275,7 +1268,7 @@ public final class SettingsDAO {
     }
 
     public static int getExternalAudioDeviceVolumeValue(SharedPreferences prefs, boolean isSalah) {
-        return getIntSetting(prefs, isSalah, isSalahAlarmAdvancedAudioOverrideEnabled(prefs),
+        return getIntSetting(prefs, isSalah,
             KEY_SALAH_EXTERNAL_AUDIO_DEVICE_VOLUME, KEY_EXTERNAL_AUDIO_DEVICE_VOLUME, DEFAULT_EXTERNAL_AUDIO_DEVICE_VOLUME);
     }
 

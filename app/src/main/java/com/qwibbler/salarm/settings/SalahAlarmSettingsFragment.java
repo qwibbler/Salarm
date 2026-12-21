@@ -51,6 +51,7 @@ import com.qwibbler.salarm.ringtone.RingtonePickerActivity;
 import com.qwibbler.salarm.settings.custompreference.AlarmNotificationReminderPreference;
 import com.qwibbler.salarm.settings.custompreference.AlarmSnoozeDurationPreference;
 import com.qwibbler.salarm.settings.custompreference.AlarmVolumePreference;
+import com.qwibbler.salarm.settings.custompreference.AutoOverrideSwitchPreference;
 import com.qwibbler.salarm.settings.custompreference.AutoSilenceDurationPreference;
 import com.qwibbler.salarm.settings.custompreference.CustomSliderPreference;
 import com.qwibbler.salarm.settings.custompreference.DismissAfterPreference;
@@ -77,7 +78,6 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
     SwitchPreferenceCompat mAdjustAlarmAfterRoundingPref;
     SwitchPreferenceCompat mAutoDismissByDefaultPref;
     SwitchPreferenceCompat mRingtoneOverridePref;
-    SwitchPreferenceCompat mAdvancedAudioOverridePref;
     SwitchPreferenceCompat mVibrationOverridePref;
     SwitchPreferenceCompat mActionsOverridePref;
     SwitchPreferenceCompat mMiscOverridePref;
@@ -95,9 +95,9 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
     SwitchPreferenceCompat mEnablePerAlarmVolumePref;
     VolumeCrescendoDurationPreference mAlarmVolumeCrescendoDurationPref;
     SwitchPreferenceCompat mEnablePerAlarmVolumeCrescendoDurationPref;
-    SwitchPreferenceCompat mAdvancedAudioPlaybackPref;
-    SwitchPreferenceCompat mAutoRoutingToExternalAudioDevicePref;
-    SwitchPreferenceCompat mSystemMediaVolumePref;
+    AutoOverrideSwitchPreference mAdvancedAudioPlaybackPref;
+    AutoOverrideSwitchPreference mAutoRoutingToExternalAudioDevicePref;
+    AutoOverrideSwitchPreference mSystemMediaVolumePref;
     CustomSliderPreference mExternalAudioDeviceVolumePref;
     SwitchPreferenceCompat mEnableAlarmVibrationsByDefaultPref;
     VibrationPatternPreference mVibrationPatternPref;
@@ -142,7 +142,6 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
         mAutoDismissByDefaultPref = findPreference(KEY_SALAH_AUTODISMISS_BY_DEFAULT);
 
         mRingtoneOverridePref = findPreference(KEY_SALAH_ALARM_RINGTONE_OVERRIDE);
-        mAdvancedAudioOverridePref = findPreference(KEY_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE);
         mVibrationOverridePref = findPreference(KEY_SALAH_ALARM_VIBRATION_OVERRIDE);
         mActionsOverridePref = findPreference(KEY_SALAH_ALARM_ACTIONS_OVERRIDE);
         mMiscOverridePref = findPreference(KEY_SALAH_ALARM_MISC_OVERRIDE);
@@ -250,7 +249,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
     @Override
     public void onDestroy() {
         nullifyPreferenceListeners(mAlarmShowRoundingPref, mAlarmShowCapPref, mAdjustAlarmAfterRoundingPref, mAutoDismissByDefaultPref,
-            mRingtoneOverridePref, mAdvancedAudioOverridePref,
+            mRingtoneOverridePref,
             mVibrationOverridePref, mActionsOverridePref, mMiscOverridePref, mAlarmDisplayCustomizationPref,
             mAlarmRingtonePref, mAlarmAutoSilencePref, mEnablePerAlarmAutoSilencePref, mAlarmSnoozeDurationPref,
             mEnablePerAlarmSnoozeDurationPref, mDismissAfterPref, mEnablePerAlarmDismissAfterPref,
@@ -299,7 +298,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
                 updatePreferencesVisibility(key, newValue);
             }
 
-            case KEY_SALAH_ALARM_RINGTONE_OVERRIDE, KEY_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE -> {
+            case KEY_SALAH_ALARM_RINGTONE_OVERRIDE -> {
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
                 stopRingtonePreview();
                 updatePreferencesVisibility(key, newValue);
@@ -458,35 +457,17 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
                 }
             }
 
-            case KEY_SALAH_ADVANCED_AUDIO_PLAYBACK -> {
+            case KEY_SALAH_ADVANCED_AUDIO_PLAYBACK,
+                 KEY_SALAH_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE,
+                 KEY_SALAH_SYSTEM_MEDIA_VOLUME -> {
                 stopRingtonePreview();
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-
-                boolean isAdvancedAudioPlaybackEnabled = (boolean) newValue;
-                mAutoRoutingToExternalAudioDevicePref.setVisible(isAdvancedAudioPlaybackEnabled);
-                mSystemMediaVolumePref.setVisible(isAdvancedAudioPlaybackEnabled && SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs, true));
-                mExternalAudioDeviceVolumePref.setVisible(isAdvancedAudioPlaybackEnabled
-                    && SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs, true)
-                    && SettingsDAO.shouldUseCustomMediaVolume(mPrefs, true));
-                mHeadphonesButtonPref.setVisible(isAdvancedAudioPlaybackEnabled
-                    && SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs, true));
-            }
-
-            case KEY_SALAH_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE -> {
-                stopRingtonePreview();
-                Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-
-                boolean isAutoRoutingToExternalAudioDevice = (boolean) newValue;
-                mSystemMediaVolumePref.setVisible(isAutoRoutingToExternalAudioDevice);
-                mExternalAudioDeviceVolumePref.setVisible(isAutoRoutingToExternalAudioDevice
-                    && SettingsDAO.shouldUseCustomMediaVolume(mPrefs, true));
-                mHeadphonesButtonPref.setVisible(isAutoRoutingToExternalAudioDevice);
-            }
-
-            case KEY_SALAH_SYSTEM_MEDIA_VOLUME -> {
-                stopRingtonePreview();
-                Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-                mExternalAudioDeviceVolumePref.setVisible(!(boolean) newValue);
+                if (newValue != null) {
+                    mPrefs.edit().putBoolean(key, (boolean) newValue).apply();
+                } else {
+                    mPrefs.edit().remove(key).apply();
+                }
+                updatePreferencesVisibility(null, null);
             }
 
             case KEY_SALAH_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT -> {
@@ -606,13 +587,11 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
         mAdjustAlarmAfterRoundingPref.setVisible(mAlarmShowRoundingPref.isChecked());
 
         mRingtoneOverridePref = findPreference(KEY_SALAH_ALARM_RINGTONE_OVERRIDE);
-        mAdvancedAudioOverridePref = findPreference(KEY_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE);
         mVibrationOverridePref = findPreference(KEY_SALAH_ALARM_VIBRATION_OVERRIDE);
         mActionsOverridePref = findPreference(KEY_SALAH_ALARM_ACTIONS_OVERRIDE);
         mMiscOverridePref = findPreference(KEY_SALAH_ALARM_MISC_OVERRIDE);
 
         if (mRingtoneOverridePref != null) mRingtoneOverridePref.setOnPreferenceChangeListener(this);
-        if (mAdvancedAudioOverridePref != null) mAdvancedAudioOverridePref.setOnPreferenceChangeListener(this);
         if (mVibrationOverridePref != null) mVibrationOverridePref.setOnPreferenceChangeListener(this);
         if (mActionsOverridePref != null) mActionsOverridePref.setOnPreferenceChangeListener(this);
         if (mMiscOverridePref != null) mMiscOverridePref.setOnPreferenceChangeListener(this);
@@ -681,18 +660,21 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
     }
 
     private void updatePreferencesVisibility(@Nullable String changedKey, @Nullable Object newValue) {
-        boolean advancedAudioOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE)) ? (newValue != null && (boolean) newValue) : (mAdvancedAudioOverridePref != null && mAdvancedAudioOverridePref.isChecked());
         boolean vibrationOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_VIBRATION_OVERRIDE)) ? (newValue != null && (boolean) newValue) : (mVibrationOverridePref != null && mVibrationOverridePref.isChecked());
         boolean actionsOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_ACTIONS_OVERRIDE)) ? (newValue != null && (boolean) newValue) : (mActionsOverridePref != null && mActionsOverridePref.isChecked());
         boolean miscOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_MISC_OVERRIDE)) ? (newValue != null && (boolean) newValue) : (mMiscOverridePref != null && mMiscOverridePref.isChecked());
 
-        if (mAdvancedAudioPlaybackPref != null) mAdvancedAudioPlaybackPref.setVisible(advancedAudioOverride);
-        if (mAutoRoutingToExternalAudioDevicePref != null)
-            mAutoRoutingToExternalAudioDevicePref.setVisible(advancedAudioOverride && SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs, true));
+        boolean isAdvancedAudioPlaybackEnabled = SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs, true);
+        boolean isAutoRoutingToExternalAudioDevice = SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs, true);
+
+        if (mAutoRoutingToExternalAudioDevicePref != null) {
+            mAutoRoutingToExternalAudioDevicePref.setVisible(isAdvancedAudioPlaybackEnabled);
+            mAutoRoutingToExternalAudioDevicePref.setEnabled(mHasExternalAudioDeviceConnected);
+        }
         if (mSystemMediaVolumePref != null)
-            mSystemMediaVolumePref.setVisible(advancedAudioOverride && SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs, true));
-        if (mExternalAudioDeviceVolumePref != null) mExternalAudioDeviceVolumePref.setVisible(advancedAudioOverride
-            && SettingsDAO.isAutoRoutingToExternalAudioDevice(mPrefs, true)
+            mSystemMediaVolumePref.setVisible(isAdvancedAudioPlaybackEnabled && isAutoRoutingToExternalAudioDevice);
+        if (mExternalAudioDeviceVolumePref != null) mExternalAudioDeviceVolumePref.setVisible(isAdvancedAudioPlaybackEnabled
+            && isAutoRoutingToExternalAudioDevice
             && SettingsDAO.shouldUseCustomMediaVolume(mPrefs, true));
 
         if (mEnableAlarmVibrationsByDefaultPref != null) mEnableAlarmVibrationsByDefaultPref.setVisible(vibrationOverride);
@@ -1068,7 +1050,6 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
         mAdjustAlarmAfterRoundingPref = null;
         mAutoDismissByDefaultPref = null;
         mRingtoneOverridePref = null;
-        mAdvancedAudioOverridePref = null;
         mVibrationOverridePref = null;
         mActionsOverridePref = null;
         mMiscOverridePref = null;

@@ -76,61 +76,8 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
     implements Preference.OnPreferenceChangeListener, Preference.OnPreferenceClickListener {
 
     private static final String KEY_PENDING_DIALOG_PREF_KEY = "pending_dialog_pref_key";
-
-    private String mPendingDialogPrefKey = null;
-
-    private AudioManager mAudioManager;
-    private AudioDeviceCallback mAudioDeviceCallback;
-    private AlarmUpdateHandler mAlarmUpdateHandler;
-
-    private boolean mHasExternalAudioDeviceConnected;
-
     Preference mAlarmDisplayCustomizationPref;
     Preference mAlarmFontPref;
-    ListPreference mMaterialTimePickerStylePref;
-    ListPreference mMaterialDatePickerStylePref;
-    Preference mAlarmRingtonePref;
-    AutoSilenceDurationPreference mAlarmAutoSilencePref;
-    SwitchPreferenceCompat mEnablePerAlarmAutoSilencePref;
-    AlarmSnoozeDurationPreference mAlarmSnoozeDurationPref;
-    SwitchPreferenceCompat mEnablePerAlarmSnoozeDurationPref;
-    DismissAfterPreference mDismissAfterPref;
-    SwitchPreferenceCompat mEnablePerAlarmDismissAfterPref;
-    ListPreference mRepeatMissedAlarmPref;
-    SwitchPreferenceCompat mEnablePerAlarmMissedRepeatLimitPref;
-    AlarmVolumePreference mAlarmVolumePref;
-    SwitchPreferenceCompat mEnablePerAlarmVolumePref;
-    VolumeCrescendoDurationPreference mAlarmVolumeCrescendoDurationPref;
-    SwitchPreferenceCompat mEnablePerAlarmVolumeCrescendoDurationPref;
-    SwitchPreferenceCompat mAdvancedAudioPlaybackPref;
-    SwitchPreferenceCompat mAutoRoutingToExternalAudioDevicePref;
-    SwitchPreferenceCompat mSystemMediaVolumePref;
-    CustomSliderPreference mExternalAudioDeviceVolumePref;
-    PreferenceCategory mAlarmVibrationCategory;
-    VibrationPatternPreference mVibrationPatternPref;
-    SwitchPreferenceCompat mEnablePerAlarmVibrationPatternPref;
-    SwitchPreferenceCompat mEnableAlarmVibrationsByDefaultPref;
-    SwitchPreferenceCompat mEnableSnoozedOrDismissedAlarmVibrationsPref;
-    ListPreference mVolumeButtonsPref;
-    ListPreference mPowerButtonPref;
-    ListPreference mHeadphonesButtonPref;
-    ListPreference mFlipActionPref;
-    ListPreference mShakeActionPref;
-    CustomSliderPreference mShakeIntensityPref;
-    ListPreference mSortAlarmPref;
-    SwitchPreferenceCompat mDisplayEnabledAlarmsFirstPref;
-    SwitchPreferenceCompat mEnableAlarmFabLongPressPref;
-    ListPreference mWeekStartPref;
-    SwitchPreferenceCompat mDisplayDismissButtonPref;
-    SwitchPreferenceCompat mTurnOnBackFlashForTriggeredAlarmPref;
-    SwitchPreferenceCompat mDeleteOccasionalAlarmByDefaultPref;
-    SwitchPreferenceCompat mDisplayLowAlarmVolumeWarningPref;
-    SwitchPreferenceCompat mDisplayAlarmTagsPref;
-    SwitchPreferenceCompat mAutoTagAlarmsPref;
-    EditTextPreference mAutoTagSalahNamePref;
-    EditTextPreference mAutoTagMasjidNamePref;
-    EditTextPreference mAutoTagInternationalNamePref;
-
     private final ActivityResultLauncher<Intent> fontPickerLauncher =
         registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
             if (result.getResultCode() != RESULT_OK) {
@@ -179,12 +126,60 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                     if (copiedUri != null) {
                         mAlarmFontPref.setTitle(getString(R.string.custom_font_title_variant));
-                    }else {
+                    } else {
                         mAlarmFontPref.setTitle(getString(R.string.custom_font_title));
                     }
                 });
             });
         });
+    ListPreference mMaterialTimePickerStylePref;
+    ListPreference mMaterialDatePickerStylePref;
+    Preference mAlarmRingtonePref;
+    AutoSilenceDurationPreference mAlarmAutoSilencePref;
+    SwitchPreferenceCompat mEnablePerAlarmAutoSilencePref;
+    AlarmSnoozeDurationPreference mAlarmSnoozeDurationPref;
+    SwitchPreferenceCompat mEnablePerAlarmSnoozeDurationPref;
+    DismissAfterPreference mDismissAfterPref;
+    SwitchPreferenceCompat mEnablePerAlarmDismissAfterPref;
+    ListPreference mRepeatMissedAlarmPref;
+    SwitchPreferenceCompat mEnablePerAlarmMissedRepeatLimitPref;
+    AlarmVolumePreference mAlarmVolumePref;
+    SwitchPreferenceCompat mEnablePerAlarmVolumePref;
+    VolumeCrescendoDurationPreference mAlarmVolumeCrescendoDurationPref;
+    SwitchPreferenceCompat mEnablePerAlarmVolumeCrescendoDurationPref;
+    SwitchPreferenceCompat mAdvancedAudioPlaybackPref;
+    SwitchPreferenceCompat mAutoRoutingToExternalAudioDevicePref;
+    SwitchPreferenceCompat mSystemMediaVolumePref;
+    CustomSliderPreference mExternalAudioDeviceVolumePref;
+    PreferenceCategory mAlarmVibrationCategory;
+    VibrationPatternPreference mVibrationPatternPref;
+    SwitchPreferenceCompat mEnablePerAlarmVibrationPatternPref;
+    SwitchPreferenceCompat mEnableAlarmVibrationsByDefaultPref;
+    SwitchPreferenceCompat mEnableSnoozedOrDismissedAlarmVibrationsPref;
+    ListPreference mVolumeButtonsPref;
+    ListPreference mPowerButtonPref;
+    ListPreference mHeadphonesButtonPref;
+    ListPreference mFlipActionPref;
+    ListPreference mShakeActionPref;
+    CustomSliderPreference mShakeIntensityPref;
+    ListPreference mSortAlarmPref;
+    SwitchPreferenceCompat mDisplayEnabledAlarmsFirstPref;
+    SwitchPreferenceCompat mEnableAlarmFabLongPressPref;
+    ListPreference mWeekStartPref;
+    SwitchPreferenceCompat mDisplayDismissButtonPref;
+    SwitchPreferenceCompat mTurnOnBackFlashForTriggeredAlarmPref;
+    SwitchPreferenceCompat mDeleteOccasionalAlarmByDefaultPref;
+    SwitchPreferenceCompat mDisplayLowAlarmVolumeWarningPref;
+    SwitchPreferenceCompat mDisplayAlarmTagsPref;
+    SwitchPreferenceCompat mAutoTagAlarmsPref;
+    EditTextPreference mAutoTagSalahNamePref;
+    EditTextPreference mAutoTagMasjidNamePref;
+    EditTextPreference mAutoTagInternationalNamePref;
+    private String mPendingDialogPrefKey = null;
+    private AudioManager mAudioManager;
+    private AudioDeviceCallback mAudioDeviceCallback;
+    private AlarmUpdateHandler mAlarmUpdateHandler;
+    private boolean mHasExternalAudioDeviceConnected;
 
     @Override
     protected String getFragmentTitle() {
@@ -332,8 +327,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
         switch (pref.getKey()) {
             case KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING, KEY_DISPLAY_ENABLED_ALARMS_FIRST, KEY_ENABLE_ALARM_FAB_LONG_PRESS,
                  KEY_DISPLAY_DISMISS_BUTTON, KEY_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, KEY_DISPLAY_ALARM_TAGS,
-                 KEY_AUTO_TAG_ALARMS ->
-                Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+                 KEY_AUTO_TAG_ALARMS -> Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
 
             case KEY_AUTO_TAG_SALAH_NAME -> {
                 if (mAutoTagSalahNamePref != null) {
@@ -692,6 +686,7 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
         mAdvancedAudioPlaybackPref.setOnPreferenceChangeListener(this);
 
         mAutoRoutingToExternalAudioDevicePref.setVisible(isAdvancedAudioPlaybackEnabled);
+        mAutoRoutingToExternalAudioDevicePref.setEnabled(mHasExternalAudioDeviceConnected);
         mAutoRoutingToExternalAudioDevicePref.setOnPreferenceChangeListener(this);
 
         mSystemMediaVolumePref.setVisible(isAdvancedAudioPlaybackEnabled && isAutoRoutingToExternalAudioDevice);
