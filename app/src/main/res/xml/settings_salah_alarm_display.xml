@@ -17,7 +17,7 @@
         <androidx.preference.SwitchPreferenceCompat
             android:key="key_salah_alarm_display_style_override"
             android:layout="@layout/settings_preference_layout"
-            android:title="@string/salah_alarm_display_style_override_title"
+            android:title="@string/salah_alarms_settings_display_style_override_title"
             android:defaultValue="false"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
@@ -108,7 +108,7 @@
         <androidx.preference.SwitchPreferenceCompat
             android:key="key_salah_alarm_colors_override"
             android:layout="@layout/settings_preference_layout"
-            android:title="@string/salah_alarm_colors_override_title"
+            android:title="@string/salah_alarms_settings_colors_override_title"
             android:defaultValue="false"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
@@ -256,7 +256,7 @@
         <androidx.preference.SwitchPreferenceCompat
             android:key="key_salah_alarm_font_override"
             android:layout="@layout/settings_preference_layout"
-            android:title="@string/salah_alarm_font_override_title"
+            android:title="@string/salah_alarms_settings_font_override_title"
             android:defaultValue="false"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
@@ -325,7 +325,7 @@
         <androidx.preference.SwitchPreferenceCompat
             android:key="key_salah_alarm_background_image_override"
             android:layout="@layout/settings_preference_layout"
-            android:title="@string/salah_alarm_background_image_override_title"
+            android:title="@string/salah_alarms_settings_background_image_override_title"
             android:defaultValue="false"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />

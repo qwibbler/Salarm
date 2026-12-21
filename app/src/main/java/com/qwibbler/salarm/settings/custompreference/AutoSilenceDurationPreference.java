@@ -14,6 +14,7 @@ import android.util.AttributeSet;
 import androidx.preference.DialogPreference;
 
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.data.SettingsDAO;
 
 public class AutoSilenceDurationPreference extends DialogPreference {
 
@@ -29,28 +30,47 @@ public class AutoSilenceDurationPreference extends DialogPreference {
         setPersistent(true);
     }
 
+    public boolean isSalah() {
+        return getKey() != null && getKey().startsWith("key_salah_");
+    }
+
+    public boolean isNotOverridden() {
+        return !isSalah() || getSharedPreferences() == null || !getSharedPreferences().contains(getKey());
+    }
+
+    public void updateSummary() {
+        notifyChanged();
+    }
+
     @Override
     public CharSequence getSummary() {
-        int duration = getAutoSilenceDuration();
+        boolean isAuto = isSalah() && isNotOverridden();
+        int duration = isAuto ? SettingsDAO.getAlarmTimeout(getSharedPreferences(), false) : getAutoSilenceDuration();
 
+        CharSequence formattedSummary;
         if (duration == TIMEOUT_END_OF_RINGTONE) {
-            return getContext().getString(R.string.auto_silence_end_of_ringtone);
+            formattedSummary = getContext().getString(R.string.auto_silence_end_of_ringtone);
         } else if (duration == TIMEOUT_NEVER) {
-            return getContext().getString(R.string.label_never);
-        }
-
-        int m = duration / 60;
-        int s = duration % 60;
-
-        if (m > 0 && s > 0) {
-            String minutesString = getContext().getResources().getQuantityString(R.plurals.minutes, m, m);
-            String secondsString = getContext().getResources().getQuantityString(R.plurals.seconds, s, s);
-            return String.format("%s %s", minutesString, secondsString);
-        } else if (m > 0) {
-            return getContext().getResources().getQuantityString(R.plurals.minutes, m, m);
+            formattedSummary = getContext().getString(R.string.label_never);
         } else {
-            return getContext().getResources().getQuantityString(R.plurals.seconds, s, s);
+            int m = duration / 60;
+            int s = duration % 60;
+
+            if (m > 0 && s > 0) {
+                String minutesString = getContext().getResources().getQuantityString(R.plurals.minutes, m, m);
+                String secondsString = getContext().getResources().getQuantityString(R.plurals.seconds, s, s);
+                formattedSummary = String.format("%s %s", minutesString, secondsString);
+            } else if (m > 0) {
+                formattedSummary = getContext().getResources().getQuantityString(R.plurals.minutes, m, m);
+            } else {
+                formattedSummary = getContext().getResources().getQuantityString(R.plurals.seconds, s, s);
+            }
         }
+
+        if (isAuto) {
+            return getContext().getString(R.string.salah_alarms_setting_auto_summary, formattedSummary);
+        }
+        return formattedSummary;
     }
 
     /**
@@ -61,6 +81,9 @@ public class AutoSilenceDurationPreference extends DialogPreference {
      * @return The auto silence duration, or none if no value has been previously persisted.
      */
     public int getAutoSilenceDuration() {
+        if (isSalah() && isNotOverridden()) {
+            return SettingsDAO.getAlarmTimeout(getSharedPreferences(), false);
+        }
         return getPersistedInt(isForTimer()
             ? DEFAULT_TIMER_AUTO_SILENCE_DURATION
             : DEFAULT_AUTO_SILENCE_DURATION);

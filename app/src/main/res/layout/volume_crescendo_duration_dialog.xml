@@ -16,6 +16,45 @@
         android:paddingHorizontal="?attr/dialogPreferredPadding"
         android:orientation="vertical">
 
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/crescendo_auto_checkbox"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:button="@null"
+            android:drawableStart="@drawable/ic_selector_checkbox"
+            android:drawablePadding="20dp"
+            android:text="@string/salah_alarms_setting_auto_label"
+            android:textSize="16sp"
+            android:textColor="?android:attr/textColorSecondary"
+            android:visibility="gone"
+            tools:ignore="RtlSymmetry"
+            tools:visibility="visible" />
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/crescendo_off_button"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:button="@null"
+            android:drawableStart="@drawable/ic_selector_checkbox"
+            android:drawablePadding="20dp"
+            android:text="@string/label_off"
+            android:textSize="16sp"
+            android:textColor="?android:attr/textColorSecondary"
+            tools:ignore="RtlSymmetry"
+            tools:checked="true" />
+
+        <com.google.android.material.divider.MaterialDivider
+            android:id="@+id/auto_divider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp"
+            android:visibility="gone"
+            app:dividerColor="?attr/colorOutline"
+            tools:visibility="visible" />
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/text_input_layout_minutes"
             android:layout_width="match_parent"
@@ -49,28 +88,6 @@
                 tools:ignore="TextContrastCheck" />
 
         </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.divider.MaterialDivider
-            android:id="@+id/divider"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="6dp"
-            app:dividerColor="?attr/colorOutline" />
-
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/crescendo_off_button"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackground"
-            android:button="@null"
-            android:drawableStart="@drawable/ic_selector_checkbox"
-            android:drawablePadding="20dp"
-            android:text="@string/label_off"
-            android:textSize="16sp"
-            android:textColor="?android:attr/textColorSecondary"
-            tools:ignore="RtlSymmetry"
-            tools:checked="true" />
 
     </LinearLayout>
 

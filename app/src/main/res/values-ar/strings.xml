@@ -4,7 +4,8 @@
     modified
     SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
 -->
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2" xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2"><string name="app_label" msgid="6674495003718166674">الصلارم</string>
+<resources xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="app_label" msgid="6674495003718166674">الصلارم</string>
     <string name="default_label" msgid="5590025289805630372">"المنبّه"</string>
     <string name="time_picker_dialog_title">اختيار الوقت</string>
     <string name="label_default">إفتراضي</string>
@@ -90,11 +91,6 @@
     <string name="today">اليوم</string>
     <string name="all_alarms_filter">الكل</string>
     <string name="yesterday">أمس</string>
-
-
-
-
-
 
     <string name="no_alarms" msgid="6429431324842022917">لا منبّهات</string>
     <string name="button_alarms" msgid="3907838219512538763">أضف منبه</string>
@@ -548,7 +544,6 @@
         <item quantity="other">تأجيل %d مرة</item>
     </plurals>
 
-
     <string name="snooze_duration_none">أفتراضي</string>
     <string name="enable_per_alarm_volume_title">استخدم مستوى صوت مخصص لكل منبه</string>
     <string name="enable_per_alarm_volume_dialog_message">سيتم إعادة ضبط مستويات صوت المنبه المخصصة.%s</string>
@@ -649,11 +644,6 @@
 
     <string name="blur_intensity_dialog_message_2">ستتم إعادة ضبط قيم شدة التمويه المخصصة.%s</string>
 
-
-
-
-
-
     <string name="clock_settings" msgid="8317286807280600391">"الساعة"</string>
     <string name="clock_settings_summary">قم بتخصيص النمط والخط والمنطقة الزمنية وتاريخ ووقت الجهاز</string>
     <string name="sort_cities_title">فرز المدن</string>
@@ -706,11 +696,6 @@
     <string name="sort_timer_descending_duration">حسب المدة (ترتيب تنازلي)</string>
     <string name="default_time_to_add_to_timer_title">الوقت الافتراضي للإضافة إلى المؤقتات</string>
     <string name="turn_on_back_flash_for_expired_timer_title">قم بتشغيل الفلاش الخلفي عند انتهاء صلاحية المؤقت</string>
-
-
-
-
-
 
     <string name="invert_timer_button_positions_title">اعكس موضع أزرار المؤقت</string>
     <string name="display_compact_timers_title">اعرض المؤقتات النشطة في الوضع المصغر</string>
@@ -856,7 +841,7 @@
     <string name="about_title">عن البرنامج</string>
     <string name="app_slogan">ساعة مفتوحة المصدر بنسبة 100%، مبنية على نظام أندرويد مفتوح المصدر</string>
     <string name="version">إصدار</string>
-    <string name="version_text">إصدار <ns0:g id="VERSION_NUMBER" example="1.0">%1$s</ns0:g></string>
+    <string name="version_text">إصدار <ns0:g example="1.0" id="VERSION_NUMBER">%1$s</ns0:g></string>
     <string name="whats_new_title">ما الجديد</string>
     <string name="whats_new_dialog_message">اكتشف الجديد:\n\n%s</string>
     <string name="features_title">الميزات الرئيسية</string>
@@ -893,7 +878,7 @@
     <string name="stopwatch_channel">مؤقت</string>
     <string name="timer_channel">المؤقت</string>
     <string name="timer_missed_channel">المؤقتات الفائتة</string>
-<string name="first_launch_version">الإصدار %s</string>
+    <string name="first_launch_version">الإصدار %s</string>
     <string name="first_launch_main_feature_title">الميزات الرئيسية</string>
     <string name="first_launch_button_now">الآن</string>
     <string name="first_launch_button_later">لاحقًا</string>
@@ -924,7 +909,6 @@
     <string name="label_set_location">تحديد الموقع</string>
 
     <string name="salah_error_saving">فشل حفظ تنبيه الصلاة. يرجى المحاولة مرة أخرى.</string>
-
 
     <string name="salah_tagging_category_title">وسم التنبيهات</string>
     <string name="salah_auto_tag_title">وسم تنبيهات الصلاة تلقائيًا</string>
@@ -983,23 +967,25 @@
     <string name="asr_hanafi_label">العصر (الحنفي)</string>
     <string name="asr_shafii_label">العصر (الشافعي)</string>
 
-
     <string name="salah_alarms_settings_title">تنبيهات الصلاة</string>
     <string name="salah_alarms_settings_summary">إعدادات تنبيهات الصلاة</string>
-    <string name="show_rounding_option_title">إظهار خيار تقريب تنبيهات الصلاة</string>
-    <string name="show_cap_option_title">إظهار خيار الحد الأقصى لتنبيهات الصلاة</string>
-    <string name="salah_alarm_style_override_title">تجاوز نمط التنبيه العادي</string>
-    <string name="salah_alarm_display_style_override_title">تجاوز نمط عرض التنبيه العادي</string>
-    <string name="salah_alarm_colors_override_title">تجاوز ألوان التنبيه العادي</string>
-    <string name="salah_alarm_font_override_title">تجاوز خط التنبيه العادي</string>
-    <string name="salah_alarm_background_image_override_title">تجاوز صورة خلفية التنبيه العادي</string>
-    <string name="salah_alarm_ringtone_override_title">تجاوز إعدادات نغمة رنين التنبيه العادي</string>
-    <string name="salah_alarm_advanced_audio_override_title">تجاوز التشغيل الصوتي المتقدم للتنبيه العادي</string>
-    <string name="salah_alarm_vibration_override_title">تجاوز إعدادات اهتزاز التنبيه العادي</string>
-    <string name="salah_alarm_actions_override_title">تجاوز إعدادات إجراءات التنبيه العادي</string>
-    <string name="salah_alarm_misc_override_title">تجاوز الإعدادات المتنوعة للتنبيه العادي</string>
-    <string name="salah_alarm_display_settings_title">إعدادات عرض تنبيه الصلاة</string>
-
+    <string name="salah_alarms_settings_show_rounding_option_title">إظهار خيار تقريب تنبيهات الصلاة</string>
+    <string name="salah_alarms_settings_show_cap_option_title">إظهار خيار الحد الأقصى لتنبيهات الصلاة</string>
+    <string name="salah_alarms_settings_style_override_title">تجاوز نمط التنبيه العادي</string>
+    <string name="salah_alarms_settings_display_style_override_title">تجاوز نمط عرض التنبيه العادي</string>
+    <string name="salah_alarms_settings_colors_override_title">تجاوز ألوان التنبيه العادي</string>
+    <string name="salah_alarms_settings_font_override_title">تجاوز خط التنبيه العادي</string>
+    <string name="salah_alarms_settings_background_image_override_title">تجاوز صورة خلفية التنبيه العادي</string>
+    <string name="salah_alarms_settings_ringtone_override_title">تجاوز إعدادات نغمة رنين التنبيه العادي</string>
+    <string name="salah_alarms_settings_advanced_audio_override_title">تجاوز التشغيل الصوتي المتقدم للتنبيه العادي</string>
+    <string name="salah_alarms_settings_vibration_override_title">تجاوز إعدادات اهتزاز التنبيه العادي</string>
+    <string name="salah_alarms_settings_actions_override_title">تجاوز إعدادات إجراءات التنبيه العادي</string>
+    <string name="salah_alarms_settings_misc_override_title">تجاوز الإعدادات المتنوعة للتنبيه العادي</string>
+    <string name="salah_alarms_settings_display_settings_title">إعدادات عرض تنبيه الصلاة</string>
+    <string name="salah_alarms_setting_auto_same_as_normal">تلقائي (مثل المنبه العادي)</string>
+    <string name="salah_alarms_setting_auto_summary">تلقائي (%s)</string>
+    <string name="salah_alarms_setting_auto_label">تلقائي</string>
+    <string name="salah_alarms_setting_auto_reset_hint">إعادة الضبط إلى تلقائي</string>
 
     <string name="autodismiss_default_title">الإغلاق التلقائي افتراضيًا</string>
     <string name="autodismiss_default_summary">تفعيل الإغلاق التلقائي تلقائيًا لتنبيهات الصلاة الجديدة</string>
@@ -1013,7 +999,6 @@
     <string name="salah_next_event_info_countdown_format">%1$s إلى %2$s</string>
     <string name="salah_next_event_info_time_format">%1$s عند %2$s</string>
     <string name="salah_alarm_to_event">%1$s إلى %2$s</string>
-
 
     <string name="dialog_add_relational_alarm_title">تنبيه الصلاة</string>
     <string name="relational_alarm_primary_alarm">التنبيه الرئيسي عند</string>
@@ -1029,7 +1014,6 @@
     <string name="relational_alarm_custom">مخصص</string>
     <string name="relational_alarm_save">حفظ</string>
     <string name="relational_alarm_than">عن</string>
-
 
     <string name="salah_rule_at">عند</string>
     <string name="salah_rule_description_base">تنبيه %1$s %2$s</string>
@@ -1088,15 +1072,12 @@
         <item>أبعد</item>
     </string-array>
 
-
     <string name="menu_next_page">التالي</string>
     <string name="menu_previous_page">السابق</string>
-
 
     <string name="menu_salah">أوقات الصلاة</string>
     <string name="salah_countdown_format">%1$s إلى %2$s</string>
     <string name="salah_timezone_warning">ملاحظة: تعرَض هذه الأوقات في %1$s، بينما هاتفُك في %2$s.</string>
-
 
     <string name="salah_widget_events_category_title">الأحداث</string>
     <string name="salah_widget_display_symbols_title">عرض الرموز بدلاً من الأسماء</string>
@@ -1119,7 +1100,6 @@
     <string name="salah_widget_highlight_next_default_color_title">استخدام اللون الافتراضي لتمييز الحدث التالي</string>
     <string name="salah_widget_highlight_next_custom_color_title">لون تمييز الحدث التالي</string>
 
-
     <string name="menu_qibla">القبلة</string>
     <string name="qibla_location_not_set">الموقع غير محدد. يرجى تفعيل GPS أو تحديد مدينة في إعدادات الصلاة لرؤية اتجاه القبلة.</string>
     <string name="qibla_sensors_unavailable">حساسات البوصلة غير متوفرة على هذا الجهاز.</string>
@@ -1134,7 +1114,6 @@
     <string name="qibla_precise_location_action_enable">تفعيل</string>
     <string name="qibla_precise_location_action_continue">متابعة</string>
     <string name="qibla_precise_location_upgrade_button">تفعيل الموقع الدقيق للخريطة</string>
-
 
     <string name="salarm_today_prefix">اليوم، </string>
     <string name="salarm_yesterday_prefix">أمس، </string>
@@ -1170,7 +1149,6 @@
     <string name="salarm_recent_label">حديث</string>
     <string name="salarm_near_city">بالقرب من %s</string>
 
-
     <string name="salarm_preview_countdown_time">1h:24m</string>
     <string name="salarm_preview_next_prayer">إلى الظهر</string>
     <string name="salarm_preview_prayer_fajr">الفجر</string>
@@ -1181,7 +1159,6 @@
     <string name="salarm_preview_dhuhr_time">12:30 م</string>
     <string name="salarm_preview_asr_time">04:15 م</string>
     <string name="salarm_preview_maghrib_time">07:20 م</string>
-
 
     <string name="menu_masjid">المسجد</string>
     <string name="masjid_events_shown_title">الأحداث المعروضة</string>
@@ -1308,7 +1285,6 @@
     <string name="masjid_jamaat_time">وقت الجماعة</string>
     <string name="dnd_permission_required">إذن الوصول إلى وضع عدم الإزعاج مطلوب لتفعيل وضع عدم الإزعاج تلقائيًا.</string>
 
-
     <string name="custom_calc_method_dialog_title">زوايا الحساب المخصصة</string>
     <string name="custom_calc_fajr_angle_label">زاوية الفجر (بين 0° إلى 30°)</string>
     <string name="custom_calc_isha_mode_label">طريقة حساب العشاء</string>
@@ -1323,7 +1299,6 @@
     <string name="salah_calc_angle_summary_format">الفجر: %1$s، العشاء: %2$s</string>
     <string name="salah_calc_angle_degrees_format">%1$s°</string>
     <string name="salah_calc_angle_minutes_format">%1$d دقيقة</string>
-
 
     <string name="salah_high_lat_rule_title">قاعدة خطوط العرض العليا</string>
     <string name="salah_high_lat_rule_auto_format">تلقائي (%s)</string>
@@ -1344,8 +1319,6 @@
     <string name="salah_timesheet_instruction_subtitle">اضغط مطولاً على رؤوس الأعمدة لتخصيص الأعمدة وأسمائها. اضغط مطولاً على رأس التاريخ لتغيير تنسيق التاريخ.</string>
     <string name="salah_timesheet_choose_columns">اختيار الأعمدة</string>
     <string name="salah_timesheet_choose_columns_title">اختيار الأعمدة</string>
-    <string name="salah_ringtone_same_as_normal">تلقائي (مثل المنبه العادي)</string>
-    <string name="auto_ringtone_summary">تلقائي (%s)</string>
     <string name="salah_ringtone_takbir">تكبير</string>
     <string name="salah_timesheet_choose_columns_subtitle">حدد الأحداث لعرضها كأعمدة. اسحب لإعادة الترتيب. اضغط مطولاً لتعيين أسماء مخصصة.</string>
     <string name="salah_timesheet_rename_column_title">إعادة تسمية %1$s</string>

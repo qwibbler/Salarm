@@ -276,7 +276,7 @@ public final class RingtoneModel {
         if (RingtoneUtils.isSameAsNormalRingtone(uri)) {
             Uri normalUri = SettingsDAO.getAlarmRingtoneUriFromSettings(mPrefs, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), false);
             String normalTitle = getRingtoneTitle(normalUri);
-            return localizedContext.getString(R.string.auto_ringtone_summary, normalTitle);
+            return localizedContext.getString(R.string.salah_alarms_setting_auto_summary, normalTitle);
         }
 
         if (RingtoneUtils.isTakbirRingtone(uri)) {

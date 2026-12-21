@@ -2,6 +2,7 @@ package com.qwibbler.salarm.data;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -316,6 +317,249 @@ public class SettingsPrecedenceTest {
             }
         }
         assertEquals(takbirUri, SettingsDAO.getAlarmRingtoneUriFromSettings(newPrefsInstance, null, true));
+    }
+
+    @Test
+    public void testAutoTogglePreferenceFollowsNormalAlarmSetting() {
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_ENABLE_PER_ALARM_AUTO_SILENCE, true)
+                .remove(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE)
+                .apply();
+
+        // In Auto mode, Salah alarm setting inherits normal alarm setting (true)
+        assertFalse(SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, true));
+
+        // Change normal alarm setting to false
+        mPrefs.edit().putBoolean(PreferencesKeys.KEY_ENABLE_PER_ALARM_AUTO_SILENCE, false).apply();
+        // In Auto mode, Salah alarm setting updates dynamically to false
+        assertTrue(SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, true));
+    }
+
+    @Test
+    public void testExplicitToggleOverridePreserved() {
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_ENABLE_PER_ALARM_AUTO_SILENCE, true)
+                .putBoolean(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE, false)
+                .apply();
+
+        // Explicit override false for Salah alarm is preserved despite normal alarm being true
+        assertTrue(SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, true));
+        assertFalse(SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, false));
+    }
+
+    @Test
+    public void testResetToggleToAutoRevertsToNormalSetting() {
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_ENABLE_PER_ALARM_AUTO_SILENCE, true)
+                .putBoolean(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE, false)
+                .apply();
+
+        // Explicitly false
+        assertTrue(SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, true));
+
+        // Reset to Auto (remove Salah key)
+        mPrefs.edit().remove(PreferencesKeys.KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE).apply();
+
+        // Returns to Auto, inheriting normal setting (true)
+        assertFalse(SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, true));
+    }
+
+    @Test
+    public void testAutoListPreferenceFollowsNormalAlarmSetting() {
+        mPrefs.edit()
+                .putString(PreferencesKeys.KEY_REPEAT_MISSED_ALARM, "3")
+                .remove(PreferencesKeys.KEY_SALAH_REPEAT_MISSED_ALARM)
+                .apply();
+
+        assertEquals(3, SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true));
+
+        // Change normal setting to 5
+        mPrefs.edit().putString(PreferencesKeys.KEY_REPEAT_MISSED_ALARM, "5").apply();
+        assertEquals(5, SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true));
+    }
+
+    @Test
+    public void testExplicitListPreferenceOverridePreserved() {
+        mPrefs.edit()
+                .putString(PreferencesKeys.KEY_REPEAT_MISSED_ALARM, "3")
+                .putString(PreferencesKeys.KEY_SALAH_REPEAT_MISSED_ALARM, "10")
+                .apply();
+
+        assertEquals(10, SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true));
+        assertEquals(3, SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, false));
+    }
+
+    @Test
+    public void testAutoVolumePreferenceFollowsNormalAlarmVolume() {
+        mPrefs.edit()
+                .putInt(PreferencesKeys.KEY_ALARM_VOLUME_SETTING, 12)
+                .remove(PreferencesKeys.KEY_SALAH_ALARM_VOLUME_SETTING)
+                .apply();
+
+        assertEquals(12, SettingsDAO.getAlarmVolume(mPrefs, true));
+
+        // Change normal volume
+        mPrefs.edit().putInt(PreferencesKeys.KEY_ALARM_VOLUME_SETTING, 8).apply();
+        assertEquals(8, SettingsDAO.getAlarmVolume(mPrefs, true));
+    }
+
+    @Test
+    public void testAutoSilenceDuration_AutoAndExplicitOverrideBehavior() {
+        // 1. Set base setting to 10 minutes
+        mPrefs.edit()
+                .putInt(PreferencesKeys.KEY_AUTO_SILENCE_DURATION, 10)
+                .remove(PreferencesKeys.KEY_SALAH_AUTO_SILENCE_DURATION)
+                .apply();
+
+        // Confirm Auto: no key in mPrefs for Salah
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_AUTO_SILENCE_DURATION));
+        // Effective value follows base setting (10)
+        assertEquals(10, SettingsDAO.getAlarmTimeout(mPrefs, true));
+
+        // Change base setting to 5 minutes
+        mPrefs.edit().putInt(PreferencesKeys.KEY_AUTO_SILENCE_DURATION, 5).apply();
+        // Salah setting follows new base setting (5)
+        assertEquals(5, SettingsDAO.getAlarmTimeout(mPrefs, true));
+
+        // 2. Set explicit override (15 minutes)
+        mPrefs.edit().putInt(PreferencesKeys.KEY_SALAH_AUTO_SILENCE_DURATION, 15).apply();
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_AUTO_SILENCE_DURATION));
+        assertEquals(15, SettingsDAO.getAlarmTimeout(mPrefs, true));
+
+        // Change base setting again (to 20)
+        mPrefs.edit().putInt(PreferencesKeys.KEY_AUTO_SILENCE_DURATION, 20).apply();
+        // Salah setting remains unchanged (15)
+        assertEquals(15, SettingsDAO.getAlarmTimeout(mPrefs, true));
+
+        // 3. Set explicit override identical to base setting (20)
+        mPrefs.edit().putInt(PreferencesKeys.KEY_SALAH_AUTO_SILENCE_DURATION, 20).apply();
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_AUTO_SILENCE_DURATION));
+        assertEquals(20, SettingsDAO.getAlarmTimeout(mPrefs, true));
+
+        // Base setting changes to 30
+        mPrefs.edit().putInt(PreferencesKeys.KEY_AUTO_SILENCE_DURATION, 30).apply();
+        // Explicit override 20 is preserved
+        assertEquals(20, SettingsDAO.getAlarmTimeout(mPrefs, true));
+
+        // 4. Test explicit Never (0) vs Auto
+        mPrefs.edit().putInt(PreferencesKeys.KEY_SALAH_AUTO_SILENCE_DURATION, 0).apply();
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_AUTO_SILENCE_DURATION));
+        assertEquals(0, SettingsDAO.getAlarmTimeout(mPrefs, true));
+
+        // Base setting changes to 10
+        mPrefs.edit().putInt(PreferencesKeys.KEY_AUTO_SILENCE_DURATION, 10).apply();
+        assertEquals(0, SettingsDAO.getAlarmTimeout(mPrefs, true));
+    }
+
+    @Test
+    public void testSnoozeLength_AutoAndExplicitOverrideBehavior() {
+        // Base setting: 10 minutes
+        mPrefs.edit()
+                .putInt(PreferencesKeys.KEY_ALARM_SNOOZE_DURATION, 10)
+                .remove(PreferencesKeys.KEY_SALAH_ALARM_SNOOZE_DURATION)
+                .apply();
+
+        // Auto mode
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_ALARM_SNOOZE_DURATION));
+        assertEquals(10, SettingsDAO.getSnoozeLength(mPrefs, true));
+
+        // Change base setting
+        mPrefs.edit().putInt(PreferencesKeys.KEY_ALARM_SNOOZE_DURATION, 15).apply();
+        assertEquals(15, SettingsDAO.getSnoozeLength(mPrefs, true));
+
+        // Explicit override: 5 minutes
+        mPrefs.edit().putInt(PreferencesKeys.KEY_SALAH_ALARM_SNOOZE_DURATION, 5).apply();
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_ALARM_SNOOZE_DURATION));
+        assertEquals(5, SettingsDAO.getSnoozeLength(mPrefs, true));
+
+        // Change base setting -> Salah remains 5
+        mPrefs.edit().putInt(PreferencesKeys.KEY_ALARM_SNOOZE_DURATION, 20).apply();
+        assertEquals(5, SettingsDAO.getSnoozeLength(mPrefs, true));
+
+        // Explicit Disabled (-1)
+        mPrefs.edit().putInt(PreferencesKeys.KEY_SALAH_ALARM_SNOOZE_DURATION, -1).apply();
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_ALARM_SNOOZE_DURATION));
+        assertEquals(-1, SettingsDAO.getSnoozeLength(mPrefs, true));
+    }
+
+    @Test
+    public void testDismissAfter_AutoAndExplicitOverrideBehavior() {
+        // Base setting: 10 minutes
+        mPrefs.edit()
+                .putInt(PreferencesKeys.KEY_ALARM_DISMISS_AFTER, 10)
+                .remove(PreferencesKeys.KEY_SALAH_ALARM_DISMISS_AFTER)
+                .apply();
+
+        // Auto mode
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_ALARM_DISMISS_AFTER));
+        assertEquals(10, SettingsDAO.getAlarmDismissAfter(mPrefs, true));
+
+        // Base changes to 15
+        mPrefs.edit().putInt(PreferencesKeys.KEY_ALARM_DISMISS_AFTER, 15).apply();
+        assertEquals(15, SettingsDAO.getAlarmDismissAfter(mPrefs, true));
+
+        // Explicit Never (0)
+        mPrefs.edit().putInt(PreferencesKeys.KEY_SALAH_ALARM_DISMISS_AFTER, 0).apply();
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_ALARM_DISMISS_AFTER));
+        assertEquals(0, SettingsDAO.getAlarmDismissAfter(mPrefs, true));
+
+        // Base changes to 20 -> Explicit Never remains 0
+        mPrefs.edit().putInt(PreferencesKeys.KEY_ALARM_DISMISS_AFTER, 20).apply();
+        assertEquals(0, SettingsDAO.getAlarmDismissAfter(mPrefs, true));
+    }
+
+    @Test
+    public void testVolumeCrescendoDuration_AutoAndExplicitOverrideBehavior() {
+        // Base setting: 30 seconds
+        mPrefs.edit()
+                .putInt(PreferencesKeys.KEY_ALARM_VOLUME_CRESCENDO_DURATION, 30)
+                .remove(PreferencesKeys.KEY_SALAH_ALARM_VOLUME_CRESCENDO_DURATION)
+                .apply();
+
+        // Auto mode
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_ALARM_VOLUME_CRESCENDO_DURATION));
+        assertEquals(30, SettingsDAO.getAlarmVolumeCrescendoDuration(mPrefs, true));
+
+        // Base changes to 60
+        mPrefs.edit().putInt(PreferencesKeys.KEY_ALARM_VOLUME_CRESCENDO_DURATION, 60).apply();
+        assertEquals(60, SettingsDAO.getAlarmVolumeCrescendoDuration(mPrefs, true));
+
+        // Explicit Off (0)
+        mPrefs.edit().putInt(PreferencesKeys.KEY_SALAH_ALARM_VOLUME_CRESCENDO_DURATION, 0).apply();
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_ALARM_VOLUME_CRESCENDO_DURATION));
+        assertEquals(0, SettingsDAO.getAlarmVolumeCrescendoDuration(mPrefs, true));
+
+        // Base changes to 10 -> Explicit Off remains 0
+        mPrefs.edit().putInt(PreferencesKeys.KEY_ALARM_VOLUME_CRESCENDO_DURATION, 10).apply();
+        assertEquals(0, SettingsDAO.getAlarmVolumeCrescendoDuration(mPrefs, true));
+    }
+
+    @Test
+    public void testRepeatMissedAlarms_NeverOptionDistinctFromAuto() {
+        // Base setting: 3 rings
+        mPrefs.edit()
+                .putString(PreferencesKeys.KEY_REPEAT_MISSED_ALARM, "3")
+                .remove(PreferencesKeys.KEY_SALAH_REPEAT_MISSED_ALARM)
+                .apply();
+
+        // Auto mode (absent key)
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_REPEAT_MISSED_ALARM));
+        assertEquals(3, SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true));
+
+        // Explicit "0" (Never)
+        mPrefs.edit().putString(PreferencesKeys.KEY_SALAH_REPEAT_MISSED_ALARM, "0").apply();
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_REPEAT_MISSED_ALARM));
+        assertEquals(0, SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true));
+
+        // Base changes to 5 -> Explicit "0" (Never) remains 0
+        mPrefs.edit().putString(PreferencesKeys.KEY_REPEAT_MISSED_ALARM, "5").apply();
+        assertEquals(0, SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true));
+
+        // Reset to Auto (remove key)
+        mPrefs.edit().remove(PreferencesKeys.KEY_SALAH_REPEAT_MISSED_ALARM).apply();
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_REPEAT_MISSED_ALARM));
+        // Returns to base setting (5)
+        assertEquals(5, SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true));
     }
 
     /**

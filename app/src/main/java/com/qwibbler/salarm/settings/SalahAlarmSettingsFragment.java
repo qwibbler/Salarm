@@ -307,134 +307,112 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
             case KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE -> {
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-
-                if ((boolean) newValue) {
-                    AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                        for (Alarm alarm : currentAlarms) {
-                            if (alarm.relationalRuleId != -1) {
-                                alarm.autoSilenceDuration = SettingsDAO.getAlarmTimeout(mPrefs, true);
-                                mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
-                            }
+                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE, (boolean) newValue).apply();
+                AppExecutors.getDiskIO().execute(() -> {
+                    List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
+                    for (Alarm alarm : currentAlarms) {
+                        if (alarm.relationalRuleId != -1) {
+                            alarm.autoSilenceDuration = SettingsDAO.getAlarmTimeout(mPrefs, true);
+                            mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                         }
-                    });
-                } else {
-                    triggerDisableSettingDialog(KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE);
-                    return false;
-                }
+                    }
+                });
             }
 
             case KEY_SALAH_ENABLE_PER_ALARM_SNOOZE_DURATION -> {
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-
-                if ((boolean) newValue) {
-                    AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                        for (Alarm alarm : currentAlarms) {
-                            if (alarm.relationalRuleId != -1) {
-                                alarm.snoozeDuration = SettingsDAO.getSnoozeLength(mPrefs, true);
-                                mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
-                            }
+                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_SNOOZE_DURATION, (boolean) newValue).apply();
+                AppExecutors.getDiskIO().execute(() -> {
+                    List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
+                    for (Alarm alarm : currentAlarms) {
+                        if (alarm.relationalRuleId != -1) {
+                            alarm.snoozeDuration = SettingsDAO.getSnoozeLength(mPrefs, true);
+                            mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                         }
-                    });
-                } else {
-                    triggerDisableSettingDialog(KEY_SALAH_ENABLE_PER_ALARM_SNOOZE_DURATION);
-                    return false;
-                }
+                    }
+                });
             }
 
             case KEY_SALAH_ENABLE_PER_ALARM_DISMISS_AFTER -> {
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-
-                if ((boolean) newValue) {
-                    AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                        for (Alarm alarm : currentAlarms) {
-                            if (alarm.relationalRuleId != -1) {
-                                alarm.dismissAfter = SettingsDAO.getAlarmDismissAfter(mPrefs, true);
-                                mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
-                            }
+                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_DISMISS_AFTER, (boolean) newValue).apply();
+                AppExecutors.getDiskIO().execute(() -> {
+                    List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
+                    for (Alarm alarm : currentAlarms) {
+                        if (alarm.relationalRuleId != -1) {
+                            alarm.dismissAfter = SettingsDAO.getAlarmDismissAfter(mPrefs, true);
+                            mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                         }
-                    });
-                } else {
-                    triggerDisableSettingDialog(KEY_SALAH_ENABLE_PER_ALARM_DISMISS_AFTER);
-                    return false;
-                }
+                    }
+                });
             }
 
             case KEY_SALAH_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT -> {
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-
-                if ((boolean) newValue) {
-                    AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                        for (Alarm alarm : currentAlarms) {
-                            if (alarm.relationalRuleId != -1) {
-                                alarm.missedAlarmRepeatLimit = SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true);
-                                mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
-                            }
+                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT, (boolean) newValue).apply();
+                AppExecutors.getDiskIO().execute(() -> {
+                    List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
+                    for (Alarm alarm : currentAlarms) {
+                        if (alarm.relationalRuleId != -1) {
+                            alarm.missedAlarmRepeatLimit = SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true);
+                            mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                         }
-                    });
-                } else {
-                    triggerDisableSettingDialog(KEY_SALAH_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT);
-                    return false;
-                }
+                    }
+                });
             }
 
             case KEY_SALAH_REPEAT_MISSED_ALARM -> {
-                final int index = mRepeatMissedAlarmPref.findIndexOfValue((String) newValue);
-                mRepeatMissedAlarmPref.setSummary(mRepeatMissedAlarmPref.getEntries()[index]);
+                String valStr = (String) newValue;
+                if ("auto".equals(valStr)) {
+                    mPrefs.edit().remove(KEY_SALAH_REPEAT_MISSED_ALARM).apply();
+                } else {
+                    mPrefs.edit().putString(KEY_SALAH_REPEAT_MISSED_ALARM, valStr).apply();
+                }
+                mRepeatMissedAlarmPref.setValue(valStr);
+                updateRepeatMissedAlarmSummary();
 
                 if (SettingsDAO.isPerAlarmMissedRepeatLimitDisabled(mPrefs, true)) {
+                    int effectiveLimit = SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true);
                     AppExecutors.getDiskIO().execute(() -> {
                         List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                         for (Alarm alarm : currentAlarms) {
                             if (alarm.relationalRuleId != -1) {
-                                alarm.missedAlarmRepeatLimit = Integer.parseInt((String) newValue);
+                                alarm.missedAlarmRepeatLimit = effectiveLimit;
                                 mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                             }
                         }
                     });
                 }
+                return false;
             }
 
             case KEY_SALAH_ENABLE_PER_ALARM_VOLUME -> {
                 stopRingtonePreview();
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-
-                if ((boolean) newValue) {
-                    AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                        for (Alarm alarm : currentAlarms) {
-                            if (alarm.relationalRuleId != -1) {
-                                alarm.alarmVolume = SettingsDAO.getAlarmVolume(mPrefs, true);
-                                mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
-                            }
+                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_VOLUME, (boolean) newValue).apply();
+                AppExecutors.getDiskIO().execute(() -> {
+                    List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
+                    for (Alarm alarm : currentAlarms) {
+                        if (alarm.relationalRuleId != -1) {
+                            alarm.alarmVolume = SettingsDAO.getAlarmVolume(mPrefs, true);
+                            mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                         }
-                    });
-                } else {
-                    triggerDisableSettingDialog(KEY_SALAH_ENABLE_PER_ALARM_VOLUME);
-                    return false;
-                }
+                    }
+                });
             }
 
             case KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION -> {
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-
-                if ((boolean) newValue) {
-                    AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                        for (Alarm alarm : currentAlarms) {
-                            if (alarm.relationalRuleId != -1) {
-                                alarm.crescendoDuration = SettingsDAO.getAlarmVolumeCrescendoDuration(mPrefs, true);
-                                mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
-                            }
+                mPrefs.edit().putBoolean(KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION, (boolean) newValue).apply();
+                AppExecutors.getDiskIO().execute(() -> {
+                    List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
+                    for (Alarm alarm : currentAlarms) {
+                        if (alarm.relationalRuleId != -1) {
+                            alarm.crescendoDuration = SettingsDAO.getAlarmVolumeCrescendoDuration(mPrefs, true);
+                            mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                         }
-                    });
-                } else {
-                    triggerDisableSettingDialog(KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION);
-                    return false;
-                }
+                    }
+                });
             }
 
             case KEY_SALAH_ENABLE_PER_ALARM_VIBRATION_PATTERN -> {
@@ -609,11 +587,11 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
         mActionsOverridePref = findPreference(KEY_SALAH_ALARM_ACTIONS_OVERRIDE);
         mMiscOverridePref = findPreference(KEY_SALAH_ALARM_MISC_OVERRIDE);
 
-        mRingtoneOverridePref.setOnPreferenceChangeListener(this);
-        mAdvancedAudioOverridePref.setOnPreferenceChangeListener(this);
-        mVibrationOverridePref.setOnPreferenceChangeListener(this);
-        mActionsOverridePref.setOnPreferenceChangeListener(this);
-        mMiscOverridePref.setOnPreferenceChangeListener(this);
+        if (mRingtoneOverridePref != null) mRingtoneOverridePref.setOnPreferenceChangeListener(this);
+        if (mAdvancedAudioOverridePref != null) mAdvancedAudioOverridePref.setOnPreferenceChangeListener(this);
+        if (mVibrationOverridePref != null) mVibrationOverridePref.setOnPreferenceChangeListener(this);
+        if (mActionsOverridePref != null) mActionsOverridePref.setOnPreferenceChangeListener(this);
+        if (mMiscOverridePref != null) mMiscOverridePref.setOnPreferenceChangeListener(this);
 
         mAlarmDisplayCustomizationPref.setOnPreferenceClickListener(this);
 
@@ -625,7 +603,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
         mEnablePerAlarmDismissAfterPref.setOnPreferenceChangeListener(this);
 
-        updateMissedAlarmPrefsVisibility(SettingsDAO.getAlarmTimeout(mPrefs, true), SettingsDAO.getSnoozeLength(mPrefs, true), null);
+        updateMissedAlarmPrefsVisibility(SettingsDAO.getAlarmTimeout(mPrefs, true), SettingsDAO.getSnoozeLength(mPrefs, true));
 
         mRepeatMissedAlarmPref.setOnPreferenceChangeListener(this);
         mRepeatMissedAlarmPref.setSummary(mRepeatMissedAlarmPref.getEntry());
@@ -679,30 +657,10 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
     }
 
     private void updatePreferencesVisibility(@Nullable String changedKey, @Nullable Object newValue) {
-        if (mRingtoneOverridePref == null ||
-            mAdvancedAudioOverridePref == null || mVibrationOverridePref == null ||
-            mActionsOverridePref == null || mMiscOverridePref == null) {
-            return;
-        }
-
-        boolean ringtoneOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_RINGTONE_OVERRIDE)) ? (newValue != null && (boolean) newValue) : mRingtoneOverridePref.isChecked();
-        boolean advancedAudioOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE)) ? (newValue != null && (boolean) newValue) : mAdvancedAudioOverridePref.isChecked();
-        boolean vibrationOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_VIBRATION_OVERRIDE)) ? (newValue != null && (boolean) newValue) : mVibrationOverridePref.isChecked();
-        boolean actionsOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_ACTIONS_OVERRIDE)) ? (newValue != null && (boolean) newValue) : mActionsOverridePref.isChecked();
-        boolean miscOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_MISC_OVERRIDE)) ? (newValue != null && (boolean) newValue) : mMiscOverridePref.isChecked();
-
-        if (mAlarmAutoSilencePref != null) mAlarmAutoSilencePref.setVisible(ringtoneOverride);
-        if (mEnablePerAlarmAutoSilencePref != null) mEnablePerAlarmAutoSilencePref.setVisible(ringtoneOverride);
-        if (mAlarmSnoozeDurationPref != null) mAlarmSnoozeDurationPref.setVisible(ringtoneOverride);
-        if (mEnablePerAlarmSnoozeDurationPref != null) mEnablePerAlarmSnoozeDurationPref.setVisible(ringtoneOverride);
-        if (mDismissAfterPref != null) mDismissAfterPref.setVisible(ringtoneOverride);
-        if (mEnablePerAlarmDismissAfterPref != null) mEnablePerAlarmDismissAfterPref.setVisible(ringtoneOverride);
-        if (mRepeatMissedAlarmPref != null) mRepeatMissedAlarmPref.setVisible(ringtoneOverride);
-        if (mEnablePerAlarmMissedRepeatLimitPref != null) mEnablePerAlarmMissedRepeatLimitPref.setVisible(ringtoneOverride);
-        if (mAlarmVolumePref != null) mAlarmVolumePref.setVisible(ringtoneOverride);
-        if (mEnablePerAlarmVolumePref != null) mEnablePerAlarmVolumePref.setVisible(ringtoneOverride);
-        if (mAlarmVolumeCrescendoDurationPref != null) mAlarmVolumeCrescendoDurationPref.setVisible(ringtoneOverride);
-        if (mEnablePerAlarmVolumeCrescendoDurationPref != null) mEnablePerAlarmVolumeCrescendoDurationPref.setVisible(ringtoneOverride);
+        boolean advancedAudioOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE)) ? (newValue != null && (boolean) newValue) : (mAdvancedAudioOverridePref != null && mAdvancedAudioOverridePref.isChecked());
+        boolean vibrationOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_VIBRATION_OVERRIDE)) ? (newValue != null && (boolean) newValue) : (mVibrationOverridePref != null && mVibrationOverridePref.isChecked());
+        boolean actionsOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_ACTIONS_OVERRIDE)) ? (newValue != null && (boolean) newValue) : (mActionsOverridePref != null && mActionsOverridePref.isChecked());
+        boolean miscOverride = (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_MISC_OVERRIDE)) ? (newValue != null && (boolean) newValue) : (mMiscOverridePref != null && mMiscOverridePref.isChecked());
 
         if (mAdvancedAudioPlaybackPref != null) mAdvancedAudioPlaybackPref.setVisible(advancedAudioOverride);
         if (mAutoRoutingToExternalAudioDevicePref != null)
@@ -734,7 +692,7 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
             mTurnOnBackFlashForTriggeredAlarmPref.setVisible(miscOverride && DeviceUtils.hasBackFlash(requireContext()));
         if (mDisplayLowAlarmVolumeWarningPref != null) mDisplayLowAlarmVolumeWarningPref.setVisible(miscOverride);
 
-        updateMissedAlarmPrefsVisibility(SettingsDAO.getAlarmTimeout(mPrefs, true), SettingsDAO.getSnoozeLength(mPrefs, true), (changedKey != null && changedKey.equals(KEY_SALAH_ALARM_RINGTONE_OVERRIDE)) ? newValue : null);
+        updateMissedAlarmPrefsVisibility(SettingsDAO.getAlarmTimeout(mPrefs, true), SettingsDAO.getSnoozeLength(mPrefs, true));
     }
 
     private void setupFragmentResultListeners() {
@@ -745,17 +703,17 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
             (requestKey, bundle) -> {
                 String key = bundle.getString(AutoSilenceDurationDialogFragment.RESULT_PREF_KEY);
                 if (key == null || !key.startsWith("key_salah_")) return;
-                int newValue = bundle.getInt(AutoSilenceDurationDialogFragment.AUTO_SILENCE_DURATION_VALUE);
 
-                mAlarmAutoSilencePref.setAutoSilenceDuration(newValue);
-                updateMissedAlarmPrefsVisibility(newValue, SettingsDAO.getSnoozeLength(mPrefs, true), null);
+                mAlarmAutoSilencePref.updateSummary();
+                int effectiveValue = SettingsDAO.getAlarmTimeout(mPrefs, true);
+                updateMissedAlarmPrefsVisibility(effectiveValue, SettingsDAO.getSnoozeLength(mPrefs, true));
 
                 if (SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, true)) {
                     AppExecutors.getDiskIO().execute(() -> {
                         List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                         for (Alarm alarm : currentAlarms) {
                             if (alarm.relationalRuleId != -1) {
-                                alarm.autoSilenceDuration = newValue;
+                                alarm.autoSilenceDuration = effectiveValue;
                                 mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                             }
                         }
@@ -767,17 +725,17 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
             (requestKey, bundle) -> {
                 String key = bundle.getString(AlarmSnoozeDurationDialogFragment.RESULT_PREF_KEY);
                 if (key == null || !key.startsWith("key_salah_")) return;
-                int newValue = bundle.getInt(AlarmSnoozeDurationDialogFragment.ALARM_SNOOZE_DURATION_VALUE);
 
-                mAlarmSnoozeDurationPref.setSnoozeDuration(newValue);
-                updateMissedAlarmPrefsVisibility(SettingsDAO.getAlarmTimeout(mPrefs, true), newValue, null);
+                mAlarmSnoozeDurationPref.updateSummary();
+                int effectiveValue = SettingsDAO.getSnoozeLength(mPrefs, true);
+                updateMissedAlarmPrefsVisibility(SettingsDAO.getAlarmTimeout(mPrefs, true), effectiveValue);
 
                 if (SettingsDAO.isPerAlarmSnoozeDurationDisabled(mPrefs, true)) {
                     AppExecutors.getDiskIO().execute(() -> {
                         List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                         for (Alarm alarm : currentAlarms) {
                             if (alarm.relationalRuleId != -1) {
-                                alarm.snoozeDuration = newValue;
+                                alarm.snoozeDuration = effectiveValue;
                                 mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                             }
                         }
@@ -790,16 +748,16 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
             (requestKey, bundle) -> {
                 String key = bundle.getString(DismissAfterDialogFragment.RESULT_PREF_KEY);
                 if (key == null || !key.startsWith("key_salah_")) return;
-                int newValue = bundle.getInt(DismissAfterDialogFragment.DISMISS_AFTER_VALUE);
 
-                mDismissAfterPref.setDismissAfter(newValue);
+                mDismissAfterPref.updateSummary();
+                int effectiveValue = SettingsDAO.getAlarmDismissAfter(mPrefs, true);
 
                 if (SettingsDAO.isPerAlarmDismissAfterDisabled(mPrefs, true)) {
                     AppExecutors.getDiskIO().execute(() -> {
                         List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                         for (Alarm alarm : currentAlarms) {
                             if (alarm.relationalRuleId != -1) {
-                                alarm.dismissAfter = newValue;
+                                alarm.dismissAfter = effectiveValue;
                                 mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                             }
                         }
@@ -811,16 +769,16 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
             (requestKey, bundle) -> {
                 String key = bundle.getString(VolumeCrescendoDurationDialogFragment.RESULT_PREF_KEY);
                 if (key == null || !key.startsWith("key_salah_")) return;
-                int newValue = bundle.getInt(VolumeCrescendoDurationDialogFragment.VOLUME_CRESCENDO_DURATION_VALUE);
 
-                mAlarmVolumeCrescendoDurationPref.setVolumeCrescendoDuration(newValue);
+                mAlarmVolumeCrescendoDurationPref.updateSummary();
+                int effectiveValue = SettingsDAO.getAlarmVolumeCrescendoDuration(mPrefs, true);
 
                 if (SettingsDAO.isPerAlarmCrescendoDurationDisabled(mPrefs, true)) {
                     AppExecutors.getDiskIO().execute(() -> {
                         List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
                         for (Alarm alarm : currentAlarms) {
                             if (alarm.relationalRuleId != -1) {
-                                alarm.crescendoDuration = newValue;
+                                alarm.crescendoDuration = effectiveValue;
                                 mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                             }
                         }
@@ -876,9 +834,8 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
             });
     }
 
-    private void updateMissedAlarmPrefsVisibility(int autoSilenceDuration, int snoozeDuration, @Nullable Object newValue) {
-        boolean ringtoneOverride = (newValue != null) ? (boolean) newValue : (mRingtoneOverridePref != null && mRingtoneOverridePref.isChecked());
-        boolean isVisible = ringtoneOverride && autoSilenceDuration != TIMEOUT_NEVER && snoozeDuration != ALARM_SNOOZE_DURATION_DISABLED;
+    private void updateMissedAlarmPrefsVisibility(int autoSilenceDuration, int snoozeDuration) {
+        boolean isVisible = autoSilenceDuration != TIMEOUT_NEVER && snoozeDuration != ALARM_SNOOZE_DURATION_DISABLED;
         if (mEnablePerAlarmMissedRepeatLimitPref != null) mEnablePerAlarmMissedRepeatLimitPref.setVisible(isVisible);
         if (mRepeatMissedAlarmPref != null) mRepeatMissedAlarmPref.setVisible(isVisible);
     }
@@ -1010,13 +967,66 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
             mAlarmRingtonePref.setSummary(DataModel.getDataModel().getAlarmRingtoneTitle(true));
             mAlarmRingtonePref.setIntent(RingtonePickerActivity.createSalahAlarmRingtonePickerIntentForSettings(requireContext()));
         }
+        if (mAlarmAutoSilencePref != null) {
+            mAlarmAutoSilencePref.updateSummary();
+        }
+        if (mAlarmSnoozeDurationPref != null) {
+            mAlarmSnoozeDurationPref.updateSummary();
+        }
+        if (mDismissAfterPref != null) {
+            mDismissAfterPref.updateSummary();
+        }
+        if (mAlarmVolumeCrescendoDurationPref != null) {
+            mAlarmVolumeCrescendoDurationPref.updateSummary();
+        }
+        if (mAlarmVolumePref != null) {
+            mAlarmVolumePref.updateUIState();
+        }
+        updateRepeatMissedAlarmSummary();
+    }
+
+    private void updateRepeatMissedAlarmSummary() {
+        if (mRepeatMissedAlarmPref == null) return;
+        String value = mPrefs.getString(KEY_SALAH_REPEAT_MISSED_ALARM, "auto");
+        if ("auto".equals(value) || !mPrefs.contains(KEY_SALAH_REPEAT_MISSED_ALARM)) {
+            mRepeatMissedAlarmPref.setValue("auto");
+            int normalLimit = SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, false);
+            String normalSummary = getMissedAlarmRepeatLimitSummary(normalLimit);
+            mRepeatMissedAlarmPref.setSummary(getString(R.string.salah_alarms_setting_auto_summary, normalSummary));
+        } else {
+            mRepeatMissedAlarmPref.setValue(value);
+            int index = mRepeatMissedAlarmPref.findIndexOfValue(value);
+            if (index >= 0) {
+                mRepeatMissedAlarmPref.setSummary(mRepeatMissedAlarmPref.getEntries()[index]);
+            }
+        }
+    }
+
+    private String getMissedAlarmRepeatLimitSummary(int limit) {
+        String valueStr = String.valueOf(limit);
+        String[] values = getResources().getStringArray(R.array.salah_missed_alarm_repeat_limit_values);
+        String[] entries = getResources().getStringArray(R.array.salah_missed_alarm_repeat_limit_entries);
+        for (int i = 0; i < values.length; i++) {
+            if (values[i].equals(valueStr)) {
+                return entries[i];
+            }
+        }
+        return String.valueOf(limit);
     }
 
     private void updateSummaries() {
+        updateRingtonePreferences();
     }
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        if (key == null) return;
+        if (key.startsWith("key_salah_") || key.equals(KEY_DEFAULT_ALARM_RINGTONE) || key.equals(KEY_AUTO_SILENCE_DURATION)
+            || key.equals(KEY_ALARM_SNOOZE_DURATION) || key.equals(KEY_ALARM_DISMISS_AFTER)
+            || key.equals(KEY_REPEAT_MISSED_ALARM) || key.equals(KEY_ALARM_VOLUME_SETTING)
+            || key.equals(KEY_ALARM_VOLUME_CRESCENDO_DURATION)) {
+            updateRingtonePreferences();
+        }
     }
 
     private void nullifyAllPrefs() {

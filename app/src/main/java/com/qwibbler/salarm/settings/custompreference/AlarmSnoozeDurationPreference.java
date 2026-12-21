@@ -11,6 +11,7 @@ import android.util.AttributeSet;
 import androidx.preference.DialogPreference;
 
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.data.SettingsDAO;
 
 /**
  * A custom {@link DialogPreference} that allows users to select the snooze duration for alarms.
@@ -33,26 +34,45 @@ public class AlarmSnoozeDurationPreference extends DialogPreference {
         setPersistent(true);
     }
 
+    public boolean isSalah() {
+        return getKey() != null && getKey().startsWith("key_salah_");
+    }
+
+    public boolean isNotOverridden() {
+        return !isSalah() || getSharedPreferences() == null || !getSharedPreferences().contains(getKey());
+    }
+
+    public void updateSummary() {
+        notifyChanged();
+    }
+
     @Override
     public CharSequence getSummary() {
-        int minutes = getSnoozeDuration();
+        boolean isAuto = isSalah() && isNotOverridden();
+        int minutes = isAuto ? SettingsDAO.getSnoozeLength(getSharedPreferences(), false) : getSnoozeDuration();
 
+        CharSequence formattedSummary;
         if (minutes == ALARM_SNOOZE_DURATION_DISABLED) {
-            return getContext().getString(R.string.snooze_duration_none);
-        }
-
-        int h = minutes / 60;
-        int m = minutes % 60;
-
-        if (h > 0 && m > 0) {
-            String hoursString = getContext().getResources().getQuantityString(R.plurals.hours, h, h);
-            String minutesString = getContext().getResources().getQuantityString(R.plurals.minutes, m, m);
-            return String.format("%s %s", hoursString, minutesString);
-        } else if (h > 0) {
-            return getContext().getResources().getQuantityString(R.plurals.hours, h, h);
+            formattedSummary = getContext().getString(R.string.snooze_duration_none);
         } else {
-            return getContext().getResources().getQuantityString(R.plurals.minutes, m, m);
+            int h = minutes / 60;
+            int m = minutes % 60;
+
+            if (h > 0 && m > 0) {
+                String hoursString = getContext().getResources().getQuantityString(R.plurals.hours, h, h);
+                String minutesString = getContext().getResources().getQuantityString(R.plurals.minutes, m, m);
+                formattedSummary = String.format("%s %s", hoursString, minutesString);
+            } else if (h > 0) {
+                formattedSummary = getContext().getResources().getQuantityString(R.plurals.hours, h, h);
+            } else {
+                formattedSummary = getContext().getResources().getQuantityString(R.plurals.minutes, m, m);
+            }
         }
+
+        if (isAuto) {
+            return getContext().getString(R.string.salah_alarms_setting_auto_summary, formattedSummary);
+        }
+        return formattedSummary;
     }
 
     /**
@@ -61,6 +81,9 @@ public class AlarmSnoozeDurationPreference extends DialogPreference {
      * @return The snooze delay in minutes, or 10 if no value has been previously persisted.
      */
     public int getSnoozeDuration() {
+        if (isSalah() && isNotOverridden()) {
+            return SettingsDAO.getSnoozeLength(getSharedPreferences(), false);
+        }
         return getPersistedInt(DEFAULT_ALARM_SNOOZE_DURATION);
     }
 

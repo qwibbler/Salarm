@@ -425,15 +425,19 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                 final int index = mRepeatMissedAlarmPref.findIndexOfValue((String) newValue);
                 mRepeatMissedAlarmPref.setSummary(mRepeatMissedAlarmPref.getEntries()[index]);
 
-                if (SettingsDAO.isPerAlarmMissedRepeatLimitDisabled(mPrefs)) {
-                    AppExecutors.getDiskIO().execute(() -> {
-                        List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                        for (Alarm alarm : currentAlarms) {
+                AppExecutors.getDiskIO().execute(() -> {
+                    List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
+                    for (Alarm alarm : currentAlarms) {
+                        boolean isSalah = alarm.relationalRuleId != -1;
+                        if (!isSalah && SettingsDAO.isPerAlarmMissedRepeatLimitDisabled(mPrefs, false)) {
                             alarm.missedAlarmRepeatLimit = Integer.parseInt((String) newValue);
                             mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
+                        } else if (isSalah && SettingsDAO.isPerAlarmMissedRepeatLimitDisabled(mPrefs, true)) {
+                            alarm.missedAlarmRepeatLimit = SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true);
+                            mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                         }
-                    });
-                }
+                    }
+                });
             }
 
             case KEY_ENABLE_PER_ALARM_VOLUME -> {
@@ -796,15 +800,19 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                         updateMissedAlarmPrefsVisibility(newValue, SettingsDAO.getSnoozeLength(mPrefs));
 
-                        if (SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs)) {
-                            AppExecutors.getDiskIO().execute(() -> {
-                                List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                                for (Alarm alarm : currentAlarms) {
+                        AppExecutors.getDiskIO().execute(() -> {
+                            List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
+                            for (Alarm alarm : currentAlarms) {
+                                boolean isSalah = alarm.relationalRuleId != -1;
+                                if (!isSalah && SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, false)) {
                                     alarm.autoSilenceDuration = newValue;
                                     mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
+                                } else if (isSalah && SettingsDAO.isPerAlarmAutoSilenceDisabled(mPrefs, true)) {
+                                    alarm.autoSilenceDuration = SettingsDAO.getAlarmTimeout(mPrefs, true);
+                                    mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                                 }
-                            });
-                        }
+                            }
+                        });
                     }
                 }
             });
@@ -822,15 +830,19 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
 
                         updateMissedAlarmPrefsVisibility(SettingsDAO.getAlarmTimeout(mPrefs), newValue);
 
-                        if (SettingsDAO.isPerAlarmSnoozeDurationDisabled(mPrefs)) {
-                            AppExecutors.getDiskIO().execute(() -> {
-                                List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                                for (Alarm alarm : currentAlarms) {
+                        AppExecutors.getDiskIO().execute(() -> {
+                            List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
+                            for (Alarm alarm : currentAlarms) {
+                                boolean isSalah = alarm.relationalRuleId != -1;
+                                if (!isSalah && SettingsDAO.isPerAlarmSnoozeDurationDisabled(mPrefs, false)) {
                                     alarm.snoozeDuration = newValue;
                                     mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
+                                } else if (isSalah && SettingsDAO.isPerAlarmSnoozeDurationDisabled(mPrefs, true)) {
+                                    alarm.snoozeDuration = SettingsDAO.getSnoozeLength(mPrefs, true);
+                                    mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                                 }
-                            });
-                        }
+                            }
+                        });
                     }
                 }
             });
@@ -846,15 +858,19 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                     if (pref != null) {
                         pref.setDismissAfter(newValue);
 
-                        if (SettingsDAO.isPerAlarmDismissAfterDisabled(mPrefs)) {
-                            AppExecutors.getDiskIO().execute(() -> {
-                                List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                                for (Alarm alarm : currentAlarms) {
+                        AppExecutors.getDiskIO().execute(() -> {
+                            List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
+                            for (Alarm alarm : currentAlarms) {
+                                boolean isSalah = alarm.relationalRuleId != -1;
+                                if (!isSalah && SettingsDAO.isPerAlarmDismissAfterDisabled(mPrefs, false)) {
                                     alarm.dismissAfter = newValue;
                                     mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
+                                } else if (isSalah && SettingsDAO.isPerAlarmDismissAfterDisabled(mPrefs, true)) {
+                                    alarm.dismissAfter = SettingsDAO.getAlarmDismissAfter(mPrefs, true);
+                                    mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                                 }
-                            });
-                        }
+                            }
+                        });
                     }
                 }
             });
@@ -870,15 +886,19 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
                     if (pref != null) {
                         pref.setVolumeCrescendoDuration(newValue);
 
-                        if (SettingsDAO.isPerAlarmCrescendoDurationDisabled(mPrefs)) {
-                            AppExecutors.getDiskIO().execute(() -> {
-                                List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
-                                for (Alarm alarm : currentAlarms) {
+                        AppExecutors.getDiskIO().execute(() -> {
+                            List<Alarm> currentAlarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
+                            for (Alarm alarm : currentAlarms) {
+                                boolean isSalah = alarm.relationalRuleId != -1;
+                                if (!isSalah && SettingsDAO.isPerAlarmCrescendoDurationDisabled(mPrefs, false)) {
                                     alarm.crescendoDuration = newValue;
                                     mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
+                                } else if (isSalah && SettingsDAO.isPerAlarmCrescendoDurationDisabled(mPrefs, true)) {
+                                    alarm.crescendoDuration = SettingsDAO.getAlarmVolumeCrescendoDuration(mPrefs, true);
+                                    mAlarmUpdateHandler.asyncUpdateAlarm(alarm, false, true);
                                 }
-                            });
-                        }
+                            }
+                        });
                     }
                 }
             });

@@ -21,4 +21,8 @@
         <attr name="pillHeight" format="dimension" />
     </declare-styleable>
 
+    <declare-styleable name="AutoOverrideSwitchPreference">
+        <attr name="normalKey" format="string" />
+    </declare-styleable>
+
 </resources>

@@ -113,8 +113,6 @@
     <string name="alarm_log_snoozed">Alarm snoozed</string>
     <string name="alarm_log_snoozed_until">Alarm snoozed till %1$s</string>
     <string name="alarm_log_clear">Clear history</string>
-    <string name="salah_ringtone_same_as_normal">Auto (Same as normal alarm)</string>
-    <string name="auto_ringtone_summary">Auto (%s)</string>
     <string name="salah_ringtone_takbir">Takbir</string>
     <string name="alarm_log_clear_confirm">Are you sure you want to clear the alarm history?</string>
     <string name="alarm_log_view_timeline">Timeline</string>
@@ -1716,19 +1714,23 @@
     <!-- Salah Alarms Settings -->
     <string name="salah_alarms_settings_title">Salah Alarms</string>
     <string name="salah_alarms_settings_summary">Settings for salah alarms</string>
-    <string name="show_rounding_option_title">Show option to round the salah alarms</string>
-    <string name="show_cap_option_title">Show option to cap the salah alarms</string>
-    <string name="salah_alarm_style_override_title">Override normal alarm style</string>
-    <string name="salah_alarm_display_style_override_title">Override normal alarm display style</string>
-    <string name="salah_alarm_colors_override_title">Override normal alarm colors</string>
-    <string name="salah_alarm_font_override_title">Override normal alarm font</string>
-    <string name="salah_alarm_background_image_override_title">Override normal alarm background image</string>
-    <string name="salah_alarm_ringtone_override_title">Override normal alarm ringtone settings</string>
-    <string name="salah_alarm_advanced_audio_override_title">Override normal alarm advanced audio playback</string>
-    <string name="salah_alarm_vibration_override_title">Override normal alarm vibration settings</string>
-    <string name="salah_alarm_actions_override_title">Override normal alarm action settings</string>
-    <string name="salah_alarm_misc_override_title">Override normal alarm miscellaneous settings</string>
-    <string name="salah_alarm_display_settings_title">Salah alarm display settings</string>
+    <string name="salah_alarms_settings_show_rounding_option_title">Show option to round the salah alarms</string>
+    <string name="salah_alarms_settings_show_cap_option_title">Show option to cap the salah alarms</string>
+    <string name="salah_alarms_settings_style_override_title">Override normal alarm style</string>
+    <string name="salah_alarms_settings_display_style_override_title">Override normal alarm display style</string>
+    <string name="salah_alarms_settings_colors_override_title">Override normal alarm colors</string>
+    <string name="salah_alarms_settings_font_override_title">Override normal alarm font</string>
+    <string name="salah_alarms_settings_background_image_override_title">Override normal alarm background image</string>
+    <string name="salah_alarms_settings_ringtone_override_title">Override normal alarm ringtone settings</string>
+    <string name="salah_alarms_settings_advanced_audio_override_title">Override normal alarm advanced audio playback</string>
+    <string name="salah_alarms_settings_vibration_override_title">Override normal alarm vibration settings</string>
+    <string name="salah_alarms_settings_actions_override_title">Override normal alarm action settings</string>
+    <string name="salah_alarms_settings_misc_override_title">Override normal alarm miscellaneous settings</string>
+    <string name="salah_alarms_settings_display_settings_title">Salah alarm display settings</string>
+    <string name="salah_alarms_setting_auto_same_as_normal">Auto (Same as normal alarm)</string>
+    <string name="salah_alarms_setting_auto_summary">Auto (%s)</string>
+    <string name="salah_alarms_setting_auto_label">Auto</string>
+    <string name="salah_alarms_setting_auto_reset_hint">Reset setting to Auto (inherit normal alarm setting)</string>
 
     <!-- Salah Alarms Additional Settings -->
     <string name="autodismiss_default_title">Auto-dismiss by default</string>

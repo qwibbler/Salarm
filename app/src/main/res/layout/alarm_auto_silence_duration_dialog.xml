@@ -13,8 +13,61 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="?attr/dialogPreferredPadding"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingHorizontal="?attr/dialogPreferredPadding">
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/auto_silence_auto_checkbox"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:button="@null"
+            android:drawableStart="@drawable/ic_selector_checkbox"
+            android:drawablePadding="20dp"
+            android:text="@string/salah_alarms_setting_auto_same_as_normal"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="16sp"
+            android:visibility="gone"
+            tools:ignore="RtlSymmetry"
+            tools:visibility="visible" />
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/end_of_ringtone_checkbox"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:button="@null"
+            android:drawableStart="@drawable/ic_selector_checkbox"
+            android:drawablePadding="20dp"
+            android:text="@string/auto_silence_end_of_ringtone"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="16sp"
+            tools:checked="false"
+            tools:ignore="RtlSymmetry" />
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/auto_silence_never_checkbox"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackground"
+            android:button="@null"
+            android:drawableStart="@drawable/ic_selector_checkbox"
+            android:drawablePadding="20dp"
+            android:text="@string/label_never"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="16sp"
+            tools:checked="true"
+            tools:ignore="RtlSymmetry" />
+
+        <com.google.android.material.divider.MaterialDivider
+            android:id="@+id/auto_divider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp"
+            android:visibility="gone"
+            app:dividerColor="?attr/colorOutline"
+            tools:visibility="visible" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/text_input_layout_minutes"
@@ -50,42 +103,6 @@
                 tools:ignore="TextContrastCheck" />
 
         </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.divider.MaterialDivider
-            android:id="@+id/divider"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="6dp"
-            app:dividerColor="?attr/colorOutline" />
-
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/end_of_ringtone_checkbox"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackground"
-            android:button="@null"
-            android:drawableStart="@drawable/ic_selector_checkbox"
-            android:drawablePadding="20dp"
-            android:text="@string/auto_silence_end_of_ringtone"
-            android:textSize="16sp"
-            android:textColor="?android:attr/textColorSecondary"
-            tools:ignore="RtlSymmetry"
-            tools:checked="false" />
-
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/auto_silence_never_checkbox"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackground"
-            android:button="@null"
-            android:drawableStart="@drawable/ic_selector_checkbox"
-            android:drawablePadding="20dp"
-            android:text="@string/label_never"
-            android:textSize="16sp"
-            android:textColor="?android:attr/textColorSecondary"
-            tools:ignore="RtlSymmetry"
-            tools:checked="true" />
 
     </LinearLayout>
 

@@ -91,7 +91,7 @@ final class AlarmModel {
                 Uri normalUri = getAlarmRingtoneUriFromSettings(false);
                 String normalTitle = mRingtoneModel.getRingtoneTitle(normalUri);
                 Context context = SalarmApplication.getAppContext();
-                return context.getString(R.string.auto_ringtone_summary, normalTitle);
+                return context.getString(R.string.salah_alarms_setting_auto_summary, normalTitle);
             }
         }
         final Uri uri = isSalah

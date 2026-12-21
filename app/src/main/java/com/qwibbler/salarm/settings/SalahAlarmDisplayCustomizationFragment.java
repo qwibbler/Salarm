@@ -224,7 +224,7 @@ public class SalahAlarmDisplayCustomizationFragment extends BaseSettingsScreenFr
 
     @Override
     protected String getFragmentTitle() {
-        return getString(R.string.salah_alarm_display_settings_title);
+        return getString(R.string.salah_alarms_settings_display_settings_title);
     }
 
     @Override
@@ -696,10 +696,6 @@ public class SalahAlarmDisplayCustomizationFragment extends BaseSettingsScreenFr
         if (mMiscCategory != null) {
             mMiscCategory.setVisible(true);
         }
-    }
-
-    private void updateCategoriesVisibility() {
-        // Redundant now, integrated into updatePreferencesVisibility
     }
 
     private void triggerDisableSettingDialog() {

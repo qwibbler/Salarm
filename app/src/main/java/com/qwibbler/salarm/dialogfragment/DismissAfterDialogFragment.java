@@ -13,6 +13,7 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -81,38 +82,64 @@ public class DismissAfterDialogFragment extends DialogFragment {
         mInput = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         mBinding = AlarmDismissAfterDialogBinding.inflate(getLayoutInflater());
 
+        boolean isSalah = mPrefKey != null && mPrefKey.startsWith("key_salah_");
+        boolean isAuto = isSalah && !prefs.contains(mPrefKey);
+
+        if (isSalah) {
+            mBinding.dismissAutoCheckbox.setVisibility(View.VISIBLE);
+            mBinding.dismissAutoCheckbox.setTypeface(typeFace);
+            mBinding.dismissAutoCheckbox.setText(getString(R.string.salah_alarms_setting_auto_same_as_normal));
+            mBinding.dismissAutoCheckbox.setChecked(isAuto);
+        }
+
         mBinding.dismissNeverCheckbox.setTypeface(typeFace);
         mBinding.editValue.setTypeface(typeFace);
 
-        if (dismissAfter == 0) {
+        if (!isAuto && dismissAfter == 0) {
             mBinding.dismissNeverCheckbox.setChecked(true);
             mBinding.minutesCheckbox.setChecked(false);
             mBinding.snoozesCheckbox.setChecked(false);
             mBinding.editValue.setText("");
-        } else if (dismissAfter > 0) {
+        } else if (!isAuto && dismissAfter > 0) {
             mBinding.dismissNeverCheckbox.setChecked(false);
             mBinding.minutesCheckbox.setChecked(true);
             mBinding.snoozesCheckbox.setChecked(false);
             mBinding.editValue.setText(String.valueOf(dismissAfter));
-        } else {
+        } else if (!isAuto) {
             mBinding.dismissNeverCheckbox.setChecked(false);
             mBinding.minutesCheckbox.setChecked(false);
             mBinding.snoozesCheckbox.setChecked(true);
             mBinding.editValue.setText(String.valueOf(Math.abs(dismissAfter)));
+        } else {
+            mBinding.dismissNeverCheckbox.setChecked(false);
+            mBinding.minutesCheckbox.setChecked(false);
+            mBinding.snoozesCheckbox.setChecked(false);
+            mBinding.editValue.setText("");
         }
 
         updateInputState();
+
+        mBinding.dismissAutoCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isUpdatingInputs) return;
+            isUpdatingInputs = true;
+            if (isChecked) {
+                mBinding.dismissNeverCheckbox.setChecked(false);
+                mBinding.minutesCheckbox.setChecked(false);
+                mBinding.snoozesCheckbox.setChecked(false);
+                mBinding.editValue.setText("");
+            }
+            updateInputState();
+            isUpdatingInputs = false;
+        });
 
         mBinding.dismissNeverCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (isUpdatingInputs) return;
             isUpdatingInputs = true;
             if (isChecked) {
+                mBinding.dismissAutoCheckbox.setChecked(false);
                 mBinding.minutesCheckbox.setChecked(false);
                 mBinding.snoozesCheckbox.setChecked(false);
                 mBinding.editValue.setText("");
-            } else {
-                // At least one must be checked
-                mBinding.dismissNeverCheckbox.setChecked(true);
             }
             updateInputState();
             isUpdatingInputs = false;
@@ -122,6 +149,7 @@ public class DismissAfterDialogFragment extends DialogFragment {
             if (isUpdatingInputs) return;
             isUpdatingInputs = true;
             if (isChecked) {
+                mBinding.dismissAutoCheckbox.setChecked(false);
                 mBinding.dismissNeverCheckbox.setChecked(false);
                 mBinding.snoozesCheckbox.setChecked(false);
                 updateInputState();
@@ -129,7 +157,7 @@ public class DismissAfterDialogFragment extends DialogFragment {
                 if (mInput != null) {
                     mInput.showSoftInput(mBinding.editValue, InputMethodManager.SHOW_IMPLICIT);
                 }
-            } else if (!mBinding.dismissNeverCheckbox.isChecked() && !mBinding.snoozesCheckbox.isChecked()) {
+            } else if (!mBinding.dismissAutoCheckbox.isChecked() && !mBinding.dismissNeverCheckbox.isChecked() && !mBinding.snoozesCheckbox.isChecked()) {
                 mBinding.dismissNeverCheckbox.setChecked(true);
                 mBinding.editValue.setText("");
                 updateInputState();
@@ -141,6 +169,7 @@ public class DismissAfterDialogFragment extends DialogFragment {
             if (isUpdatingInputs) return;
             isUpdatingInputs = true;
             if (isChecked) {
+                mBinding.dismissAutoCheckbox.setChecked(false);
                 mBinding.dismissNeverCheckbox.setChecked(false);
                 mBinding.minutesCheckbox.setChecked(false);
                 updateInputState();
@@ -148,7 +177,7 @@ public class DismissAfterDialogFragment extends DialogFragment {
                 if (mInput != null) {
                     mInput.showSoftInput(mBinding.editValue, InputMethodManager.SHOW_IMPLICIT);
                 }
-            } else if (!mBinding.dismissNeverCheckbox.isChecked() && !mBinding.minutesCheckbox.isChecked()) {
+            } else if (!mBinding.dismissAutoCheckbox.isChecked() && !mBinding.dismissNeverCheckbox.isChecked() && !mBinding.minutesCheckbox.isChecked()) {
                 mBinding.dismissNeverCheckbox.setChecked(true);
                 mBinding.editValue.setText("");
                 updateInputState();
@@ -194,7 +223,7 @@ public class DismissAfterDialogFragment extends DialogFragment {
             (d, w) -> setDismissAfterValue(),
             getString(android.R.string.cancel),
             null,
-            null,
+            getString(R.string.label_default),
             null,
             alertDialog -> {
                 mOkButton = alertDialog.getButton(AlertDialog.BUTTON_POSITIVE);
@@ -205,10 +234,11 @@ public class DismissAfterDialogFragment extends DialogFragment {
     }
 
     private void updateInputState() {
+        boolean autoChecked = mBinding.dismissAutoCheckbox.isChecked();
         boolean minutesChecked = mBinding.minutesCheckbox.isChecked();
         boolean snoozesChecked = mBinding.snoozesCheckbox.isChecked();
 
-        mBinding.textInputLayout.setEnabled(minutesChecked || snoozesChecked);
+        mBinding.textInputLayout.setEnabled(!autoChecked && (minutesChecked || snoozesChecked));
         if (minutesChecked) {
             mBinding.textInputLayout.setHint(getString(R.string.label_minutes));
             mBinding.editValue.setHint(getString(R.string.label_minutes));
@@ -224,18 +254,34 @@ public class DismissAfterDialogFragment extends DialogFragment {
 
     private void updateOkButton() {
         if (mOkButton == null) return;
+        boolean auto = mBinding.dismissAutoCheckbox.isChecked();
         boolean never = mBinding.dismissNeverCheckbox.isChecked();
         boolean valueFilled = !TextUtils.isEmpty(mBinding.editValue.getText());
 
-        mOkButton.setEnabled(never || valueFilled);
+        mOkButton.setEnabled(auto || never || valueFilled);
     }
 
     private void setDismissAfterValue() {
+        if (mBinding.dismissAutoCheckbox.isChecked() && mPrefKey != null && mPrefKey.startsWith("key_salah_")) {
+            SharedPreferences p = getDefaultSharedPreferences(requireContext());
+            p.edit().remove(mPrefKey).apply();
+            Bundle result = new Bundle();
+            result.putString(RESULT_PREF_KEY, mPrefKey);
+            result.putInt(DISMISS_AFTER_VALUE, SettingsDAO.getAlarmDismissAfter(p, false));
+            getParentFragmentManager().setFragmentResult(REQUEST_KEY, result);
+            return;
+        }
+
         int value = 0;
         if (mBinding.minutesCheckbox.isChecked()) {
             value = parseInput(mBinding.editValue.getText());
         } else if (mBinding.snoozesCheckbox.isChecked()) {
             value = -parseInput(mBinding.editValue.getText());
+        }
+
+        if (mPrefKey != null && mPrefKey.startsWith("key_salah_")) {
+            SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+            prefs.edit().putInt(mPrefKey, value).apply();
         }
 
         Bundle result = new Bundle();

@@ -73,7 +73,7 @@ public class RingtoneLoader extends AsyncTaskLoader<List<RingtoneAdapter.Rington
             itemHolders.add(new DownloadAdhanHolder());
 
             if (mIsSalah) {
-                itemHolders.add(new SystemRingtoneHolder(RingtoneUtils.SAME_AS_NORMAL_RINGTONE, getContext().getString(R.string.salah_ringtone_same_as_normal)));
+                itemHolders.add(new SystemRingtoneHolder(RingtoneUtils.SAME_AS_NORMAL_RINGTONE, getContext().getString(R.string.salah_alarms_setting_auto_same_as_normal)));
             }
 
             // Add the item holder for the Music heading.
