@@ -20,12 +20,12 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.qwibbler.salarm.R;
 
-public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
-    implements SharedPreferences.OnSharedPreferenceChangeListener {
+public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat {
 
     private String mNormalKey;
     private boolean mDefaultValue = false;
     private ImageView mResetButton;
+    private AutoOverrideManager.BooleanManager mManager;
     private boolean mIsUpdatingState = false;
 
     public AutoOverrideSwitchPreference(@NonNull Context context, @Nullable AttributeSet attrs) {
@@ -51,25 +51,44 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
 
     public void setNormalKey(String normalKey) {
         mNormalKey = normalKey;
+        initManager();
         updateState();
     }
 
     public void setDefaultValue(boolean defaultValue) {
         mDefaultValue = defaultValue;
+        initManager();
         updateState();
     }
 
-    public boolean isOverridden() {
+    private void initManager() {
         SharedPreferences prefs = getSharedPreferences();
-        return prefs != null && prefs.contains(getKey());
+        String key = getKey();
+        if (prefs == null || key == null || mNormalKey == null) {
+            return;
+        }
+        if (mManager != null && mManager.getOverrideKey().equals(key) && mManager.getNormalKey().equals(mNormalKey)) {
+            return;
+        }
+        mManager = new AutoOverrideManager.BooleanManager(prefs, mNormalKey, key, mDefaultValue);
+        mManager.setListener((effectiveValue, isOverridden) -> updateState());
+    }
+
+    public boolean isOverridden() {
+        initManager();
+        return mManager != null && mManager.isOverridden();
     }
 
     public boolean getEffectiveValue() {
+        initManager();
+        if (mManager != null) {
+            return mManager.getEffectiveValue();
+        }
         SharedPreferences prefs = getSharedPreferences();
         if (prefs == null) {
             return isChecked();
         }
-        if (isOverridden()) {
+        if (prefs.contains(getKey())) {
             return prefs.getBoolean(getKey(), mDefaultValue);
         }
         if (mNormalKey != null) {
@@ -79,15 +98,20 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
     }
 
     public void resetToAuto() {
-        SharedPreferences prefs = getSharedPreferences();
-        if (prefs != null) {
-            prefs.edit().remove(getKey()).apply();
-            if (mResetButton != null) {
-                mResetButton.setVisibility(View.GONE);
+        initManager();
+        if (mManager != null) {
+            mManager.resetToAuto();
+        } else {
+            SharedPreferences prefs = getSharedPreferences();
+            if (prefs != null) {
+                prefs.edit().remove(getKey()).apply();
             }
-            updateState();
-            callChangeListener(null);
         }
+        if (mResetButton != null) {
+            mResetButton.setVisibility(View.GONE);
+        }
+        updateState();
+        callChangeListener(null);
     }
 
     public void updateState() {
@@ -125,6 +149,7 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
             });
         }
 
+        initManager();
         updateState();
     }
 
@@ -132,9 +157,14 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
     protected void onClick() {
         boolean currentEffective = getEffectiveValue();
         boolean newValue = !currentEffective;
-        SharedPreferences prefs = getSharedPreferences();
-        if (prefs != null) {
-            prefs.edit().putBoolean(getKey(), newValue).apply();
+        initManager();
+        if (mManager != null) {
+            mManager.setOverride(newValue);
+        } else {
+            SharedPreferences prefs = getSharedPreferences();
+            if (prefs != null) {
+                prefs.edit().putBoolean(getKey(), newValue).apply();
+            }
         }
         callChangeListener(newValue);
         updateState();
@@ -143,26 +173,16 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat
     @Override
     protected void onAttachedToHierarchy(@NonNull PreferenceManager preferenceManager) {
         super.onAttachedToHierarchy(preferenceManager);
-        SharedPreferences prefs = getSharedPreferences();
-        if (prefs != null) {
-            prefs.registerOnSharedPreferenceChangeListener(this);
-        }
+        initManager();
         updateState();
     }
 
     @Override
     public void onDetached() {
-        SharedPreferences prefs = getSharedPreferences();
-        if (prefs != null) {
-            prefs.unregisterOnSharedPreferenceChangeListener(this);
+        if (mManager != null) {
+            mManager.release();
+            mManager = null;
         }
         super.onDetached();
-    }
-
-    @Override
-    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key != null && (key.equals(getKey()) || key.equals(mNormalKey))) {
-            updateState();
-        }
     }
 }

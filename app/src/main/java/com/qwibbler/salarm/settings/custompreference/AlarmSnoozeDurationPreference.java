@@ -4,14 +4,15 @@ package com.qwibbler.salarm.settings.custompreference;
 
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.ALARM_SNOOZE_DURATION_DISABLED;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_ALARM_SNOOZE_DURATION;
+import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_ALARM_SNOOZE_DURATION;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.util.AttributeSet;
 
 import androidx.preference.DialogPreference;
 
 import com.qwibbler.salarm.R;
-import com.qwibbler.salarm.data.SettingsDAO;
 
 /**
  * A custom {@link DialogPreference} that allows users to select the snooze duration for alarms.
@@ -22,6 +23,8 @@ import com.qwibbler.salarm.data.SettingsDAO;
  */
 public class AlarmSnoozeDurationPreference extends DialogPreference {
 
+    private AutoOverrideManager.IntegerManager mManager;
+
     /**
      * Constructs a new AlarmSnoozeDurationPreference instance, used to manage user preferences
      * related to alarm snooze duration.
@@ -31,7 +34,19 @@ public class AlarmSnoozeDurationPreference extends DialogPreference {
      */
     public AlarmSnoozeDurationPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
-        setPersistent(true);
+        setPersistent(false);
+    }
+
+    private void initManager() {
+        SharedPreferences prefs = getSharedPreferences();
+        String key = getKey();
+        if (prefs == null || key == null) {
+            return;
+        }
+        if (mManager != null && mManager.getOverrideKey().equals(key)) {
+            return;
+        }
+        mManager = new AutoOverrideManager.IntegerManager(prefs, KEY_ALARM_SNOOZE_DURATION, key, DEFAULT_ALARM_SNOOZE_DURATION);
     }
 
     public boolean isSalah() {
@@ -39,7 +54,8 @@ public class AlarmSnoozeDurationPreference extends DialogPreference {
     }
 
     public boolean isNotOverridden() {
-        return !isSalah() || getSharedPreferences() == null || !getSharedPreferences().contains(getKey());
+        initManager();
+        return !isSalah() || (mManager != null && !mManager.isOverridden());
     }
 
     public void updateSummary() {
@@ -48,8 +64,9 @@ public class AlarmSnoozeDurationPreference extends DialogPreference {
 
     @Override
     public CharSequence getSummary() {
+        initManager();
         boolean isAuto = isSalah() && isNotOverridden();
-        int minutes = isAuto ? SettingsDAO.getSnoozeLength(getSharedPreferences(), false) : getSnoozeDuration();
+        int minutes = mManager != null ? mManager.getEffectiveValue() : getSnoozeDuration();
 
         CharSequence formattedSummary;
         if (minutes == ALARM_SNOOZE_DURATION_DISABLED) {
@@ -81,8 +98,9 @@ public class AlarmSnoozeDurationPreference extends DialogPreference {
      * @return The snooze delay in minutes, or 10 if no value has been previously persisted.
      */
     public int getSnoozeDuration() {
-        if (isSalah() && isNotOverridden()) {
-            return SettingsDAO.getSnoozeLength(getSharedPreferences(), false);
+        initManager();
+        if (mManager != null) {
+            return mManager.getEffectiveValue();
         }
         return getPersistedInt(DEFAULT_ALARM_SNOOZE_DURATION);
     }
@@ -93,8 +111,22 @@ public class AlarmSnoozeDurationPreference extends DialogPreference {
      * @param minutes The snooze duration to be stored, in minutes.
      */
     public void setSnoozeDuration(int minutes) {
-        persistInt(minutes);
+        initManager();
+        if (mManager != null) {
+            mManager.setOverride(minutes);
+        } else {
+            persistInt(minutes);
+        }
         notifyChanged();
+    }
+
+    @Override
+    public void onDetached() {
+        if (mManager != null) {
+            mManager.release();
+            mManager = null;
+        }
+        super.onDetached();
     }
 
 }

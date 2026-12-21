@@ -32,6 +32,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceViewHolder;
 
+import com.google.android.material.slider.Slider;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.data.DataModel;
 import com.qwibbler.salarm.data.SettingsDAO;
@@ -39,22 +40,20 @@ import com.qwibbler.salarm.databinding.SettingsPreferenceSliderLayoutBinding;
 import com.qwibbler.salarm.ringtone.RingtonePreviewKlaxon;
 import com.qwibbler.salarm.utils.RingtoneUtils;
 import com.qwibbler.salarm.utils.ThemeUtils;
-import com.google.android.material.slider.Slider;
 
 import java.util.Locale;
 
 public class AlarmVolumePreference extends Preference implements SharedPreferences.OnSharedPreferenceChangeListener {
 
-    private SettingsPreferenceSliderLayoutBinding mBinding;
-
     private final SharedPreferences mPrefs;
-
     private final AudioManager mAudioManager;
     private final int mMinVolume;
     private final int mMaxVolume;
     private final Handler mRingtoneHandler = new Handler(Looper.getMainLooper());
+    private SettingsPreferenceSliderLayoutBinding mBinding;
     private Runnable mRingtoneStopRunnable;
     private boolean mIsPreviewPlaying = false;
+    private AutoOverrideManager.IntegerManager mManager;
 
     public AlarmVolumePreference(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -67,25 +66,39 @@ public class AlarmVolumePreference extends Preference implements SharedPreferenc
         mMaxVolume = mAudioManager.getStreamMaxVolume(STREAM_ALARM) - mMinVolume;
     }
 
+    private void initManager() {
+        String key = getKey();
+        if (mPrefs == null || key == null) {
+            return;
+        }
+        if (mManager != null && mManager.getOverrideKey().equals(key)) {
+            return;
+        }
+        mManager = new AutoOverrideManager.IntegerManager(mPrefs, KEY_ALARM_VOLUME_SETTING, key, mMaxVolume);
+    }
+
     public boolean isSalah() {
         return getKey() != null && getKey().startsWith("key_salah_");
     }
 
     public boolean isOverridden() {
-        return isSalah() && mPrefs != null && mPrefs.contains(getKey());
+        initManager();
+        return isSalah() && mManager != null && mManager.isOverridden();
     }
 
     public void resetToAuto() {
-        if (isSalah() && mPrefs != null) {
-            mPrefs.edit().remove(getKey()).apply();
+        initManager();
+        if (isSalah() && mManager != null) {
+            mManager.resetToAuto();
             updateUIState();
         }
     }
 
     private int getEffectiveVolume() {
-        if (isSalah()) {
+        initManager();
+        if (isSalah() && mManager != null) {
             if (isOverridden()) {
-                return SettingsDAO.getAlarmVolume(mPrefs, true);
+                return mManager.getEffectiveValue();
             }
             if (mPrefs != null && mPrefs.contains(KEY_ALARM_VOLUME_SETTING)) {
                 return SettingsDAO.getAlarmVolume(mPrefs, false);
@@ -172,8 +185,9 @@ public class AlarmVolumePreference extends Preference implements SharedPreferenc
         mBinding.slider.addOnChangeListener((slider, progress, fromUser) -> {
             if (fromUser) {
                 int newVolume = (int) progress + mMinVolume;
-                if (isSalah()) {
-                    mPrefs.edit().putInt(getKey(), newVolume).apply();
+                initManager();
+                if (isSalah() && mManager != null) {
+                    mManager.setOverride(newVolume);
                 } else {
                     mAudioManager.setStreamVolume(STREAM_ALARM, newVolume, 0);
                     persistInt(newVolume);
@@ -207,6 +221,10 @@ public class AlarmVolumePreference extends Preference implements SharedPreferenc
 
     @Override
     public void onDetached() {
+        if (mManager != null) {
+            mManager.release();
+            mManager = null;
+        }
         if (mPrefs != null) {
             mPrefs.unregisterOnSharedPreferenceChangeListener(this);
         }
@@ -274,8 +292,9 @@ public class AlarmVolumePreference extends Preference implements SharedPreferenc
 
     private void updateVolume(AudioManager audioManager) {
         int newVolume = (int) mBinding.slider.getValue() + mMinVolume;
-        if (isSalah()) {
-            mPrefs.edit().putInt(getKey(), newVolume).apply();
+        initManager();
+        if (isSalah() && mManager != null) {
+            mManager.setOverride(newVolume);
             updateUIState();
         } else {
             audioManager.setStreamVolume(STREAM_ALARM, newVolume, 0);

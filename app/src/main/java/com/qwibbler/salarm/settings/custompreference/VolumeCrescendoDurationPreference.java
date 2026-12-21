@@ -3,16 +3,19 @@
 package com.qwibbler.salarm.settings.custompreference;
 
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_VOLUME_CRESCENDO_DURATION;
+import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_ALARM_VOLUME_CRESCENDO_DURATION;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.util.AttributeSet;
 
 import androidx.preference.DialogPreference;
 
 import com.qwibbler.salarm.R;
-import com.qwibbler.salarm.data.SettingsDAO;
 
 public class VolumeCrescendoDurationPreference extends DialogPreference {
+
+    private AutoOverrideManager.IntegerManager mManager;
 
     /**
      * Constructs a new VolumeCrescendoDurationPreference instance, used to manage user preferences
@@ -23,7 +26,19 @@ public class VolumeCrescendoDurationPreference extends DialogPreference {
      */
     public VolumeCrescendoDurationPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
-        setPersistent(true);
+        setPersistent(false);
+    }
+
+    private void initManager() {
+        SharedPreferences prefs = getSharedPreferences();
+        String key = getKey();
+        if (prefs == null || key == null) {
+            return;
+        }
+        if (mManager != null && mManager.getOverrideKey().equals(key)) {
+            return;
+        }
+        mManager = new AutoOverrideManager.IntegerManager(prefs, KEY_ALARM_VOLUME_CRESCENDO_DURATION, key, DEFAULT_VOLUME_CRESCENDO_DURATION);
     }
 
     public boolean isSalah() {
@@ -31,7 +46,8 @@ public class VolumeCrescendoDurationPreference extends DialogPreference {
     }
 
     public boolean isNotOverridden() {
-        return !isSalah() || getSharedPreferences() == null || !getSharedPreferences().contains(getKey());
+        initManager();
+        return !isSalah() || (mManager != null && !mManager.isOverridden());
     }
 
     public void updateSummary() {
@@ -40,8 +56,9 @@ public class VolumeCrescendoDurationPreference extends DialogPreference {
 
     @Override
     public CharSequence getSummary() {
+        initManager();
         boolean isAuto = isSalah() && isNotOverridden();
-        int seconds = isAuto ? SettingsDAO.getAlarmVolumeCrescendoDuration(getSharedPreferences(), false) : getVolumeCrescendoDuration();
+        int seconds = mManager != null ? mManager.getEffectiveValue() : getVolumeCrescendoDuration();
 
         CharSequence formattedSummary;
         if (seconds == DEFAULT_VOLUME_CRESCENDO_DURATION) {
@@ -68,8 +85,9 @@ public class VolumeCrescendoDurationPreference extends DialogPreference {
     }
 
     public int getVolumeCrescendoDuration() {
-        if (isSalah() && isNotOverridden()) {
-            return SettingsDAO.getAlarmVolumeCrescendoDuration(getSharedPreferences(), false);
+        initManager();
+        if (mManager != null) {
+            return mManager.getEffectiveValue();
         }
         return getPersistedInt(DEFAULT_VOLUME_CRESCENDO_DURATION);
     }
@@ -80,8 +98,22 @@ public class VolumeCrescendoDurationPreference extends DialogPreference {
      * @param seconds The volume crescendo duration to be stored, in seconds.
      */
     public void setVolumeCrescendoDuration(int seconds) {
-        persistInt(seconds);
+        initManager();
+        if (mManager != null) {
+            mManager.setOverride(seconds);
+        } else {
+            persistInt(seconds);
+        }
         notifyChanged();
+    }
+
+    @Override
+    public void onDetached() {
+        if (mManager != null) {
+            mManager.release();
+            mManager = null;
+        }
+        super.onDetached();
     }
 
 }

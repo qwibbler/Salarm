@@ -6,17 +6,20 @@ import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_AUTO
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_TIMER_AUTO_SILENCE_DURATION;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TIMEOUT_END_OF_RINGTONE;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TIMEOUT_NEVER;
+import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_AUTO_SILENCE_DURATION;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_TIMER_AUTO_SILENCE_DURATION;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.util.AttributeSet;
 
 import androidx.preference.DialogPreference;
 
 import com.qwibbler.salarm.R;
-import com.qwibbler.salarm.data.SettingsDAO;
 
 public class AutoSilenceDurationPreference extends DialogPreference {
+
+    private AutoOverrideManager.IntegerManager mManager;
 
     /**
      * Constructs a new AutoSilenceDurationPreference instance, used to manage user preferences
@@ -27,7 +30,21 @@ public class AutoSilenceDurationPreference extends DialogPreference {
      */
     public AutoSilenceDurationPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
-        setPersistent(true);
+        setPersistent(false);
+    }
+
+    private void initManager() {
+        SharedPreferences prefs = getSharedPreferences();
+        String key = getKey();
+        if (prefs == null || key == null) {
+            return;
+        }
+        String normalKey = isForTimer() ? KEY_TIMER_AUTO_SILENCE_DURATION : KEY_AUTO_SILENCE_DURATION;
+        int defaultVal = isForTimer() ? DEFAULT_TIMER_AUTO_SILENCE_DURATION : DEFAULT_AUTO_SILENCE_DURATION;
+        if (mManager != null && mManager.getOverrideKey().equals(key) && mManager.getNormalKey().equals(normalKey)) {
+            return;
+        }
+        mManager = new AutoOverrideManager.IntegerManager(prefs, normalKey, key, defaultVal);
     }
 
     public boolean isSalah() {
@@ -35,7 +52,8 @@ public class AutoSilenceDurationPreference extends DialogPreference {
     }
 
     public boolean isNotOverridden() {
-        return !isSalah() || getSharedPreferences() == null || !getSharedPreferences().contains(getKey());
+        initManager();
+        return !isSalah() || (mManager != null && !mManager.isOverridden());
     }
 
     public void updateSummary() {
@@ -44,8 +62,9 @@ public class AutoSilenceDurationPreference extends DialogPreference {
 
     @Override
     public CharSequence getSummary() {
+        initManager();
         boolean isAuto = isSalah() && isNotOverridden();
-        int duration = isAuto ? SettingsDAO.getAlarmTimeout(getSharedPreferences(), false) : getAutoSilenceDuration();
+        int duration = mManager != null ? mManager.getEffectiveValue() : getAutoSilenceDuration();
 
         CharSequence formattedSummary;
         if (duration == TIMEOUT_END_OF_RINGTONE) {
@@ -81,12 +100,28 @@ public class AutoSilenceDurationPreference extends DialogPreference {
      * @return The auto silence duration, or none if no value has been previously persisted.
      */
     public int getAutoSilenceDuration() {
-        if (isSalah() && isNotOverridden()) {
-            return SettingsDAO.getAlarmTimeout(getSharedPreferences(), false);
+        initManager();
+        if (mManager != null) {
+            return mManager.getEffectiveValue();
         }
         return getPersistedInt(isForTimer()
             ? DEFAULT_TIMER_AUTO_SILENCE_DURATION
             : DEFAULT_AUTO_SILENCE_DURATION);
+    }
+
+    /**
+     * Persists the auto silence duration.
+     *
+     * @param duration Duration in seconds (for timers) or minutes (for alarms).
+     */
+    public void setAutoSilenceDuration(int duration) {
+        initManager();
+        if (mManager != null) {
+            mManager.setOverride(duration);
+        } else {
+            persistInt(duration);
+        }
+        notifyChanged();
     }
 
     /**
@@ -96,14 +131,13 @@ public class AutoSilenceDurationPreference extends DialogPreference {
         return KEY_TIMER_AUTO_SILENCE_DURATION.equals(getKey());
     }
 
-    /**
-     * Persists the auto silence duration.
-     *
-     * @param duration Duration in seconds (for timers) or minutes (for alarms).
-     */
-    public void setAutoSilenceDuration(int duration) {
-        persistInt(duration);
-        notifyChanged();
+    @Override
+    public void onDetached() {
+        if (mManager != null) {
+            mManager.release();
+            mManager = null;
+        }
+        super.onDetached();
     }
 
 }
