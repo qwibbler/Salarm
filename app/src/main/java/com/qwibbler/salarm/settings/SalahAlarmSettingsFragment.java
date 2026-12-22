@@ -669,13 +669,15 @@ public class SalahAlarmSettingsFragment extends BaseSettingsScreenFragment
 
         if (mAutoRoutingToExternalAudioDevicePref != null) {
             mAutoRoutingToExternalAudioDevicePref.setVisible(isAdvancedAudioPlaybackEnabled);
-            mAutoRoutingToExternalAudioDevicePref.setEnabled(mHasExternalAudioDeviceConnected);
         }
         if (mSystemMediaVolumePref != null)
             mSystemMediaVolumePref.setVisible(isAdvancedAudioPlaybackEnabled && isAutoRoutingToExternalAudioDevice);
-        if (mExternalAudioDeviceVolumePref != null) mExternalAudioDeviceVolumePref.setVisible(isAdvancedAudioPlaybackEnabled
-            && isAutoRoutingToExternalAudioDevice
-            && SettingsDAO.shouldUseCustomMediaVolume(mPrefs, true));
+        if (mExternalAudioDeviceVolumePref != null) {
+            mExternalAudioDeviceVolumePref.setVisible(isAdvancedAudioPlaybackEnabled
+                && isAutoRoutingToExternalAudioDevice
+                && SettingsDAO.shouldUseCustomMediaVolume(mPrefs, true));
+            mExternalAudioDeviceVolumePref.setEnabled(mExternalAudioDeviceVolumePref.isVisible() && mHasExternalAudioDeviceConnected);
+        }
 
         if (mEnableAlarmVibrationsByDefaultPref != null) mEnableAlarmVibrationsByDefaultPref.setVisible(vibrationOverride);
         if (mVibrationPatternPref != null) mVibrationPatternPref.setVisible(vibrationOverride);

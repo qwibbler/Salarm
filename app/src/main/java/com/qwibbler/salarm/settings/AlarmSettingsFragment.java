@@ -686,7 +686,6 @@ public class AlarmSettingsFragment extends BaseSettingsScreenFragment
         mAdvancedAudioPlaybackPref.setOnPreferenceChangeListener(this);
 
         mAutoRoutingToExternalAudioDevicePref.setVisible(isAdvancedAudioPlaybackEnabled);
-        mAutoRoutingToExternalAudioDevicePref.setEnabled(mHasExternalAudioDeviceConnected);
         mAutoRoutingToExternalAudioDevicePref.setOnPreferenceChangeListener(this);
 
         mSystemMediaVolumePref.setVisible(isAdvancedAudioPlaybackEnabled && isAutoRoutingToExternalAudioDevice);
