@@ -98,6 +98,9 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat {
     }
 
     public void resetToAuto() {
+        if (!callChangeListener(null)) {
+            return;
+        }
         initManager();
         if (mManager != null) {
             mManager.resetToAuto();
@@ -111,7 +114,6 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat {
             mResetButton.setVisibility(View.GONE);
         }
         updateState();
-        callChangeListener(null);
     }
 
     public void updateState() {
@@ -157,6 +159,9 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat {
     protected void onClick() {
         boolean currentEffective = getEffectiveValue();
         boolean newValue = !currentEffective;
+        if (!callChangeListener(newValue)) {
+            return;
+        }
         initManager();
         if (mManager != null) {
             mManager.setOverride(newValue);
@@ -166,7 +171,6 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat {
                 prefs.edit().putBoolean(getKey(), newValue).apply();
             }
         }
-        callChangeListener(newValue);
         updateState();
     }
 

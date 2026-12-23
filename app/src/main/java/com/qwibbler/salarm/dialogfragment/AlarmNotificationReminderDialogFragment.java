@@ -17,6 +17,7 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -127,6 +128,17 @@ public class AlarmNotificationReminderDialogFragment extends DialogFragment {
 
         mBinding = AlarmNotificationReminderDialogBinding.inflate(getLayoutInflater());
 
+        String prefKey = args.getString(ARG_PREF_KEY, null);
+        boolean isSalah = prefKey != null && prefKey.startsWith("key_salah_");
+        boolean isAuto = isSalah && !prefs.contains(prefKey);
+
+        if (isSalah) {
+            mBinding.reminderAutoCheckbox.setVisibility(View.VISIBLE);
+            mBinding.reminderAutoCheckbox.setTypeface(mTypeFace);
+            mBinding.reminderAutoCheckbox.setChecked(isAuto);
+            mBinding.reminderAutoCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> updateInputSate());
+        }
+
         mBinding.editHours.setTypeface(mTypeFace);
         mBinding.editHours.setText(String.valueOf(editHours));
 
@@ -219,36 +231,59 @@ public class AlarmNotificationReminderDialogFragment extends DialogFragment {
      * Updates the enabled state and helper text of the input fields.
      */
     private void updateInputSate() {
+        boolean disable = mBinding.reminderAutoCheckbox.isChecked();
+
         mBinding.textInputLayoutHours.setTypeface(mTypeFace);
         mBinding.textInputLayoutMinutes.setTypeface(mTypeFace);
 
-        mBinding.textInputLayoutHours.setHelperText(getString(R.string.alarm_hours_warning_box_text));
-        mBinding.textInputLayoutMinutes.setHelperText(getString(R.string.alarm_minutes_warning_box_text));
+        mBinding.textInputLayoutHours.setEnabled(!disable);
+        mBinding.textInputLayoutMinutes.setEnabled(!disable);
 
-        TextView hoursHelper = mBinding.textInputLayoutHours.findViewById(com.google.android.material.R.id.textinput_helper_text);
-        hoursHelper.setTypeface(mTypeFace);
-
-        TextView minutesHelper = mBinding.textInputLayoutMinutes.findViewById(com.google.android.material.R.id.textinput_helper_text);
-        minutesHelper.setTypeface(mTypeFace);
-
-        String hoursText = mBinding.editHours.getText() != null ? mBinding.editHours.getText().toString() : "";
-
-        if ("24".equals(hoursText)) {
-            mBinding.editHours.setImeOptions(EditorInfo.IME_ACTION_DONE);
-            mBinding.editHours.setOnEditorActionListener(new ImeDoneListener());
-            mBinding.textInputLayoutMinutes.setEnabled(false);
+        if (disable) {
+            mBinding.textInputLayoutHours.setHelperText(null);
+            mBinding.textInputLayoutMinutes.setHelperText(null);
+            mBinding.editHours.setText("");
+            mBinding.editMinutes.setText("");
         } else {
-            mBinding.editHours.setImeOptions(EditorInfo.IME_ACTION_NEXT);
-            mBinding.textInputLayoutMinutes.setEnabled(true);
-        }
+            mBinding.textInputLayoutHours.setHelperText(getString(R.string.alarm_hours_warning_box_text));
+            mBinding.textInputLayoutMinutes.setHelperText(getString(R.string.alarm_minutes_warning_box_text));
 
-        mBinding.editHours.setInputType(InputType.TYPE_CLASS_NUMBER);
+            TextView hoursHelper = mBinding.textInputLayoutHours.findViewById(com.google.android.material.R.id.textinput_helper_text);
+            hoursHelper.setTypeface(mTypeFace);
+
+            TextView minutesHelper = mBinding.textInputLayoutMinutes.findViewById(com.google.android.material.R.id.textinput_helper_text);
+            minutesHelper.setTypeface(mTypeFace);
+
+            String hoursText = mBinding.editHours.getText() != null ? mBinding.editHours.getText().toString() : "";
+
+            if ("24".equals(hoursText)) {
+                mBinding.editHours.setImeOptions(EditorInfo.IME_ACTION_DONE);
+                mBinding.editHours.setOnEditorActionListener(new ImeDoneListener());
+                mBinding.textInputLayoutMinutes.setEnabled(false);
+            } else {
+                mBinding.editHours.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+                mBinding.textInputLayoutMinutes.setEnabled(true);
+            }
+
+            mBinding.editHours.setInputType(InputType.TYPE_CLASS_NUMBER);
+        }
     }
 
     /**
      * Set the alarm notification reminder time in minutes.
      */
     private void setAlarmNotificationReminderTime() {
+        String prefKey = requireArguments().getString(ARG_PREF_KEY, null);
+        if (mBinding.reminderAutoCheckbox.isChecked() && prefKey != null && prefKey.startsWith("key_salah_")) {
+            SharedPreferences p = getDefaultSharedPreferences(requireContext());
+            p.edit().remove(prefKey).apply();
+            Bundle result = new Bundle();
+            result.putString(RESULT_PREF_KEY, prefKey);
+            result.putInt(ALARM_NOTIFICATION_REMINDER_VALUE, SettingsDAO.getAlarmNotificationReminderTime(p, false));
+            getParentFragmentManager().setFragmentResult(REQUEST_KEY, result);
+            return;
+        }
+
         int hours = 0;
         int minutes = 0;
         int notificationReminderTimeInMinutes;

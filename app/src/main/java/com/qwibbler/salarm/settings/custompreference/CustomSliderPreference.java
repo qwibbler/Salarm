@@ -96,6 +96,16 @@ public class CustomSliderPreference extends Preference {
             return;
         }
         mManager = new AutoOverrideManager.IntegerManager(mPrefs, normalKey, key, getDefaultSliderValue());
+        mManager.setListener((effectiveValue, isOverridden) -> updateUIState());
+    }
+
+    public void updateUIState() {
+        if (mBinding == null) {
+            return;
+        }
+        setSliderProgress(mBinding.summary);
+        updateSliderButtonStates();
+        updateResetButtonStates();
     }
 
     private AutoOverrideManager.IntegerManager getManager() {
@@ -246,23 +256,33 @@ public class CustomSliderPreference extends Preference {
      * Updates the slider summary.
      */
     private void updateSliderSummary(TextView sliderSummary, int progress) {
+        AutoOverrideManager.IntegerManager manager = getManager();
+        boolean isAuto = manager != null && !manager.isOverridden();
+
+        CharSequence formattedText;
         if ((isAlarmBlurIntensityPreference()
             || isTimerBlurIntensityPreference()
             || isScreensaverBlurIntensityPreference())
             && isSliderAtDefault(progress)) {
-            sliderSummary.setText(R.string.label_none);
+            formattedText = getContext().getString(R.string.label_none);
         } else if (progress == getDefaultSliderValue()) {
-            sliderSummary.setText(R.string.label_default);
+            formattedText = getContext().getString(R.string.label_default);
         } else if (isScreensaverBrightnessPreference()
             || isScreensaverAnalogClockSizePreference()
             || isExternalAudioDeviceVolumePreference()
             || isAnalogClockSizePreference()
             || isAlarmAnalogClockSizePreference()) {
-            String formattedText = String.format(Locale.getDefault(), "%d%%", progress);
-            sliderSummary.setText(formattedText);
+            formattedText = String.format(Locale.getDefault(), "%d%%", progress);
         } else {
-            sliderSummary.setText(String.valueOf(progress));
+            formattedText = String.valueOf(progress);
         }
+
+        if (isAuto) {
+            formattedText = getContext().getString(R.string.salah_alarms_setting_auto_summary, formattedText);
+        }
+
+        final CharSequence finalFormattedText = formattedText;
+        sliderSummary.post(() -> sliderSummary.setText(finalFormattedText));
     }
 
     /**
@@ -345,7 +365,13 @@ public class CustomSliderPreference extends Preference {
      * value for the current preference type.</p>
      */
     private void updateResetButtonStates() {
-        boolean isEnabled = isEnabled() && !isSliderAtDefault((int) mBinding.slider.getValue());
+        AutoOverrideManager.IntegerManager manager = getManager();
+        boolean isEnabled;
+        if (manager != null) {
+            isEnabled = isEnabled() && manager.isOverridden();
+        } else {
+            isEnabled = isEnabled() && !isSliderAtDefault((int) mBinding.slider.getValue());
+        }
         mBinding.resetSliderValue.setEnabled(isEnabled);
 
         if (isEnabled) {
@@ -436,6 +462,7 @@ public class CustomSliderPreference extends Preference {
         } else {
             mPrefs.edit().remove(getKey()).apply();
         }
+        updateUIState();
     }
 
     /**

@@ -17,6 +17,7 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -124,8 +125,18 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
 
         mBinding = VibrationStartDelayDialogBinding.inflate(getLayoutInflater());
 
+        String prefKey = args.getString(ARG_PREF_KEY, null);
+        boolean isSalah = prefKey != null && prefKey.startsWith("key_salah_");
+        boolean isAuto = isSalah && !prefs.contains(prefKey);
+
+        if (isSalah) {
+            mBinding.vibrationStartDelayAutoCheckbox.setVisibility(View.VISIBLE);
+            mBinding.vibrationStartDelayAutoCheckbox.setTypeface(mTypeFace);
+            mBinding.vibrationStartDelayAutoCheckbox.setChecked(isAuto);
+        }
+
         mBinding.vibrationStartDelayNoneCheckbox.setTypeface(mTypeFace);
-        mBinding.vibrationStartDelayNoneCheckbox.setChecked(isNone);
+        mBinding.vibrationStartDelayNoneCheckbox.setChecked(!isAuto && isNone);
 
         if (editMinutes == DEFAULT_VIBRATION_START_DELAY) {
             mBinding.editMinutes.setText("");
@@ -143,12 +154,26 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
         mBinding.editMinutes.setOnEditorActionListener(new ImeDoneListener());
         mBinding.editMinutes.addTextChangedListener(mTextWatcher);
 
+        mBinding.vibrationStartDelayAutoCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isUpdatingCheckboxes) return;
+            isUpdatingCheckboxes = true;
+            if (isChecked && mBinding.vibrationStartDelayNoneCheckbox.isChecked()) {
+                mBinding.vibrationStartDelayNoneCheckbox.setChecked(false);
+            }
+            updateInputSate();
+            isUpdatingCheckboxes = false;
+        });
+
         mBinding.vibrationStartDelayNoneCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (isUpdatingCheckboxes) {
                 return;
             }
 
             isUpdatingCheckboxes = true;
+
+            if (isChecked && mBinding.vibrationStartDelayAutoCheckbox.isChecked()) {
+                mBinding.vibrationStartDelayAutoCheckbox.setChecked(false);
+            }
 
             updateInputSate();
 
@@ -223,7 +248,7 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
      * Otherwise, the inputs are enabled and appropriate helper texts are shown.</p>
      */
     private void updateInputSate() {
-        boolean disable = mBinding.vibrationStartDelayNoneCheckbox.isChecked();
+        boolean disable = mBinding.vibrationStartDelayAutoCheckbox.isChecked() || mBinding.vibrationStartDelayNoneCheckbox.isChecked();
 
         mBinding.textInputLayoutMinutes.setTypeface(mTypeFace);
         mBinding.textInputLayoutMinutes.setEnabled(!disable);
@@ -246,7 +271,7 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
      * when the dialog is in manual entry mode.</p>
      */
     private void maybeRequestMinutesFocus() {
-        if (!mBinding.vibrationStartDelayNoneCheckbox.isChecked()) {
+        if (!mBinding.vibrationStartDelayAutoCheckbox.isChecked() && !mBinding.vibrationStartDelayNoneCheckbox.isChecked()) {
             mBinding.editMinutes.requestFocus();
             mInput.showSoftInput(mBinding.editMinutes, InputMethodManager.SHOW_IMPLICIT);
         }
@@ -256,6 +281,17 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
      * Set the vibration start delay in seconds for alarms.
      */
     private void setVibrationStartDelayInSeconds() {
+        String prefKey = requireArguments().getString(ARG_PREF_KEY, null);
+        if (mBinding.vibrationStartDelayAutoCheckbox.isChecked() && prefKey != null && prefKey.startsWith("key_salah_")) {
+            SharedPreferences p = getDefaultSharedPreferences(requireContext());
+            p.edit().remove(prefKey).apply();
+            Bundle result = new Bundle();
+            result.putString(RESULT_PREF_KEY, prefKey);
+            result.putInt(VIBRATION_DELAY_VALUE, SettingsDAO.getVibrationStartDelay(p, false));
+            getParentFragmentManager().setFragmentResult(REQUEST_KEY, result);
+            return;
+        }
+
         int minutes = 0;
         int vibrationStartDelayInSeconds;
 

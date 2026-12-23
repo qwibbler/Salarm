@@ -667,6 +667,210 @@ public class SettingsPrecedenceTest {
         assertEquals(5, SettingsDAO.getMissedAlarmRepeatLimit(mPrefs, true));
     }
 
+    @Test
+    public void testVibrationSettings_AutoAndExplicitOverrideBehavior() {
+        // 1. Auto mode (no Salah override keys set)
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT, true)
+                .putString(PreferencesKeys.KEY_VIBRATION_PATTERN, "strong")
+                .putInt(PreferencesKeys.KEY_VIBRATION_START_DELAY, 60)
+                .putBoolean(PreferencesKeys.KEY_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, true)
+                .apply();
+
+        assertTrue(SettingsDAO.areAlarmVibrationsEnabledByDefault(mPrefs, true));
+        assertEquals("strong", SettingsDAO.getVibrationPattern(mPrefs, true));
+        assertEquals(60, SettingsDAO.getVibrationStartDelay(mPrefs, true));
+        assertTrue(SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(mPrefs, true));
+
+        // Changes to normal alarm vibration settings propagate to Salah alarms in Auto mode
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT, false)
+                .putString(PreferencesKeys.KEY_VIBRATION_PATTERN, "soft")
+                .putInt(PreferencesKeys.KEY_VIBRATION_START_DELAY, 120)
+                .putBoolean(PreferencesKeys.KEY_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, false)
+                .apply();
+
+        assertFalse(SettingsDAO.areAlarmVibrationsEnabledByDefault(mPrefs, true));
+        assertEquals("soft", SettingsDAO.getVibrationPattern(mPrefs, true));
+        assertEquals(120, SettingsDAO.getVibrationStartDelay(mPrefs, true));
+        assertFalse(SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(mPrefs, true));
+
+        // 2. Explicit overrides
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_SALAH_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT, true)
+                .putString(PreferencesKeys.KEY_SALAH_VIBRATION_PATTERN, "heartbeat")
+                .putInt(PreferencesKeys.KEY_SALAH_VIBRATION_START_DELAY, 30)
+                .putBoolean(PreferencesKeys.KEY_SALAH_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, true)
+                .apply();
+
+        assertTrue(SettingsDAO.areAlarmVibrationsEnabledByDefault(mPrefs, true));
+        assertEquals("heartbeat", SettingsDAO.getVibrationPattern(mPrefs, true));
+        assertEquals(30, SettingsDAO.getVibrationStartDelay(mPrefs, true));
+        assertTrue(SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(mPrefs, true));
+
+        // Changing normal settings does not alter explicit overrides
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT, false)
+                .putString(PreferencesKeys.KEY_VIBRATION_PATTERN, "tick_tock")
+                .putInt(PreferencesKeys.KEY_VIBRATION_START_DELAY, 300)
+                .putBoolean(PreferencesKeys.KEY_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, false)
+                .apply();
+
+        assertTrue(SettingsDAO.areAlarmVibrationsEnabledByDefault(mPrefs, true));
+        assertEquals("heartbeat", SettingsDAO.getVibrationPattern(mPrefs, true));
+        assertEquals(30, SettingsDAO.getVibrationStartDelay(mPrefs, true));
+        assertTrue(SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(mPrefs, true));
+
+        // 3. Reset to Auto
+        mPrefs.edit()
+                .remove(PreferencesKeys.KEY_SALAH_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT)
+                .remove(PreferencesKeys.KEY_SALAH_VIBRATION_PATTERN)
+                .remove(PreferencesKeys.KEY_SALAH_VIBRATION_START_DELAY)
+                .remove(PreferencesKeys.KEY_SALAH_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS)
+                .apply();
+
+        assertFalse(SettingsDAO.areAlarmVibrationsEnabledByDefault(mPrefs, true));
+        assertEquals("tick_tock", SettingsDAO.getVibrationPattern(mPrefs, true));
+        assertEquals(300, SettingsDAO.getVibrationStartDelay(mPrefs, true));
+        assertFalse(SettingsDAO.areSnoozedOrDismissedAlarmVibrationsEnabled(mPrefs, true));
+    }
+
+    @Test
+    public void testActionSettings_AutoAndExplicitOverrideBehavior() {
+        // Auto mode
+        mPrefs.edit()
+                .putString(PreferencesKeys.KEY_VOLUME_BUTTONS, "1")
+                .putString(PreferencesKeys.KEY_POWER_BUTTON, "2")
+                .putString(PreferencesKeys.KEY_FLIP_ACTION, "1")
+                .apply();
+
+        assertEquals(DataModel.VolumeButtonBehavior.SNOOZE, SettingsDAO.getAlarmVolumeButtonBehavior(mPrefs, true));
+        assertEquals(DataModel.PowerButtonBehavior.DISMISS, SettingsDAO.getAlarmPowerButtonBehavior(mPrefs, true));
+        assertEquals(1, SettingsDAO.getFlipAction(mPrefs, true));
+
+        // Explicit override
+        mPrefs.edit()
+                .putString(PreferencesKeys.KEY_SALAH_VOLUME_BUTTONS, "2")
+                .putString(PreferencesKeys.KEY_SALAH_POWER_BUTTON, "0")
+                .putString(PreferencesKeys.KEY_SALAH_FLIP_ACTION, "0")
+                .apply();
+
+        assertEquals(DataModel.VolumeButtonBehavior.DISMISS, SettingsDAO.getAlarmVolumeButtonBehavior(mPrefs, true));
+        assertEquals(DataModel.PowerButtonBehavior.NOTHING, SettingsDAO.getAlarmPowerButtonBehavior(mPrefs, true));
+        assertEquals(0, SettingsDAO.getFlipAction(mPrefs, true));
+
+        // Reset to Auto ("auto" string or key removal)
+        mPrefs.edit()
+                .remove(PreferencesKeys.KEY_SALAH_VOLUME_BUTTONS)
+                .remove(PreferencesKeys.KEY_SALAH_POWER_BUTTON)
+                .remove(PreferencesKeys.KEY_SALAH_FLIP_ACTION)
+                .apply();
+
+        assertEquals(DataModel.VolumeButtonBehavior.SNOOZE, SettingsDAO.getAlarmVolumeButtonBehavior(mPrefs, true));
+        assertEquals(DataModel.PowerButtonBehavior.DISMISS, SettingsDAO.getAlarmPowerButtonBehavior(mPrefs, true));
+        assertEquals(1, SettingsDAO.getFlipAction(mPrefs, true));
+    }
+
+    @Test
+    public void testMiscSettings_AutoAndExplicitOverrideBehavior() {
+        // Auto mode
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_DISPLAY_DISMISS_BUTTON, true)
+                .putInt(PreferencesKeys.KEY_ALARM_NOTIFICATION_REMINDER, 15)
+                .putBoolean(PreferencesKeys.KEY_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM, false)
+                .apply();
+
+        assertTrue(SettingsDAO.isDismissButtonDisplayedWhenAlarmEnabled(mPrefs, true));
+        assertEquals(15, SettingsDAO.getAlarmNotificationReminderTime(mPrefs, true));
+        assertFalse(SettingsDAO.shouldTurnOnBackFlashForTriggeredAlarm(mPrefs, true));
+
+        // Explicit override
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_SALAH_DISPLAY_DISMISS_BUTTON, false)
+                .putInt(PreferencesKeys.KEY_SALAH_ALARM_NOTIFICATION_REMINDER, 45)
+                .putBoolean(PreferencesKeys.KEY_SALAH_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM, true)
+                .apply();
+
+        assertFalse(SettingsDAO.isDismissButtonDisplayedWhenAlarmEnabled(mPrefs, true));
+        assertEquals(45, SettingsDAO.getAlarmNotificationReminderTime(mPrefs, true));
+        assertTrue(SettingsDAO.shouldTurnOnBackFlashForTriggeredAlarm(mPrefs, true));
+
+        // Reset to Auto
+        mPrefs.edit()
+                .remove(PreferencesKeys.KEY_SALAH_DISPLAY_DISMISS_BUTTON)
+                .remove(PreferencesKeys.KEY_SALAH_ALARM_NOTIFICATION_REMINDER)
+                .remove(PreferencesKeys.KEY_SALAH_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM)
+                .apply();
+
+        assertTrue(SettingsDAO.isDismissButtonDisplayedWhenAlarmEnabled(mPrefs, true));
+        assertEquals(15, SettingsDAO.getAlarmNotificationReminderTime(mPrefs, true));
+        assertFalse(SettingsDAO.shouldTurnOnBackFlashForTriggeredAlarm(mPrefs, true));
+    }
+
+    @Test
+    public void testMigration_overrideFalseClearsDormantKeys_overrideTruePreservesKeys() {
+        // Case 1: Category override flag was FALSE, but dormant keys existed in SharedPreferences
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_SALAH_ALARM_VIBRATION_OVERRIDE, false)
+                .putString(PreferencesKeys.KEY_SALAH_VIBRATION_PATTERN, "strong")
+                .putInt(PreferencesKeys.KEY_SALAH_VIBRATION_START_DELAY, 60)
+                .putBoolean(PreferencesKeys.KEY_SALAH_ALARM_ACTIONS_OVERRIDE, false)
+                .putString(PreferencesKeys.KEY_SALAH_VOLUME_BUTTONS, "2")
+                .apply();
+
+        SettingsDAO.migrateSalahAlarmSettings(mPrefs);
+
+        // Verify that override flags are removed
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_ALARM_VIBRATION_OVERRIDE));
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_ALARM_ACTIONS_OVERRIDE));
+
+        // Verify that dormant keys were cleared (setting => null) so they inherit normal settings (Auto mode)
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_VIBRATION_PATTERN));
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_VIBRATION_START_DELAY));
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_VOLUME_BUTTONS));
+
+        // Case 2: Category override flag was TRUE
+        mPrefs.edit()
+                .putBoolean(PreferencesKeys.KEY_SALAH_ALARM_VIBRATION_OVERRIDE, true)
+                .putString(PreferencesKeys.KEY_SALAH_VIBRATION_PATTERN, "heartbeat")
+                .apply();
+
+        SettingsDAO.migrateSalahAlarmSettings(mPrefs);
+
+        // Verify category override flag was removed but explicit override setting was preserved
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_ALARM_VIBRATION_OVERRIDE));
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_VIBRATION_PATTERN));
+        assertEquals("heartbeat", mPrefs.getString(PreferencesKeys.KEY_SALAH_VIBRATION_PATTERN, null));
+    }
+
+    @Test
+    public void testShakeIntensity_AutoAndExplicitOverrideBehavior() {
+        // Auto mode: normal shake intensity = 16
+        mPrefs.edit()
+                .putInt(PreferencesKeys.KEY_SHAKE_INTENSITY, 16)
+                .remove(PreferencesKeys.KEY_SALAH_SHAKE_INTENSITY)
+                .apply();
+
+        // Effective value follows normal setting (16)
+        assertEquals(16, SettingsDAO.getShakeIntensity(mPrefs, true));
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_SHAKE_INTENSITY));
+
+        // Explicit override = 25
+        mPrefs.edit().putInt(PreferencesKeys.KEY_SALAH_SHAKE_INTENSITY, 25).apply();
+        assertTrue(mPrefs.contains(PreferencesKeys.KEY_SALAH_SHAKE_INTENSITY));
+        assertEquals(25, SettingsDAO.getShakeIntensity(mPrefs, true));
+
+        // Normal setting changes to 20 -> explicit override 25 is preserved
+        mPrefs.edit().putInt(PreferencesKeys.KEY_SHAKE_INTENSITY, 20).apply();
+        assertEquals(25, SettingsDAO.getShakeIntensity(mPrefs, true));
+
+        // Reset to Auto (removes key_salah_shake_intensity)
+        mPrefs.edit().remove(PreferencesKeys.KEY_SALAH_SHAKE_INTENSITY).apply();
+        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_SHAKE_INTENSITY));
+        // Effective value returns to normal setting (20)
+        assertEquals(20, SettingsDAO.getShakeIntensity(mPrefs, true));
+    }
+
     /**
      * Simple in-memory FakeSharedPreferences for unit testing.
      */

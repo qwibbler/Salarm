@@ -496,6 +496,93 @@ public final class SettingsDAO {
     }
 
     /**
+     * Migrates legacy category-level override settings to per-setting Auto/Override architecture.
+     * If a category override switch was false (or missing when category keys exist), the dormant individual
+     * override keys under that category are cleared (set to null/removed) so they inherit the normal settings.
+     */
+    public static void migrateSalahAlarmSettings(SharedPreferences prefs) {
+        if (prefs == null) return;
+        SharedPreferences.Editor editor = prefs.edit();
+        boolean changed = false;
+
+        if (prefs.contains(KEY_SALAH_ALARM_VIBRATION_OVERRIDE)) {
+            boolean override = prefs.getBoolean(KEY_SALAH_ALARM_VIBRATION_OVERRIDE, false);
+            if (!override) {
+                editor.remove(KEY_SALAH_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT);
+                editor.remove(KEY_SALAH_VIBRATION_PATTERN);
+                editor.remove(KEY_SALAH_ENABLE_PER_ALARM_VIBRATION_PATTERN);
+                editor.remove(KEY_SALAH_VIBRATION_START_DELAY);
+                editor.remove(KEY_SALAH_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS);
+            }
+            editor.remove(KEY_SALAH_ALARM_VIBRATION_OVERRIDE);
+            changed = true;
+        }
+
+        if (prefs.contains(KEY_SALAH_ALARM_ACTIONS_OVERRIDE)) {
+            boolean override = prefs.getBoolean(KEY_SALAH_ALARM_ACTIONS_OVERRIDE, false);
+            if (!override) {
+                editor.remove(KEY_SALAH_VOLUME_BUTTONS);
+                editor.remove(KEY_SALAH_POWER_BUTTON);
+                editor.remove(KEY_SALAH_HEADPHONES_BUTTON);
+                editor.remove(KEY_SALAH_FLIP_ACTION);
+                editor.remove(KEY_SALAH_SHAKE_ACTION);
+                editor.remove(KEY_SALAH_SHAKE_INTENSITY);
+            }
+            editor.remove(KEY_SALAH_ALARM_ACTIONS_OVERRIDE);
+            changed = true;
+        }
+
+        if (prefs.contains(KEY_SALAH_ALARM_MISC_OVERRIDE)) {
+            boolean override = prefs.getBoolean(KEY_SALAH_ALARM_MISC_OVERRIDE, false);
+            if (!override) {
+                editor.remove(KEY_SALAH_DISPLAY_DISMISS_BUTTON);
+                editor.remove(KEY_SALAH_ALARM_NOTIFICATION_REMINDER);
+                editor.remove(KEY_SALAH_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM);
+                editor.remove(KEY_SALAH_DISPLAY_LOW_ALARM_VOLUME_WARNING);
+            }
+            editor.remove(KEY_SALAH_ALARM_MISC_OVERRIDE);
+            changed = true;
+        }
+
+        if (prefs.contains(KEY_SALAH_ALARM_RINGTONE_OVERRIDE)) {
+            boolean override = prefs.getBoolean(KEY_SALAH_ALARM_RINGTONE_OVERRIDE, false);
+            if (!override) {
+                editor.remove(KEY_SALAH_DEFAULT_ALARM_RINGTONE);
+                editor.remove(KEY_SALAH_AUTO_SILENCE_DURATION);
+                editor.remove(KEY_SALAH_ENABLE_PER_ALARM_AUTO_SILENCE);
+                editor.remove(KEY_SALAH_ALARM_SNOOZE_DURATION);
+                editor.remove(KEY_SALAH_ENABLE_PER_ALARM_SNOOZE_DURATION);
+                editor.remove(KEY_SALAH_ALARM_DISMISS_AFTER);
+                editor.remove(KEY_SALAH_ENABLE_PER_ALARM_DISMISS_AFTER);
+                editor.remove(KEY_SALAH_REPEAT_MISSED_ALARM);
+                editor.remove(KEY_SALAH_ENABLE_PER_ALARM_MISSED_REPEAT_LIMIT);
+                editor.remove(KEY_SALAH_ALARM_VOLUME_SETTING);
+                editor.remove(KEY_SALAH_ENABLE_PER_ALARM_VOLUME);
+                editor.remove(KEY_SALAH_ALARM_VOLUME_CRESCENDO_DURATION);
+                editor.remove(KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION);
+            }
+            editor.remove(KEY_SALAH_ALARM_RINGTONE_OVERRIDE);
+            changed = true;
+        }
+
+        if (prefs.contains(KEY_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE)) {
+            boolean override = prefs.getBoolean(KEY_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE, false);
+            if (!override) {
+                editor.remove(KEY_SALAH_ADVANCED_AUDIO_PLAYBACK);
+                editor.remove(KEY_SALAH_AUTO_ROUTING_TO_EXTERNAL_AUDIO_DEVICE);
+                editor.remove(KEY_SALAH_SYSTEM_MEDIA_VOLUME);
+                editor.remove(KEY_SALAH_EXTERNAL_AUDIO_DEVICE_VOLUME);
+            }
+            editor.remove(KEY_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE);
+            changed = true;
+        }
+
+        if (changed) {
+            editor.apply();
+        }
+    }
+
+    /**
      * @return {@code true} if the Qibla tab is visible in the bottom navigation menu. {@code false} otherwise.
      */
     public static boolean isQiblaTabVisible(SharedPreferences prefs) {
@@ -1087,56 +1174,151 @@ public final class SettingsDAO {
     private static boolean getBooleanSetting(SharedPreferences prefs, boolean isSalah,
                                              String salahKey, String basicKey, boolean defaultValue) {
         if (isSalah && prefs.contains(salahKey)) {
-            return prefs.getBoolean(salahKey, defaultValue);
+            try {
+                return prefs.getBoolean(salahKey, defaultValue);
+            } catch (ClassCastException e) {
+                prefs.edit().remove(salahKey).apply();
+            }
         }
-        return prefs.getBoolean(basicKey, defaultValue);
+        try {
+            return prefs.getBoolean(basicKey, defaultValue);
+        } catch (ClassCastException e) {
+            return defaultValue;
+        }
     }
 
     private static boolean getBooleanSetting(SharedPreferences prefs, boolean isSalah, boolean overrideEnabled,
                                              String salahKey, String basicKey, boolean defaultValue) {
         if (isSalah && overrideEnabled && prefs.contains(salahKey)) {
-            return prefs.getBoolean(salahKey, defaultValue);
+            try {
+                return prefs.getBoolean(salahKey, defaultValue);
+            } catch (ClassCastException e) {
+                prefs.edit().remove(salahKey).apply();
+            }
         }
-        return prefs.getBoolean(basicKey, defaultValue);
+        try {
+            return prefs.getBoolean(basicKey, defaultValue);
+        } catch (ClassCastException e) {
+            return defaultValue;
+        }
     }
 
     private static int getIntSetting(SharedPreferences prefs, boolean isSalah,
                                      String salahKey, String basicKey, int defaultValue) {
         if (isSalah && prefs.contains(salahKey)) {
-            return prefs.getInt(salahKey, defaultValue);
+            try {
+                return prefs.getInt(salahKey, defaultValue);
+            } catch (ClassCastException e) {
+                try {
+                    String strVal = prefs.getString(salahKey, null);
+                    if (strVal != null && !"auto".equals(strVal)) {
+                        return Integer.parseInt(strVal);
+                    }
+                } catch (Exception ignored) {
+                    prefs.edit().remove(salahKey).apply();
+                }
+            }
         }
-        return prefs.getInt(basicKey, defaultValue);
+        try {
+            return prefs.getInt(basicKey, defaultValue);
+        } catch (ClassCastException e) {
+            try {
+                String strVal = prefs.getString(basicKey, null);
+                if (strVal != null) return Integer.parseInt(strVal);
+            } catch (Exception ignored) {}
+            return defaultValue;
+        }
     }
 
     private static int getIntSetting(SharedPreferences prefs, boolean isSalah, boolean overrideEnabled,
                                      String salahKey, String basicKey, int defaultValue) {
         if (isSalah && overrideEnabled && prefs.contains(salahKey)) {
-            return prefs.getInt(salahKey, defaultValue);
+            try {
+                return prefs.getInt(salahKey, defaultValue);
+            } catch (ClassCastException e) {
+                try {
+                    String strVal = prefs.getString(salahKey, null);
+                    if (strVal != null && !"auto".equals(strVal)) {
+                        return Integer.parseInt(strVal);
+                    }
+                } catch (Exception ignored) {
+                    prefs.edit().remove(salahKey).apply();
+                }
+            }
         }
-        return prefs.getInt(basicKey, defaultValue);
+        try {
+            return prefs.getInt(basicKey, defaultValue);
+        } catch (ClassCastException e) {
+            try {
+                String strVal = prefs.getString(basicKey, null);
+                if (strVal != null) return Integer.parseInt(strVal);
+            } catch (Exception ignored) {}
+            return defaultValue;
+        }
     }
 
     private static String getStringSetting(SharedPreferences prefs, boolean isSalah,
                                            String salahKey, String basicKey, String defaultValue) {
         if (isSalah && prefs.contains(salahKey)) {
-            String val = prefs.getString(salahKey, defaultValue);
-            if (val != null && !"auto".equals(val)) {
-                return val;
+            try {
+                String val = prefs.getString(salahKey, defaultValue);
+                if (val != null && !"auto".equals(val)) {
+                    return val;
+                }
+            } catch (ClassCastException e) {
+                try {
+                    int intVal = prefs.getInt(salahKey, Integer.MIN_VALUE);
+                    if (intVal != Integer.MIN_VALUE) {
+                        return String.valueOf(intVal);
+                    }
+                } catch (Exception ignored) {
+                    prefs.edit().remove(salahKey).apply();
+                }
             }
         }
-        return prefs.getString(basicKey, defaultValue);
+        try {
+            return prefs.getString(basicKey, defaultValue);
+        } catch (ClassCastException e) {
+            try {
+                int intVal = prefs.getInt(basicKey, Integer.MIN_VALUE);
+                if (intVal != Integer.MIN_VALUE) {
+                    return String.valueOf(intVal);
+                }
+            } catch (Exception ignored) {}
+            return defaultValue;
+        }
     }
 
     private static String getStringSetting(SharedPreferences prefs, boolean isSalah, boolean overrideEnabled,
                                            String salahKey, String basicKey, String defaultValue) {
         if (isSalah && overrideEnabled && prefs.contains(salahKey)) {
-            String val = prefs.getString(salahKey, defaultValue);
-            if (val != null && !"auto".equals(val)) {
-                return val;
+            try {
+                String val = prefs.getString(salahKey, defaultValue);
+                if (val != null && !"auto".equals(val)) {
+                    return val;
+                }
+            } catch (ClassCastException e) {
+                try {
+                    int intVal = prefs.getInt(salahKey, Integer.MIN_VALUE);
+                    if (intVal != Integer.MIN_VALUE) {
+                        return String.valueOf(intVal);
+                    }
+                } catch (Exception ignored) {
+                    prefs.edit().remove(salahKey).apply();
+                }
             }
-            return prefs.getString(salahKey, defaultValue);
         }
-        return prefs.getString(basicKey, defaultValue);
+        try {
+            return prefs.getString(basicKey, defaultValue);
+        } catch (ClassCastException e) {
+            try {
+                int intVal = prefs.getInt(basicKey, Integer.MIN_VALUE);
+                if (intVal != Integer.MIN_VALUE) {
+                    return String.valueOf(intVal);
+                }
+            } catch (Exception ignored) {}
+            return defaultValue;
+        }
     }
 
     /**
@@ -1341,7 +1523,7 @@ public final class SettingsDAO {
     }
 
     public static VolumeButtonBehavior getAlarmVolumeButtonBehavior(SharedPreferences prefs, boolean isSalah) {
-        final String value = getStringSetting(prefs, isSalah, isSalahAlarmActionsOverrideEnabled(prefs),
+        final String value = getStringSetting(prefs, isSalah,
             KEY_SALAH_VOLUME_BUTTONS, KEY_VOLUME_BUTTONS, DEFAULT_VOLUME_BEHAVIOR);
         return switch (value) {
             case DEFAULT_VOLUME_BEHAVIOR -> VolumeButtonBehavior.NOTHING;
@@ -1353,7 +1535,7 @@ public final class SettingsDAO {
     }
 
     public static PowerButtonBehavior getAlarmPowerButtonBehavior(SharedPreferences prefs, boolean isSalah) {
-        final String value = getStringSetting(prefs, isSalah, isSalahAlarmActionsOverrideEnabled(prefs),
+        final String value = getStringSetting(prefs, isSalah,
             KEY_SALAH_POWER_BUTTON, KEY_POWER_BUTTON, DEFAULT_POWER_BEHAVIOR);
         return switch (value) {
             case DEFAULT_POWER_BEHAVIOR -> PowerButtonBehavior.NOTHING;
@@ -1364,7 +1546,7 @@ public final class SettingsDAO {
     }
 
     public static HeadphonesButtonBehavior getHeadphonesButtonBehavior(SharedPreferences prefs, boolean isSalah) {
-        final String value = getStringSetting(prefs, isSalah, isSalahAlarmActionsOverrideEnabled(prefs),
+        final String value = getStringSetting(prefs, isSalah,
             KEY_SALAH_HEADPHONES_BUTTON, KEY_HEADPHONES_BUTTON, DEFAULT_HEADPHONES_BUTTON_BEHAVIOR);
         return switch (value) {
             case DEFAULT_HEADPHONES_BUTTON_BEHAVIOR -> HeadphonesButtonBehavior.NOTHING;
@@ -1482,7 +1664,7 @@ public final class SettingsDAO {
     }
 
     public static int getFlipAction(SharedPreferences prefs, boolean isSalah) {
-        final String string = getStringSetting(prefs, isSalah, isSalahAlarmActionsOverrideEnabled(prefs),
+        final String string = getStringSetting(prefs, isSalah,
             KEY_SALAH_FLIP_ACTION, KEY_FLIP_ACTION, DEFAULT_FLIP_ACTION);
         return Integer.parseInt(string);
     }
@@ -1495,7 +1677,7 @@ public final class SettingsDAO {
     }
 
     public static int getShakeAction(SharedPreferences prefs, boolean isSalah) {
-        final String string = getStringSetting(prefs, isSalah, isSalahAlarmActionsOverrideEnabled(prefs),
+        final String string = getStringSetting(prefs, isSalah,
             KEY_SALAH_SHAKE_ACTION, KEY_SHAKE_ACTION, DEFAULT_SHAKE_ACTION);
         return Integer.parseInt(string);
     }
@@ -1508,7 +1690,7 @@ public final class SettingsDAO {
     }
 
     public static int getShakeIntensity(SharedPreferences pref, boolean isSalah) {
-        return getIntSetting(pref, isSalah, isSalahAlarmActionsOverrideEnabled(pref),
+        return getIntSetting(pref, isSalah,
             KEY_SALAH_SHAKE_INTENSITY, KEY_SHAKE_INTENSITY, DEFAULT_SHAKE_INTENSITY);
     }
 
@@ -1521,12 +1703,12 @@ public final class SettingsDAO {
     }
 
     public static boolean isDismissButtonDisplayedWhenAlarmEnabled(SharedPreferences pref, boolean isSalah) {
-        return getBooleanSetting(pref, isSalah, isSalahAlarmMiscOverrideEnabled(pref),
+        return getBooleanSetting(pref, isSalah,
             KEY_SALAH_DISPLAY_DISMISS_BUTTON, KEY_DISPLAY_DISMISS_BUTTON, DEFAULT_DISPLAY_DISMISS_BUTTON);
     }
 
     public static int getAlarmNotificationReminderTime(SharedPreferences prefs, boolean isSalah) {
-        return getIntSetting(prefs, isSalah, isSalahAlarmMiscOverrideEnabled(prefs),
+        return getIntSetting(prefs, isSalah,
             KEY_SALAH_ALARM_NOTIFICATION_REMINDER, KEY_ALARM_NOTIFICATION_REMINDER, DEFAULT_ALARM_NOTIFICATION_REMINDER);
     }
 
@@ -1561,7 +1743,7 @@ public final class SettingsDAO {
     }
 
     public static boolean isPerAlarmVibrationPatternEnabled(SharedPreferences prefs, boolean isSalah) {
-        return getBooleanSetting(prefs, isSalah, isSalahAlarmVibrationOverrideEnabled(prefs),
+        return getBooleanSetting(prefs, isSalah,
             KEY_SALAH_ENABLE_PER_ALARM_VIBRATION_PATTERN, KEY_ENABLE_PER_ALARM_VIBRATION_PATTERN, DEFAULT_ENABLE_PER_ALARM_VIBRATION_PATTERN);
     }
 
@@ -1573,12 +1755,12 @@ public final class SettingsDAO {
     }
 
     public static String getVibrationPattern(SharedPreferences prefs, boolean isSalah) {
-        return getStringSetting(prefs, isSalah, isSalahAlarmVibrationOverrideEnabled(prefs),
+        return getStringSetting(prefs, isSalah,
             KEY_SALAH_VIBRATION_PATTERN, KEY_VIBRATION_PATTERN, DEFAULT_VIBRATION_PATTERN);
     }
 
     public static int getVibrationStartDelay(SharedPreferences prefs, boolean isSalah) {
-        return getIntSetting(prefs, isSalah, isSalahAlarmVibrationOverrideEnabled(prefs),
+        return getIntSetting(prefs, isSalah,
             KEY_SALAH_VIBRATION_START_DELAY, KEY_VIBRATION_START_DELAY, DEFAULT_VIBRATION_START_DELAY);
     }
 
@@ -1590,7 +1772,7 @@ public final class SettingsDAO {
     }
 
     public static boolean areAlarmVibrationsEnabledByDefault(SharedPreferences pref, boolean isSalah) {
-        return getBooleanSetting(pref, isSalah, isSalahAlarmVibrationOverrideEnabled(pref),
+        return getBooleanSetting(pref, isSalah,
             KEY_SALAH_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT, KEY_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT, DEFAULT_ENABLE_ALARM_VIBRATIONS_BY_DEFAULT);
     }
 
@@ -1603,7 +1785,7 @@ public final class SettingsDAO {
     }
 
     public static boolean areSnoozedOrDismissedAlarmVibrationsEnabled(SharedPreferences pref, boolean isSalah) {
-        return getBooleanSetting(pref, isSalah, isSalahAlarmVibrationOverrideEnabled(pref),
+        return getBooleanSetting(pref, isSalah,
             KEY_SALAH_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, KEY_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS, DEFAULT_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS);
     }
 
@@ -1616,7 +1798,7 @@ public final class SettingsDAO {
     }
 
     public static boolean shouldTurnOnBackFlashForTriggeredAlarm(SharedPreferences pref, boolean isSalah) {
-        return getBooleanSetting(pref, isSalah, isSalahAlarmMiscOverrideEnabled(pref),
+        return getBooleanSetting(pref, isSalah,
             KEY_SALAH_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM, KEY_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM, DEFAULT_TURN_ON_BACK_FLASH_FOR_TRIGGERED_ALARM);
     }
 
@@ -1636,7 +1818,7 @@ public final class SettingsDAO {
     }
 
     public static boolean isLowAlarmVolumeWarningDisplayed(SharedPreferences pref, boolean isSalah) {
-        return getBooleanSetting(pref, isSalah, isSalahAlarmMiscOverrideEnabled(pref),
+        return getBooleanSetting(pref, isSalah,
             KEY_SALAH_DISPLAY_LOW_ALARM_VOLUME_WARNING, KEY_DISPLAY_LOW_ALARM_VOLUME_WARNING, DEFAULT_DISPLAY_LOW_ALARM_VOLUME_WARNING);
     }
 

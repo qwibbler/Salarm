@@ -225,21 +225,14 @@
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
 
-        <androidx.preference.SwitchPreferenceCompat
-            android:defaultValue="false"
-            android:key="key_salah_alarm_vibration_override"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/salah_alarms_settings_vibration_override_title"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <androidx.preference.SwitchPreferenceCompat
+        <com.qwibbler.salarm.settings.custompreference.AutoOverrideSwitchPreference
             android:defaultValue="false"
             android:key="key_salah_enable_alarm_vibrations_by_default"
             android:layout="@layout/settings_preference_layout"
             android:summary="@string/alarm_settings_general_summary"
             android:title="@string/enable_alarm_vibrations_by_default_setting_title"
             app:iconSpaceReserved="false"
+            app:normalKey="key_enable_alarm_vibrations_by_default"
             app:singleLineTitle="false" />
 
         <com.qwibbler.salarm.settings.custompreference.VibrationPatternPreference
@@ -249,12 +242,13 @@
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 
-        <androidx.preference.SwitchPreferenceCompat
+        <com.qwibbler.salarm.settings.custompreference.AutoOverrideSwitchPreference
             android:defaultValue="false"
             android:key="key_salah_enable_per_alarm_vibration_pattern"
             android:layout="@layout/settings_preference_layout"
             android:title="@string/enable_per_alarm_vibration_pattern_title"
             app:iconSpaceReserved="false"
+            app:normalKey="key_enable_per_alarm_vibration_pattern"
             app:singleLineTitle="false" />
 
         <com.qwibbler.salarm.settings.custompreference.VibrationStartDelayPreference
@@ -264,13 +258,14 @@
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 
-        <androidx.preference.SwitchPreferenceCompat
+        <com.qwibbler.salarm.settings.custompreference.AutoOverrideSwitchPreference
             android:defaultValue="false"
             android:key="key_salah_enable_snoozed_or_dismissed_alarm_vibrations"
             android:layout="@layout/settings_preference_layout"
             android:summary="@string/enable_snoozed_or_dismissed_alarm_vibrations_summary"
             android:title="@string/enable_snoozed_or_dismissed_alarm_vibrations_title"
             app:iconSpaceReserved="false"
+            app:normalKey="key_enable_snoozed_or_dismissed_alarm_vibrations"
             app:singleLineTitle="false" />
 
     </PreferenceCategory>
@@ -280,18 +275,10 @@
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
 
-        <androidx.preference.SwitchPreferenceCompat
-            android:defaultValue="false"
-            android:key="key_salah_alarm_actions_override"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/salah_alarms_settings_actions_override_title"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
         <ListPreference
-            android:defaultValue="-1"
-            android:entries="@array/volume_button_setting_entries"
-            android:entryValues="@array/volume_button_setting_values"
+            android:defaultValue="auto"
+            android:entries="@array/salah_volume_button_setting_entries"
+            android:entryValues="@array/salah_volume_button_setting_values"
             android:key="key_salah_volume_button_setting"
             android:layout="@layout/settings_preference_layout"
             android:title="@string/volume_button_setting_title"
@@ -299,9 +286,9 @@
             app:singleLineTitle="false" />
 
         <ListPreference
-            android:defaultValue="0"
-            android:entries="@array/action_setting_entries"
-            android:entryValues="@array/side_button_setting_values"
+            android:defaultValue="auto"
+            android:entries="@array/salah_action_setting_entries"
+            android:entryValues="@array/salah_side_button_setting_values"
             android:key="key_salah_power_button"
             android:layout="@layout/settings_preference_layout"
             android:title="@string/power_button_title"
@@ -309,9 +296,9 @@
             app:singleLineTitle="false" />
 
         <ListPreference
-            android:defaultValue="0"
-            android:entries="@array/action_setting_entries"
-            android:entryValues="@array/side_button_setting_values"
+            android:defaultValue="auto"
+            android:entries="@array/salah_action_setting_entries"
+            android:entryValues="@array/salah_side_button_setting_values"
             android:key="key_salah_headphones_button"
             android:layout="@layout/settings_preference_layout"
             android:title="@string/headphones_button_title"
@@ -319,9 +306,9 @@
             app:singleLineTitle="false" />
 
         <ListPreference
-            android:defaultValue="0"
-            android:entries="@array/action_setting_entries"
-            android:entryValues="@array/side_button_setting_values"
+            android:defaultValue="auto"
+            android:entries="@array/salah_action_setting_entries"
+            android:entryValues="@array/salah_side_button_setting_values"
             android:key="key_salah_flip_action"
             android:layout="@layout/settings_preference_layout"
             android:title="@string/flip_action_title"
@@ -329,9 +316,9 @@
             app:singleLineTitle="false" />
 
         <ListPreference
-            android:defaultValue="0"
-            android:entries="@array/action_setting_entries"
-            android:entryValues="@array/side_button_setting_values"
+            android:defaultValue="auto"
+            android:entries="@array/salah_action_setting_entries"
+            android:entryValues="@array/salah_side_button_setting_values"
             android:key="key_salah_shake_action"
             android:layout="@layout/settings_preference_layout"
             android:title="@string/shake_action_title"
@@ -355,21 +342,14 @@
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
 
-        <androidx.preference.SwitchPreferenceCompat
-            android:defaultValue="false"
-            android:key="key_salah_alarm_misc_override"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/salah_alarms_settings_misc_override_title"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-        <androidx.preference.SwitchPreferenceCompat
+        <com.qwibbler.salarm.settings.custompreference.AutoOverrideSwitchPreference
             android:defaultValue="true"
             android:key="key_salah_display_dismiss_button"
             android:layout="@layout/settings_preference_layout"
             android:summary="@string/display_dismiss_button_summary"
             android:title="@string/display_dismiss_button_title"
             app:iconSpaceReserved="false"
+            app:normalKey="key_display_dismiss_button"
             app:singleLineTitle="false" />
 
         <com.qwibbler.salarm.settings.custompreference.AlarmNotificationReminderPreference
@@ -379,21 +359,23 @@
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 
-        <androidx.preference.SwitchPreferenceCompat
+        <com.qwibbler.salarm.settings.custompreference.AutoOverrideSwitchPreference
             android:defaultValue="false"
             android:key="key_salah_turn_on_back_flash_for_triggered_alarm"
             android:layout="@layout/settings_preference_layout"
             android:summary="@string/alarm_settings_general_summary"
             android:title="@string/turn_on_back_flash_for_triggered_alarm_title"
             app:iconSpaceReserved="false"
+            app:normalKey="key_turn_on_back_flash_for_triggered_alarm"
             app:singleLineTitle="false" />
 
-        <androidx.preference.SwitchPreferenceCompat
+        <com.qwibbler.salarm.settings.custompreference.AutoOverrideSwitchPreference
             android:defaultValue="true"
             android:key="key_salah_display_low_alarm_volume_warning"
             android:layout="@layout/settings_preference_layout"
             android:title="@string/display_low_alarm_volume_warning_title"
             app:iconSpaceReserved="false"
+            app:normalKey="key_display_low_alarm_volume_warning"
             app:singleLineTitle="false" />
 
     </PreferenceCategory>
