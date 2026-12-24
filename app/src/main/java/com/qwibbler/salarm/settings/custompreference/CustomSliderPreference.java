@@ -83,9 +83,7 @@ public class CustomSliderPreference extends Preference {
             return;
         }
         String normalKey = null;
-        if (KEY_SALAH_EXTERNAL_AUDIO_DEVICE_VOLUME.equals(key)) {
-            normalKey = KEY_EXTERNAL_AUDIO_DEVICE_VOLUME;
-        } else if (KEY_SALAH_SHAKE_INTENSITY.equals(key)) {
+        if (KEY_SALAH_SHAKE_INTENSITY.equals(key)) {
             normalKey = KEY_SHAKE_INTENSITY;
         }
         if (normalKey == null) {
@@ -639,7 +637,7 @@ public class CustomSliderPreference extends Preference {
      * an external audio device is connected. {@code false} otherwise.
      */
     private boolean isExternalAudioDeviceVolumePreference() {
-        return getKey().equals(KEY_EXTERNAL_AUDIO_DEVICE_VOLUME) || getKey().equals(KEY_SALAH_EXTERNAL_AUDIO_DEVICE_VOLUME);
+        return getKey().equals(KEY_EXTERNAL_AUDIO_DEVICE_VOLUME);
     }
 
     /**

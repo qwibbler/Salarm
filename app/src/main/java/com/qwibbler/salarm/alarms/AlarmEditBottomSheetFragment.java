@@ -309,7 +309,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mAlarm = new Alarm(alarmFromArguments);
         mIsSalah = mAlarm.relationalRuleId != -1;
 
-        mAlarmBoldTypeface = ThemeUtils.boldTypeface(SettingsDAO.getAlarmFont(mPrefs, mIsSalah));
+        mAlarmBoldTypeface = ThemeUtils.boldTypeface(SettingsDAO.getAlarmFont(mPrefs));
 
         mBinding = AlarmEditBottomSheetBinding.inflate(getLayoutInflater());
 
@@ -1116,7 +1116,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void bindAlarmBackgroundImage() {
-        if (!SettingsDAO.isPerAlarmBackgroundImageEnable(mPrefs, mIsSalah)) {
+        if (!SettingsDAO.isPerAlarmBackgroundImageEnable(mPrefs)) {
             mBinding.alarmBackgroundImageLayout.setVisibility(GONE);
             return;
         }
@@ -1147,11 +1147,11 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void bindBlurIntensity() {
-        final boolean hasGlobalImage = !TextUtils.isEmpty(SettingsDAO.getAlarmBackgroundImage(mPrefs, mIsSalah));
+        final boolean hasGlobalImage = !TextUtils.isEmpty(SettingsDAO.getAlarmBackgroundImage(mPrefs));
         final boolean hasSpecificImage = !TextUtils.isEmpty(mAlarm.backgroundImage);
 
         if (SdkUtils.isBeforeAndroid12()
-            || !SettingsDAO.isPerAlarmBackgroundImageEnable(mPrefs, mIsSalah)
+            || !SettingsDAO.isPerAlarmBackgroundImageEnable(mPrefs)
             || (!hasGlobalImage && !hasSpecificImage)) {
             mBinding.alarmBlurIntensityLayout.setVisibility(GONE);
             return;

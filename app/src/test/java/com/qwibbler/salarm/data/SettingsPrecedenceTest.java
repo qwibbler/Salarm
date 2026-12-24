@@ -439,34 +439,22 @@ public class SettingsPrecedenceTest {
     }
 
     @Test
-    public void testAdvancedAudioPlaybackTriStateBehavior() {
+    public void testAdvancedAudioPlaybackNeverOverriddenBySalah() {
         mPrefs.edit()
                 .putBoolean(PreferencesKeys.KEY_ADVANCED_AUDIO_PLAYBACK, true)
                 .remove(PreferencesKeys.KEY_SALAH_ADVANCED_AUDIO_PLAYBACK)
                 .apply();
 
-        // In Auto mode, follows normal setting (true)
-        assertTrue(SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs, true));
+        // Follows normal setting (true) for Salah alarm
+        assertTrue(SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs));
 
-        // Change normal setting to false
+        // Change normal setting to false -> Salah alarm follows normal setting (false)
         mPrefs.edit().putBoolean(PreferencesKeys.KEY_ADVANCED_AUDIO_PLAYBACK, false).apply();
-        assertFalse(SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs, true));
+        assertFalse(SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs));
 
-        // Explicit override true
+        // Stored KEY_SALAH_ADVANCED_AUDIO_PLAYBACK = true is ignored for Salah alarms
         mPrefs.edit().putBoolean(PreferencesKeys.KEY_SALAH_ADVANCED_AUDIO_PLAYBACK, true).apply();
-        assertTrue(SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs, true));
-
-        // Normal setting changes to true, but override false is preserved
-        mPrefs.edit()
-                .putBoolean(PreferencesKeys.KEY_ADVANCED_AUDIO_PLAYBACK, true)
-                .putBoolean(PreferencesKeys.KEY_SALAH_ADVANCED_AUDIO_PLAYBACK, false)
-                .apply();
-        assertFalse(SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs, true));
-
-        // Reset to Auto (remove key)
-        mPrefs.edit().remove(PreferencesKeys.KEY_SALAH_ADVANCED_AUDIO_PLAYBACK).apply();
-        assertFalse(mPrefs.contains(PreferencesKeys.KEY_SALAH_ADVANCED_AUDIO_PLAYBACK));
-        assertTrue(SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs, true));
+        assertFalse(SettingsDAO.isAdvancedAudioPlaybackEnabled(mPrefs));
     }
 
     @Test

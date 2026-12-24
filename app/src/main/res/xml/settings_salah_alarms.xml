@@ -48,20 +48,6 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/style_category_title"
-        app:allowDividerAbove="false"
-        app:iconSpaceReserved="false">
-
-        <Preference
-            android:key="key_salah_alarm_display_customization"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/salah_alarms_settings_display_settings_title"
-            app:iconSpaceReserved="false"
-            app:singleLineTitle="false" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory
         android:title="@string/ringtone_category_title"
         app:allowDividerAbove="false"
         app:iconSpaceReserved="false">
@@ -171,51 +157,6 @@
             android:title="@string/enable_per_alarm_crescendo_duration_title"
             app:iconSpaceReserved="false"
             app:normalKey="key_enable_per_alarm_volume_crescendo_duration"
-            app:singleLineTitle="false" />
-
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:title="@string/advanced_audio_playback_category_title"
-        app:allowDividerAbove="false"
-        app:iconSpaceReserved="false">
-
-        <com.qwibbler.salarm.settings.custompreference.AutoOverrideSwitchPreference
-            android:defaultValue="false"
-            android:key="key_salah_advanced_audio_playback"
-            android:layout="@layout/settings_preference_layout"
-            android:summary="@string/advanced_audio_playback_summary"
-            android:title="@string/advanced_audio_playback_title"
-            app:iconSpaceReserved="false"
-            app:normalKey="key_advanced_audio_playback"
-            app:singleLineTitle="false" />
-
-        <com.qwibbler.salarm.settings.custompreference.AutoOverrideSwitchPreference
-            android:defaultValue="false"
-            android:key="key_salah_auto_routing_to_external_audio_device"
-            android:layout="@layout/settings_preference_layout"
-            android:title="@string/auto_routing_to_external_audio_device_title"
-            app:iconSpaceReserved="false"
-            app:normalKey="key_auto_routing_to_external_audio_device"
-            app:singleLineTitle="false" />
-
-        <com.qwibbler.salarm.settings.custompreference.AutoOverrideSwitchPreference
-            android:defaultValue="true"
-            android:key="key_salah_system_media_volume"
-            android:layout="@layout/settings_preference_layout"
-            android:summary="@string/system_media_volume_summary"
-            android:title="@string/system_media_volume_title"
-            app:iconSpaceReserved="false"
-            app:normalKey="key_system_media_volume"
-            app:singleLineTitle="false" />
-
-        <com.qwibbler.salarm.settings.custompreference.CustomSliderPreference
-            android:key="key_salah_external_audio_device_volume"
-            android:layout="@layout/settings_preference_slider_layout"
-            android:max="100"
-            android:summary="@string/label_default"
-            android:title="@string/external_audio_device_volume_title"
-            app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 
     </PreferenceCategory>

@@ -184,15 +184,6 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_AUTO_TAG_SALAH_NAME = "Salah";
     public static final String DEFAULT_AUTO_TAG_MASJID_NAME = "Masjid";
     public static final String DEFAULT_AUTO_TAG_INTERNATIONAL_NAME = "International";
-    public static final boolean DEFAULT_SALAH_ALARM_DISPLAY_STYLE_OVERRIDE = false;
-    public static final boolean DEFAULT_SALAH_ALARM_COLORS_OVERRIDE = false;
-    public static final boolean DEFAULT_SALAH_ALARM_FONT_OVERRIDE = false;
-    public static final boolean DEFAULT_SALAH_ALARM_BACKGROUND_IMAGE_OVERRIDE = false;
-    public static final boolean DEFAULT_SALAH_ALARM_RINGTONE_OVERRIDE = false;
-    public static final boolean DEFAULT_SALAH_ALARM_ADVANCED_AUDIO_OVERRIDE = false;
-    public static final boolean DEFAULT_SALAH_ALARM_VIBRATION_OVERRIDE = false;
-    public static final boolean DEFAULT_SALAH_ALARM_ACTIONS_OVERRIDE = false;
-    public static final boolean DEFAULT_SALAH_ALARM_MISC_OVERRIDE = false;
 
     // Alarm Display Customization
     public static final boolean DEFAULT_DISPLAY_ALARM_SECOND_HAND = true;

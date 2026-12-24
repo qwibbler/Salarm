@@ -401,7 +401,7 @@ public final class Alarm implements Parcelable, ClockContract.AlarmsColumns {
                 : audioManager.getStreamVolume(AudioManager.STREAM_ALARM);
         }
         alarm.backgroundImage = DEFAULT_SPECIFIC_ALARM_BACKGROUND_IMAGE;
-        alarm.blurIntensity = SettingsDAO.getAlarmBlurIntensity(prefs, isSalah);
+        alarm.blurIntensity = SettingsDAO.getAlarmBlurIntensity(prefs);
         alarm.dismissAfter = SettingsDAO.getAlarmDismissAfter(prefs, isSalah);
 
         return alarm;
