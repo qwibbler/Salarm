@@ -32,6 +32,11 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceViewHolder;
 
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.TextViewCompat;
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.slider.Slider;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.data.DataModel;
@@ -123,9 +128,20 @@ public class AlarmVolumePreference extends Preference implements SharedPreferenc
         updateSliderSummary(mBinding.summary);
         updateSliderButtonStates();
 
-        if (isSalah() && isOverridden()) {
+        if (isSalah()) {
             mBinding.resetSliderValue.setVisibility(VISIBLE);
-            mBinding.resetSliderValue.setOnClickListener(v -> resetToAuto());
+            boolean overridden = isOverridden();
+            mBinding.resetSliderValue.setEnabled(overridden);
+
+            if (overridden) {
+                int enabledColor = MaterialColors.getColor(getContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
+                mBinding.resetSliderValue.setTextColor(enabledColor);
+                TextViewCompat.setCompoundDrawableTintList(mBinding.resetSliderValue, ColorStateList.valueOf(enabledColor));
+            } else {
+                int disabledColor = ContextCompat.getColor(getContext(), R.color.colorDisabled);
+                mBinding.resetSliderValue.setTextColor(disabledColor);
+                TextViewCompat.setCompoundDrawableTintList(mBinding.resetSliderValue, ColorStateList.valueOf(disabledColor));
+            }
         } else {
             mBinding.resetSliderValue.setVisibility(GONE);
         }
@@ -141,6 +157,12 @@ public class AlarmVolumePreference extends Preference implements SharedPreferenc
         super.onBindViewHolder(holder);
 
         mBinding = SettingsPreferenceSliderLayoutBinding.bind(holder.itemView);
+
+        mBinding.resetSliderValue.setOnClickListener(v -> {
+            if (isOverridden()) {
+                resetToAuto();
+            }
+        });
 
         // Disable click feedback for this preference.
         holder.itemView.setClickable(false);

@@ -19,6 +19,7 @@ import androidx.preference.PreferenceViewHolder;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.utils.ThemeUtils;
 
 public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat {
 
@@ -110,9 +111,6 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat {
                 prefs.edit().remove(getKey()).apply();
             }
         }
-        if (mResetButton != null) {
-            mResetButton.setVisibility(View.GONE);
-        }
         updateState();
     }
 
@@ -123,7 +121,8 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat {
             boolean effectiveValue = getEffectiveValue();
             super.setChecked(effectiveValue);
             if (mResetButton != null) {
-                mResetButton.setVisibility(isOverridden() ? View.VISIBLE : View.GONE);
+                mResetButton.setVisibility(View.VISIBLE);
+                ThemeUtils.updateSliderButtonEnabledState(getContext(), mResetButton, isOverridden());
             }
         } finally {
             mIsUpdatingState = false;
@@ -137,14 +136,18 @@ public class AutoOverrideSwitchPreference extends SwitchPreferenceCompat {
 
         mResetButton = (ImageView) holder.findViewById(R.id.reset_button);
         if (mResetButton != null) {
-            mResetButton.setVisibility(isOverridden() ? View.VISIBLE : View.GONE);
+            mResetButton.setVisibility(View.VISIBLE);
             CharSequence hintText = getContext().getString(R.string.salah_alarms_setting_auto_reset_hint);
             mResetButton.setContentDescription(hintText);
             TooltipCompat.setTooltipText(mResetButton, hintText);
 
-            mResetButton.setOnClickListener(v -> resetToAuto());
+            mResetButton.setOnClickListener(v -> {
+                if (isOverridden()) {
+                    resetToAuto();
+                }
+            });
             mResetButton.setOnTouchListener((v, event) -> {
-                if (event.getAction() == MotionEvent.ACTION_UP) {
+                if (event.getAction() == MotionEvent.ACTION_UP && isOverridden()) {
                     v.performClick();
                 }
                 return true;
