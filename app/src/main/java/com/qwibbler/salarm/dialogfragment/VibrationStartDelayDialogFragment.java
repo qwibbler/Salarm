@@ -54,6 +54,7 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
     private static final String ARG_PREF_KEY = VIBRATION_START_DELAY + "arg_pref_key";
     private static final String ARG_EDIT_MINUTES = VIBRATION_START_DELAY + "arg_edit_minutes";
     private static final String ARG_VIBRATION_DELAY_NONE = "arg_vibration_delay_none";
+    private static final String ARG_SELECTED_RADIO_ID = VIBRATION_START_DELAY + "arg_selected_radio_id";
     public static final String RESULT_PREF_KEY = VIBRATION_START_DELAY + "result_pref_key";
     public static final String REQUEST_KEY = VIBRATION_START_DELAY + "request_key";
     public static final String VIBRATION_DELAY_VALUE = VIBRATION_START_DELAY + "value";
@@ -65,7 +66,6 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
     private Typeface mTypeFace;
     private final TextWatcher mTextWatcher = new TextChangeListener();
     private InputMethodManager mInput;
-    private boolean isUpdatingCheckboxes = false;
 
     /**
      * Creates a new instance of {@link VibrationStartDelayDialogFragment} for use
@@ -104,7 +104,7 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
         int minutes = minutesStr.isEmpty() ? 0 : Integer.parseInt(minutesStr);
 
         outState.putInt(ARG_EDIT_MINUTES, minutes);
-        outState.putBoolean(ARG_VIBRATION_DELAY_NONE, mBinding.vibrationStartDelayNoneCheckbox.isChecked());
+        outState.putInt(ARG_SELECTED_RADIO_ID, mBinding.vibrationStartDelayRadioGroup.getCheckedRadioButtonId());
     }
 
     @NonNull
@@ -116,9 +116,11 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
         final Bundle args = requireArguments();
         int editMinutes = args.getInt(ARG_EDIT_MINUTES, 0);
         boolean isNone = args.getBoolean(ARG_VIBRATION_DELAY_NONE, true);
+        int selectedRadioId = -1;
+
         if (savedInstanceState != null) {
             editMinutes = savedInstanceState.getInt(ARG_EDIT_MINUTES, editMinutes);
-            isNone = savedInstanceState.getBoolean(ARG_VIBRATION_DELAY_NONE, isNone);
+            selectedRadioId = savedInstanceState.getInt(ARG_SELECTED_RADIO_ID, -1);
         }
 
         mInput = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -130,13 +132,24 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
         boolean isAuto = isSalah && !prefs.contains(prefKey);
 
         if (isSalah) {
-            mBinding.vibrationStartDelayAutoCheckbox.setVisibility(View.VISIBLE);
-            mBinding.vibrationStartDelayAutoCheckbox.setTypeface(mTypeFace);
-            mBinding.vibrationStartDelayAutoCheckbox.setChecked(isAuto);
+            mBinding.vibrationStartDelayAutoRadio.setVisibility(View.VISIBLE);
+            mBinding.vibrationStartDelayAutoRadio.setTypeface(mTypeFace);
         }
 
-        mBinding.vibrationStartDelayNoneCheckbox.setTypeface(mTypeFace);
-        mBinding.vibrationStartDelayNoneCheckbox.setChecked(!isAuto && isNone);
+        mBinding.vibrationStartDelayNoneRadio.setTypeface(mTypeFace);
+        mBinding.vibrationStartDelayCustomRadio.setText(getString(R.string.custom_max_time_format,
+            getResources().getQuantityString(R.plurals.minutes, 10, "10")));
+        mBinding.vibrationStartDelayCustomRadio.setTypeface(mTypeFace);
+
+        if (selectedRadioId != -1) {
+            mBinding.vibrationStartDelayRadioGroup.check(selectedRadioId);
+        } else if (isAuto) {
+            mBinding.vibrationStartDelayAutoRadio.setChecked(true);
+        } else if (isNone) {
+            mBinding.vibrationStartDelayNoneRadio.setChecked(true);
+        } else {
+            mBinding.vibrationStartDelayCustomRadio.setChecked(true);
+        }
 
         if (editMinutes == DEFAULT_VIBRATION_START_DELAY) {
             mBinding.editMinutes.setText("");
@@ -154,32 +167,11 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
         mBinding.editMinutes.setOnEditorActionListener(new ImeDoneListener());
         mBinding.editMinutes.addTextChangedListener(mTextWatcher);
 
-        mBinding.vibrationStartDelayAutoCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isUpdatingCheckboxes) return;
-            isUpdatingCheckboxes = true;
-            if (isChecked && mBinding.vibrationStartDelayNoneCheckbox.isChecked()) {
-                mBinding.vibrationStartDelayNoneCheckbox.setChecked(false);
-            }
+        mBinding.vibrationStartDelayRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
             updateInputSate();
-            isUpdatingCheckboxes = false;
-        });
-
-        mBinding.vibrationStartDelayNoneCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isUpdatingCheckboxes) {
-                return;
+            if (checkedId == R.id.vibration_start_delay_custom_radio) {
+                maybeRequestMinutesFocus();
             }
-
-            isUpdatingCheckboxes = true;
-
-            if (isChecked && mBinding.vibrationStartDelayAutoCheckbox.isChecked()) {
-                mBinding.vibrationStartDelayAutoCheckbox.setChecked(false);
-            }
-
-            updateInputSate();
-
-            maybeRequestMinutesFocus();
-
-            isUpdatingCheckboxes = false;
         });
 
         return CustomDialog.create(
@@ -212,7 +204,7 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
     public void onResume() {
         super.onResume();
 
-        if (!mBinding.vibrationStartDelayNoneCheckbox.isChecked()) {
+        if (mBinding.vibrationStartDelayCustomRadio.isChecked()) {
             mBinding.editMinutes.requestFocus();
             mBinding.editMinutes.postDelayed(() -> {
                 if (mInput != null) {
@@ -228,6 +220,8 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
         mBinding.editMinutes.setOnEditorActionListener(null);
         mBinding.editMinutes.removeTextChangedListener(mTextWatcher);
 
+        mBinding.vibrationStartDelayRadioGroup.setOnCheckedChangeListener(null);
+
         mInput = null;
 
         mBinding = null;
@@ -242,36 +236,30 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
 
     /**
      * Updates the enabled state and helper text of the input fields based on the state
-     * of the "None" checkbox.
-     *
-     * <p>If the checkbox is checked, the inputs are disabled and their helper texts are cleared.
-     * Otherwise, the inputs are enabled and appropriate helper texts are shown.</p>
+     * of the custom radio button.
      */
     private void updateInputSate() {
-        boolean disable = mBinding.vibrationStartDelayAutoCheckbox.isChecked() || mBinding.vibrationStartDelayNoneCheckbox.isChecked();
+        boolean isCustom = mBinding.vibrationStartDelayCustomRadio.isChecked();
 
         mBinding.textInputLayoutMinutes.setTypeface(mTypeFace);
-        mBinding.textInputLayoutMinutes.setEnabled(!disable);
+        mBinding.textInputLayoutMinutes.setEnabled(isCustom);
 
-        if (disable) {
+        if (!isCustom) {
             mBinding.textInputLayoutMinutes.setHelperText(null);
             mBinding.editMinutes.setText("");
         } else {
             mBinding.textInputLayoutMinutes.setHelperText(getString(R.string.vibration_start_delay_warning_box_text));
             TextView minuteHelper = mBinding.textInputLayoutMinutes.findViewById(com.google.android.material.R.id.textinput_helper_text);
-            minuteHelper.setTypeface(mTypeFace);
+            if (minuteHelper != null) minuteHelper.setTypeface(mTypeFace);
         }
     }
 
     /**
      * Requests focus for the minutes input field and shows the keyboard
-     * if the "None" checkbox is not selected.
-     *
-     * <p>This method ensures that the user can immediately start typing a duration
-     * when the dialog is in manual entry mode.</p>
+     * if the custom radio button is selected.
      */
     private void maybeRequestMinutesFocus() {
-        if (!mBinding.vibrationStartDelayAutoCheckbox.isChecked() && !mBinding.vibrationStartDelayNoneCheckbox.isChecked()) {
+        if (mBinding.vibrationStartDelayCustomRadio.isChecked()) {
             mBinding.editMinutes.requestFocus();
             mInput.showSoftInput(mBinding.editMinutes, InputMethodManager.SHOW_IMPLICIT);
         }
@@ -282,7 +270,7 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
      */
     private void setVibrationStartDelayInSeconds() {
         String prefKey = requireArguments().getString(ARG_PREF_KEY, null);
-        if (mBinding.vibrationStartDelayAutoCheckbox.isChecked() && prefKey != null && prefKey.startsWith("key_salah_")) {
+        if (mBinding.vibrationStartDelayAutoRadio.isChecked() && prefKey != null && prefKey.startsWith("key_salah_")) {
             SharedPreferences p = getDefaultSharedPreferences(requireContext());
             p.edit().remove(prefKey).apply();
             Bundle result = new Bundle();
@@ -295,7 +283,7 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
         int minutes = 0;
         int vibrationStartDelayInSeconds;
 
-        if (mBinding.vibrationStartDelayNoneCheckbox.isChecked()) {
+        if (mBinding.vibrationStartDelayNoneRadio.isChecked()) {
             vibrationStartDelayInSeconds = DEFAULT_VIBRATION_START_DELAY;
         } else {
             String minutesText = mBinding.editMinutes.getText() != null ? mBinding.editMinutes.getText().toString() : "";
@@ -305,7 +293,7 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
             }
 
             if (minutes == 0) {
-                mBinding.vibrationStartDelayNoneCheckbox.setChecked(true);
+                mBinding.vibrationStartDelayNoneRadio.setChecked(true);
                 vibrationStartDelayInSeconds = DEFAULT_VIBRATION_START_DELAY;
             } else {
                 vibrationStartDelayInSeconds = minutes * 60;
@@ -387,7 +375,7 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
 
         mBinding.textInputLayoutMinutes.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutMinutes.setHintTextColor(ColorStateList.valueOf(validColor));
-        mBinding.textInputLayoutMinutes.setEnabled(!mBinding.vibrationStartDelayNoneCheckbox.isChecked());
+        mBinding.textInputLayoutMinutes.setEnabled(mBinding.vibrationStartDelayCustomRadio.isChecked());
 
         if (mOkButton != null) {
             mOkButton.setEnabled(true);
@@ -420,7 +408,7 @@ public class VibrationStartDelayDialogFragment extends DialogFragment {
 
         @Override
         public void onTextChanged(CharSequence charSequence, int start, int before, int count) {
-            if (mBinding.vibrationStartDelayNoneCheckbox.isChecked()) {
+            if (!mBinding.vibrationStartDelayCustomRadio.isChecked()) {
                 updateDialogForValidInput();
                 return;
             }

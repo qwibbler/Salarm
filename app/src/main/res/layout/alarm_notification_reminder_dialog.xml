@@ -12,58 +12,90 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="?attr/dialogPreferredPadding"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingHorizontal="?attr/dialogPreferredPadding">
 
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/reminder_auto_checkbox"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackground"
-            android:button="@null"
-            android:drawableStart="@drawable/ic_selector_checkbox"
-            android:drawablePadding="20dp"
-            android:text="@string/salah_alarms_setting_auto_same_as_normal"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="16sp"
-            android:visibility="gone"
-            tools:ignore="RtlSymmetry"
-            tools:visibility="visible" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/text_input_layout_hours"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/edit_hours"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="top"
-                android:hint="@string/label_hours"
-                android:inputType="number"
-                android:maxLength="2"
-                tools:ignore="TextContrastCheck" />
-
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/text_input_layout_minutes"
+        <RadioGroup
+            android:id="@+id/reminder_radio_group"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="16dp">
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/edit_minutes"
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/reminder_auto_radio"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="top"
-                android:hint="@string/label_minutes"
-                android:inputType="number"
-                android:maxLength="2"
-                tools:ignore="TextContrastCheck" />
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackground"
+                android:button="@null"
+                android:drawableStart="@drawable/ic_selector_checkbox"
+                android:drawablePadding="20dp"
+                android:text="@string/salah_alarms_setting_auto_same_as_normal"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="16sp"
+                tools:ignore="RtlSymmetry" />
 
-        </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/reminder_custom_radio"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackground"
+                android:button="@null"
+                android:drawableStart="@drawable/ic_selector_checkbox"
+                android:drawablePadding="20dp"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="16sp"
+                tools:ignore="RtlSymmetry" />
+
+        </RadioGroup>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:layout_marginTop="8dp">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/text_input_layout_hours"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edit_hours"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top"
+                    android:hint="@string/label_hours"
+                    android:inputType="number"
+                    android:maxLength="2"
+                    tools:ignore="TextContrastCheck" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/text_input_layout_minutes"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edit_minutes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top"
+                    android:hint="@string/label_minutes"
+                    android:inputType="number"
+                    android:maxLength="2"
+                    tools:ignore="TextContrastCheck" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+        </LinearLayout>
 
     </LinearLayout>
 
