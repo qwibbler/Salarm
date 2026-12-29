@@ -446,33 +446,20 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         if (mVisibleTabsPref == null) return;
 
         List<String> labels = new ArrayList<>();
+        List<String> orderedTabs = SettingsDAO.getOrderedVisibleTabs(mPrefs);
 
-        if (selectedTabs.contains(VISIBLE_TAB_ALARM)) {
-            labels.add(getString(R.string.menu_alarm));
-        }
-
-        if (selectedTabs.contains(VISIBLE_TAB_CLOCK)) {
-            labels.add(getString(R.string.menu_clock));
-        }
-
-        if (selectedTabs.contains(VISIBLE_TAB_TIMER)) {
-            labels.add(getString(R.string.menu_timer));
-        }
-
-        if (selectedTabs.contains(VISIBLE_TAB_STOPWATCH)) {
-            labels.add(getString(R.string.menu_stopwatch));
-        }
-
-        if (selectedTabs.contains(VISIBLE_TAB_SALAH)) {
-            labels.add(getString(R.string.menu_salah));
-        }
-
-        if (selectedTabs.contains(VISIBLE_TAB_QIBLA)) {
-            labels.add(getString(R.string.menu_qibla));
-        }
-
-        if (selectedTabs.contains(VISIBLE_TAB_MASJID)) {
-            labels.add(getString(R.string.menu_masjid));
+        for (String tabKey : orderedTabs) {
+            if (selectedTabs.contains(tabKey)) {
+                switch (tabKey) {
+                    case VISIBLE_TAB_ALARM -> labels.add(getString(R.string.menu_alarm));
+                    case VISIBLE_TAB_CLOCK -> labels.add(getString(R.string.menu_clock));
+                    case VISIBLE_TAB_TIMER -> labels.add(getString(R.string.menu_timer));
+                    case VISIBLE_TAB_STOPWATCH -> labels.add(getString(R.string.menu_stopwatch));
+                    case VISIBLE_TAB_SALAH -> labels.add(getString(R.string.menu_salah));
+                    case VISIBLE_TAB_QIBLA -> labels.add(getString(R.string.menu_qibla));
+                    case VISIBLE_TAB_MASJID -> labels.add(getString(R.string.menu_masjid));
+                }
+            }
         }
 
         String summary = String.join(" - ", labels);
@@ -516,40 +503,42 @@ public class InterfaceCustomizationFragment extends BaseSettingsScreenFragment
         entries.add(getString(R.string.last_tab_used_title));
         entryValues.add(DEFAULT_TAB_TO_DISPLAY);
 
+        List<String> orderedTabs = SettingsDAO.getOrderedVisibleTabs(mPrefs);
+
         // Follow the visual order
-        if (visibleTabs.contains(VISIBLE_TAB_ALARM)) {
-            entries.add(getString(R.string.menu_alarm));
-            entryValues.add(TAB_TO_DISPLAY_ALARM);
-        }
-
-        if (visibleTabs.contains(VISIBLE_TAB_CLOCK)) {
-            entries.add(getString(R.string.menu_clock));
-            entryValues.add(TAB_TO_DISPLAY_CLOCK);
-        }
-
-        if (visibleTabs.contains(VISIBLE_TAB_TIMER)) {
-            entries.add(getString(R.string.menu_timer));
-            entryValues.add(TAB_TO_DISPLAY_TIMER);
-        }
-
-        if (visibleTabs.contains(VISIBLE_TAB_STOPWATCH)) {
-            entries.add(getString(R.string.menu_stopwatch));
-            entryValues.add(TAB_TO_DISPLAY_STOPWATCH);
-        }
-
-        if (visibleTabs.contains(VISIBLE_TAB_SALAH)) {
-            entries.add(getString(R.string.menu_salah));
-            entryValues.add(TAB_TO_DISPLAY_SALAH);
-        }
-
-        if (visibleTabs.contains(VISIBLE_TAB_QIBLA)) {
-            entries.add(getString(R.string.menu_qibla));
-            entryValues.add(TAB_TO_DISPLAY_QIBLA);
-        }
-
-        if (visibleTabs.contains(VISIBLE_TAB_MASJID)) {
-            entries.add(getString(R.string.menu_masjid));
-            entryValues.add(TAB_TO_DISPLAY_MASJID);
+        for (String tabKey : orderedTabs) {
+            if (visibleTabs.contains(tabKey)) {
+                switch (tabKey) {
+                    case VISIBLE_TAB_ALARM -> {
+                        entries.add(getString(R.string.menu_alarm));
+                        entryValues.add(TAB_TO_DISPLAY_ALARM);
+                    }
+                    case VISIBLE_TAB_CLOCK -> {
+                        entries.add(getString(R.string.menu_clock));
+                        entryValues.add(TAB_TO_DISPLAY_CLOCK);
+                    }
+                    case VISIBLE_TAB_TIMER -> {
+                        entries.add(getString(R.string.menu_timer));
+                        entryValues.add(TAB_TO_DISPLAY_TIMER);
+                    }
+                    case VISIBLE_TAB_STOPWATCH -> {
+                        entries.add(getString(R.string.menu_stopwatch));
+                        entryValues.add(TAB_TO_DISPLAY_STOPWATCH);
+                    }
+                    case VISIBLE_TAB_SALAH -> {
+                        entries.add(getString(R.string.menu_salah));
+                        entryValues.add(TAB_TO_DISPLAY_SALAH);
+                    }
+                    case VISIBLE_TAB_QIBLA -> {
+                        entries.add(getString(R.string.menu_qibla));
+                        entryValues.add(TAB_TO_DISPLAY_QIBLA);
+                    }
+                    case VISIBLE_TAB_MASJID -> {
+                        entries.add(getString(R.string.menu_masjid));
+                        entryValues.add(TAB_TO_DISPLAY_MASJID);
+                    }
+                }
+            }
         }
 
         // Apply the new lists to mTabToDisplayPref

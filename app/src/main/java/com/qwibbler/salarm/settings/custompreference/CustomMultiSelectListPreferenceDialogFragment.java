@@ -2,46 +2,46 @@
 
 package com.qwibbler.salarm.settings.custompreference;
 
-import static androidx.core.util.TypedValueCompat.dpToPx;
 import static com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences;
 
-import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.Typeface;
 import android.os.Bundle;
-import android.util.TypedValue;
+import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
-import android.widget.LinearLayout;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.MultiSelectListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.uicomponents.CustomDialog;
-import com.qwibbler.salarm.utils.ThemeUtils;
 import com.qwibbler.salarm.utils.Utils;
-import com.google.android.material.checkbox.MaterialCheckBox;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 /**
- * A dialog fragment that displays the selectable entries of a {@link MultiSelectListPreference} using a custom Material-styled layout.
- *
- * <p>The dialog highlights the currently selected value and updates the associated preference when the user selects a new option.
- * The change listener of the preference is invoked before applying the new value.</p>
+ * A dialog fragment that displays the selectable entries of a {@link MultiSelectListPreference} using a custom Material-styled layout with drag-and-drop reordering.
  */
 public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragment {
 
@@ -53,10 +53,25 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
     private static final String ARG_ENTRY_VALUES = "entry_values";
     private static final String ARG_CURRENT_VALUES = "current_values";
     private static final String SAVE_STATE_VALUES = "save_state_values";
+    private static final String SAVE_STATE_ORDER = "save_state_order";
 
     private MultiSelectListPreference preference;
 
-    private final Set<String> mNewValues = new HashSet<>();
+    private List<TabItem> mItems = new ArrayList<>();
+    private ItemTouchHelper mItemTouchHelper;
+    private TabAdapter mAdapter;
+
+    public static class TabItem {
+        CharSequence entry;
+        String value;
+        boolean checked;
+
+        TabItem(CharSequence entry, String value, boolean checked) {
+            this.entry = entry;
+            this.value = value;
+            this.checked = checked;
+        }
+    }
 
     /**
      * Creates a new instance of {@link CustomMultiSelectListPreferenceDialogFragment} for use
@@ -94,13 +109,21 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-
-        outState.putStringArrayList(SAVE_STATE_VALUES, new ArrayList<>(mNewValues));
+        ArrayList<String> values = new ArrayList<>();
+        ArrayList<String> order = new ArrayList<>();
+        for (TabItem item : mItems) {
+            if (item.checked) {
+                values.add(item.value);
+            }
+            order.add(item.value);
+        }
+        outState.putStringArrayList(SAVE_STATE_VALUES, values);
+        outState.putStringArrayList(SAVE_STATE_ORDER, order);
     }
 
     @NonNull
     @Override
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
+    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         Context context = requireContext();
         resolvePreferenceIfNeeded();
 
@@ -109,63 +132,102 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
         CharSequence[] entries = args.getCharSequenceArray(ARG_ENTRIES);
         CharSequence[] entryValues = args.getCharSequenceArray(ARG_ENTRY_VALUES);
 
-        mNewValues.clear();
+        if (entries == null || entryValues == null) {
+            entries = new CharSequence[0];
+            entryValues = new CharSequence[0];
+        }
 
+        Set<String> currentValues = new HashSet<>();
         if (savedInstanceState != null && savedInstanceState.containsKey(SAVE_STATE_VALUES)) {
             // Restoring after screen rotation
             ArrayList<String> savedValues = savedInstanceState.getStringArrayList(SAVE_STATE_VALUES);
 
             if (savedValues != null) {
-                mNewValues.addAll(savedValues);
+                currentValues.addAll(savedValues);
             }
         } else {
             // First opening: take the preference values
             String[] currentValuesArray = args.getStringArray(ARG_CURRENT_VALUES);
 
             if (currentValuesArray != null) {
-                mNewValues.addAll(Arrays.asList(currentValuesArray));
+                currentValues.addAll(Arrays.asList(currentValuesArray));
             }
         }
 
         SharedPreferences prefs = getDefaultSharedPreferences(context);
-        Typeface typeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(prefs));
+        List<String> orderedKeys = SettingsDAO.getOrderedVisibleTabs(prefs);
 
-        @SuppressLint("InflateParams")
-        View listView = getLayoutInflater().inflate(R.layout.dialog_multi_list_preference_custom, null);
-        LinearLayout linearLayout = listView.findViewById(R.id.multi_selection_list_options);
-
-        final List<MaterialCheckBox> checkBoxes = new ArrayList<>();
-
-        for (int i = 0; i < Objects.requireNonNull(entries).length; i++) {
-            MaterialCheckBox checkBox = new MaterialCheckBox(context);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-
-            final String value = Objects.requireNonNull(entryValues)[i].toString();
-
-            checkBox.setLayoutParams(params);
-            checkBox.setText(entries[i]);
-            checkBox.setPadding((int) dpToPx(20, getResources().getDisplayMetrics()), 0, 0, 0);
-            checkBox.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            checkBox.setTypeface(typeface);
-            checkBox.setChecked(mNewValues.contains(value));
-            checkBox.setTag(value);
-
-            checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (isChecked) {
-                    mNewValues.add(value);
-                } else {
-                    mNewValues.remove(value);
-                }
-
-                updateCheckBoxesState(checkBoxes);
-            });
-
-            checkBoxes.add(checkBox);
-            linearLayout.addView(checkBox);
+        mItems.clear();
+        List<CharSequence> entriesList = new ArrayList<>(Arrays.asList(entries));
+        List<String> valuesList = new ArrayList<>();
+        for (CharSequence ev : entryValues) {
+            valuesList.add(ev.toString());
         }
 
-        updateCheckBoxesState(checkBoxes);
+        for (String key : orderedKeys) {
+            int idx = valuesList.indexOf(key);
+            if (idx >= 0) {
+                mItems.add(new TabItem(entriesList.get(idx), valuesList.get(idx), currentValues.contains(valuesList.get(idx))));
+                entriesList.remove(idx);
+                valuesList.remove(idx);
+            }
+        }
+        for (int i = 0; i < valuesList.size(); i++) {
+            mItems.add(new TabItem(entriesList.get(i), valuesList.get(i), currentValues.contains(valuesList.get(i))));
+        }
+
+        if (savedInstanceState != null && savedInstanceState.containsKey(SAVE_STATE_ORDER)) {
+            ArrayList<String> savedOrder = savedInstanceState.getStringArrayList(SAVE_STATE_ORDER);
+            if (savedOrder != null) {
+                List<TabItem> reordered = new ArrayList<>();
+                for (String val : savedOrder) {
+                    for (TabItem item : mItems) {
+                        if (item.value.equals(val)) {
+                            reordered.add(item);
+                            break;
+                        }
+                    }
+                }
+                for (TabItem item : mItems) {
+                    if (!reordered.contains(item)) {
+                        reordered.add(item);
+                    }
+                }
+                mItems = reordered;
+            }
+        }
+
+        View view = getLayoutInflater().inflate(R.layout.dialog_multi_list_preference_custom, null, false);
+        RecyclerView recyclerView = view.findViewById(R.id.multi_selection_recycler_view);
+        recyclerView.setLayoutManager(new LinearLayoutManager(context));
+
+        mAdapter = new TabAdapter();
+        recyclerView.setAdapter(mAdapter);
+
+        ItemTouchHelper.Callback callback = new ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
+            @Override
+            public boolean onMove(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder viewHolder, @NonNull RecyclerView.ViewHolder target) {
+                int fromPos = viewHolder.getBindingAdapterPosition();
+                int toPos = target.getBindingAdapterPosition();
+                if (fromPos != RecyclerView.NO_POSITION && toPos != RecyclerView.NO_POSITION) {
+                    mAdapter.onItemMove(fromPos, toPos);
+                    return true;
+                }
+                return false;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+            }
+
+            @Override
+            public boolean isItemViewSwipeEnabled() {
+                return false;
+            }
+        };
+
+        mItemTouchHelper = new ItemTouchHelper(callback);
+        mItemTouchHelper.attachToRecyclerView(recyclerView);
 
         return CustomDialog.create(
             context,
@@ -173,11 +235,22 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
             null,
             title,
             null,
-            listView,
+            view,
             getString(android.R.string.ok),
             (d, w) -> {
-                if (preference.callChangeListener(mNewValues)) {
-                    preference.setValues(mNewValues);
+                Set<String> newValues = new HashSet<>();
+                List<String> newOrder = new ArrayList<>();
+                for (TabItem item : mItems) {
+                    if (item.checked) {
+                        newValues.add(item.value);
+                    }
+                    newOrder.add(item.value);
+                }
+                if (!newValues.isEmpty() && preference != null) {
+                    SettingsDAO.setOrderedVisibleTabs(prefs, newOrder);
+                    if (preference.callChangeListener(newValues)) {
+                        preference.setValues(newValues);
+                    }
                 }
             },
             getString(android.R.string.cancel),
@@ -192,7 +265,6 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
     @Override
     public void onDestroy() {
         preference = null;
-
         super.onDestroy();
     }
 
@@ -213,17 +285,82 @@ public class CustomMultiSelectListPreferenceDialogFragment extends DialogFragmen
         }
     }
 
-    /**
-     * Locks the last checkbox selected to prevent the user from unchecking it, and unlocks all checkboxes if there is more than one.
-     */
-    private void updateCheckBoxesState(List<MaterialCheckBox> checkBoxes) {
-        boolean isOnlyOneChecked = (mNewValues.size() == 1);
+    private class TabAdapter extends RecyclerView.Adapter<TabAdapter.ViewHolder> {
 
-        for (MaterialCheckBox checkBox : checkBoxes) {
-            String value = (String) checkBox.getTag();
+        void onItemMove(int fromPosition, int toPosition) {
+            if (fromPosition < toPosition) {
+                for (int i = fromPosition; i < toPosition; i++) {
+                    Collections.swap(mItems, i, i + 1);
+                }
+            } else {
+                for (int i = fromPosition; i > toPosition; i--) {
+                    Collections.swap(mItems, i, i - 1);
+                }
+            }
+            notifyItemMoved(fromPosition, toPosition);
+        }
 
-            checkBox.setEnabled(!isOnlyOneChecked || !mNewValues.contains(value));
+        long countChecked() {
+            long count = 0;
+            for (TabItem item : mItems) {
+                if (item.checked) count++;
+            }
+            return count;
+        }
+
+        @NonNull
+        @Override
+        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_visible_tab, parent, false);
+            return new ViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+            TabItem item = mItems.get(position);
+            holder.title.setText(item.entry);
+            holder.checkBox.setChecked(item.checked);
+
+            long checkedCount = countChecked();
+            holder.checkBox.setEnabled(checkedCount > 1 || !item.checked);
+
+            holder.itemView.setOnClickListener(v -> {
+                long currentChecked = countChecked();
+                if (item.checked && currentChecked <= 1) {
+                    return; // Cannot uncheck the last remaining tab
+                }
+                item.checked = !item.checked;
+                notifyItemChanged(holder.getBindingAdapterPosition());
+            });
+
+            holder.dragHandle.setOnTouchListener((v, event) -> {
+                if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    if (mItemTouchHelper != null) {
+                        mItemTouchHelper.startDrag(holder);
+                    }
+                } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                    v.performClick();
+                }
+                return true;
+            });
+        }
+
+        @Override
+        public int getItemCount() {
+            return mItems.size();
+        }
+
+        static class ViewHolder extends RecyclerView.ViewHolder {
+            ImageView dragHandle;
+            MaterialCheckBox checkBox;
+            TextView title;
+
+            ViewHolder(View itemView) {
+                super(itemView);
+                dragHandle = itemView.findViewById(R.id.drag_handle);
+                checkBox = itemView.findViewById(R.id.tab_checkbox);
+                title = itemView.findViewById(R.id.tab_title);
+            }
         }
     }
-
 }

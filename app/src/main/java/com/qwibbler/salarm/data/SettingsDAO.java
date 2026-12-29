@@ -33,8 +33,10 @@ import com.qwibbler.salarm.data.DataModel.VolumeButtonBehavior;
 import com.qwibbler.salarm.utils.RingtoneUtils;
 import com.qwibbler.salarm.utils.SdkUtils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TimeZone;
@@ -342,6 +344,44 @@ public final class SettingsDAO {
     }
 
     /**
+     * @return the ordered list of visible tabs.
+     */
+    public static List<String> getOrderedVisibleTabs(SharedPreferences prefs) {
+        String orderStr = prefs.getString(KEY_VISIBLE_TAB_ORDER, null);
+        List<String> defaultOrder = List.of(
+            VISIBLE_TAB_ALARM,
+            VISIBLE_TAB_CLOCK,
+            VISIBLE_TAB_TIMER,
+            VISIBLE_TAB_STOPWATCH,
+            VISIBLE_TAB_SALAH,
+            VISIBLE_TAB_QIBLA,
+            VISIBLE_TAB_MASJID
+        );
+        if (orderStr == null || orderStr.isEmpty()) {
+            return defaultOrder;
+        }
+        String[] parts = orderStr.split(",");
+        List<String> order = new ArrayList<>();
+        for (String p : parts) {
+            String trimmed = p.trim();
+            if (!trimmed.isEmpty() && defaultOrder.contains(trimmed)) {
+                order.add(trimmed);
+            }
+        }
+        for (String def : defaultOrder) {
+            if (!order.contains(def)) {
+                order.add(def);
+            }
+        }
+        return order;
+    }
+
+    public static void setOrderedVisibleTabs(SharedPreferences prefs, List<String> order) {
+        String orderStr = String.join(",", order);
+        prefs.edit().putString(KEY_VISIBLE_TAB_ORDER, orderStr).apply();
+    }
+
+    /**
      * @return {@code true} if the Alarm tab is visible in the bottom navigation menu. {@code false} otherwise.
      */
     public static boolean isAlarmTabVisible(SharedPreferences prefs) {
@@ -454,7 +494,6 @@ public final class SettingsDAO {
     public static void migrateSalahAlarmSettings(SharedPreferences prefs) {
         if (prefs == null) return;
         SharedPreferences.Editor editor = prefs.edit();
-        boolean changed = false;
 
         if (prefs.contains(KEY_SALAH_ALARM_VIBRATION_OVERRIDE)) {
             boolean override = prefs.getBoolean(KEY_SALAH_ALARM_VIBRATION_OVERRIDE, false);
@@ -466,7 +505,6 @@ public final class SettingsDAO {
                 editor.remove(KEY_SALAH_ENABLE_SNOOZED_OR_DISMISSED_ALARM_VIBRATIONS);
             }
             editor.remove(KEY_SALAH_ALARM_VIBRATION_OVERRIDE);
-            changed = true;
         }
 
         if (prefs.contains(KEY_SALAH_ALARM_ACTIONS_OVERRIDE)) {
@@ -480,7 +518,6 @@ public final class SettingsDAO {
                 editor.remove(KEY_SALAH_SHAKE_INTENSITY);
             }
             editor.remove(KEY_SALAH_ALARM_ACTIONS_OVERRIDE);
-            changed = true;
         }
 
         if (prefs.contains(KEY_SALAH_ALARM_MISC_OVERRIDE)) {
@@ -492,7 +529,6 @@ public final class SettingsDAO {
                 editor.remove(KEY_SALAH_DISPLAY_LOW_ALARM_VOLUME_WARNING);
             }
             editor.remove(KEY_SALAH_ALARM_MISC_OVERRIDE);
-            changed = true;
         }
 
         if (prefs.contains(KEY_SALAH_ALARM_RINGTONE_OVERRIDE)) {
@@ -513,7 +549,6 @@ public final class SettingsDAO {
                 editor.remove(KEY_SALAH_ENABLE_PER_ALARM_VOLUME_CRESCENDO_DURATION);
             }
             editor.remove(KEY_SALAH_ALARM_RINGTONE_OVERRIDE);
-            changed = true;
         }
 
         editor.remove(KEY_SALAH_ADVANCED_AUDIO_PLAYBACK);
@@ -564,7 +599,6 @@ public final class SettingsDAO {
         editor.remove(KEY_SALAH_ALARM_BLUR_INTENSITY);
         editor.remove(KEY_SALAH_ENABLE_PER_ALARM_BACKGROUND_IMAGE);
         editor.remove(KEY_SALAH_SWIPE_ACTION);
-        changed = true;
 
         editor.apply();
     }

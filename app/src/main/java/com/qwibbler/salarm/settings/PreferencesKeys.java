@@ -45,11 +45,6 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_ALARM_MISC_OVERRIDE = "key_salah_alarm_misc_override";
 
     public static final String KEY_SALAH_ALARM_DISPLAY_CUSTOMIZATION = "key_salah_alarm_display_customization";
-    public static final String KEY_SALAH_ALARM_STYLE_CATEGORY = "key_salah_alarm_style_category";
-    public static final String KEY_SALAH_ALARM_COLORS_CATEGORY = "key_salah_alarm_colors_category";
-    public static final String KEY_SALAH_ALARM_FONT_CATEGORY = "key_salah_alarm_font_category";
-    public static final String KEY_SALAH_ALARM_BACKGROUND_IMAGE_CATEGORY = "key_salah_alarm_background_image_category";
-    public static final String KEY_SALAH_ALARM_MISCELLANEOUS_CATEGORY = "key_salah_alarm_miscellaneous_category";
     public static final String KEY_SALAH_ALARM_FONT = "key_salah_alarm_font";
 
     public static final String KEY_SALAH_DEFAULT_ALARM_RINGTONE = "key_salah_default_alarm_ringtone";
@@ -160,6 +155,7 @@ public class PreferencesKeys {
     public static final String KEY_CARD_BORDER = "key_card_border";
     public static final String KEY_LANGUAGE_CODE = "key_language_code";
     public static final String KEY_VISIBLE_TABS = "key_visible_tabs";
+    public static final String KEY_VISIBLE_TAB_ORDER = "key_visible_tab_order";
     public static final String KEY_TAB_TO_DISPLAY = "key_tab_to_display";
     public static final String KEY_VIBRATIONS = "key_vibrations";
     public static final String KEY_TOOLBAR_TITLE = "key_toolbar_title";

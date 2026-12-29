@@ -14,6 +14,10 @@ import static com.qwibbler.salarm.uidata.UiDataModel.Tab;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_SALAH_TABS_MIGRATED;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_VISIBLE_TABS;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_VISIBLE_TABS;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VISIBLE_TAB_ALARM;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VISIBLE_TAB_CLOCK;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VISIBLE_TAB_TIMER;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VISIBLE_TAB_STOPWATCH;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VISIBLE_TAB_SALAH;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VISIBLE_TAB_QIBLA;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VISIBLE_TAB_MASJID;
@@ -92,42 +96,36 @@ final class TabModel {
                     .apply();
         }
 
+        List<String> orderedTabKeys = SettingsDAO.getOrderedVisibleTabs(mPrefs);
+
         List<Tab> newActiveTabs = new ArrayList<>();
+        for (String key : orderedTabKeys) {
+            boolean isVisible = switch (key) {
+                case VISIBLE_TAB_ALARM -> SettingsDAO.isAlarmTabVisible(mPrefs);
+                case VISIBLE_TAB_CLOCK -> SettingsDAO.isClockTabVisible(mPrefs);
+                case VISIBLE_TAB_TIMER -> SettingsDAO.isTimerTabVisible(mPrefs);
+                case VISIBLE_TAB_STOPWATCH -> SettingsDAO.isStopwatchTabVisible(mPrefs);
+                case VISIBLE_TAB_SALAH -> SettingsDAO.isSalahTabVisible(mPrefs);
+                case VISIBLE_TAB_QIBLA -> SettingsDAO.isQiblaTabVisible(mPrefs);
+                case VISIBLE_TAB_MASJID -> SettingsDAO.isMasjidTabVisible(mPrefs);
+                default -> false;
+            };
 
-        final boolean isAlarmTabVisible = SettingsDAO.isAlarmTabVisible(mPrefs);
-        final boolean isClockTabVisible = SettingsDAO.isClockTabVisible(mPrefs);
-        final boolean isTimerTabVisible = SettingsDAO.isTimerTabVisible(mPrefs);
-        final boolean isStopwatchTabVisible = SettingsDAO.isStopwatchTabVisible(mPrefs);
-        final boolean isSalahTabVisible = SettingsDAO.isSalahTabVisible(mPrefs);
-        final boolean isQiblaTabVisible = SettingsDAO.isQiblaTabVisible(mPrefs);
-        final boolean isMasjidTabVisible = SettingsDAO.isMasjidTabVisible(mPrefs);
-
-        if (isAlarmTabVisible) {
-            newActiveTabs.add(Tab.ALARMS);
-        }
-
-        if (isClockTabVisible) {
-            newActiveTabs.add(Tab.CLOCKS);
-        }
-
-        if (isTimerTabVisible) {
-            newActiveTabs.add(Tab.TIMERS);
-        }
-
-        if (isStopwatchTabVisible) {
-            newActiveTabs.add(Tab.STOPWATCH);
-        }
-
-        if (isSalahTabVisible) {
-            newActiveTabs.add(Tab.SALAH);
-        }
-
-        if (isQiblaTabVisible) {
-            newActiveTabs.add(Tab.QIBLA);
-        }
-
-        if (isMasjidTabVisible) {
-            newActiveTabs.add(Tab.MASJID);
+            if (isVisible) {
+                Tab tab = switch (key) {
+                    case VISIBLE_TAB_ALARM -> Tab.ALARMS;
+                    case VISIBLE_TAB_CLOCK -> Tab.CLOCKS;
+                    case VISIBLE_TAB_TIMER -> Tab.TIMERS;
+                    case VISIBLE_TAB_STOPWATCH -> Tab.STOPWATCH;
+                    case VISIBLE_TAB_SALAH -> Tab.SALAH;
+                    case VISIBLE_TAB_QIBLA -> Tab.QIBLA;
+                    case VISIBLE_TAB_MASJID -> Tab.MASJID;
+                    default -> null;
+                };
+                if (!newActiveTabs.contains(tab)) {
+                    newActiveTabs.add(tab);
+                }
+            }
         }
 
         // This shouldn't happen because it's impossible to uncheck all the entries in the "Visible tabs" setting
