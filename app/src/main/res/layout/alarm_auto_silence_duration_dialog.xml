@@ -70,7 +70,6 @@
                 android:button="@null"
                 android:drawableStart="@drawable/ic_selector_checkbox"
                 android:drawablePadding="20dp"
-                android:text="@string/auto_silence_custom"
                 android:textColor="?android:attr/textColorSecondary"
                 android:textSize="16sp"
                 tools:ignore="RtlSymmetry" />

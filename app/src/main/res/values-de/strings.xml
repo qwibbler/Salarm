@@ -446,7 +446,7 @@
     <string name="settings_tab_to_display">Tab, der beim Öffnen der App angezeigt wird</string>
     <string name="timer_button_time_minutes_warning_box_text">0 – 60 min</string>
     <string name="timer_button_time_seconds_warning_box_text">0 – 59 s</string>
-    <string name="auto_silence_custom">Benutzerdefiniert (Max. 1 Stunde)</string>
+    <string name="custom_max_time_format">Benutzerdefiniert (Max. %s)</string>
     <string name="last_tab_used_title">Zuletzt verwendeter Tab</string>
     <string name="timer_time_warning_box_title">Falscher Wert eingegeben</string>
     <string name="settings_language_turkish">Türkisch</string>
@@ -486,7 +486,7 @@
     <string name="label_seconds">Sekunden</string>
     <string name="label_hours">Stunden</string>
     <string name="timer_time_box_title">Neue Timer-Dauer</string>
-    <string name="alarm_hours_warning_box_text">Gib einen Wert von 0 bis 24 Stunden ein</string>
+    <string name="alarm_hours_warning_box_text">0 – 24 h</string>
     <string name="auto_routing_to_external_audio_device_title">Aktiviert die automatische Weiterleitung von Klingeltönen an externe Audiogeräte</string>
     <string name="timer_creation_view_style_title">Stil der Timer-Erstellung</string>
     <string name="timer_creation_view_style_keypad">Tastatur</string>

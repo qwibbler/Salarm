@@ -59,6 +59,7 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
     private static final String ARG_EDIT_ALARM_HOURS = ALARM_SNOOZE_DURATION + "arg_edit_alarm_hours";
     private static final String ARG_EDIT_ALARM_MINUTES = ALARM_SNOOZE_DURATION + "arg_edit_alarm_minutes";
     private static final String ARG_SNOOZE_DURATION_NONE = ALARM_SNOOZE_DURATION + "arg_crescendo_duration_none";
+    private static final String ARG_SELECTED_RADIO_ID = ALARM_SNOOZE_DURATION + "arg_selected_radio_id";
     private final TextWatcher mTextWatcher = new TextChangeListener();
     private AlarmSnoozeDurationDialogBinding mBinding;
     private String mPrefKey;
@@ -66,7 +67,6 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
     private Button mDefaultButton;
     private Typeface mTypeFace;
     private InputMethodManager mInput;
-    private boolean isUpdatingCheckboxes = false;
 
     /**
      * Creates a new instance of {@link AlarmSnoozeDurationDialogFragment} for use
@@ -147,8 +147,7 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
 
         outState.putInt(ARG_EDIT_ALARM_HOURS, hours);
         outState.putInt(ARG_EDIT_ALARM_MINUTES, minutes);
-
-        outState.putBoolean(ARG_SNOOZE_DURATION_NONE, mBinding.snoozeDurationNoneCheckbox.isChecked());
+        outState.putInt(ARG_SELECTED_RADIO_ID, mBinding.snoozeDurationRadioGroup.getCheckedRadioButtonId());
     }
 
     @NonNull
@@ -163,11 +162,12 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
         int editHours = args.getInt(ARG_EDIT_ALARM_HOURS, 0);
         int editMinutes = args.getInt(ARG_EDIT_ALARM_MINUTES, 0);
         boolean isNone = args.getBoolean(ARG_SNOOZE_DURATION_NONE, false);
+        int selectedRadioId = -1;
 
         if (savedInstanceState != null) {
             editHours = savedInstanceState.getInt(ARG_EDIT_ALARM_HOURS, editHours);
             editMinutes = savedInstanceState.getInt(ARG_EDIT_ALARM_MINUTES, editMinutes);
-            isNone = savedInstanceState.getBoolean(ARG_SNOOZE_DURATION_NONE, isNone);
+            selectedRadioId = savedInstanceState.getInt(ARG_SELECTED_RADIO_ID, -1);
         }
 
         mInput = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -178,14 +178,24 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
         boolean isAuto = isSalah && !prefs.contains(mPrefKey);
 
         if (isSalah) {
-            mBinding.snoozeDurationAutoCheckbox.setVisibility(View.VISIBLE);
-            mBinding.snoozeDurationAutoCheckbox.setTypeface(mTypeFace);
-            mBinding.snoozeDurationAutoCheckbox.setText(getString(R.string.salah_alarms_setting_auto_same_as_normal));
-            mBinding.snoozeDurationAutoCheckbox.setChecked(isAuto);
+            mBinding.snoozeDurationAutoRadio.setVisibility(View.VISIBLE);
+            mBinding.snoozeDurationAutoRadio.setTypeface(mTypeFace);
         }
 
-        mBinding.snoozeDurationNoneCheckbox.setTypeface(mTypeFace);
-        mBinding.snoozeDurationNoneCheckbox.setChecked(!isAuto && isNone);
+        mBinding.snoozeDurationNoneRadio.setTypeface(mTypeFace);
+        mBinding.snoozeDurationCustomRadio.setText(getString(R.string.custom_max_time_format,
+            getResources().getQuantityString(R.plurals.hours, 24, "24")));
+        mBinding.snoozeDurationCustomRadio.setTypeface(mTypeFace);
+
+        if (selectedRadioId != -1) {
+            mBinding.snoozeDurationRadioGroup.check(selectedRadioId);
+        } else if (isAuto) {
+            mBinding.snoozeDurationAutoRadio.setChecked(true);
+        } else if (isNone) {
+            mBinding.snoozeDurationNoneRadio.setChecked(true);
+        } else {
+            mBinding.snoozeDurationCustomRadio.setChecked(true);
+        }
 
         mBinding.editHours.setTypeface(mTypeFace);
         mBinding.editHours.setText(String.valueOf(editHours));
@@ -215,25 +225,11 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
             }
         });
 
-        mBinding.snoozeDurationAutoCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isUpdatingCheckboxes) return;
-            isUpdatingCheckboxes = true;
-            if (isChecked && mBinding.snoozeDurationNoneCheckbox.isChecked()) {
-                mBinding.snoozeDurationNoneCheckbox.setChecked(false);
-            }
+        mBinding.snoozeDurationRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
             updateInputSate();
-            isUpdatingCheckboxes = false;
-        });
-
-        mBinding.snoozeDurationNoneCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isUpdatingCheckboxes) return;
-            isUpdatingCheckboxes = true;
-            if (isChecked && mBinding.snoozeDurationAutoCheckbox.isChecked()) {
-                mBinding.snoozeDurationAutoCheckbox.setChecked(false);
+            if (checkedId == R.id.snooze_duration_custom_radio) {
+                maybeRequestHoursFocus();
             }
-            updateInputSate();
-            maybeRequestHoursFocus();
-            isUpdatingCheckboxes = false;
         });
 
         return CustomDialog.create(
@@ -267,7 +263,7 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
     public void onResume() {
         super.onResume();
 
-        if (!mBinding.snoozeDurationNoneCheckbox.isChecked()) {
+        if (mBinding.snoozeDurationCustomRadio.isChecked()) {
             mBinding.editHours.requestFocus();
             mBinding.editHours.postDelayed(() -> {
                 if (mInput != null) {
@@ -288,13 +284,12 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
         mBinding.editMinutes.removeTextChangedListener(mTextWatcher);
         mBinding.editMinutes.setOnFocusChangeListener(null);
 
+        mBinding.snoozeDurationRadioGroup.setOnCheckedChangeListener(null);
+
         mInput = null;
-
         mBinding = null;
-
         mOkButton = null;
         mDefaultButton = null;
-
         mTypeFace = null;
 
         super.onDestroyView();
@@ -302,22 +297,18 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
 
     /**
      * Updates the enabled state and helper text of the input fields based on the state
-     * of the "None" checkbox.
-     *
-     * <p>If the checkbox is checked, the inputs are disabled and their helper texts are cleared.
-     * Otherwise, the inputs are enabled and appropriate helper texts are shown.</p>
+     * of the custom radio button.
      */
     private void updateInputSate() {
-        boolean autoChecked = mBinding.snoozeDurationAutoCheckbox.isChecked();
-        boolean disable = autoChecked || mBinding.snoozeDurationNoneCheckbox.isChecked();
+        boolean isCustom = mBinding.snoozeDurationCustomRadio.isChecked();
 
         mBinding.textInputLayoutHours.setTypeface(mTypeFace);
         mBinding.textInputLayoutMinutes.setTypeface(mTypeFace);
 
-        mBinding.textInputLayoutHours.setEnabled(!disable);
-        mBinding.textInputLayoutMinutes.setEnabled(!disable);
+        mBinding.textInputLayoutHours.setEnabled(isCustom);
+        mBinding.textInputLayoutMinutes.setEnabled(isCustom);
 
-        if (disable) {
+        if (!isCustom) {
             mBinding.textInputLayoutHours.setHelperText(null);
             mBinding.textInputLayoutMinutes.setHelperText(null);
             mBinding.editHours.setText("");
@@ -327,10 +318,10 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
             mBinding.textInputLayoutMinutes.setHelperText(getString(R.string.timer_button_time_minutes_warning_box_text));
 
             TextView hoursHelper = mBinding.textInputLayoutHours.findViewById(com.google.android.material.R.id.textinput_helper_text);
-            hoursHelper.setTypeface(mTypeFace);
+            if (hoursHelper != null) hoursHelper.setTypeface(mTypeFace);
 
             TextView minutesHelper = mBinding.textInputLayoutMinutes.findViewById(com.google.android.material.R.id.textinput_helper_text);
-            minutesHelper.setTypeface(mTypeFace);
+            if (minutesHelper != null) minutesHelper.setTypeface(mTypeFace);
 
             String hoursText = mBinding.editHours.getText() != null ? mBinding.editHours.getText().toString() : "";
 
@@ -349,13 +340,10 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
 
     /**
      * Requests focus for the hours input field and shows the keyboard
-     * if the "None" checkbox is not selected.
-     *
-     * <p>This method ensures that the user can immediately start typing a duration
-     * when the dialog is in manual entry mode.</p>
+     * if the custom radio button is selected.
      */
     private void maybeRequestHoursFocus() {
-        if (!mBinding.snoozeDurationAutoCheckbox.isChecked() && !mBinding.snoozeDurationNoneCheckbox.isChecked()) {
+        if (mBinding.snoozeDurationCustomRadio.isChecked()) {
             mBinding.editHours.requestFocus();
             mInput.showSoftInput(mBinding.editHours, InputMethodManager.SHOW_IMPLICIT);
         }
@@ -365,7 +353,7 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
      * Set the alarm snooze duration in minutes.
      */
     private void setAlarmSnoozeDurationInMinutes() {
-        if (mBinding.snoozeDurationAutoCheckbox.isChecked() && mPrefKey != null && mPrefKey.startsWith("key_salah_")) {
+        if (mBinding.snoozeDurationAutoRadio.isChecked() && mPrefKey != null && mPrefKey.startsWith("key_salah_")) {
             SharedPreferences p = getDefaultSharedPreferences(requireContext());
             p.edit().remove(mPrefKey).apply();
             Bundle result = new Bundle();
@@ -379,7 +367,7 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
         int minutes = 0;
         int snoozeDurationInMinutes;
 
-        if (mBinding.snoozeDurationNoneCheckbox.isChecked()) {
+        if (mBinding.snoozeDurationNoneRadio.isChecked()) {
             snoozeDurationInMinutes = ALARM_SNOOZE_DURATION_DISABLED;
         } else {
             String hoursText = mBinding.editHours.getText() != null ? mBinding.editHours.getText().toString() : "";
@@ -394,7 +382,7 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
             }
 
             if (hours == 0 && minutes == 0) {
-                mBinding.snoozeDurationNoneCheckbox.setChecked(true);
+                mBinding.snoozeDurationNoneRadio.setChecked(true);
                 snoozeDurationInMinutes = ALARM_SNOOZE_DURATION_DISABLED;
             } else {
                 snoozeDurationInMinutes = hours * 60 + minutes;
@@ -512,11 +500,11 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
 
         mBinding.textInputLayoutHours.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutHours.setHintTextColor(ColorStateList.valueOf(validColor));
-        mBinding.textInputLayoutHours.setEnabled(!mBinding.snoozeDurationNoneCheckbox.isChecked());
+        mBinding.textInputLayoutHours.setEnabled(mBinding.snoozeDurationCustomRadio.isChecked());
 
         mBinding.textInputLayoutMinutes.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutMinutes.setHintTextColor(ColorStateList.valueOf(validColor));
-        mBinding.textInputLayoutMinutes.setEnabled(!mBinding.snoozeDurationNoneCheckbox.isChecked());
+        mBinding.textInputLayoutMinutes.setEnabled(mBinding.snoozeDurationCustomRadio.isChecked());
 
         if (mOkButton != null) {
             mOkButton.setEnabled(true);
@@ -551,7 +539,7 @@ public class AlarmSnoozeDurationDialogFragment extends DialogFragment {
 
         @Override
         public void onTextChanged(CharSequence charSequence, int start, int before, int count) {
-            if (mBinding.snoozeDurationNoneCheckbox.isChecked()) {
+            if (!mBinding.snoozeDurationCustomRadio.isChecked()) {
                 updateDialogForValidInput();
                 return;
             }

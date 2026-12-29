@@ -280,7 +280,7 @@
     <!-- Text to display when do-not-disturb is blocking alarms. [CHAR LIMIT=60] -->
     <string name="alarms_blocked_by_dnd">Device is set to total silence</string>
     <!-- Text of dialog box to edit hours to set a new duration to an existing timer. -->
-    <string name="alarm_hours_warning_box_text">Enter a value from 0 to 24 hours</string>
+    <string name="alarm_hours_warning_box_text">0 – 24 h</string>
     <!-- Text of dialog box to edit minutes to set the notification reminder time. -->
     <string name="alarm_minutes_warning_box_text">Enter a value from 0 to 59 minutes</string>
     <!-- Text instruction for alarm icon on alarm lock screen when swipe action is enabled.
@@ -714,7 +714,7 @@
     <string name="auto_silence_title">Silence ringing after</string>
     <!-- Auto silence summary when set at "The end of the ringtone" or for changing the auto silence.-->
     <string name="auto_silence_end_of_ringtone">The end of the ringtone</string>
-    <string name="auto_silence_custom">Custom (Max 1 hour)</string>
+    <string name="custom_max_time_format">Custom (Max %s)</string>
     <!-- Dialog message when the use of a custom stop duration is disabled. -->
     <string name="enable_per_alarm_auto_silence_dialog_message">Custom stop durations will be reset.%s</string>
     <!-- Header for a Clock Dream Setting referring to choosing analog or digital style -->

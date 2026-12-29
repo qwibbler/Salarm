@@ -163,7 +163,7 @@
     <string name="alarm_volume_low">الارم کا والیم کم ہے</string>
     <string name="fix_alarm_volume">درست کریں</string>
     <string name="alarms_blocked_by_dnd" msgid="6089433757505898969">"آلہ مکمل خاموشی پر سیٹ ہے"</string>
-    <string name="alarm_hours_warning_box_text">0 سے 24 گھنٹے کے درمیان کوئی قدر درج کریں</string>
+    <string name="alarm_hours_warning_box_text">0 سے 24 گھنٹے</string>
     <string name="alarm_minutes_warning_box_text">0 سے 59 منٹ کے درمیان کوئی قدر درج کریں</string>
     <string name="description_direction_both" msgid="1841309486023845685">"اسنوز کرنے کیلئے بائیں یا برخاست کرنے کیلئے دائیں سوائپ کریں"</string>
     <string name="description_direction_both_for_occasional_alarm">اسنوز کرنے کے لیے بائیں سوائپ کریں یا برخاست اور حذف کرنے کے لیے دائیں سوائپ کریں</string>
@@ -352,7 +352,7 @@
     <string name="enable_per_alarm_crescendo_duration_dialog_message">حسب ضرورت والیم میں اضافے کا دورانیہ دوبارہ ترتیب دیا جائے گا۔%s</string>
     <string name="auto_silence_title" msgid="2012754009554434544">"خاموش بعد از"</string>
     <string name="auto_silence_end_of_ringtone">رنگ ٹون کا اختتام</string>
-    <string name="auto_silence_custom">حسب ضرورت (زیادہ سے زیادہ 1 گھنٹہ)</string>
+    <string name="custom_max_time_format">حسب ضرورت (زیادہ سے زیادہ %s)</string>
     <string name="enable_per_alarm_auto_silence_dialog_message">حسب ضرورت روکنے کا دورانیہ دوبارہ ترتیب دیا جائے گا۔%s</string>
     <string name="clock_style" msgid="2265011060429742344">"طرز"</string>
     <string name="display_clock_seconds_pref" msgid="691506643469501643">سیکنڈز کے ساتھ وقت ڈسپلے کریں</string>

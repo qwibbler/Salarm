@@ -232,6 +232,8 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
 
         mBinding.autoSilenceEndOfRingtoneRadio.setTypeface(mTypeFace);
         mBinding.autoSilenceNeverRadio.setTypeface(mTypeFace);
+        mBinding.autoSilenceCustomRadio.setText(getString(R.string.custom_max_time_format,
+            getResources().getQuantityString(R.plurals.hours, 1, "1")));
         mBinding.autoSilenceCustomRadio.setTypeface(mTypeFace);
 
         if (selectedRadioId != -1) {
