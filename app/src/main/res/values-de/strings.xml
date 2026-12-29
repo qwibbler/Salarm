@@ -257,6 +257,9 @@
     <string name="display_card_background_title">Kartenhintergründe anzeigen</string>
     <string name="display_background_border_title">Hintergrundrahmen anzeigen</string>
     <string name="alarm_notification_reminder_title">Benachrichtigung über anstehende Wecker</string>
+    <string name="alarm_notification_reminder_subtitle">Wie lange vor dem Wecker die Benachrichtigung angezeigt werden soll</string>
+    <string name="notification_stay_duration_title">Benachrichtigungsdauer</string>
+    <string name="notification_stay_duration_subtitle">Wie lange die Benachrichtigung aktiv bleiben soll</string>
     <string name="enable_alarm_vibrations_by_default_setting_title">Vibration für alle Wecker standardmäßig aktivieren</string>
     <string name="auto_silence_end_of_ringtone">Ende des Wecktons</string>
     <string name="timer_label_box_title">Timer-Name</string>
@@ -444,7 +447,9 @@
     <string name="settings_language_russian">Russisch</string>
     <string name="clock_style_spinner">Scrollen</string>
     <string name="settings_tab_to_display">Tab, der beim Öffnen der App angezeigt wird</string>
-    <string name="timer_button_time_minutes_warning_box_text">Gib einen Wert von 0 bis und 60 Minuten ein</string>
+    <string name="timer_button_time_minutes_warning_box_text">0 – 60 min</string>
+    <string name="timer_button_time_seconds_warning_box_text">0 – 59 s</string>
+    <string name="custom_max_time_format">Benutzerdefiniert (Max. %s)</string>
     <string name="last_tab_used_title">Zuletzt verwendeter Tab</string>
     <string name="timer_time_warning_box_title">Falscher Wert eingegeben</string>
     <string name="settings_language_turkish">Türkisch</string>
@@ -478,14 +483,13 @@
     <string name="alarm_scheduled_for">Geplant für %s</string>
     <string name="random_ringtone_title">Zufälliger Weckton</string>
     <string name="warning">Warnung</string>
-    <string name="timer_button_time_seconds_warning_box_text">Gib einen Wert von 0 bis 59 Sekunden ein</string>
     <string name="timer_add_custom_time_with_seconds_description">%1$s Minute(n), %2$s Sekunde(n) hinzufügen</string>
     <string name="timer_add_custom_time_with_seconds_for_notification">%1$s Min., %2$s Sek. hinzufügen</string>
     <string name="label_minutes">Minuten</string>
     <string name="label_seconds">Sekunden</string>
     <string name="label_hours">Stunden</string>
     <string name="timer_time_box_title">Neue Timer-Dauer</string>
-    <string name="alarm_hours_warning_box_text">Gib einen Wert von 0 bis 24 Stunden ein</string>
+    <string name="alarm_hours_warning_box_text">0 – 24 h</string>
     <string name="auto_routing_to_external_audio_device_title">Aktiviert die automatische Weiterleitung von Klingeltönen an externe Audiogeräte</string>
     <string name="timer_creation_view_style_title">Stil der Timer-Erstellung</string>
     <string name="timer_creation_view_style_keypad">Tastatur</string>

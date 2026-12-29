@@ -17,6 +17,7 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -53,6 +54,7 @@ public class AlarmNotificationReminderDialogFragment extends DialogFragment {
     private static final String ARG_PREF_KEY = ALARM_NOTIFICATION_REMINDER_TIME + "arg_pref_key";
     private static final String ARG_EDIT_HOURS = ALARM_NOTIFICATION_REMINDER_TIME + "arg_edit_alarm_hours";
     private static final String ARG_EDIT_MINUTES = ALARM_NOTIFICATION_REMINDER_TIME + "arg_edit_alarm_minutes";
+    private static final String ARG_SELECTED_RADIO_ID = ALARM_NOTIFICATION_REMINDER_TIME + "arg_selected_radio_id";
     public static final String RESULT_PREF_KEY = ALARM_NOTIFICATION_REMINDER_TIME + "result_pref_key";
     public static final String REQUEST_KEY = ALARM_NOTIFICATION_REMINDER_TIME + "request_key";
     public static final String ALARM_NOTIFICATION_REMINDER_VALUE = ALARM_NOTIFICATION_REMINDER_TIME + "value";
@@ -105,6 +107,7 @@ public class AlarmNotificationReminderDialogFragment extends DialogFragment {
 
         outState.putInt(ARG_EDIT_HOURS, hours);
         outState.putInt(ARG_EDIT_MINUTES, minutes);
+        outState.putInt(ARG_SELECTED_RADIO_ID, mBinding.reminderRadioGroup.getCheckedRadioButtonId());
     }
 
     @NonNull
@@ -117,15 +120,46 @@ public class AlarmNotificationReminderDialogFragment extends DialogFragment {
 
         int editHours = args.getInt(ARG_EDIT_HOURS, 0);
         int editMinutes = args.getInt(ARG_EDIT_MINUTES, 0);
+        int selectedRadioId = -1;
 
         if (savedInstanceState != null) {
             editHours = savedInstanceState.getInt(ARG_EDIT_HOURS, editHours);
             editMinutes = savedInstanceState.getInt(ARG_EDIT_MINUTES, editMinutes);
+            selectedRadioId = savedInstanceState.getInt(ARG_SELECTED_RADIO_ID, -1);
         }
 
         mInput = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
 
         mBinding = AlarmNotificationReminderDialogBinding.inflate(getLayoutInflater());
+
+        String prefKey = args.getString(ARG_PREF_KEY, null);
+        boolean isSalah = prefKey != null && prefKey.startsWith("key_salah_");
+        boolean isAuto = isSalah && !prefs.contains(prefKey);
+
+        if (isSalah) {
+            mBinding.reminderRadioGroup.setVisibility(View.VISIBLE);
+            mBinding.reminderAutoRadio.setTypeface(mTypeFace);
+            mBinding.reminderCustomRadio.setText(getString(R.string.custom_max_time_format,
+                getResources().getQuantityString(R.plurals.hours, 24, "24")));
+            mBinding.reminderCustomRadio.setTypeface(mTypeFace);
+
+            if (selectedRadioId != -1) {
+                mBinding.reminderRadioGroup.check(selectedRadioId);
+            } else if (isAuto) {
+                mBinding.reminderAutoRadio.setChecked(true);
+            } else {
+                mBinding.reminderCustomRadio.setChecked(true);
+            }
+
+            mBinding.reminderRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+                updateInputSate();
+                if (checkedId == R.id.reminder_custom_radio) {
+                    maybeRequestHoursFocus();
+                }
+            });
+        } else {
+            mBinding.reminderRadioGroup.setVisibility(View.GONE);
+        }
 
         mBinding.editHours.setTypeface(mTypeFace);
         mBinding.editHours.setText(String.valueOf(editHours));
@@ -184,12 +218,16 @@ public class AlarmNotificationReminderDialogFragment extends DialogFragment {
     public void onResume() {
         super.onResume();
 
-        mBinding.editHours.requestFocus();
-        mBinding.editHours.postDelayed(() -> {
-            if (mInput != null) {
-                mInput.showSoftInput(mBinding.editHours, InputMethodManager.SHOW_IMPLICIT);
-            }
-        }, 200);
+        String prefKey = requireArguments().getString(ARG_PREF_KEY, null);
+        boolean isSalah = prefKey != null && prefKey.startsWith("key_salah_");
+        if (!isSalah || mBinding.reminderCustomRadio.isChecked()) {
+            mBinding.editHours.requestFocus();
+            mBinding.editHours.postDelayed(() -> {
+                if (mInput != null) {
+                    mInput.showSoftInput(mBinding.editHours, InputMethodManager.SHOW_IMPLICIT);
+                }
+            }, 200);
+        }
     }
 
     @Override
@@ -202,6 +240,8 @@ public class AlarmNotificationReminderDialogFragment extends DialogFragment {
         mBinding.editMinutes.setOnEditorActionListener(null);
         mBinding.editMinutes.removeTextChangedListener(mTextWatcher);
         mBinding.editMinutes.setOnFocusChangeListener(null);
+
+        mBinding.reminderRadioGroup.setOnCheckedChangeListener(null);
 
         mInput = null;
 
@@ -219,36 +259,73 @@ public class AlarmNotificationReminderDialogFragment extends DialogFragment {
      * Updates the enabled state and helper text of the input fields.
      */
     private void updateInputSate() {
+        String prefKey = requireArguments().getString(ARG_PREF_KEY, null);
+        boolean isSalah = prefKey != null && prefKey.startsWith("key_salah_");
+        boolean isCustom = !isSalah || mBinding.reminderCustomRadio.isChecked();
+
         mBinding.textInputLayoutHours.setTypeface(mTypeFace);
         mBinding.textInputLayoutMinutes.setTypeface(mTypeFace);
 
-        mBinding.textInputLayoutHours.setHelperText(getString(R.string.alarm_hours_warning_box_text));
-        mBinding.textInputLayoutMinutes.setHelperText(getString(R.string.alarm_minutes_warning_box_text));
+        mBinding.textInputLayoutHours.setEnabled(isCustom);
+        mBinding.textInputLayoutMinutes.setEnabled(isCustom);
 
-        TextView hoursHelper = mBinding.textInputLayoutHours.findViewById(com.google.android.material.R.id.textinput_helper_text);
-        hoursHelper.setTypeface(mTypeFace);
-
-        TextView minutesHelper = mBinding.textInputLayoutMinutes.findViewById(com.google.android.material.R.id.textinput_helper_text);
-        minutesHelper.setTypeface(mTypeFace);
-
-        String hoursText = mBinding.editHours.getText() != null ? mBinding.editHours.getText().toString() : "";
-
-        if ("24".equals(hoursText)) {
-            mBinding.editHours.setImeOptions(EditorInfo.IME_ACTION_DONE);
-            mBinding.editHours.setOnEditorActionListener(new ImeDoneListener());
-            mBinding.textInputLayoutMinutes.setEnabled(false);
+        if (!isCustom) {
+            mBinding.textInputLayoutHours.setHelperText(null);
+            mBinding.textInputLayoutMinutes.setHelperText(null);
+            mBinding.editHours.setText("");
+            mBinding.editMinutes.setText("");
         } else {
-            mBinding.editHours.setImeOptions(EditorInfo.IME_ACTION_NEXT);
-            mBinding.textInputLayoutMinutes.setEnabled(true);
-        }
+            mBinding.textInputLayoutHours.setHelperText(getString(R.string.alarm_hours_warning_box_text));
+            mBinding.textInputLayoutMinutes.setHelperText(getString(R.string.timer_button_time_minutes_warning_box_text));
 
-        mBinding.editHours.setInputType(InputType.TYPE_CLASS_NUMBER);
+            TextView hoursHelper = mBinding.textInputLayoutHours.findViewById(com.google.android.material.R.id.textinput_helper_text);
+            if (hoursHelper != null) hoursHelper.setTypeface(mTypeFace);
+
+            TextView minutesHelper = mBinding.textInputLayoutMinutes.findViewById(com.google.android.material.R.id.textinput_helper_text);
+            if (minutesHelper != null) minutesHelper.setTypeface(mTypeFace);
+
+            String hoursText = mBinding.editHours.getText() != null ? mBinding.editHours.getText().toString() : "";
+
+            if ("24".equals(hoursText)) {
+                mBinding.editHours.setImeOptions(EditorInfo.IME_ACTION_DONE);
+                mBinding.editHours.setOnEditorActionListener(new ImeDoneListener());
+                mBinding.textInputLayoutMinutes.setEnabled(false);
+            } else {
+                mBinding.editHours.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+                mBinding.textInputLayoutMinutes.setEnabled(true);
+            }
+
+            mBinding.editHours.setInputType(InputType.TYPE_CLASS_NUMBER);
+        }
+    }
+
+    /**
+     * Requests focus for the hours input field and shows the keyboard
+     * if the custom radio button is selected.
+     */
+    private void maybeRequestHoursFocus() {
+        if (mBinding.reminderCustomRadio.isChecked()) {
+            mBinding.editHours.requestFocus();
+            mInput.showSoftInput(mBinding.editHours, InputMethodManager.SHOW_IMPLICIT);
+        }
     }
 
     /**
      * Set the alarm notification reminder time in minutes.
      */
     private void setAlarmNotificationReminderTime() {
+        String prefKey = requireArguments().getString(ARG_PREF_KEY, null);
+        boolean isSalah = prefKey != null && prefKey.startsWith("key_salah_");
+        if (isSalah && mBinding.reminderAutoRadio.isChecked()) {
+            SharedPreferences p = getDefaultSharedPreferences(requireContext());
+            p.edit().remove(prefKey).apply();
+            Bundle result = new Bundle();
+            result.putString(RESULT_PREF_KEY, prefKey);
+            result.putInt(ALARM_NOTIFICATION_REMINDER_VALUE, SettingsDAO.getAlarmNotificationReminderTime(p, false));
+            getParentFragmentManager().setFragmentResult(REQUEST_KEY, result);
+            return;
+        }
+
         int hours = 0;
         int minutes = 0;
         int notificationReminderTimeInMinutes;
@@ -362,12 +439,17 @@ public class AlarmNotificationReminderDialogFragment extends DialogFragment {
         }
 
         int validColor = MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
+        String prefKey = requireArguments().getString(ARG_PREF_KEY, null);
+        boolean isSalah = prefKey != null && prefKey.startsWith("key_salah_");
+        boolean isCustom = !isSalah || mBinding.reminderCustomRadio.isChecked();
 
         mBinding.textInputLayoutHours.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutHours.setHintTextColor(ColorStateList.valueOf(validColor));
+        mBinding.textInputLayoutHours.setEnabled(isCustom);
 
         mBinding.textInputLayoutMinutes.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutMinutes.setHintTextColor(ColorStateList.valueOf(validColor));
+        mBinding.textInputLayoutMinutes.setEnabled(isCustom);
 
         if (mOkButton != null) {
             mOkButton.setEnabled(true);
@@ -402,6 +484,13 @@ public class AlarmNotificationReminderDialogFragment extends DialogFragment {
 
         @Override
         public void onTextChanged(CharSequence charSequence, int start, int before, int count) {
+            String prefKey = requireArguments().getString(ARG_PREF_KEY, null);
+            boolean isSalah = prefKey != null && prefKey.startsWith("key_salah_");
+            if (isSalah && !mBinding.reminderCustomRadio.isChecked()) {
+                updateDialogForValidInput();
+                return;
+            }
+
             String hoursText = mBinding.editHours.getText() != null ? mBinding.editHours.getText().toString() : "";
             String minutesText = mBinding.editMinutes.getText() != null ? mBinding.editMinutes.getText().toString() : "";
 

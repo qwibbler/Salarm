@@ -146,19 +146,19 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
         initAlarmBackground();
 
-        mIsSwipeActionEnabled = SettingsDAO.isSwipeActionEnabled(mPrefs, mIsSalah);
-        mIsSnoozeSelectorDisplayed = SettingsDAO.isSnoozeSelectorDisplayed(mPrefs, mIsSalah);
-        mAlarmTitleFontSize = SettingsDAO.getAlarmTitleFontSize(mPrefs, mIsSalah);
-        mAlarmTitleColor = SettingsDAO.getAlarmTitleColor(mPrefs, mIsSalah);
-        mAlarmButtonColor = SettingsDAO.getAlarmButtonColor(mPrefs, this, mIsSalah);
-        mSnoozeMinusButtonColor = SettingsDAO.getSnoozeMinusButtonColor(mPrefs, mIsSalah);
-        mSnoozePlusButtonColor = SettingsDAO.getSnoozePlusButtonColor(mPrefs, mIsSalah);
-        mSnoozeMinusSymbolColor = SettingsDAO.getSnoozeMinusSymbolColor(mPrefs, mIsSalah);
-        mSnoozePlusSymbolColor = SettingsDAO.getSnoozePlusSymbolColor(mPrefs, mIsSalah);
+        mIsSwipeActionEnabled = SettingsDAO.isSwipeActionEnabled(mPrefs);
+        mIsSnoozeSelectorDisplayed = SettingsDAO.isSnoozeSelectorDisplayed(mPrefs);
+        mAlarmTitleFontSize = SettingsDAO.getAlarmTitleFontSize(mPrefs);
+        mAlarmTitleColor = SettingsDAO.getAlarmTitleColor(mPrefs);
+        mAlarmButtonColor = SettingsDAO.getAlarmButtonColor(mPrefs, this);
+        mSnoozeMinusButtonColor = SettingsDAO.getSnoozeMinusButtonColor(mPrefs);
+        mSnoozePlusButtonColor = SettingsDAO.getSnoozePlusButtonColor(mPrefs);
+        mSnoozeMinusSymbolColor = SettingsDAO.getSnoozeMinusSymbolColor(mPrefs);
+        mSnoozePlusSymbolColor = SettingsDAO.getSnoozePlusSymbolColor(mPrefs);
         mShowNextEventInfo = SettingsDAO.getSalahShowNextEventInfo(mPrefs);
-        mIsTextShadowDisplayed = SettingsDAO.isAlarmTextShadowDisplayed(mPrefs, mIsSalah);
-        mShadowColor = SettingsDAO.getAlarmShadowColor(mPrefs, mIsSalah);
-        mShadowOffset = SettingsDAO.getAlarmShadowOffset(mPrefs, mIsSalah);
+        mIsTextShadowDisplayed = SettingsDAO.isAlarmTextShadowDisplayed(mPrefs);
+        mShadowColor = SettingsDAO.getAlarmShadowColor(mPrefs);
+        mShadowOffset = SettingsDAO.getAlarmShadowOffset(mPrefs);
         mShadowRadius = mShadowOffset * 0.5f;
 
         initAlarmClock();
@@ -352,18 +352,18 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         final boolean isAmoledMode = ThemeUtils.isNight(getResources()) && Objects.equals(getDarkMode, AMOLED_DARK_MODE);
         int alarmBackgroundColor = isAmoledMode
             ? SettingsDAO.getAlarmBackgroundAmoledColor(mPrefs)
-            : SettingsDAO.getAlarmBackgroundColor(mPrefs, mIsSalah);
+            : SettingsDAO.getAlarmBackgroundColor(mPrefs);
 
         String previewImage = getIntent().getStringExtra(AlarmUtils.EXTRA_PREVIEW_BACKGROUND_IMAGE);
         final String imagePath = TextUtils.isEmpty(previewImage)
-            ? SettingsDAO.getAlarmBackgroundImage(mPrefs, mIsSalah)
+            ? SettingsDAO.getAlarmBackgroundImage(mPrefs)
             : previewImage;
 
         // Apply a background image and a blur effect.
         if (TextUtils.isEmpty(imagePath)) {
             getWindow().setBackgroundDrawable(new ColorDrawable(alarmBackgroundColor));
         } else {
-            mBinding.alarmBackgroundImage.setVisibility(View.VISIBLE);
+            mBinding.alarmBackgroundImage.setVisibility(VISIBLE);
 
             File imageFile = new File(imagePath);
 
@@ -374,7 +374,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
 
                     if (SdkUtils.isAtLeastAndroid12()) {
                         int blurIntensity =
-                            getIntent().getIntExtra(AlarmUtils.EXTRA_PREVIEW_BLUR_INTENSITY, SettingsDAO.getAlarmBlurIntensity(mPrefs, mIsSalah));
+                            getIntent().getIntExtra(AlarmUtils.EXTRA_PREVIEW_BLUR_INTENSITY, SettingsDAO.getAlarmBlurIntensity(mPrefs));
 
                         if (blurIntensity != DEFAULT_BLUR_INTENSITY) {
                             RenderEffect blur = RenderEffect.createBlurEffect(blurIntensity, blurIntensity, Shader.TileMode.CLAMP);
@@ -397,10 +397,10 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      * Initializes the digital or analog clock.
      */
     private void initAlarmClock() {
-        final DataModel.ClockStyle alarmClockStyle = SettingsDAO.getAlarmClockStyle(mPrefs, mIsSalah);
-        final boolean isAlarmSecondHandDisplayed = SettingsDAO.isAlarmSecondHandDisplayed(mPrefs, mIsSalah);
-        int alarmClockColor = SettingsDAO.getAlarmClockColor(mPrefs, mIsSalah);
-        float alarmDigitalClockFontSize = SettingsDAO.getAlarmDigitalClockFontSize(mPrefs, mIsSalah);
+        final DataModel.ClockStyle alarmClockStyle = SettingsDAO.getAlarmClockStyle(mPrefs);
+        final boolean isAlarmSecondHandDisplayed = SettingsDAO.isAlarmSecondHandDisplayed(mPrefs);
+        int alarmClockColor = SettingsDAO.getAlarmClockColor(mPrefs);
+        float alarmDigitalClockFontSize = SettingsDAO.getAlarmDigitalClockFontSize(mPrefs);
 
         ClockUtils.setClockStyle(alarmClockStyle, mBinding.digitalClock, mBinding.analogClock);
 
@@ -408,7 +408,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         int previewMinute = getIntent().getIntExtra(AlarmUtils.EXTRA_PREVIEW_MINUTE, -1);
 
         if (alarmClockStyle == DataModel.ClockStyle.DIGITAL) {
-            ClockUtils.setDigitalClockFont(mBinding.digitalClock, SettingsDAO.getAlarmFont(mPrefs, mIsSalah));
+            ClockUtils.setDigitalClockFont(mBinding.digitalClock, SettingsDAO.getAlarmFont(mPrefs));
             ClockUtils.setDigitalClockTimeFormat(mBinding.digitalClock, 0.4f, false, true, false, false, false);
             mBinding.digitalClock.applyUserPreferredTextSizeSp(alarmDigitalClockFontSize);
             mBinding.digitalClock.setTextColor(alarmClockColor);
@@ -422,7 +422,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
                 mBinding.digitalClock.setStaticTime(previewHour, previewMinute);
             }
         } else {
-            ClockUtils.adjustAnalogClockSize(mBinding.analogClock, SettingsDAO.getAlarmAnalogClockSize(mPrefs, mIsSalah));
+            ClockUtils.adjustAnalogClockSize(mBinding.analogClock, SettingsDAO.getAlarmAnalogClockSize(mPrefs));
             ClockUtils.setAnalogClockSecondsEnabled(alarmClockStyle, mBinding.analogClock, isAlarmSecondHandDisplayed);
 
             if (previewHour != -1 && previewMinute != -1) {
@@ -442,7 +442,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         mBinding.alarmTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, mAlarmTitleFontSize);
         mBinding.alarmTitle.setTextColor(mAlarmTitleColor);
 
-        if (SettingsDAO.isAlarmTitleDisplayedOnSingleLine(mPrefs, mIsSalah)) {
+        if (SettingsDAO.isAlarmTitleDisplayedOnSingleLine(mPrefs)) {
             TextViewCompat.setAutoSizeTextTypeWithDefaults(mBinding.alarmTitle, TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE);
             mBinding.alarmTitle.setSingleLine(true);
             mBinding.alarmTitle.setSelected(true); // Allow text scrolling
@@ -487,7 +487,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      * Initializes the slide mode colors.
      */
     private void initSlideColors() {
-        int slideZoneColor = SettingsDAO.getSlideZoneColor(mPrefs, mIsSalah);
+        int slideZoneColor = SettingsDAO.getSlideZoneColor(mPrefs);
 
         Drawable background = AppCompatResources.getDrawable(this, R.drawable.bg_alarm_slide_zone);
         if (background != null) {
@@ -505,11 +505,11 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         mBinding.alarmButton.setContentDescription(getString(R.string.description_direction_both));
 
         mBinding.snoozeText.setTypeface(mGeneralBoldTypeface);
-        mBinding.snoozeText.setTextColor(SettingsDAO.getSnoozeTitleColor(mPrefs, mIsSalah));
+        mBinding.snoozeText.setTextColor(SettingsDAO.getSnoozeTitleColor(mPrefs));
         mBinding.snoozeText.setText(getString(R.string.button_action_snooze));
 
         mBinding.dismissText.setTypeface(mGeneralBoldTypeface);
-        mBinding.dismissText.setTextColor(SettingsDAO.getDismissTitleColor(mPrefs, mIsSalah));
+        mBinding.dismissText.setTextColor(SettingsDAO.getDismissTitleColor(mPrefs));
         mBinding.dismissText.setText(getString(R.string.button_action_dismiss));
     }
 
@@ -617,14 +617,14 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      * Initializes the "Snooze" and "Dismiss" buttons.
      */
     private void initSnoozeAndDismissButtons() {
-        mBinding.snoozeButton.setBackgroundColor(SettingsDAO.getSnoozeButtonColor(mPrefs, this, mIsSalah));
+        mBinding.snoozeButton.setBackgroundColor(SettingsDAO.getSnoozeButtonColor(mPrefs, this));
         mBinding.snoozeButton.setText(getString(R.string.button_action_snooze));
         mBinding.snoozeButton.setTypeface(mGeneralBoldTypeface);
         mBinding.snoozeButton.setContentDescription(getString(R.string.description_snooze_button));
         mBinding.snoozeButton.setVisibility(VISIBLE);
         mBinding.snoozeButton.setOnClickListener(this);
 
-        mBinding.dismissButton.setBackgroundColor(SettingsDAO.getDismissButtonColor(mPrefs, this, mIsSalah));
+        mBinding.dismissButton.setBackgroundColor(SettingsDAO.getDismissButtonColor(mPrefs, this));
         mBinding.dismissButton.setText(getString(R.string.button_action_dismiss));
         mBinding.dismissButton.setTypeface(mGeneralBoldTypeface);
         mBinding.dismissButton.setContentDescription(getString(R.string.description_dismiss_button));
@@ -665,8 +665,8 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      * Initializes the snooze selector style.
      */
     private void initSnoozeSelectorStyle() {
-        int snoozeZoneColor = SettingsDAO.getSnoozeZoneColor(mPrefs, mIsSalah);
-        int snoozeTextColor = SettingsDAO.getSnoozeSelectorTextColor(mPrefs, mIsSalah);
+        int snoozeZoneColor = SettingsDAO.getSnoozeZoneColor(mPrefs);
+        int snoozeTextColor = SettingsDAO.getSnoozeSelectorTextColor(mPrefs);
 
         mBinding.snoozeSelectorText.setBackground(ThemeUtils.pillRippleDrawable(this, snoozeZoneColor));
         mBinding.snoozeSelectorText.setTypeface(mGeneralBoldTypeface);
@@ -882,7 +882,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      * Initializes the ringtone title.
      */
     private void initRingtoneTitle() {
-        if (SettingsDAO.isRingtoneTitleDisplayed(mPrefs, mIsSalah)) {
+        if (SettingsDAO.isRingtoneTitleDisplayed(mPrefs)) {
             mBinding.ringtoneLayout.setVisibility(VISIBLE);
 
             displayRingtoneTitle();
@@ -915,7 +915,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
         }
 
         int iconSize = (int) dpToPx(24, getResources().getDisplayMetrics());
-        final int ringtoneTitleColor = SettingsDAO.getRingtoneTitleColor(mPrefs, mIsSalah);
+        final int ringtoneTitleColor = SettingsDAO.getRingtoneTitleColor(mPrefs);
 
         if (musicIcon != null) {
             musicIcon.setTint(ringtoneTitleColor);
@@ -1002,7 +1002,7 @@ public class AlarmDisplayPreviewActivity extends BaseActivity implements View.On
      * Display a message after snoozing or dismissing the alarm.
      */
     private void displayAlarmActionMessage(final int titleResId, final String descriptionText) {
-        if (SettingsDAO.isAlarmActionMessageHidden(mPrefs, mIsSalah)) {
+        if (SettingsDAO.isAlarmActionMessageHidden(mPrefs)) {
             finishActivity();
             return;
         }

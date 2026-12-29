@@ -229,6 +229,27 @@
         <item>-1</item>
     </string-array>
 
+    <!-- Entries listed in the ListPreference for Salah Alarm "Repeat missed alarms" preference with Auto option. -->
+    <string-array name="salah_missed_alarm_repeat_limit_entries">
+        <item>@string/salah_alarms_setting_auto_label</item>
+        <item>@string/label_never</item>
+        <item>@string/missed_alarm_repeat_limit_1_time</item>
+        <item>@string/missed_alarm_repeat_limit_3_times</item>
+        <item>@string/missed_alarm_repeat_limit_5_times</item>
+        <item>@string/missed_alarm_repeat_limit_10_times</item>
+        <item>@string/label_indefinitely</item>
+    </string-array>
+    <!-- Values that are retrieved from the Salah ListPreference. -->
+    <string-array name="salah_missed_alarm_repeat_limit_values" translatable="false">
+        <item>auto</item>
+        <item>0</item>
+        <item>1</item>
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+        <item>-1</item>
+    </string-array>
+
     <!-- Values that are retrieved from the snooze selector. -->
     <integer-array name="alarm_snooze_selector_values" translatable="false">
         <item>-1</item>
@@ -300,6 +321,38 @@
     </string-array>
     <!-- Values for the power button and flip and shake settings. -->
     <string-array name="side_button_setting_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>0</item>
+    </string-array>
+
+    <!-- Entries listed in the setting for Salah Alarm volume button actions. -->
+    <string-array name="salah_volume_button_setting_entries">
+        <item>@string/salah_alarms_setting_auto_label</item>
+        <item>@string/button_action_snooze</item>
+        <item>@string/button_action_dismiss</item>
+        <item>@string/button_action_control_volume</item>
+        <item>@string/button_action_nothing</item>
+    </string-array>
+    <!-- Values for Salah Alarm volume buttons setting. -->
+    <string-array name="salah_volume_button_setting_values" translatable="false">
+        <item>auto</item>
+        <item>1</item>
+        <item>2</item>
+        <item>0</item>
+        <item>-1</item>
+    </string-array>
+
+    <!-- Entries listed in the Salah power button and flip and shake settings. -->
+    <string-array name="salah_action_setting_entries">
+        <item>@string/salah_alarms_setting_auto_label</item>
+        <item>@string/button_action_snooze</item>
+        <item>@string/button_action_dismiss</item>
+        <item>@string/button_action_nothing</item>
+    </string-array>
+    <!-- Values for Salah power button and flip and shake settings. -->
+    <string-array name="salah_side_button_setting_values" translatable="false">
+        <item>auto</item>
         <item>1</item>
         <item>2</item>
         <item>0</item>

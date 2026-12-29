@@ -21,6 +21,7 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -33,6 +34,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 
+import com.google.android.material.color.MaterialColors;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.data.Timer;
@@ -40,7 +42,6 @@ import com.qwibbler.salarm.databinding.AlarmAutoSilenceDurationDialogBinding;
 import com.qwibbler.salarm.uicomponents.CustomDialog;
 import com.qwibbler.salarm.utils.ThemeUtils;
 import com.qwibbler.salarm.utils.Utils;
-import com.google.android.material.color.MaterialColors;
 
 import java.util.Objects;
 
@@ -59,25 +60,24 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
     private static final String TAG = "set_auto_silence_duration_dialog";
 
     private static final String AUTO_SILENCE_DURATION = "auto_silence_duration_";
+    public static final String RESULT_PREF_KEY = AUTO_SILENCE_DURATION + "result_pref_key";
+    public static final String REQUEST_KEY = AUTO_SILENCE_DURATION + "request_key";
+    public static final String AUTO_SILENCE_DURATION_VALUE = AUTO_SILENCE_DURATION + "value";
     private static final String ARG_PREF_KEY = AUTO_SILENCE_DURATION + "arg_pref_key";
     private static final String ARG_TIMER_ID = "arg_timer_id";
     private static final String ARG_EDIT_AUTO_SILENCE_MINUTES = AUTO_SILENCE_DURATION + "arg_edit_auto_silence_minutes";
     private static final String ARG_EDIT_AUTO_SILENCE_SECONDS = AUTO_SILENCE_DURATION + "arg_edit_auto_silence_seconds";
     private static final String ARG_END_OF_RINGTONE = AUTO_SILENCE_DURATION + "arg_end_of_ringtone";
     private static final String ARG_NEVER = AUTO_SILENCE_DURATION + "arg_never";
-    public static final String RESULT_PREF_KEY = AUTO_SILENCE_DURATION + "result_pref_key";
-    public static final String REQUEST_KEY = AUTO_SILENCE_DURATION + "request_key";
-    public static final String AUTO_SILENCE_DURATION_VALUE = AUTO_SILENCE_DURATION + "value";
-
+    private static final String ARG_SELECTED_RADIO_ID = AUTO_SILENCE_DURATION + "arg_selected_radio_id";
+    private final TextWatcher mTextWatcher = new TextChangeListener();
     private AlarmAutoSilenceDurationDialogBinding mBinding;
     private String mPrefKey;
     private int mTimerId;
     private Button mOkButton;
     private Button mDefaultButton;
     private Typeface mTypeFace;
-    private final TextWatcher mTextWatcher = new TextChangeListener();
     private InputMethodManager mInput;
-    private boolean isUpdatingCheckboxes = false;
 
     /**
      * Creates a new instance of {@link AutoSilenceDurationDialogFragment} for use
@@ -116,7 +116,7 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
      * Creates a new instance of {@link AutoSilenceDurationDialogFragment} for use
      * in the timer editing panel, where the auto silence duration is configured for a specific timer.
      *
-     * @param timerId the {@link Timer} id whose auto silence will be edited.
+     * @param timerId             the {@link Timer} id whose auto silence will be edited.
      * @param autoSilenceDuration The silence duration in minutes.
      */
     public static AutoSilenceDurationDialogFragment newInstance(int timerId, int autoSilenceDuration) {
@@ -193,9 +193,7 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
 
         outState.putInt(ARG_EDIT_AUTO_SILENCE_MINUTES, minutes);
         outState.putInt(ARG_EDIT_AUTO_SILENCE_SECONDS, seconds);
-
-        outState.putBoolean(ARG_END_OF_RINGTONE, mBinding.endOfRingtoneCheckbox.isChecked());
-        outState.putBoolean(ARG_NEVER, mBinding.autoSilenceNeverCheckbox.isChecked());
+        outState.putInt(ARG_SELECTED_RADIO_ID, mBinding.autoSilenceRadioGroup.getCheckedRadioButtonId());
     }
 
     @NonNull
@@ -212,26 +210,51 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
         int editSeconds = args.getInt(ARG_EDIT_AUTO_SILENCE_SECONDS, 0);
         boolean isEndOfRingtone = args.getBoolean(ARG_END_OF_RINGTONE, false);
         boolean isNever = args.getBoolean(ARG_NEVER, false);
+        int selectedRadioId = -1;
 
         if (savedInstanceState != null) {
             editMinutes = savedInstanceState.getInt(ARG_EDIT_AUTO_SILENCE_MINUTES, editMinutes);
             editSeconds = savedInstanceState.getInt(ARG_EDIT_AUTO_SILENCE_SECONDS, editSeconds);
-            isEndOfRingtone = savedInstanceState.getBoolean(ARG_END_OF_RINGTONE, isEndOfRingtone);
-            isNever = savedInstanceState.getBoolean(ARG_NEVER, isNever);
+            selectedRadioId = savedInstanceState.getInt(ARG_SELECTED_RADIO_ID, -1);
         }
 
         mInput = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
 
         mBinding = AlarmAutoSilenceDurationDialogBinding.inflate(getLayoutInflater());
 
-        mBinding.endOfRingtoneCheckbox.setTypeface(mTypeFace);
-        mBinding.autoSilenceNeverCheckbox.setTypeface(mTypeFace);
+        boolean isSalah = mPrefKey != null && mPrefKey.startsWith("key_salah_");
+        boolean isAuto = isSalah && !prefs.contains(mPrefKey);
 
-        mBinding.endOfRingtoneCheckbox.setChecked(isEndOfRingtone);
-        mBinding.autoSilenceNeverCheckbox.setChecked(isNever);
+        if (isSalah) {
+            mBinding.autoSilenceAutoRadio.setVisibility(View.VISIBLE);
+            mBinding.autoSilenceAutoRadio.setTypeface(mTypeFace);
+        }
+
+        mBinding.autoSilenceEndOfRingtoneRadio.setTypeface(mTypeFace);
+        mBinding.autoSilenceNeverRadio.setTypeface(mTypeFace);
+        mBinding.autoSilenceCustomRadio.setText(getString(R.string.custom_max_time_format,
+            getResources().getQuantityString(R.plurals.hours, 1, "1")));
+        mBinding.autoSilenceCustomRadio.setTypeface(mTypeFace);
+
+        if (selectedRadioId != -1) {
+            mBinding.autoSilenceRadioGroup.check(selectedRadioId);
+        } else if (isAuto) {
+            mBinding.autoSilenceAutoRadio.setChecked(true);
+        } else if (isEndOfRingtone) {
+            mBinding.autoSilenceEndOfRingtoneRadio.setChecked(true);
+        } else if (isNever) {
+            mBinding.autoSilenceNeverRadio.setChecked(true);
+        } else {
+            mBinding.autoSilenceCustomRadio.setChecked(true);
+        }
 
         mBinding.editMinutes.setText(String.valueOf(editMinutes));
         mBinding.editMinutes.setTypeface(mTypeFace);
+
+        mBinding.editSeconds.setTypeface(mTypeFace);
+        if (!isNever && !isEndOfRingtone && !isAuto) {
+            mBinding.editSeconds.setText(String.valueOf(editSeconds));
+        }
 
         updateInputSate();
 
@@ -245,11 +268,6 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
             }
         });
 
-        mBinding.editSeconds.setTypeface(mTypeFace);
-
-        if (!isNever && !isEndOfRingtone) {
-            mBinding.editSeconds.setText(String.valueOf(editSeconds));
-        }
         mBinding.editSeconds.selectAll();
         mBinding.editSeconds.setInputType(InputType.TYPE_CLASS_NUMBER);
         mBinding.editSeconds.setOnEditorActionListener(new ImeDoneListener());
@@ -260,36 +278,11 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
             }
         });
 
-        mBinding.endOfRingtoneCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isUpdatingCheckboxes) {
-                return;
-            }
-
-            isUpdatingCheckboxes = true;
-
-            if (isChecked && mBinding.autoSilenceNeverCheckbox.isChecked()) {
-                mBinding.autoSilenceNeverCheckbox.setChecked(false);
-            }
-
+        mBinding.autoSilenceRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
             updateInputSate();
-            maybeRequestMinutesFocus();
-            isUpdatingCheckboxes = false;
-        });
-
-        mBinding.autoSilenceNeverCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isUpdatingCheckboxes) {
-                return;
+            if (checkedId == R.id.auto_silence_custom_radio) {
+                maybeRequestMinutesFocus();
             }
-
-            isUpdatingCheckboxes = true;
-
-            if (isChecked && mBinding.endOfRingtoneCheckbox.isChecked()) {
-                mBinding.endOfRingtoneCheckbox.setChecked(false);
-            }
-
-            updateInputSate();
-            maybeRequestMinutesFocus();
-            isUpdatingCheckboxes = false;
         });
 
         return CustomDialog.create(
@@ -325,7 +318,7 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
     public void onResume() {
         super.onResume();
 
-        if (!mBinding.endOfRingtoneCheckbox.isChecked() && !mBinding.autoSilenceNeverCheckbox.isChecked()) {
+        if (mBinding.autoSilenceCustomRadio.isChecked()) {
             mBinding.editMinutes.requestFocus();
             mBinding.editMinutes.postDelayed(() -> {
                 if (mInput != null) {
@@ -346,16 +339,12 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
         mBinding.editSeconds.removeTextChangedListener(mTextWatcher);
         mBinding.editSeconds.setOnFocusChangeListener(null);
 
-        mBinding.endOfRingtoneCheckbox.setOnCheckedChangeListener(null);
-        mBinding.autoSilenceNeverCheckbox.setOnCheckedChangeListener(null);
+        mBinding.autoSilenceRadioGroup.setOnCheckedChangeListener(null);
 
         mInput = null;
-
         mBinding = null;
-
         mOkButton = null;
         mDefaultButton = null;
-
         mTypeFace = null;
 
         super.onDestroyView();
@@ -363,22 +352,21 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
 
     /**
      * Updates the enabled state, visibility, and helper text of the input fields
-     * based on the state of the "End of Ringtone" and "Never" checkboxes.
+     * based on the state of the custom radio button.
      *
-     * <p>If either checkbox is checked, the inputs are disabled and their helper texts are cleared.
-     * Otherwise, the inputs are enabled and appropriate helper texts are shown.
-     * Additionally, seconds input visibility is toggled depending on whether this dialog is for a timer.</p>
+     * <p>If custom is not checked, the inputs are disabled and their helper texts are cleared.
+     * Otherwise, the inputs are enabled and appropriate helper texts are shown.</p>
      */
     private void updateInputSate() {
-        boolean disable = mBinding.endOfRingtoneCheckbox.isChecked() || mBinding.autoSilenceNeverCheckbox.isChecked();
+        boolean isCustom = mBinding.autoSilenceCustomRadio.isChecked();
 
         mBinding.textInputLayoutMinutes.setTypeface(mTypeFace);
         mBinding.textInputLayoutSeconds.setTypeface(mTypeFace);
 
-        mBinding.textInputLayoutMinutes.setEnabled(!disable);
-        mBinding.textInputLayoutSeconds.setEnabled(!disable);
+        mBinding.textInputLayoutMinutes.setEnabled(isCustom);
+        mBinding.textInputLayoutSeconds.setEnabled(isCustom);
 
-        if (disable) {
+        if (!isCustom) {
             mBinding.textInputLayoutMinutes.setHelperText(null);
             mBinding.textInputLayoutSeconds.setHelperText(null);
             mBinding.editMinutes.setText("");
@@ -388,10 +376,10 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
             mBinding.textInputLayoutSeconds.setHelperText(getString(R.string.timer_button_time_seconds_warning_box_text));
 
             TextView minutesHelper = mBinding.textInputLayoutMinutes.findViewById(com.google.android.material.R.id.textinput_helper_text);
-            minutesHelper.setTypeface(mTypeFace);
+            if (minutesHelper != null) minutesHelper.setTypeface(mTypeFace);
 
             TextView secondsHelper = mBinding.textInputLayoutSeconds.findViewById(com.google.android.material.R.id.textinput_helper_text);
-            secondsHelper.setTypeface(mTypeFace);
+            if (secondsHelper != null) secondsHelper.setTypeface(mTypeFace);
 
             String minutesText = mBinding.editMinutes.getText() != null ? mBinding.editMinutes.getText().toString() : "";
 
@@ -410,15 +398,14 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
 
     /**
      * Requests focus for the minutes input field and shows the keyboard
-     * if neither the "End of Ringtone" nor the "Never" checkboxes are selected.
-     *
-     * <p>This method ensures that the user can immediately start typing a duration
-     * when the dialog is in manual entry mode.</p>
+     * if the custom radio button is selected.
      */
     private void maybeRequestMinutesFocus() {
-        if (!mBinding.endOfRingtoneCheckbox.isChecked() && !mBinding.autoSilenceNeverCheckbox.isChecked()) {
+        if (mBinding.autoSilenceCustomRadio.isChecked()) {
             mBinding.editMinutes.requestFocus();
-            mInput.showSoftInput(mBinding.editMinutes, InputMethodManager.SHOW_IMPLICIT);
+            if (mInput != null) {
+                mInput.showSoftInput(mBinding.editMinutes, InputMethodManager.SHOW_IMPLICIT);
+            }
         }
     }
 
@@ -426,13 +413,23 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
      * Set the auto silence duration in seconds for alarms or timers.
      */
     private void setAutoSilenceDurationInSeconds() {
+        if (mBinding.autoSilenceAutoRadio.isChecked() && mPrefKey != null && mPrefKey.startsWith("key_salah_")) {
+            SharedPreferences p = getDefaultSharedPreferences(requireContext());
+            p.edit().remove(mPrefKey).apply();
+            Bundle result = new Bundle();
+            result.putString(RESULT_PREF_KEY, mPrefKey);
+            result.putInt(AUTO_SILENCE_DURATION_VALUE, SettingsDAO.getAlarmTimeout(p, false));
+            getParentFragmentManager().setFragmentResult(REQUEST_KEY, result);
+            return;
+        }
+
         int minutes = 0;
         int seconds = 0;
         int autoSilenceDurationInSeconds;
 
-        if (mBinding.endOfRingtoneCheckbox.isChecked()) {
+        if (mBinding.autoSilenceEndOfRingtoneRadio.isChecked()) {
             autoSilenceDurationInSeconds = TIMEOUT_END_OF_RINGTONE;
-        } else if (mBinding.autoSilenceNeverCheckbox.isChecked()) {
+        } else if (mBinding.autoSilenceNeverRadio.isChecked()) {
             autoSilenceDurationInSeconds = TIMEOUT_NEVER;
         } else {
             String minutesText = mBinding.editMinutes.getText() != null ? mBinding.editMinutes.getText().toString() : "";
@@ -447,7 +444,7 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
             }
 
             if (minutes == 0 && seconds == 0) {
-                mBinding.autoSilenceNeverCheckbox.setChecked(true);
+                mBinding.autoSilenceNeverRadio.setChecked(true);
                 autoSilenceDurationInSeconds = TIMEOUT_NEVER;
             } else {
                 autoSilenceDurationInSeconds = minutes * 60 + seconds;
@@ -461,6 +458,11 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
      * Apply the auto silence duration in seconds for alarms or timers.
      */
     private void applyAutoSilenceDurationInSeconds(int autoSilenceDurationInSeconds) {
+        if (mPrefKey != null && mPrefKey.startsWith("key_salah_")) {
+            SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+            int valToSave = isForTimer() ? autoSilenceDurationInSeconds : (autoSilenceDurationInSeconds > 0 ? autoSilenceDurationInSeconds / 60 : autoSilenceDurationInSeconds);
+            prefs.edit().putInt(mPrefKey, valToSave).apply();
+        }
         Bundle result = new Bundle();
         result.putInt(AUTO_SILENCE_DURATION_VALUE, autoSilenceDurationInSeconds);
 
@@ -561,13 +563,11 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
 
         mBinding.textInputLayoutMinutes.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutMinutes.setHintTextColor(ColorStateList.valueOf(validColor));
-        mBinding.textInputLayoutMinutes.setEnabled(!mBinding.endOfRingtoneCheckbox.isChecked()
-            && !mBinding.autoSilenceNeverCheckbox.isChecked());
+        mBinding.textInputLayoutMinutes.setEnabled(mBinding.autoSilenceCustomRadio.isChecked());
 
         mBinding.textInputLayoutSeconds.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutSeconds.setHintTextColor(ColorStateList.valueOf(validColor));
-        mBinding.textInputLayoutSeconds.setEnabled(!mBinding.endOfRingtoneCheckbox.isChecked()
-            && !mBinding.autoSilenceNeverCheckbox.isChecked());
+        mBinding.textInputLayoutSeconds.setEnabled(mBinding.autoSilenceCustomRadio.isChecked());
 
         if (mOkButton != null) {
             mOkButton.setEnabled(true);
@@ -610,7 +610,7 @@ public class AutoSilenceDurationDialogFragment extends DialogFragment {
 
         @Override
         public void onTextChanged(CharSequence charSequence, int start, int before, int count) {
-            if (mBinding.endOfRingtoneCheckbox.isChecked() || mBinding.autoSilenceNeverCheckbox.isChecked()) {
+            if (!mBinding.autoSilenceCustomRadio.isChecked()) {
                 updateDialogForValidInput();
                 return;
             }

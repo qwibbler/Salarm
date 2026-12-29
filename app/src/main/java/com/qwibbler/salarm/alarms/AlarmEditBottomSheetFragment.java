@@ -156,7 +156,22 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         Utils.showDialogFragment(manager, fragment, TAG);
     }
 
-    private final ActivityResultLauncher<Intent> mRingtonePickerLauncher = registerForActivityResult(
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        mTag = requireArguments().getString(ARG_TAG);
+        mIsNewAlarm = requireArguments().getBoolean(ARG_IS_NEW_ALARM, false);
+
+        mPrefs = getDefaultSharedPreferences(requireContext());
+        mGeneralTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(mPrefs));
+
+        mDisplayMetrics = getResources().getDisplayMetrics();
+        mScreenHeight = Resources.getSystem().getDisplayMetrics().heightPixels;
+        mVisualPadding = (int) dpToPx(8, mDisplayMetrics);
+
+        setupFragmentResultListeners();
+    }    private final ActivityResultLauncher<Intent> mRingtonePickerLauncher = registerForActivityResult(
         new ActivityResultContracts.StartActivityForResult(), result -> {
             if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                 Uri uri = IntentCompat.getParcelableExtra(result.getData(), RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri.class);
@@ -168,7 +183,24 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         }
     );
 
-    private final ActivityResultLauncher<Intent> mImagePickerLauncher =
+    @Override
+    public void onStart() {
+        super.onStart();
+
+        final FragmentActivity hostActivity = getActivity();
+        final View snackbarAnchor;
+        if (hostActivity instanceof SalarmActivity) {
+            snackbarAnchor = ((SalarmActivity) hostActivity).getSalarmActivityBinding().contentView;
+        } else if (hostActivity != null) {
+            snackbarAnchor = hostActivity.findViewById(android.R.id.content);
+        } else {
+            snackbarAnchor = null;
+        }
+
+        if (snackbarAnchor instanceof ViewGroup group) {
+            mAlarmUpdateHandler = new AlarmUpdateHandler(requireContext(), null, group);
+        }
+    }    private final ActivityResultLauncher<Intent> mImagePickerLauncher =
         registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
             if (result.getResultCode() != RESULT_OK) {
                 return;
@@ -221,42 +253,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
                 });
             });
         });
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        mTag = requireArguments().getString(ARG_TAG);
-        mIsNewAlarm = requireArguments().getBoolean(ARG_IS_NEW_ALARM, false);
-
-        mPrefs = getDefaultSharedPreferences(requireContext());
-        mGeneralTypeface = ThemeUtils.loadFont(SettingsDAO.getGeneralFont(mPrefs));
-
-        mDisplayMetrics = getResources().getDisplayMetrics();
-        mScreenHeight = Resources.getSystem().getDisplayMetrics().heightPixels;
-        mVisualPadding = (int) dpToPx(8, mDisplayMetrics);
-
-        setupFragmentResultListeners();
-    }
-
-    @Override
-    public void onStart() {
-        super.onStart();
-
-        final FragmentActivity hostActivity = getActivity();
-        final View snackbarAnchor;
-        if (hostActivity instanceof SalarmActivity) {
-            snackbarAnchor = ((SalarmActivity) hostActivity).getSalarmActivityBinding().contentView;
-        } else if (hostActivity != null) {
-            snackbarAnchor = hostActivity.findViewById(android.R.id.content);
-        } else {
-            snackbarAnchor = null;
-        }
-
-        if (snackbarAnchor instanceof ViewGroup group) {
-            mAlarmUpdateHandler = new AlarmUpdateHandler(requireContext(), null, group);
-        }
-    }
 
     @Override
     public void onDestroyView() {
@@ -313,7 +309,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
         mAlarm = new Alarm(alarmFromArguments);
         mIsSalah = mAlarm.relationalRuleId != -1;
 
-        mAlarmBoldTypeface = ThemeUtils.boldTypeface(SettingsDAO.getAlarmFont(mPrefs, mIsSalah));
+        mAlarmBoldTypeface = ThemeUtils.boldTypeface(SettingsDAO.getAlarmFont(mPrefs));
 
         mBinding = AlarmEditBottomSheetBinding.inflate(getLayoutInflater());
 
@@ -1027,7 +1023,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void bindCrescendoDuration() {
-        if (!SettingsDAO.isPerAlarmCrescendoDurationEnabled(mPrefs, mIsSalah)) {
+        if (SettingsDAO.isPerAlarmCrescendoDurationDisabled(mPrefs, mIsSalah)) {
             mBinding.crescendoDurationLayout.setVisibility(GONE);
             return;
         }
@@ -1120,7 +1116,7 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void bindAlarmBackgroundImage() {
-        if (!SettingsDAO.isPerAlarmBackgroundImageEnable(mPrefs, mIsSalah)) {
+        if (!SettingsDAO.isPerAlarmBackgroundImageEnable(mPrefs)) {
             mBinding.alarmBackgroundImageLayout.setVisibility(GONE);
             return;
         }
@@ -1151,11 +1147,11 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
     }
 
     private void bindBlurIntensity() {
-        final boolean hasGlobalImage = !TextUtils.isEmpty(SettingsDAO.getAlarmBackgroundImage(mPrefs, mIsSalah));
+        final boolean hasGlobalImage = !TextUtils.isEmpty(SettingsDAO.getAlarmBackgroundImage(mPrefs));
         final boolean hasSpecificImage = !TextUtils.isEmpty(mAlarm.backgroundImage);
 
         if (SdkUtils.isBeforeAndroid12()
-            || !SettingsDAO.isPerAlarmBackgroundImageEnable(mPrefs, mIsSalah)
+            || !SettingsDAO.isPerAlarmBackgroundImageEnable(mPrefs)
             || (!hasGlobalImage && !hasSpecificImage)) {
             mBinding.alarmBlurIntensityLayout.setVisibility(GONE);
             return;
@@ -1250,10 +1246,6 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             dismiss();
         });
     }
-
-    // ********************
-    // ** HELPER METHODS **
-    // ********************
 
     private void setupFragmentResultListeners() {
         FragmentManager childFragmentManager = getChildFragmentManager();
@@ -1419,6 +1411,10 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             });
         }
     }
+
+    // ********************
+    // ** HELPER METHODS **
+    // ********************
 
     /**
      * Restores the positive button click listener for the single date Material picker.
@@ -1673,5 +1669,9 @@ public class AlarmEditBottomSheetFragment extends BottomSheetDialogFragment {
             }
         }
     }
+
+
+
+
 
 }

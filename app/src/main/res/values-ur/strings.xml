@@ -35,8 +35,8 @@
     <string name="menu_timer" msgid="6459070074762877114">"ٹائمر"</string>
     <string name="menu_clock" msgid="5612760670606829805">"گھڑی"</string>
     <string name="menu_stopwatch" msgid="3396117705293574701">"اسٹاپ واچ"</string>
-    <string name="timer_button_time_minutes_warning_box_text">0 سے 60 منٹ کے درمیان کی قدر درج کریں</string>
-    <string name="timer_button_time_seconds_warning_box_text">0 سے 59 سیکنڈ کے درمیان کی قدر درج کریں</string>
+    <string name="timer_button_time_minutes_warning_box_text">0 سے 60 منٹ</string>
+    <string name="timer_button_time_seconds_warning_box_text">0 سے 59 سیکنڈ</string>
     <string name="timer_time_warning_box_title">غلط قدر درج کی گئی</string>
     <string name="no_label_specified" msgid="2008482054428460626">"کوئی لیبل مختص نہیں کیا گیا"</string>
     <string name="alarm_log_title">الارم ہسٹری</string>
@@ -163,7 +163,7 @@
     <string name="alarm_volume_low">الارم کا والیم کم ہے</string>
     <string name="fix_alarm_volume">درست کریں</string>
     <string name="alarms_blocked_by_dnd" msgid="6089433757505898969">"آلہ مکمل خاموشی پر سیٹ ہے"</string>
-    <string name="alarm_hours_warning_box_text">0 سے 24 گھنٹے کے درمیان کوئی قدر درج کریں</string>
+    <string name="alarm_hours_warning_box_text">0 سے 24 گھنٹے</string>
     <string name="alarm_minutes_warning_box_text">0 سے 59 منٹ کے درمیان کوئی قدر درج کریں</string>
     <string name="description_direction_both" msgid="1841309486023845685">"اسنوز کرنے کیلئے بائیں یا برخاست کرنے کیلئے دائیں سوائپ کریں"</string>
     <string name="description_direction_both_for_occasional_alarm">اسنوز کرنے کے لیے بائیں سوائپ کریں یا برخاست اور حذف کرنے کے لیے دائیں سوائپ کریں</string>
@@ -352,6 +352,7 @@
     <string name="enable_per_alarm_crescendo_duration_dialog_message">حسب ضرورت والیم میں اضافے کا دورانیہ دوبارہ ترتیب دیا جائے گا۔%s</string>
     <string name="auto_silence_title" msgid="2012754009554434544">"خاموش بعد از"</string>
     <string name="auto_silence_end_of_ringtone">رنگ ٹون کا اختتام</string>
+    <string name="custom_max_time_format">حسب ضرورت (زیادہ سے زیادہ %s)</string>
     <string name="enable_per_alarm_auto_silence_dialog_message">حسب ضرورت روکنے کا دورانیہ دوبارہ ترتیب دیا جائے گا۔%s</string>
     <string name="clock_style" msgid="2265011060429742344">"طرز"</string>
     <string name="display_clock_seconds_pref" msgid="691506643469501643">سیکنڈز کے ساتھ وقت ڈسپلے کریں</string>
@@ -482,11 +483,13 @@
     <string name="missed_alarm_repeat_limit_5_times">5 بار</string>
     <string name="missed_alarm_repeat_limit_10_times">10 بار</string>
     <string name="alarm_notification_reminder_title">نوٹیفکیشن ریمائنڈر</string>
+    <string name="alarm_notification_reminder_subtitle">الارم سے کتنی دیر پہلے یاد دہانی کا نوٹیفکیشن دکھایا جائے</string>
     <string name="notification_settings">اطلاعات (نوٹیفکیشنز)</string>
     <string name="notification_settings_summary">نوٹیفکیشن ریمائنڈر، مختصر انداز اور رہنے کا دورانیہ</string>
     <string name="compact_notifications_title">مختصر نوٹیفکیشنز</string>
     <string name="compact_notifications_summary">نوٹیفکیشنز کے لیے معیاری سسٹم اسٹائل استعمال کریں</string>
     <string name="notification_stay_duration_title">نوٹیفکیشن کی موجودگی کا دورانیہ</string>
+    <string name="notification_stay_duration_subtitle">نوٹیفکیشن کے فعال رہنے کا دورانیہ</string>
     <string name="notification_stay_duration_indefinite">غیر معینہ</string>
     <string name="notification_stay_duration_blank_hint">اوپری پاپ اپ کو غیر معینہ مدت کے لیے فعال رکھنے کے لیے خالی چھوڑ دیں۔ سیکنڈ میں دورانیہ درج کریں۔</string>
     <string name="advanced_audio_playback_title">اعلیٰ درجے کا آڈیو پلے بیک استعمال کریں</string>
@@ -838,25 +841,31 @@
     <string name="asr_shafii_label">عصر (شافعی)</string>
     <string name="salah_alarms_settings_title">نماز کے الارمز</string>
     <string name="salah_alarms_settings_summary">نماز کے الارمز کے لیے ترتیبات</string>
-    <string name="show_rounding_option_title">نماز کے الارمز کو گول کرنے کا آپشن دکھائیں</string>
-    <string name="show_cap_option_title">نماز کے الارمز کی حد (کیپ) مقرر کرنے کا آپشن دکھائیں</string>
-    <string name="salah_alarm_style_override_title">نارمل الارم اسٹائل پر فوقیت دیں</string>
-    <string name="salah_alarm_display_style_override_title">نارمل الارم ڈسپلے اسٹائل پر فوقیت دیں</string>
-    <string name="salah_alarm_colors_override_title">نارمل الارم کے رنگوں پر فوقیت دیں</string>
-    <string name="salah_alarm_font_override_title">نارمل الارم کے فونٹ پر فوقیت دیں</string>
-    <string name="salah_alarm_background_image_override_title">نارمل الارم کے پس منظر کی تصویر پر فوقیت دیں</string>
-    <string name="salah_alarm_ringtone_override_title">نارمل الارم کی رنگ ٹون ترتیبات پر فوقیت دیں</string>
-    <string name="salah_alarm_advanced_audio_override_title">نارمل الارم کے اعلیٰ آڈیو پلے بیک پر فوقیت دیں</string>
-    <string name="salah_alarm_vibration_override_title">نارمل الارم کی وائبریشن ترتیبات پر فوقیت دیں</string>
-    <string name="salah_alarm_actions_override_title">نارمل الارم کی ایکشن ترتیبات پر فوقیت دیں</string>
-    <string name="salah_alarm_misc_override_title">نارمل الارم کی متفرق ترتیبات پر فوقیت دیں</string>
-    <string name="salah_alarm_display_settings_title">نماز الارم ڈسپلے ترتیبات</string>
+    <string name="salah_alarms_settings_show_rounding_option_title">نماز کے الارمز کو گول کرنے کا آپشن دکھائیں</string>
+    <string name="salah_alarms_settings_show_cap_option_title">نماز کے الارمز کی حد (کیپ) مقرر کرنے کا آپشن دکھائیں</string>
+    <string name="salah_alarms_settings_style_override_title">نارمل الارم اسٹائل پر فوقیت دیں</string>
+    <string name="salah_alarms_settings_display_style_override_title">نارمل الارم ڈسپلے اسٹائل پر فوقیت دیں</string>
+    <string name="salah_alarms_settings_colors_override_title">نارمل الارم کے رنگوں پر فوقیت دیں</string>
+    <string name="salah_alarms_settings_font_override_title">نارمل الارم کے فونٹ پر فوقیت دیں</string>
+    <string name="salah_alarms_settings_background_image_override_title">نارمل الارم کے پس منظر کی تصویر پر فوقیت دیں</string>
+    <string name="salah_alarms_settings_ringtone_override_title">نارمل الارم کی رنگ ٹون ترتیبات پر فوقیت دیں</string>
+    <string name="salah_alarms_settings_advanced_audio_override_title">نارمل الارم کے اعلیٰ آڈیو پلے بیک پر فوقیت دیں</string>
+    <string name="salah_alarms_settings_vibration_override_title">نارمل الارم کی وائبریشن ترتیبات پر فوقیت دیں</string>
+    <string name="salah_alarms_settings_actions_override_title">نارمل الارم کی ایکشن ترتیبات پر فوقیت دیں</string>
+    <string name="salah_alarms_settings_misc_override_title">نارمل الارم کی متفرق ترتیبات پر فوقیت دیں</string>
+    <string name="salah_alarms_settings_display_settings_title">نماز الارم ڈسپلے ترتیبات</string>
+    <string name="salah_alarms_setting_auto_same_as_normal">خودکار (عام الارم کی طرح)</string>
+    <string name="salah_alarms_setting_auto_summary">خودکار (%s)</string>
+    <string name="salah_alarms_setting_auto_label">خودکار</string>
+    <string name="salah_alarms_setting_auto_reset_hint">خودکار پر دوبارہ ترتیب دیں</string>
+
     <string name="autodismiss_default_title">ڈیفالٹ کے طور پر خودکار برخاستگی</string>
     <string name="autodismiss_default_summary">نئے نماز الارمز کے لیے خودکار برخاستگی کو خود بخود فعال کریں</string>
     <string name="adjust_alarm_after_rounding_title">گول کرنے کے بعد الارم کو ایڈجسٹ کریں</string>
     <string name="adjust_alarm_after_rounding_summary">گول کرنے کے قواعد کی بنیاد پر الارم بجنے کے وقت کو ایڈجسٹ کریں</string>
     <string name="salah_display_next_event_info_title">اگلی نماز کا وقت دکھائیں</string>
-    <string name="salah_display_next_event_info_summary">منتخب کریں کہ الارم بجنے پر اگلے نماز کے وقت کے بارے میں کون سی معلومات دکھائی جائیں</string>    <string name="salah_display_next_event_info_countdown">اگلی نماز کا ریورس کاؤنٹ ڈاؤن دکھائیں</string>
+    <string name="salah_display_next_event_info_summary">منتخب کریں کہ الارم بجنے پر اگلے نماز کے وقت کے بارے میں کون سی معلومات دکھائی جائیں</string>
+    <string name="salah_display_next_event_info_countdown">اگلی نماز کا ریورس کاؤنٹ ڈاؤن دکھائیں</string>
     <string name="salah_display_next_event_info_time">اگلی نماز کا وقت دکھائیں</string>
     <string name="salah_display_next_event_info_nothing">اگلی نماز مت دکھائیں</string>
     <string name="salah_next_event_info_countdown_format">%1$s سے %2$s</string>
@@ -1159,6 +1168,7 @@
     <string name="save">محفوظ کریں</string>
     <string name="salah_timesheet_title">نماز کا اوقات نامہ</string>
     <string name="salah_timesheet_instruction_subtitle">کالم کے عنوانات کو حسب ضرورت بنانے اور ان کے نام تبدیل کرنے کے لیے ان پر دیر تک دبائیں۔ تاریخ کی شکل تبدیل کرنے کے لیے تاریخ کے ہیڈر پر دیر تک دبائیں۔</string>
+    <string name="salah_ringtone_takbir">تکبیر</string>
     <string name="salah_timesheet_choose_columns">کالم منتخب کریں</string>
     <string name="salah_timesheet_choose_columns_title">کالم منتخب کریں</string>
     <string name="salah_timesheet_choose_columns_subtitle">کالم کے طور پر دکھانے کے لیے ایونٹس کو چیک کریں۔ دوبارہ ترتیب دینے کے لیے گھسیٹیں۔ حسبِ منشا نام دینے کے لیے دیر تک دبائیں۔</string>

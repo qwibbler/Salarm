@@ -27,6 +27,8 @@ import androidx.core.widget.TextViewCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceViewHolder;
 
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.slider.Slider;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.data.DataModel;
 import com.qwibbler.salarm.data.SettingsDAO;
@@ -35,8 +37,6 @@ import com.qwibbler.salarm.ringtone.RingtonePreviewKlaxon;
 import com.qwibbler.salarm.utils.RingtoneUtils;
 import com.qwibbler.salarm.utils.ThemeUtils;
 import com.qwibbler.salarm.utils.WidgetUtils;
-import com.google.android.material.color.MaterialColors;
-import com.google.android.material.slider.Slider;
 
 import java.util.Locale;
 
@@ -61,20 +61,54 @@ public class CustomSliderPreference extends Preference {
     private static final int MAX_EXTERNAL_AUDIO_DEVICE_VOLUME = 100;
     private static final int MAX_ANALOG_CLOCK_SIZE_VALUE = 100;
     private static final int MAX_FONT_SIZE_VALUE = 200;
-
-    private SettingsPreferenceSliderLayoutBinding mBinding;
     private final SharedPreferences mPrefs;
     private final Typeface mBoldTypeface;
-
     private final Handler mRingtoneHandler = new Handler(Looper.getMainLooper());
+    private SettingsPreferenceSliderLayoutBinding mBinding;
     private Runnable mRingtoneStopRunnable;
     private boolean mIsPreviewPlaying = false;
+    private AutoOverrideManager.IntegerManager mManager;
 
     public CustomSliderPreference(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
         mPrefs = getDefaultSharedPreferences(context);
         mBoldTypeface = ThemeUtils.boldTypeface(SettingsDAO.getGeneralFont(mPrefs));
+    }
+
+    private void initManager() {
+        String key = getKey();
+        if (mPrefs == null || key == null || !key.startsWith("key_salah_")) {
+            mManager = null;
+            return;
+        }
+        String normalKey = null;
+        if (KEY_SALAH_SHAKE_INTENSITY.equals(key)) {
+            normalKey = KEY_SHAKE_INTENSITY;
+        }
+        if (normalKey == null) {
+            mManager = null;
+            return;
+        }
+        if (mManager != null && mManager.getOverrideKey().equals(key) && mManager.getNormalKey().equals(normalKey)) {
+            return;
+        }
+        mManager = new AutoOverrideManager.IntegerManager(mPrefs, normalKey, key, getDefaultSliderValue());
+        mManager.setListener((effectiveValue, isOverridden) -> updateUIState());
+    }
+
+    public void updateUIState() {
+        if (mBinding == null) {
+            return;
+        }
+        setSliderProgress(mBinding.summary);
+        updateSliderButtonStates();
+        updateResetButtonStates();
+    }
+
+    private AutoOverrideManager.IntegerManager getManager() {
+        initManager();
+        return mManager;
     }
 
     /**
@@ -205,7 +239,8 @@ public class CustomSliderPreference extends Preference {
      * and updates the slider summary to reflect this value.
      */
     private void setSliderProgress(TextView sliderSummary) {
-        int currentProgress = mPrefs.getInt(getKey(), getDefaultSliderValue());
+        AutoOverrideManager.IntegerManager manager = getManager();
+        int currentProgress = manager != null ? manager.getEffectiveValue() : mPrefs.getInt(getKey(), getDefaultSliderValue());
         int safeProgress = getSafeSliderValue(currentProgress);
 
         updateSliderSummary(sliderSummary, safeProgress);
@@ -219,23 +254,33 @@ public class CustomSliderPreference extends Preference {
      * Updates the slider summary.
      */
     private void updateSliderSummary(TextView sliderSummary, int progress) {
+        AutoOverrideManager.IntegerManager manager = getManager();
+        boolean isAuto = manager != null && !manager.isOverridden();
+
+        CharSequence formattedText;
         if ((isAlarmBlurIntensityPreference()
             || isTimerBlurIntensityPreference()
             || isScreensaverBlurIntensityPreference())
             && isSliderAtDefault(progress)) {
-            sliderSummary.setText(R.string.label_none);
+            formattedText = getContext().getString(R.string.label_none);
         } else if (progress == getDefaultSliderValue()) {
-            sliderSummary.setText(R.string.label_default);
+            formattedText = getContext().getString(R.string.label_default);
         } else if (isScreensaverBrightnessPreference()
             || isScreensaverAnalogClockSizePreference()
             || isExternalAudioDeviceVolumePreference()
             || isAnalogClockSizePreference()
             || isAlarmAnalogClockSizePreference()) {
-            String formattedText = String.format(Locale.getDefault(), "%d%%", progress);
-            sliderSummary.setText(formattedText);
+            formattedText = String.format(Locale.getDefault(), "%d%%", progress);
         } else {
-            sliderSummary.setText(String.valueOf(progress));
+            formattedText = String.valueOf(progress);
         }
+
+        if (isAuto) {
+            formattedText = getContext().getString(R.string.salah_alarms_setting_auto_summary, formattedText);
+        }
+
+        final CharSequence finalFormattedText = formattedText;
+        sliderSummary.post(() -> sliderSummary.setText(finalFormattedText));
     }
 
     /**
@@ -318,7 +363,13 @@ public class CustomSliderPreference extends Preference {
      * value for the current preference type.</p>
      */
     private void updateResetButtonStates() {
-        boolean isEnabled = isEnabled() && !isSliderAtDefault((int) mBinding.slider.getValue());
+        AutoOverrideManager.IntegerManager manager = getManager();
+        boolean isEnabled;
+        if (manager != null) {
+            isEnabled = isEnabled() && manager.isOverridden();
+        } else {
+            isEnabled = isEnabled() && !isSliderAtDefault((int) mBinding.slider.getValue());
+        }
         mBinding.resetSliderValue.setEnabled(isEnabled);
 
         if (isEnabled) {
@@ -391,14 +442,25 @@ public class CustomSliderPreference extends Preference {
      * Saves the current value of the slider in SharedPreferences using the appropriate preference key.
      */
     private void saveSliderValue(int value) {
-        mPrefs.edit().putInt(getKey(), value).apply();
+        AutoOverrideManager.IntegerManager manager = getManager();
+        if (manager != null) {
+            manager.setOverride(value);
+        } else {
+            mPrefs.edit().putInt(getKey(), value).apply();
+        }
     }
 
     /**
      * Resets the slider value.
      */
     private void resetPreference() {
-        mPrefs.edit().remove(getKey()).apply();
+        AutoOverrideManager.IntegerManager manager = getManager();
+        if (manager != null) {
+            manager.resetToAuto();
+        } else {
+            mPrefs.edit().remove(getKey()).apply();
+        }
+        updateUIState();
     }
 
     /**
@@ -463,7 +525,7 @@ public class CustomSliderPreference extends Preference {
      * {@code false} otherwise.
      */
     private boolean isDigitalWidgetBackgroundCornerRadius() {
-        return getKey().equals(KEY_DIGITAL_WIDGET_BACKGROUND_CORNER_RADIUS);
+        return getKey().equals(KEY_DIGITAL_WIDGET_BACKGROUND_CORNER_RADIUS) || getKey().equals(KEY_SALAH_WIDGET_BACKGROUND_CORNER_RADIUS);
     }
 
     /**
@@ -471,7 +533,7 @@ public class CustomSliderPreference extends Preference {
      * {@code false} otherwise.
      */
     private boolean isNextAlarmWidgetBackgroundCornerRadius() {
-        return getKey().equals(KEY_NEXT_ALARM_WIDGET_BACKGROUND_CORNER_RADIUS);
+        return getKey().equals(KEY_NEXT_ALARM_WIDGET_BACKGROUND_CORNER_RADIUS) || getKey().equals(KEY_SALAH_COUNTDOWN_WIDGET_BACKGROUND_CORNER_RADIUS);
     }
 
     /**
@@ -487,7 +549,7 @@ public class CustomSliderPreference extends Preference {
      * {@code false} otherwise.
      */
     private boolean isShakeIntensityPreference() {
-        return getKey().equals(KEY_SHAKE_INTENSITY);
+        return getKey().equals(KEY_SHAKE_INTENSITY) || getKey().equals(KEY_SALAH_SHAKE_INTENSITY);
     }
 
     /**
@@ -535,7 +597,7 @@ public class CustomSliderPreference extends Preference {
      * {@code false} otherwise.
      */
     private boolean isAlarmAnalogClockSizePreference() {
-        return getKey().equals(KEY_ALARM_ANALOG_CLOCK_SIZE);
+        return getKey().equals(KEY_ALARM_ANALOG_CLOCK_SIZE) || getKey().equals(KEY_SALAH_ALARM_ANALOG_CLOCK_SIZE);
     }
 
     /**
@@ -543,7 +605,7 @@ public class CustomSliderPreference extends Preference {
      * {@code false} otherwise.
      */
     private boolean isAlarmDigitalClockFontSizePreference() {
-        return getKey().equals(KEY_ALARM_DIGITAL_CLOCK_FONT_SIZE);
+        return getKey().equals(KEY_ALARM_DIGITAL_CLOCK_FONT_SIZE) || getKey().equals(KEY_SALAH_ALARM_DIGITAL_CLOCK_FONT_SIZE);
     }
 
     /**
@@ -551,7 +613,7 @@ public class CustomSliderPreference extends Preference {
      * {@code false} otherwise.
      */
     private boolean isAlarmTitleFontSizePreference() {
-        return getKey().equals(KEY_ALARM_TITLE_FONT_SIZE_PREF);
+        return getKey().equals(KEY_ALARM_TITLE_FONT_SIZE_PREF) || getKey().equals(KEY_SALAH_ALARM_TITLE_FONT_SIZE_PREF);
     }
 
     /**
@@ -559,7 +621,7 @@ public class CustomSliderPreference extends Preference {
      * {@code false} otherwise.
      */
     private boolean isAlarmShadowOffsetPreference() {
-        return getKey().equals(KEY_ALARM_SHADOW_OFFSET);
+        return getKey().equals(KEY_ALARM_SHADOW_OFFSET) || getKey().equals(KEY_SALAH_ALARM_SHADOW_OFFSET);
     }
 
     /**
@@ -567,7 +629,7 @@ public class CustomSliderPreference extends Preference {
      * {@code false} otherwise.
      */
     private boolean isAlarmBlurIntensityPreference() {
-        return getKey().equals(KEY_ALARM_BLUR_INTENSITY);
+        return getKey().equals(KEY_ALARM_BLUR_INTENSITY) || getKey().equals(KEY_SALAH_ALARM_BLUR_INTENSITY);
     }
 
     /**
@@ -621,9 +683,18 @@ public class CustomSliderPreference extends Preference {
         }
 
         RingtonePreviewKlaxon.stop();
-        RingtonePreviewKlaxon.stopListeningToPreferences();
+        RingtonePreviewKlaxon.releaseResources();
 
         mIsPreviewPlaying = false;
+    }
+
+    @Override
+    public void onDetached() {
+        if (mManager != null) {
+            mManager.release();
+            mManager = null;
+        }
+        super.onDetached();
     }
 
 }

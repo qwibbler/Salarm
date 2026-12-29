@@ -21,14 +21,17 @@ import androidx.annotation.AnyRes;
 import androidx.annotation.NonNull;
 import androidx.core.content.IntentCompat;
 
-import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.data.CustomRingtone;
 import com.qwibbler.salarm.data.RingtoneModel;
 import com.qwibbler.salarm.data.SettingsDAO;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -69,6 +72,39 @@ public class RingtoneUtils {
      * {@link Uri} signifying the "random custom" ringtone.
      */
     public static final Uri RANDOM_CUSTOM_RINGTONE = Uri.parse("random_custom");
+
+    /**
+     * {@link Uri} signifying the "same as normal alarm" ringtone for Salah alarms.
+     */
+    public static final Uri SAME_AS_NORMAL_RINGTONE = Uri.parse("same_as_normal");
+
+    public static boolean isSameAsNormalRingtone(Uri uri) {
+        return SAME_AS_NORMAL_RINGTONE.equals(uri);
+    }
+
+    public static Uri getTakbirRingtoneUri(Context context) {
+        Context storageContext = Utils.getSafeStorageContext(context);
+        File file = new File(storageContext.getFilesDir(), "takbir_ringtone.ogg");
+        if (!file.exists()) {
+            try (InputStream in = storageContext.getAssets().open("alarms/Takbir Ringtone.ogg");
+                 OutputStream out = new FileOutputStream(file)) {
+                byte[] buffer = new byte[4096];
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, read);
+                }
+            } catch (IOException e) {
+                LogUtils.e("Failed to extract Takbir ringtone", e);
+            }
+        }
+        return Uri.fromFile(file);
+    }
+
+    public static boolean isTakbirRingtone(Uri uri) {
+        if (uri == null) return false;
+        String path = uri.getPath();
+        return path != null && path.contains("takbir_ringtone.ogg");
+    }
 
     /**
      * @return {@code true} if the URI starts with one of the possible system directories for ringtones.
@@ -115,6 +151,12 @@ public class RingtoneUtils {
      * {@code false} otherwise.
      */
     public static boolean isRingtoneUriReadable(Context context, Uri uri) {
+        if (uri == null) {
+            return false;
+        }
+        if (isSameAsNormalRingtone(uri) || isRandomRingtone(uri) || isRandomCustomRingtone(uri) || RINGTONE_SILENT.equals(uri)) {
+            return true;
+        }
         if (RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM).equals(uri)) {
             uri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM);
         }

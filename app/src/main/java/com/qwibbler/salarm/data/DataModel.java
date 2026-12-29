@@ -622,6 +622,11 @@ public final class DataModel {
         mAlarmModel.setAlarmRingtoneUriFromSettings(uri);
     }
 
+    public void setSalahAlarmRingtoneUriFromSettings(Uri uri) {
+        enforceMainLooper();
+        mAlarmModel.setSalahAlarmRingtoneUriFromSettings(uri);
+    }
+
     public Uri getAlarmRingtoneUriFromSettings(boolean isSalah) {
         if (mAlarmModel == null) {
             return Settings.System.DEFAULT_ALARM_ALERT_URI;

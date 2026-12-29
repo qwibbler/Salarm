@@ -74,4 +74,13 @@
         <item>time</item>
         <item>nothing</item>
     </string-array>
+
+    <string-array name="salah_alarm_ringtone_entries">
+        <item>@string/salah_alarms_setting_auto_same_as_normal</item>
+        <item>@string/salah_ringtone_takbir</item>
+    </string-array>
+    <string-array name="salah_alarm_ringtone_values" translatable="false">
+        <item>same_as_normal</item>
+        <item>takbir</item>
+    </string-array>
 </resources>

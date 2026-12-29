@@ -8,7 +8,9 @@ package com.qwibbler.salarm.settings.custompreference;
 
 import static android.media.AudioManager.STREAM_ALARM;
 import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
 import static com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences;
+import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_ALARM_VOLUME_SETTING;
 import static com.qwibbler.salarm.utils.RingtoneUtils.ALARM_PREVIEW_DURATION_MS;
 
 import android.content.Context;
@@ -27,30 +29,36 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.preference.Preference;
+import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceViewHolder;
 
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.TextViewCompat;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.slider.Slider;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.data.DataModel;
+import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.databinding.SettingsPreferenceSliderLayoutBinding;
 import com.qwibbler.salarm.ringtone.RingtonePreviewKlaxon;
 import com.qwibbler.salarm.utils.RingtoneUtils;
 import com.qwibbler.salarm.utils.ThemeUtils;
-import com.google.android.material.slider.Slider;
 
 import java.util.Locale;
 
-public class AlarmVolumePreference extends Preference {
-
-    private SettingsPreferenceSliderLayoutBinding mBinding;
+public class AlarmVolumePreference extends Preference implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     private final SharedPreferences mPrefs;
-
     private final AudioManager mAudioManager;
     private final int mMinVolume;
     private final int mMaxVolume;
     private final Handler mRingtoneHandler = new Handler(Looper.getMainLooper());
+    private SettingsPreferenceSliderLayoutBinding mBinding;
     private Runnable mRingtoneStopRunnable;
     private boolean mIsPreviewPlaying = false;
+    private AutoOverrideManager.IntegerManager mManager;
 
     public AlarmVolumePreference(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -61,6 +69,82 @@ public class AlarmVolumePreference extends Preference {
         // Minimum volume for alarm is not 0, calculate it.
         mMinVolume = RingtoneUtils.getAlarmMinVolume(mAudioManager);
         mMaxVolume = mAudioManager.getStreamMaxVolume(STREAM_ALARM) - mMinVolume;
+    }
+
+    private void initManager() {
+        String key = getKey();
+        if (mPrefs == null || key == null) {
+            return;
+        }
+        if (mManager != null && mManager.getOverrideKey().equals(key)) {
+            return;
+        }
+        mManager = new AutoOverrideManager.IntegerManager(mPrefs, KEY_ALARM_VOLUME_SETTING, key, mMaxVolume);
+    }
+
+    public boolean isSalah() {
+        return getKey() != null && getKey().startsWith("key_salah_");
+    }
+
+    public boolean isOverridden() {
+        initManager();
+        return isSalah() && mManager != null && mManager.isOverridden();
+    }
+
+    public void resetToAuto() {
+        initManager();
+        if (isSalah() && mManager != null) {
+            mManager.resetToAuto();
+            updateUIState();
+        }
+    }
+
+    private int getEffectiveVolume() {
+        initManager();
+        if (isSalah() && mManager != null) {
+            if (isOverridden()) {
+                return mManager.getEffectiveValue();
+            }
+            if (mPrefs != null && mPrefs.contains(KEY_ALARM_VOLUME_SETTING)) {
+                return SettingsDAO.getAlarmVolume(mPrefs, false);
+            }
+            int currentStreamVol = mAudioManager.getStreamVolume(STREAM_ALARM);
+            int maxStreamVol = mAudioManager.getStreamMaxVolume(STREAM_ALARM);
+            return Math.max(mMinVolume, Math.min(currentStreamVol, maxStreamVol));
+        }
+        int currentStreamVol = mAudioManager.getStreamVolume(STREAM_ALARM);
+        int initialVol = getPersistedInt(currentStreamVol);
+        int maxStreamVol = mAudioManager.getStreamMaxVolume(STREAM_ALARM);
+        return Math.max(mMinVolume, Math.min(initialVol, maxStreamVol));
+    }
+
+    public void updateUIState() {
+        if (mBinding == null) {
+            return;
+        }
+
+        int effectiveVolume = getEffectiveVolume();
+        mBinding.slider.setValue((float) (effectiveVolume - mMinVolume));
+        updateSliderSummary(mBinding.summary);
+        updateSliderButtonStates();
+
+        if (isSalah()) {
+            mBinding.resetSliderValue.setVisibility(VISIBLE);
+            boolean overridden = isOverridden();
+            mBinding.resetSliderValue.setEnabled(overridden);
+
+            if (overridden) {
+                int enabledColor = MaterialColors.getColor(getContext(), androidx.appcompat.R.attr.colorPrimary, Color.BLACK);
+                mBinding.resetSliderValue.setTextColor(enabledColor);
+                TextViewCompat.setCompoundDrawableTintList(mBinding.resetSliderValue, ColorStateList.valueOf(enabledColor));
+            } else {
+                int disabledColor = ContextCompat.getColor(getContext(), R.color.colorDisabled);
+                mBinding.resetSliderValue.setTextColor(disabledColor);
+                TextViewCompat.setCompoundDrawableTintList(mBinding.resetSliderValue, ColorStateList.valueOf(disabledColor));
+            }
+        } else {
+            mBinding.resetSliderValue.setVisibility(GONE);
+        }
     }
 
     @Override
@@ -74,6 +158,12 @@ public class AlarmVolumePreference extends Preference {
 
         mBinding = SettingsPreferenceSliderLayoutBinding.bind(holder.itemView);
 
+        mBinding.resetSliderValue.setOnClickListener(v -> {
+            if (isOverridden()) {
+                resetToAuto();
+            }
+        });
+
         // Disable click feedback for this preference.
         holder.itemView.setClickable(false);
 
@@ -81,38 +171,24 @@ public class AlarmVolumePreference extends Preference {
         mBinding.slider.setValueFrom(0f);
         mBinding.slider.setStepSize(1f);
 
-        int currentStreamVol = mAudioManager.getStreamVolume(STREAM_ALARM);
-        int initialVol = getPersistedInt(currentStreamVol);
-        int maxStreamVol = mAudioManager.getStreamMaxVolume(STREAM_ALARM);
-        initialVol = Math.max(mMinVolume, Math.min(initialVol, maxStreamVol));
-
-        if (currentStreamVol != initialVol) {
-            mAudioManager.setStreamVolume(STREAM_ALARM, initialVol, 0);
-        }
-        persistInt(initialVol);
-
-        mBinding.slider.setValue((float) (initialVol - mMinVolume));
-
-        updateSliderSummary(mBinding.summary);
-
         mBinding.sliderMinusIcon.setImageDrawable(AppCompatResources.getDrawable(getContext(), R.drawable.ic_volume_down));
-
         mBinding.sliderPlusIcon.setImageDrawable(AppCompatResources.getDrawable(getContext(), R.drawable.ic_volume_up));
 
         setupVolumeSliderButton(mBinding.sliderMinusIcon, -1);
         setupVolumeSliderButton(mBinding.sliderPlusIcon, +1);
-        updateSliderButtonStates();
 
-        mBinding.resetSliderValue.setVisibility(GONE);
+        updateUIState();
 
         final ContentObserver volumeObserver = new ContentObserver(mBinding.slider.getHandler()) {
             @Override
             public void onChange(boolean selfChange) {
                 // Volume was changed elsewhere, update our slider.
-                int currentVolume = mAudioManager.getStreamVolume(STREAM_ALARM);
-                mBinding.slider.setValue((float) (currentVolume - mMinVolume));
-                persistInt(currentVolume);
-                updateSliderSummary(mBinding.summary);
+                if (!isSalah()) {
+                    int currentVolume = mAudioManager.getStreamVolume(STREAM_ALARM);
+                    mBinding.slider.setValue((float) (currentVolume - mMinVolume));
+                    persistInt(currentVolume);
+                    updateSliderSummary(mBinding.summary);
+                }
             }
         };
 
@@ -131,10 +207,14 @@ public class AlarmVolumePreference extends Preference {
         mBinding.slider.addOnChangeListener((slider, progress, fromUser) -> {
             if (fromUser) {
                 int newVolume = (int) progress + mMinVolume;
-                mAudioManager.setStreamVolume(STREAM_ALARM, newVolume, 0);
-                persistInt(newVolume);
-                updateSliderSummary(mBinding.summary);
-                updateSliderButtonStates();
+                initManager();
+                if (isSalah() && mManager != null) {
+                    mManager.setOverride(newVolume);
+                } else {
+                    mAudioManager.setStreamVolume(STREAM_ALARM, newVolume, 0);
+                    persistInt(newVolume);
+                }
+                updateUIState();
             }
         });
 
@@ -153,13 +233,45 @@ public class AlarmVolumePreference extends Preference {
     /**
      * Updates the summary text view to show the current alarm volume as a percentage.
      */
+    @Override
+    protected void onAttachedToHierarchy(@NonNull PreferenceManager preferenceManager) {
+        super.onAttachedToHierarchy(preferenceManager);
+        if (mPrefs != null) {
+            mPrefs.registerOnSharedPreferenceChangeListener(this);
+        }
+    }
+
+    @Override
+    public void onDetached() {
+        if (mManager != null) {
+            mManager.release();
+            mManager = null;
+        }
+        if (mPrefs != null) {
+            mPrefs.unregisterOnSharedPreferenceChangeListener(this);
+        }
+        super.onDetached();
+    }
+
+    @Override
+    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        if (key != null && (key.equals(getKey()) || key.equals(KEY_ALARM_VOLUME_SETTING))) {
+            updateUIState();
+        }
+    }
+
     private void updateSliderSummary(TextView sliderSummary) {
-        int currentVolume = mAudioManager.getStreamVolume(STREAM_ALARM);
+        int effectiveVolume = getEffectiveVolume();
         int maxVolume = mAudioManager.getStreamMaxVolume(STREAM_ALARM);
-        int volumePercentage = (int) (((float) currentVolume / maxVolume) * 100);
+        int volumePercentage = (int) (((float) effectiveVolume / maxVolume) * 100);
 
         String formattedText = String.format(Locale.getDefault(), "%d%%", volumePercentage);
-        sliderSummary.post(() -> sliderSummary.setText(formattedText));
+        if (isSalah() && !isOverridden()) {
+            formattedText = getContext().getString(R.string.salah_alarms_setting_auto_summary, formattedText);
+        }
+
+        final String finalFormattedText = formattedText;
+        sliderSummary.post(() -> sliderSummary.setText(finalFormattedText));
     }
 
     /**
@@ -202,8 +314,14 @@ public class AlarmVolumePreference extends Preference {
 
     private void updateVolume(AudioManager audioManager) {
         int newVolume = (int) mBinding.slider.getValue() + mMinVolume;
-        audioManager.setStreamVolume(STREAM_ALARM, newVolume, 0);
-        persistInt(newVolume);
+        initManager();
+        if (isSalah() && mManager != null) {
+            mManager.setOverride(newVolume);
+            updateUIState();
+        } else {
+            audioManager.setStreamVolume(STREAM_ALARM, newVolume, 0);
+            persistInt(newVolume);
+        }
     }
 
     private void startRingtonePreview() {

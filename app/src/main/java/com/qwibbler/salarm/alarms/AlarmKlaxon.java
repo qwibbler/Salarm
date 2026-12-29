@@ -177,7 +177,7 @@ public final class AlarmKlaxon {
                 AlarmDiagnostics.AudioState initialRingingState = getLiveAudioState(appContext);
                 AlarmDiagnostics.updateAudioState(appContext, instance.mCurrentLogId, instance.mCurrentInstanceId, initialRingingState);
 
-                if (DeviceUtils.isUserUnlocked(appContext) && SettingsDAO.isAdvancedAudioPlaybackEnabled(prefs, isSalah)) {
+                if (DeviceUtils.isUserUnlocked(appContext) && SettingsDAO.isAdvancedAudioPlaybackEnabled(prefs)) {
                     LogUtils.v("AlarmKlaxon.start() with ExoPlayer");
 
                     instance.getRingtonePlayer().play(alarmInstance.mRingtone, crescendoDuration);

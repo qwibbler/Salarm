@@ -17,6 +17,7 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -29,6 +30,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 
+import com.google.android.material.color.MaterialColors;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.data.Timer;
@@ -36,7 +38,6 @@ import com.qwibbler.salarm.databinding.VolumeCrescendoDurationDialogBinding;
 import com.qwibbler.salarm.uicomponents.CustomDialog;
 import com.qwibbler.salarm.utils.ThemeUtils;
 import com.qwibbler.salarm.utils.Utils;
-import com.google.android.material.color.MaterialColors;
 
 import java.util.Objects;
 
@@ -51,6 +52,9 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
     private static final String TAG = "set_volume_crescendo_duration_dialog";
 
     private static final String VOLUME_CRESCENDO_DURATION = "volume_crescendo_duration_";
+    public static final String RESULT_PREF_KEY = VOLUME_CRESCENDO_DURATION + "result_pref_key";
+    public static final String REQUEST_KEY = VOLUME_CRESCENDO_DURATION + "request_key";
+    public static final String VOLUME_CRESCENDO_DURATION_VALUE = VOLUME_CRESCENDO_DURATION + "value";
     private static final String ARG_PREF_KEY = VOLUME_CRESCENDO_DURATION + "arg_pref_key";
     private static final String ARG_TIMER_ID = "arg_timer_id";
     private static final String ARG_EDIT_VOLUME_CRESCENDO_MINUTES =
@@ -58,19 +62,14 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
     private static final String ARG_EDIT_VOLUME_CRESCENDO_SECONDS =
         VOLUME_CRESCENDO_DURATION + "arg_edit_volume_crescendo_seconds";
     private static final String ARG_CRESCENDO_OFF = "arg_crescendo_off";
-    public static final String RESULT_PREF_KEY = VOLUME_CRESCENDO_DURATION + "result_pref_key";
-    public static final String REQUEST_KEY = VOLUME_CRESCENDO_DURATION + "request_key";
-    public static final String VOLUME_CRESCENDO_DURATION_VALUE = VOLUME_CRESCENDO_DURATION + "value";
-
+    private static final String ARG_SELECTED_RADIO_ID = VOLUME_CRESCENDO_DURATION + "arg_selected_radio_id";
+    private final TextWatcher mTextWatcher = new TextChangeListener();
     private VolumeCrescendoDurationDialogBinding mBinding;
-
     private String mPrefKey;
     private Button mOkButton;
     private Button mDefaultButton;
     private Typeface mTypeFace;
-    private final TextWatcher mTextWatcher = new TextChangeListener();
     private InputMethodManager mInput;
-    private boolean isUpdatingCheckboxes = false;
 
     /**
      * Creates a new instance of {@link VolumeCrescendoDurationDialogFragment} for use
@@ -136,7 +135,7 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
      * Creates a new instance of {@link VolumeCrescendoDurationDialogFragment} for use
      * in the timer editing panel, where the crescendo duration is configured for a specific timer.
      *
-     * @param timerId the {@link Timer} id whose volume crescendo duration will be edited.
+     * @param timerId           the {@link Timer} id whose volume crescendo duration will be edited.
      * @param crescendoDuration The crescendo duration in seconds.
      */
     public static VolumeCrescendoDurationDialogFragment newInstance(int timerId, int crescendoDuration) {
@@ -182,8 +181,7 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
 
         outState.putInt(ARG_EDIT_VOLUME_CRESCENDO_MINUTES, minutes);
         outState.putInt(ARG_EDIT_VOLUME_CRESCENDO_SECONDS, seconds);
-
-        outState.putBoolean(ARG_CRESCENDO_OFF, mBinding.crescendoOffButton.isChecked());
+        outState.putInt(ARG_SELECTED_RADIO_ID, mBinding.crescendoRadioGroup.getCheckedRadioButtonId());
     }
 
     @NonNull
@@ -198,18 +196,40 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
         int editMinutes = args.getInt(ARG_EDIT_VOLUME_CRESCENDO_MINUTES, 0);
         int editSeconds = args.getInt(ARG_EDIT_VOLUME_CRESCENDO_SECONDS, 0);
         boolean isOff = args.getBoolean(ARG_CRESCENDO_OFF, true);
+        int selectedRadioId = -1;
+
         if (savedInstanceState != null) {
             editMinutes = savedInstanceState.getInt(ARG_EDIT_VOLUME_CRESCENDO_MINUTES, editMinutes);
             editSeconds = savedInstanceState.getInt(ARG_EDIT_VOLUME_CRESCENDO_SECONDS, editSeconds);
-            isOff = savedInstanceState.getBoolean(ARG_CRESCENDO_OFF, isOff);
+            selectedRadioId = savedInstanceState.getInt(ARG_SELECTED_RADIO_ID, -1);
         }
 
         mInput = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
 
         mBinding = VolumeCrescendoDurationDialogBinding.inflate(getLayoutInflater());
 
-        mBinding.crescendoOffButton.setTypeface(mTypeFace);
-        mBinding.crescendoOffButton.setChecked(isOff);
+        boolean isSalah = mPrefKey != null && mPrefKey.startsWith("key_salah_");
+        boolean isAuto = isSalah && !prefs.contains(mPrefKey);
+
+        if (isSalah) {
+            mBinding.crescendoAutoRadio.setVisibility(View.VISIBLE);
+            mBinding.crescendoAutoRadio.setTypeface(mTypeFace);
+        }
+
+        mBinding.crescendoOffRadio.setTypeface(mTypeFace);
+        mBinding.crescendoCustomRadio.setText(getString(R.string.custom_max_time_format,
+            getResources().getQuantityString(R.plurals.hours, 1, "1")));
+        mBinding.crescendoCustomRadio.setTypeface(mTypeFace);
+
+        if (selectedRadioId != -1) {
+            mBinding.crescendoRadioGroup.check(selectedRadioId);
+        } else if (isAuto) {
+            mBinding.crescendoAutoRadio.setChecked(true);
+        } else if (isOff) {
+            mBinding.crescendoOffRadio.setChecked(true);
+        } else {
+            mBinding.crescendoCustomRadio.setChecked(true);
+        }
 
         mBinding.editMinutes.setText(String.valueOf(editMinutes));
         mBinding.editMinutes.setTypeface(mTypeFace);
@@ -225,7 +245,7 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
             }
         });
 
-        if (!isOff) {
+        if (!isOff && !isAuto) {
             mBinding.editSeconds.setText(String.valueOf(editSeconds));
         }
         mBinding.editSeconds.setTypeface(mTypeFace);
@@ -239,18 +259,11 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
             }
         });
 
-        mBinding.crescendoOffButton.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isUpdatingCheckboxes) {
-                return;
-            }
-
-            isUpdatingCheckboxes = true;
-
+        mBinding.crescendoRadioGroup.setOnCheckedChangeListener((group, checkedId) -> {
             updateInputSate();
-
-            maybeRequestHoursFocus();
-
-            isUpdatingCheckboxes = false;
+            if (checkedId == R.id.crescendo_custom_radio) {
+                maybeRequestMinutesFocus();
+            }
         });
 
         return CustomDialog.create(
@@ -284,7 +297,7 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
     public void onResume() {
         super.onResume();
 
-        if (!mBinding.crescendoOffButton.isChecked()) {
+        if (mBinding.crescendoCustomRadio.isChecked()) {
             mBinding.editMinutes.requestFocus();
             mBinding.editMinutes.postDelayed(() -> {
                 if (mInput != null) {
@@ -299,13 +312,13 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
         // Stop callbacks from the IME since there is no view to process them.
         mBinding.editMinutes.setOnEditorActionListener(null);
         mBinding.editMinutes.removeTextChangedListener(mTextWatcher);
-        mBinding.editMinutes.setOnFocusChangeListener(null); // Ne pas oublier le focus !
+        mBinding.editMinutes.setOnFocusChangeListener(null);
 
         mBinding.editSeconds.setOnEditorActionListener(null);
         mBinding.editSeconds.removeTextChangedListener(mTextWatcher);
         mBinding.editSeconds.setOnFocusChangeListener(null);
 
-        mBinding.crescendoOffButton.setOnCheckedChangeListener(null);
+        mBinding.crescendoRadioGroup.setOnCheckedChangeListener(null);
 
         mInput = null;
 
@@ -321,21 +334,18 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
 
     /**
      * Updates the enabled state and helper text of the input fields based on the state
-     * of the "Off" checkbox.
-     *
-     * <p>If the checkbox is checked, the inputs are disabled and their helper texts are cleared.
-     * Otherwise, the inputs are enabled and appropriate helper texts are shown.</p>
+     * of the custom radio button.
      */
     private void updateInputSate() {
-        boolean disable = mBinding.crescendoOffButton.isChecked();
+        boolean isCustom = mBinding.crescendoCustomRadio.isChecked();
 
         mBinding.textInputLayoutMinutes.setTypeface(mTypeFace);
         mBinding.textInputLayoutSeconds.setTypeface(mTypeFace);
 
-        mBinding.textInputLayoutMinutes.setEnabled(!disable);
-        mBinding.textInputLayoutSeconds.setEnabled(!disable);
+        mBinding.textInputLayoutMinutes.setEnabled(isCustom);
+        mBinding.textInputLayoutSeconds.setEnabled(isCustom);
 
-        if (disable) {
+        if (!isCustom) {
             mBinding.textInputLayoutMinutes.setHelperText(null);
             mBinding.textInputLayoutSeconds.setHelperText(null);
             mBinding.editMinutes.setText("");
@@ -345,10 +355,10 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
             mBinding.textInputLayoutSeconds.setHelperText(getString(R.string.timer_button_time_seconds_warning_box_text));
 
             TextView minutesHelper = mBinding.textInputLayoutMinutes.findViewById(com.google.android.material.R.id.textinput_helper_text);
-            minutesHelper.setTypeface(mTypeFace);
+            if (minutesHelper != null) minutesHelper.setTypeface(mTypeFace);
 
             TextView secondsHelper = mBinding.textInputLayoutSeconds.findViewById(com.google.android.material.R.id.textinput_helper_text);
-            secondsHelper.setTypeface(mTypeFace);
+            if (secondsHelper != null) secondsHelper.setTypeface(mTypeFace);
 
             String minutesText = mBinding.editMinutes.getText() != null ? mBinding.editMinutes.getText().toString() : "";
 
@@ -366,14 +376,11 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
     }
 
     /**
-     * Requests focus for the hours input field and shows the keyboard
-     * if the "None" checkbox is not selected.
-     *
-     * <p>This method ensures that the user can immediately start typing a duration
-     * when the dialog is in manual entry mode.</p>
+     * Requests focus for the minutes input field and shows the keyboard
+     * if the custom radio button is selected.
      */
-    private void maybeRequestHoursFocus() {
-        if (!mBinding.crescendoOffButton.isChecked()) {
+    private void maybeRequestMinutesFocus() {
+        if (mBinding.crescendoCustomRadio.isChecked()) {
             mBinding.editMinutes.requestFocus();
             mInput.showSoftInput(mBinding.editMinutes, InputMethodManager.SHOW_IMPLICIT);
         }
@@ -383,11 +390,21 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
      * Set the volume crescendo duration in seconds for alarms or timers.
      */
     private void setVolumeCrescendoDurationInSeconds() {
+        if (mBinding.crescendoAutoRadio.isChecked() && mPrefKey != null && mPrefKey.startsWith("key_salah_")) {
+            SharedPreferences p = getDefaultSharedPreferences(requireContext());
+            p.edit().remove(mPrefKey).apply();
+            Bundle result = new Bundle();
+            result.putString(RESULT_PREF_KEY, mPrefKey);
+            result.putInt(VOLUME_CRESCENDO_DURATION_VALUE, SettingsDAO.getAlarmVolumeCrescendoDuration(p, false));
+            getParentFragmentManager().setFragmentResult(REQUEST_KEY, result);
+            return;
+        }
+
         int minutes = 0;
         int seconds = 0;
         int crescendoDurationInSeconds;
 
-        if (mBinding.crescendoOffButton.isChecked()) {
+        if (mBinding.crescendoOffRadio.isChecked()) {
             crescendoDurationInSeconds = DEFAULT_VOLUME_CRESCENDO_DURATION;
         } else {
             String minutesText = mBinding.editMinutes.getText() != null ? mBinding.editMinutes.getText().toString() : "";
@@ -402,7 +419,7 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
             }
 
             if (minutes == 0 && seconds == 0) {
-                mBinding.crescendoOffButton.setChecked(true);
+                mBinding.crescendoOffRadio.setChecked(true);
                 crescendoDurationInSeconds = DEFAULT_VOLUME_CRESCENDO_DURATION;
             } else {
                 crescendoDurationInSeconds = minutes * 60 + seconds;
@@ -416,6 +433,10 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
      * Apply the volume crescendo duration in seconds for alarms or timers.
      */
     private void applyVolumeCrescendoDurationInSeconds(int crescendoDurationInSeconds) {
+        if (mPrefKey != null && mPrefKey.startsWith("key_salah_")) {
+            SharedPreferences prefs = getDefaultSharedPreferences(requireContext());
+            prefs.edit().putInt(mPrefKey, crescendoDurationInSeconds).apply();
+        }
         Bundle result = new Bundle();
         result.putInt(VOLUME_CRESCENDO_DURATION_VALUE, crescendoDurationInSeconds);
 
@@ -515,11 +536,11 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
 
         mBinding.textInputLayoutMinutes.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutMinutes.setHintTextColor(ColorStateList.valueOf(validColor));
-        mBinding.textInputLayoutMinutes.setEnabled(!mBinding.crescendoOffButton.isChecked());
+        mBinding.textInputLayoutMinutes.setEnabled(mBinding.crescendoCustomRadio.isChecked());
 
         mBinding.textInputLayoutSeconds.setBoxStrokeColor(validColor);
         mBinding.textInputLayoutSeconds.setHintTextColor(ColorStateList.valueOf(validColor));
-        mBinding.textInputLayoutSeconds.setEnabled(!mBinding.crescendoOffButton.isChecked());
+        mBinding.textInputLayoutSeconds.setEnabled(mBinding.crescendoCustomRadio.isChecked());
 
         if (mOkButton != null) {
             mOkButton.setEnabled(true);
@@ -554,7 +575,7 @@ public class VolumeCrescendoDurationDialogFragment extends DialogFragment {
 
         @Override
         public void onTextChanged(CharSequence charSequence, int start, int before, int count) {
-            if (mBinding.crescendoOffButton.isChecked()) {
+            if (!mBinding.crescendoCustomRadio.isChecked()) {
                 updateDialogForValidInput();
                 return;
             }

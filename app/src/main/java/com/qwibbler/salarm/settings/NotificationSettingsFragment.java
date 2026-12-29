@@ -7,12 +7,9 @@ import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_COMPACT_NOTIFICAT
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_NOTIFICATION_STAY_DURATION;
 
 import android.os.Bundle;
-import android.text.InputType;
-import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.FragmentManager;
-import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
 import androidx.preference.TwoStatePreference;
 
@@ -21,8 +18,10 @@ import com.qwibbler.salarm.alarms.AlarmUpdateHandler;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
 import com.qwibbler.salarm.dialogfragment.AlarmNotificationReminderDialogFragment;
+import com.qwibbler.salarm.dialogfragment.NotificationStayDurationDialogFragment;
 import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.settings.custompreference.AlarmNotificationReminderPreference;
+import com.qwibbler.salarm.settings.custompreference.NotificationStayDurationPreference;
 
 import java.util.List;
 
@@ -48,8 +47,12 @@ public final class NotificationSettingsFragment extends BaseSettingsScreenFragme
             reminderPref.setOnPreferenceClickListener(this);
         }
 
+        NotificationStayDurationPreference stayDurationPref = findPreference(KEY_NOTIFICATION_STAY_DURATION);
+        if (stayDurationPref != null) {
+            stayDurationPref.setOnPreferenceClickListener(this);
+        }
+
         TwoStatePreference compactPref = findPreference(KEY_COMPACT_NOTIFICATIONS);
-        EditTextPreference stayDurationPref = findPreference(KEY_NOTIFICATION_STAY_DURATION);
 
         if (compactPref != null && stayDurationPref != null) {
             stayDurationPref.setEnabled(!compactPref.isChecked());
@@ -57,38 +60,6 @@ public final class NotificationSettingsFragment extends BaseSettingsScreenFragme
                 boolean isCompact = (Boolean) newValue;
                 stayDurationPref.setEnabled(!isCompact);
                 return true;
-            });
-        }
-
-        if (stayDurationPref != null) {
-            stayDurationPref.setOnBindEditTextListener(editText ->
-                editText.setInputType(InputType.TYPE_CLASS_NUMBER));
-            stayDurationPref.setSummaryProvider(preference -> {
-                String val = stayDurationPref.getText();
-                int seconds;
-                if (!TextUtils.isEmpty(val)) {
-                    try {
-                        seconds = Integer.parseInt(val.trim());
-                    } catch (NumberFormatException e) {
-                        seconds = 0;
-                    }
-                } else {
-                    seconds = 0;
-                }
-                if (seconds <= 0) {
-                    return getString(R.string.notification_stay_duration_indefinite);
-                }
-                int m = seconds / 60;
-                int s = seconds % 60;
-                if (m > 0 && s > 0) {
-                    String minutesString = getResources().getQuantityString(R.plurals.minutes, m, m);
-                    String secondsString = getResources().getQuantityString(R.plurals.seconds, s, s);
-                    return String.format("%s %s", minutesString, secondsString);
-                } else if (m > 0) {
-                    return getResources().getQuantityString(R.plurals.minutes, m, m);
-                } else {
-                    return getResources().getQuantityString(R.plurals.seconds, s, s);
-                }
             });
         }
 
@@ -115,6 +86,14 @@ public final class NotificationSettingsFragment extends BaseSettingsScreenFragme
                 }
             }
         });
+
+        parentFragmentManager.setFragmentResultListener(NotificationStayDurationDialogFragment.REQUEST_KEY, this, (requestKey, bundle) -> {
+            int newValue = bundle.getInt(NotificationStayDurationDialogFragment.STAY_DURATION_VALUE);
+            NotificationStayDurationPreference pref = findPreference(KEY_NOTIFICATION_STAY_DURATION);
+            if (pref != null) {
+                pref.setNotificationStayDuration(newValue);
+            }
+        });
     }
 
     @Override
@@ -124,6 +103,11 @@ public final class NotificationSettingsFragment extends BaseSettingsScreenFragme
             AlarmNotificationReminderDialogFragment dialogFragment =
                 AlarmNotificationReminderDialogFragment.newInstance(pref.getKey(), currentValue);
             AlarmNotificationReminderDialogFragment.show(getParentFragmentManager(), dialogFragment);
+        } else if (pref instanceof NotificationStayDurationPreference notificationStayDurationPreference) {
+            int currentValue = notificationStayDurationPreference.getNotificationStayDuration();
+            NotificationStayDurationDialogFragment dialogFragment =
+                NotificationStayDurationDialogFragment.newInstance(pref.getKey(), currentValue);
+            NotificationStayDurationDialogFragment.show(getParentFragmentManager(), dialogFragment);
         } else {
             super.onDisplayPreferenceDialog(pref);
         }
@@ -131,7 +115,7 @@ public final class NotificationSettingsFragment extends BaseSettingsScreenFragme
 
     @Override
     public boolean onPreferenceClick(@NonNull Preference pref) {
-        if (pref instanceof AlarmNotificationReminderPreference) {
+        if (pref instanceof AlarmNotificationReminderPreference || pref instanceof NotificationStayDurationPreference) {
             onDisplayPreferenceDialog(pref);
             return true;
         }
@@ -144,6 +128,10 @@ public final class NotificationSettingsFragment extends BaseSettingsScreenFragme
         AlarmNotificationReminderPreference reminderPref = findPreference(KEY_ALARM_NOTIFICATION_REMINDER);
         if (reminderPref != null) {
             reminderPref.setOnPreferenceClickListener(null);
+        }
+        NotificationStayDurationPreference stayDurationPref = findPreference(KEY_NOTIFICATION_STAY_DURATION);
+        if (stayDurationPref != null) {
+            stayDurationPref.setOnPreferenceClickListener(null);
         }
         super.onDestroy();
     }

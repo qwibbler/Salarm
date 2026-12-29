@@ -34,12 +34,14 @@ public class RingtoneLoader extends AsyncTaskLoader<List<RingtoneAdapter.Rington
 
     private final Uri mDefaultRingtoneUri;
     private final String mDefaultRingtoneTitle;
+    private final boolean mIsSalah;
     private List<CustomRingtone> mCustomRingtones;
 
-    RingtoneLoader(Context context, Uri defaultRingtoneUri, String defaultRingtoneTitle) {
+    RingtoneLoader(Context context, Uri defaultRingtoneUri, String defaultRingtoneTitle, boolean isSalah) {
         super(context);
         mDefaultRingtoneUri = defaultRingtoneUri;
         mDefaultRingtoneTitle = defaultRingtoneTitle;
+        mIsSalah = isSalah;
     }
 
     @Override
@@ -69,6 +71,10 @@ public class RingtoneLoader extends AsyncTaskLoader<List<RingtoneAdapter.Rington
 
             // Add the item holder for Download Adhan at the very top.
             itemHolders.add(new DownloadAdhanHolder());
+
+            if (mIsSalah) {
+                itemHolders.add(new SystemRingtoneHolder(RingtoneUtils.SAME_AS_NORMAL_RINGTONE, getContext().getString(R.string.salah_alarms_setting_auto_same_as_normal)));
+            }
 
             // Add the item holder for the Music heading.
             itemHolders.add(new HeaderHolder(R.string.your_sounds));

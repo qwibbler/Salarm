@@ -23,12 +23,10 @@
         app:iconSpaceReserved="false"
         app:singleLineTitle="false" />
 
-    <EditTextPreference
+    <com.qwibbler.salarm.settings.custompreference.NotificationStayDurationPreference
         android:key="key_notification_stay_duration"
         android:layout="@layout/settings_preference_layout"
         android:title="@string/notification_stay_duration_title"
-        android:dialogTitle="@string/notification_stay_duration_title"
-        android:dialogMessage="@string/notification_stay_duration_blank_hint"
         app:iconSpaceReserved="false"
         app:singleLineTitle="false" />
 

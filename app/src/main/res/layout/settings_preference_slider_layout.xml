@@ -40,33 +40,57 @@
             android:clipToPadding="false">
 
             <RelativeLayout
-                android:layout_width="wrap_content"
-                android:layout_height="0dp"
-                android:layout_weight="1">
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-                <TextView
-                    android:id="@android:id/title"
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:textSize="16sp"
-                    android:fontFamily="sans-serif-medium"
-                    android:ellipsize="marquee"
-                    android:text="@null"
-                    tools:text="Title" />
+                    android:layout_alignParentStart="true"
+                    android:layout_toStartOf="@+id/reset_slider_value"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@android:id/summary"
+                    <TextView
+                        android:id="@android:id/title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textSize="16sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:ellipsize="marquee"
+                        android:text="@null"
+                        tools:text="Title" />
+
+                    <TextView
+                        android:id="@android:id/summary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingVertical="4dp"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        android:textColor="?android:attr/textColorSecondary"
+                        tools:text="40%" />
+
+                </LinearLayout>
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/reset_slider_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_below="@android:id/title"
-                    android:layout_alignStart="@android:id/title"
-                    android:layout_gravity="start"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:drawableStart="@drawable/ic_reset_settings"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
                     android:paddingVertical="4dp"
-                    android:textAlignment="viewStart"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="?android:attr/textColorSecondary"
-                    tools:text="40%" />
+                    android:drawablePadding="6dp"
+                    android:drawableTint="?attr/colorAccent"
+                    android:gravity="center_vertical"
+                    android:text="@string/reset"
+                    android:singleLine="true"
+                    android:textColor="?attr/colorAccent"
+                    tools:textStyle="bold" />
 
             </RelativeLayout>
 
@@ -103,22 +127,6 @@
                     tools:src="@drawable/ic_text_increase" />
 
             </LinearLayout>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/reset_slider_value"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackground"
-                android:drawableStart="@drawable/ic_reset_settings"
-                android:paddingStart="0dp"
-                android:paddingEnd="2dp"
-                android:drawablePadding="8dp"
-                android:drawableTint="?attr/colorAccent"
-                android:gravity="center_vertical"
-                android:text="@string/reset"
-                android:singleLine="true"
-                android:textColor="?attr/colorAccent"
-                tools:textStyle="bold" />
 
         </LinearLayout>
 

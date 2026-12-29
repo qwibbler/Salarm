@@ -8,19 +8,25 @@ import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_VIBR
 import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.view.View;
 import android.widget.Button;
 import android.widget.RadioButton;
+import android.widget.RadioGroup;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.util.TypedValueCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.radiobutton.MaterialRadioButton;
 import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.data.Timer;
@@ -128,11 +134,31 @@ public class VibrationPatternDialogFragment extends DialogFragment {
         mVibrator = context.getSystemService(Vibrator.class);
 
         mSelectedPatternKey = args.getString(VIBRATION_PATTERN, DEFAULT_VIBRATION_PATTERN);
+        boolean isSalah = mPrefKey != null && mPrefKey.startsWith("key_salah_");
+        boolean isAuto = isSalah && !prefs.contains(mPrefKey);
+        if (isAuto) {
+            mSelectedPatternKey = "auto";
+        }
         if (savedInstanceState != null) {
             mSelectedPatternKey = savedInstanceState.getString(VIBRATION_PATTERN, mSelectedPatternKey);
         }
 
         VibrationPatternDialogBinding binding = VibrationPatternDialogBinding.inflate(getLayoutInflater());
+
+        if (isSalah) {
+            MaterialRadioButton autoButton =
+                new MaterialRadioButton(context);
+            autoButton.setId(View.generateViewId());
+            autoButton.setLayoutParams(new RadioGroup.LayoutParams(
+                RadioGroup.LayoutParams.MATCH_PARENT, (int) TypedValueCompat.dpToPx(48, getResources().getDisplayMetrics())));
+            autoButton.setText(getString(R.string.salah_alarms_setting_auto_same_as_normal));
+            autoButton.setTextSize(16);
+            autoButton.setTag("auto");
+            autoButton.setTypeface(typeface);
+            autoButton.setPadding((int) TypedValueCompat.dpToPx(20, getResources().getDisplayMetrics()), 0, 0, 0);
+            autoButton.setTextColor(MaterialColors.getColor(context, android.R.attr.textColorSecondary, Color.GRAY));
+            binding.vibrationRadioGroup.addView(autoButton, 0);
+        }
 
         RadioButton[] buttons = {
             binding.vibrationPatternDefaultButton, binding.vibrationPatternSoftButton, binding.vibrationPatternStrongButton,
@@ -147,6 +173,13 @@ public class VibrationPatternDialogFragment extends DialogFragment {
 
             if (values[i].equals(mSelectedPatternKey)) {
                 buttons[i].setChecked(true);
+            }
+        }
+
+        if (isSalah && "auto".equals(mSelectedPatternKey)) {
+            RadioButton autoRb = (RadioButton) binding.vibrationRadioGroup.getChildAt(0);
+            if (autoRb != null) {
+                autoRb.setChecked(true);
             }
         }
 
