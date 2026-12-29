@@ -560,11 +560,13 @@
     <string name="missed_alarm_repeat_limit_5_times">٥ مرات</string>
     <string name="missed_alarm_repeat_limit_10_times">١٠ مرات</string>
     <string name="alarm_notification_reminder_title">تذكير بالإشعارات</string>
+    <string name="alarm_notification_reminder_subtitle">المدة قبل المنبه لعرض إشعار التذكير</string>
     <string name="notification_settings">الإشعارات</string>
     <string name="notification_settings_summary">تذكير الإشعارات، والنمط المدمج، ومدة البقاء</string>
     <string name="compact_notifications_title">إشعارات مدمجة</string>
     <string name="compact_notifications_summary">استخدم نمط النظام القياسي للإشعارات</string>
     <string name="notification_stay_duration_title">مدة بقاء الإشعار</string>
+    <string name="notification_stay_duration_subtitle">مدة بقاء الإشعار نشطاً</string>
     <string name="notification_stay_duration_indefinite">غير محدد</string>
     <string name="notification_stay_duration_blank_hint">اتركه فارغًا لإبقاء النافذة المنبثقة العلوية نشطة إلى غير مسمى. أدخل المدة بالثواني.</string>
 

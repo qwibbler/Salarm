@@ -483,11 +483,13 @@
     <string name="missed_alarm_repeat_limit_5_times">5 بار</string>
     <string name="missed_alarm_repeat_limit_10_times">10 بار</string>
     <string name="alarm_notification_reminder_title">نوٹیفکیشن ریمائنڈر</string>
+    <string name="alarm_notification_reminder_subtitle">الارم سے کتنی دیر پہلے یاد دہانی کا نوٹیفکیشن دکھایا جائے</string>
     <string name="notification_settings">اطلاعات (نوٹیفکیشنز)</string>
     <string name="notification_settings_summary">نوٹیفکیشن ریمائنڈر، مختصر انداز اور رہنے کا دورانیہ</string>
     <string name="compact_notifications_title">مختصر نوٹیفکیشنز</string>
     <string name="compact_notifications_summary">نوٹیفکیشنز کے لیے معیاری سسٹم اسٹائل استعمال کریں</string>
     <string name="notification_stay_duration_title">نوٹیفکیشن کی موجودگی کا دورانیہ</string>
+    <string name="notification_stay_duration_subtitle">نوٹیفکیشن کے فعال رہنے کا دورانیہ</string>
     <string name="notification_stay_duration_indefinite">غیر معینہ</string>
     <string name="notification_stay_duration_blank_hint">اوپری پاپ اپ کو غیر معینہ مدت کے لیے فعال رکھنے کے لیے خالی چھوڑ دیں۔ سیکنڈ میں دورانیہ درج کریں۔</string>
     <string name="advanced_audio_playback_title">اعلیٰ درجے کا آڈیو پلے بیک استعمال کریں</string>

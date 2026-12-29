@@ -1627,6 +1627,11 @@ public final class SettingsDAO {
      * @return the stay duration in seconds for compact notifications (0 = stay indefinitely).
      */
     public static int getNotificationStayDuration(SharedPreferences prefs) {
+        try {
+            int valInt = prefs.getInt(KEY_NOTIFICATION_STAY_DURATION, -1);
+            if (valInt != -1) return valInt;
+        } catch (ClassCastException ignored) {}
+
         String val = prefs.getString(KEY_NOTIFICATION_STAY_DURATION, null);
         if (val == null || val.trim().isEmpty()) {
             return DEFAULT_NOTIFICATION_STAY_DURATION;

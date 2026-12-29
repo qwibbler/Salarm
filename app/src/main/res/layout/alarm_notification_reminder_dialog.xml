@@ -15,6 +15,16 @@
         android:orientation="vertical"
         android:paddingHorizontal="?attr/dialogPreferredPadding">
 
+        <TextView
+            android:id="@+id/reminder_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:alpha="0.8"
+            android:text="@string/alarm_notification_reminder_subtitle"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
         <RadioGroup
             android:id="@+id/reminder_radio_group"
             android:layout_width="match_parent"
