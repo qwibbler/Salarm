@@ -444,7 +444,9 @@
     <string name="settings_language_russian">Russisch</string>
     <string name="clock_style_spinner">Scrollen</string>
     <string name="settings_tab_to_display">Tab, der beim Öffnen der App angezeigt wird</string>
-    <string name="timer_button_time_minutes_warning_box_text">Gib einen Wert von 0 bis und 60 Minuten ein</string>
+    <string name="timer_button_time_minutes_warning_box_text">0 – 60 min</string>
+    <string name="timer_button_time_seconds_warning_box_text">0 – 59 s</string>
+    <string name="auto_silence_custom">Benutzerdefiniert (Max. 1 Stunde)</string>
     <string name="last_tab_used_title">Zuletzt verwendeter Tab</string>
     <string name="timer_time_warning_box_title">Falscher Wert eingegeben</string>
     <string name="settings_language_turkish">Türkisch</string>
@@ -478,7 +480,6 @@
     <string name="alarm_scheduled_for">Geplant für %s</string>
     <string name="random_ringtone_title">Zufälliger Weckton</string>
     <string name="warning">Warnung</string>
-    <string name="timer_button_time_seconds_warning_box_text">Gib einen Wert von 0 bis 59 Sekunden ein</string>
     <string name="timer_add_custom_time_with_seconds_description">%1$s Minute(n), %2$s Sekunde(n) hinzufügen</string>
     <string name="timer_add_custom_time_with_seconds_for_notification">%1$s Min., %2$s Sek. hinzufügen</string>
     <string name="label_minutes">Minuten</string>

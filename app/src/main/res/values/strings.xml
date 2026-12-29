@@ -70,9 +70,9 @@
     <!-- Describes the purpose of the tab button which switches the activity to the Stopwatch page -->
     <string name="menu_stopwatch">Stopwatch</string>
     <!-- Text of dialog box to edit minutes for adding time to timer. -->
-    <string name="timer_button_time_minutes_warning_box_text">Enter a value from 0 to 60 minutes</string>
+    <string name="timer_button_time_minutes_warning_box_text">0 – 60 min</string>
     <!-- Text of dialog box to edit seconds for adding time to timer. -->
-    <string name="timer_button_time_seconds_warning_box_text">Enter a value from 0 to 59 seconds</string>
+    <string name="timer_button_time_seconds_warning_box_text">0 – 59 s</string>
     <!-- Title of dialog box to edit timers if an entered value is incorrect. -->
     <string name="timer_time_warning_box_title">Incorrect value entered</string>
     <!-- String that represents that the user specified that they want to select an alarm to dismiss by specifying
@@ -714,6 +714,7 @@
     <string name="auto_silence_title">Silence ringing after</string>
     <!-- Auto silence summary when set at "The end of the ringtone" or for changing the auto silence.-->
     <string name="auto_silence_end_of_ringtone">The end of the ringtone</string>
+    <string name="auto_silence_custom">Custom (Max 1 hour)</string>
     <!-- Dialog message when the use of a custom stop duration is disabled. -->
     <string name="enable_per_alarm_auto_silence_dialog_message">Custom stop durations will be reset.%s</string>
     <!-- Header for a Clock Dream Setting referring to choosing analog or digital style -->

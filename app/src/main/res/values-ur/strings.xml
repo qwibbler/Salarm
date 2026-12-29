@@ -35,8 +35,8 @@
     <string name="menu_timer" msgid="6459070074762877114">"ٹائمر"</string>
     <string name="menu_clock" msgid="5612760670606829805">"گھڑی"</string>
     <string name="menu_stopwatch" msgid="3396117705293574701">"اسٹاپ واچ"</string>
-    <string name="timer_button_time_minutes_warning_box_text">0 سے 60 منٹ کے درمیان کی قدر درج کریں</string>
-    <string name="timer_button_time_seconds_warning_box_text">0 سے 59 سیکنڈ کے درمیان کی قدر درج کریں</string>
+    <string name="timer_button_time_minutes_warning_box_text">0 سے 60 منٹ</string>
+    <string name="timer_button_time_seconds_warning_box_text">0 سے 59 سیکنڈ</string>
     <string name="timer_time_warning_box_title">غلط قدر درج کی گئی</string>
     <string name="no_label_specified" msgid="2008482054428460626">"کوئی لیبل مختص نہیں کیا گیا"</string>
     <string name="alarm_log_title">الارم ہسٹری</string>
@@ -352,6 +352,7 @@
     <string name="enable_per_alarm_crescendo_duration_dialog_message">حسب ضرورت والیم میں اضافے کا دورانیہ دوبارہ ترتیب دیا جائے گا۔%s</string>
     <string name="auto_silence_title" msgid="2012754009554434544">"خاموش بعد از"</string>
     <string name="auto_silence_end_of_ringtone">رنگ ٹون کا اختتام</string>
+    <string name="auto_silence_custom">حسب ضرورت (زیادہ سے زیادہ 1 گھنٹہ)</string>
     <string name="enable_per_alarm_auto_silence_dialog_message">حسب ضرورت روکنے کا دورانیہ دوبارہ ترتیب دیا جائے گا۔%s</string>
     <string name="clock_style" msgid="2265011060429742344">"طرز"</string>
     <string name="display_clock_seconds_pref" msgid="691506643469501643">سیکنڈز کے ساتھ وقت ڈسپلے کریں</string>
