@@ -60,7 +60,7 @@
             app:layout_constraintWidth_percent="0.6"
             app:strokeWidth="0dp">
 
-            <org.maplibre.android.maps.MapView
+            <com.qwibbler.salarm.salah.SalarmMapView
                 android:id="@+id/qibla_map_view"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />

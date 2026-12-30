@@ -6,7 +6,6 @@ import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_QIBL
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_QIBLA_MAP_COARSE_DISMISSED;
 import static com.qwibbler.salarm.uidata.UiDataModel.Tab.QIBLA;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
@@ -22,7 +21,6 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
@@ -59,7 +57,6 @@ import org.maplibre.android.camera.CameraPosition;
 import org.maplibre.android.camera.CameraUpdateFactory;
 import org.maplibre.android.geometry.LatLng;
 import org.maplibre.android.maps.MapLibreMap;
-import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.Style;
 import org.maplibre.android.plugins.annotation.Symbol;
 import org.maplibre.android.plugins.annotation.SymbolManager;
@@ -79,7 +76,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     private ImageView mQiblaNeedle;
 
     private MaterialCardView mMapCardFrame;
-    private MapView mMapView;
+    private SalarmMapView mMapView;
     private MapLibreMap mMapLibreMap;
     private FloatingActionButton mBtnReturnLocation;
     private MaterialCardView mBtnMapType;
@@ -108,6 +105,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     private boolean mIsMapInitialized = false;
     private boolean mShowPreciseLocationPromptDialog = false;
     private AlertDialog mActiveDialog = null;
+
     public QiblaFragment() {
         super(QIBLA);
     }
@@ -120,23 +118,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             diff += 360f;
         }
         return diff;
-    }    private final ActivityResultLauncher<String[]> mLocationPermissionLauncher = registerForActivityResult(
-        new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-            Boolean fineGranted = result.get(ACCESS_FINE_LOCATION);
-            Boolean coarseGranted = result.get(ACCESS_COARSE_LOCATION);
-            boolean fine = fineGranted != null && fineGranted;
-            boolean coarse = coarseGranted != null && coarseGranted;
-            if (fine || coarse) {
-                SalahLocationManager.requestGpsUpdate(requireContext());
-                if (mIsAdvancedMode) {
-                    if (coarse && !fine) {
-                        checkPreciseLocationForAdvancedMap(false);
-                    } else {
-                        initOrUpdateMap();
-                    }
-                }
-            }
-        });
+    }
 
     @Nullable
     @Override
@@ -205,15 +187,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         updateModeVisibility();
 
         return view;
-    }    private final ActivityResultLauncher<String> mPreciseLocationLauncher = registerForActivityResult(
-        new ActivityResultContracts.RequestPermission(), isGranted -> {
-            if (isGranted) {
-                SalahLocationManager.requestGpsUpdate(requireContext());
-            }
-            if (mIsAdvancedMode) {
-                updateModeVisibility();
-            }
-        });
+    }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
@@ -231,7 +205,23 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         if (context == null) return;
         SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
         prefs.edit().putInt(KEY_MAP_TYPE, mCurrentMapType.id).apply();
-    }
+    }    private final ActivityResultLauncher<String[]> mLocationPermissionLauncher = registerForActivityResult(
+        new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+            Boolean fineGranted = result.get(ACCESS_FINE_LOCATION);
+            Boolean coarseGranted = result.get(ACCESS_COARSE_LOCATION);
+            boolean fine = fineGranted != null && fineGranted;
+            boolean coarse = coarseGranted != null && coarseGranted;
+            if (fine || coarse) {
+                SalahLocationManager.requestGpsUpdate(requireContext());
+                if (mIsAdvancedMode) {
+                    if (coarse && !fine) {
+                        checkPreciseLocationForAdvancedMap(false);
+                    } else {
+                        initOrUpdateMap();
+                    }
+                }
+            }
+        });
 
     private void updateMapTypeButtonUI() {
         View view = getView();
@@ -333,10 +323,12 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             mEtOrientationInput.setText(String.format(Locale.US, "%.0f", mOrientationAngle));
             mEtOrientationInput.addTextChangedListener(new TextWatcher() {
                 @Override
-                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
 
                 @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) {}
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
 
                 @Override
                 public void afterTextChanged(Editable s) {
@@ -396,7 +388,15 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         setupMarkerClick(view, R.id.marker_p90, 90f);
         setupMarkerClick(view, R.id.marker_p135, 135f);
         setupMarkerClick(view, R.id.marker_p180, 180f);
-    }
+    }    private final ActivityResultLauncher<String> mPreciseLocationLauncher = registerForActivityResult(
+        new ActivityResultContracts.RequestPermission(), isGranted -> {
+            if (isGranted) {
+                SalahLocationManager.requestGpsUpdate(requireContext());
+            }
+            if (mIsAdvancedMode) {
+                updateModeVisibility();
+            }
+        });
 
     private void setupMarkerClick(View parent, int resId, float targetAngle) {
         View marker = parent.findViewById(resId);
@@ -428,7 +428,6 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         updateNeedleRotation();
     }
 
-    @SuppressLint("ClickableViewAccessibility")
     private void setupMapView() {
         if (mMapView == null) return;
 
@@ -446,17 +445,6 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             mMapLibreMap.addOnCameraIdleListener(this::updateQiblaFromMapCenter);
 
             initOrUpdateMap();
-        });
-
-        mMapView.setOnTouchListener((v, event) -> {
-            if (v.getParent() != null) {
-                switch (event.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE ->
-                        v.getParent().requestDisallowInterceptTouchEvent(true);
-                    case MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> v.getParent().requestDisallowInterceptTouchEvent(false);
-                }
-            }
-            return false;
         });
     }
 
