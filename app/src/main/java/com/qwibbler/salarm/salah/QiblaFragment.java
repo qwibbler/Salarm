@@ -205,6 +205,19 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         if (context == null) return;
         SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
         prefs.edit().putInt(KEY_MAP_TYPE, mCurrentMapType.id).apply();
+    }
+
+    private void updateMapTypeButtonUI() {
+        View view = getView();
+        if (mBtnMapType != null) {
+            ImageView iconView = mBtnMapType.findViewById(R.id.iv_map_type_icon);
+            if (iconView == null && view != null) {
+                iconView = view.findViewById(R.id.iv_map_type_icon);
+            }
+            if (iconView != null) {
+                iconView.setImageResource(mCurrentMapType.iconResId);
+            }
+        }
     }    private final ActivityResultLauncher<String[]> mLocationPermissionLauncher = registerForActivityResult(
         new ActivityResultContracts.RequestMultiplePermissions(), result -> {
             Boolean fineGranted = result.get(ACCESS_FINE_LOCATION);
@@ -223,19 +236,6 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             }
         });
 
-    private void updateMapTypeButtonUI() {
-        View view = getView();
-        if (mBtnMapType != null) {
-            ImageView iconView = mBtnMapType.findViewById(R.id.iv_map_type_icon);
-            if (iconView == null && view != null) {
-                iconView = view.findViewById(R.id.iv_map_type_icon);
-            }
-            if (iconView != null) {
-                iconView.setImageResource(mCurrentMapType.iconResId);
-            }
-        }
-    }
-
     private void applyMapType(MapType mapType) {
         if (mMapLibreMap == null) return;
         updateMapTypeButtonUI();
@@ -244,39 +244,61 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             mSymbolManager = null;
         }
         mUserSymbol = null;
-        Style.Builder builder = switch (mapType) {
-            case DARK -> new Style.Builder().fromUri("https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json");
-            case SATELLITE -> new Style.Builder()
-                .withSource(new RasterSource(
-                    "esri-satellite",
-                    new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
-                    256
-                ))
-                .withLayer(new RasterLayer("esri-satellite-layer", "esri-satellite"));
-            case HYBRID -> new Style.Builder()
-                .withSource(new RasterSource(
-                    "esri-satellite",
-                    new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
-                    256
-                ))
-                .withSource(new RasterSource(
-                    "esri-reference",
-                    new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"),
-                    256
-                ))
-                .withLayer(new RasterLayer("esri-satellite-layer", "esri-satellite"))
-                .withLayer(new RasterLayer("esri-reference-layer", "esri-reference"));
-            case TOPOGRAPHICAL -> new Style.Builder()
-                .withSource(new RasterSource(
-                    "esri-topo",
-                    new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"),
-                    256
-                ))
-                .withLayer(new RasterLayer("esri-topo-layer", "esri-topo"));
-            default -> new Style.Builder().fromUri("https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json");
-        };
 
-        mMapLibreMap.setStyle(builder, style -> updateUserMarker());
+        TileSet[] tileSets = null;
+        Style.Builder builder;
+
+        switch (mapType) {
+            case DARK -> builder = new Style.Builder().fromUri("https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json");
+            case SATELLITE -> {
+                TileSet satelliteTileSet = new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}");
+                satelliteTileSet.setMaxZoom((float) mapType.getProviderMaxZoom());
+                tileSets = new TileSet[]{satelliteTileSet};
+                builder = new Style.Builder()
+                    .withSource(new RasterSource(MapZoomManager.PROVIDER_ESRI_SATELLITE, satelliteTileSet, 256))
+                    .withLayer(new RasterLayer("esri-satellite-layer", MapZoomManager.PROVIDER_ESRI_SATELLITE));
+            }
+            case HYBRID -> {
+                TileSet satelliteTileSet = new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}");
+                satelliteTileSet.setMaxZoom((float) mapType.getProviderMaxZoom());
+
+                TileSet referenceTileSet = new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}");
+                referenceTileSet.setMaxZoom((float) mapType.getProviderMaxZoom());
+
+                tileSets = new TileSet[]{satelliteTileSet, referenceTileSet};
+                builder = new Style.Builder()
+                    .withSource(new RasterSource(MapZoomManager.PROVIDER_ESRI_SATELLITE, satelliteTileSet, 256))
+                    .withSource(new RasterSource("esri-reference", referenceTileSet, 256))
+                    .withLayer(new RasterLayer("esri-satellite-layer", MapZoomManager.PROVIDER_ESRI_SATELLITE))
+                    .withLayer(new RasterLayer("esri-reference-layer", "esri-reference"));
+            }
+            case TOPOGRAPHICAL -> {
+                TileSet topoTileSet = new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}");
+                topoTileSet.setMaxZoom((float) mapType.getProviderMaxZoom());
+                tileSets = new TileSet[]{topoTileSet};
+                builder = new Style.Builder()
+                    .withSource(new RasterSource(MapZoomManager.PROVIDER_ESRI_TOPO, topoTileSet, 256))
+                    .withLayer(new RasterLayer("esri-topo-layer", MapZoomManager.PROVIDER_ESRI_TOPO));
+            }
+            default -> builder = new Style.Builder().fromUri("https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json");
+        }
+
+        final TileSet[] activeTileSets = tileSets;
+        mMapLibreMap.setStyle(builder, style -> {
+            updateUserMarker();
+            applyZoomLimits(mapType, style, activeTileSets);
+        });
+    }
+
+    private void applyZoomLimits(MapType mapType, Style style, TileSet[] activeTileSets) {
+        if (mMapLibreMap == null) return;
+        double targetMaxZoom = MapZoomManager.getEffectiveMaxZoom(mapType, style, activeTileSets);
+        mMapLibreMap.setMaxZoomPreference(targetMaxZoom);
+
+        CameraPosition cameraPosition = mMapLibreMap.getCameraPosition();
+        if (cameraPosition.zoom > targetMaxZoom) {
+            mMapLibreMap.moveCamera(CameraUpdateFactory.zoomTo(targetMaxZoom));
+        }
     }
 
     private void showMapTypeDialog() {
@@ -388,15 +410,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         setupMarkerClick(view, R.id.marker_p90, 90f);
         setupMarkerClick(view, R.id.marker_p135, 135f);
         setupMarkerClick(view, R.id.marker_p180, 180f);
-    }    private final ActivityResultLauncher<String> mPreciseLocationLauncher = registerForActivityResult(
-        new ActivityResultContracts.RequestPermission(), isGranted -> {
-            if (isGranted) {
-                SalahLocationManager.requestGpsUpdate(requireContext());
-            }
-            if (mIsAdvancedMode) {
-                updateModeVisibility();
-            }
-        });
+    }
 
     private void setupMarkerClick(View parent, int resId, float targetAngle) {
         View marker = parent.findViewById(resId);
@@ -414,7 +428,15 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             mEtOrientationInput.setText(String.format(Locale.US, "%.0f", targetAngle));
         }
         applyOrientation(mOrientationAngle);
-    }
+    }    private final ActivityResultLauncher<String> mPreciseLocationLauncher = registerForActivityResult(
+        new ActivityResultContracts.RequestPermission(), isGranted -> {
+            if (isGranted) {
+                SalahLocationManager.requestGpsUpdate(requireContext());
+            }
+            if (mIsAdvancedMode) {
+                updateModeVisibility();
+            }
+        });
 
     private void applyOrientation(float orientationAngle) {
         if (!mIsAdvancedMode) return;
@@ -930,20 +952,24 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     }
 
     public enum MapType {
-        STANDARD(0, R.string.qibla_map_type_standard, R.drawable.ic_map_type_standard),
-        DARK(1, R.string.qibla_map_type_dark, R.drawable.ic_map_type_dark),
-        SATELLITE(2, R.string.qibla_map_type_satellite, R.drawable.ic_map_type_satellite),
-        HYBRID(3, R.string.qibla_map_type_hybrid, R.drawable.ic_map_type_hybrid),
-        TOPOGRAPHICAL(4, R.string.qibla_map_type_topographical, R.drawable.ic_map_type_topographical);
+        STANDARD(0, R.string.qibla_map_type_standard, R.drawable.ic_map_type_standard, true, MapZoomManager.PROVIDER_CARTO_VECTOR),
+        DARK(1, R.string.qibla_map_type_dark, R.drawable.ic_map_type_dark, true, MapZoomManager.PROVIDER_CARTO_VECTOR),
+        SATELLITE(2, R.string.qibla_map_type_satellite, R.drawable.ic_map_type_satellite, false, MapZoomManager.PROVIDER_ESRI_SATELLITE),
+        HYBRID(3, R.string.qibla_map_type_hybrid, R.drawable.ic_map_type_hybrid, false, MapZoomManager.PROVIDER_ESRI_SATELLITE),
+        TOPOGRAPHICAL(4, R.string.qibla_map_type_topographical, R.drawable.ic_map_type_topographical, false, MapZoomManager.PROVIDER_ESRI_TOPO);
 
         private final int id;
         private final int titleResId;
         private final int iconResId;
+        private final boolean isVector;
+        private final String providerId;
 
-        MapType(int id, int titleResId, int iconResId) {
+        MapType(int id, int titleResId, int iconResId, boolean isVector, String providerId) {
             this.id = id;
             this.titleResId = titleResId;
             this.iconResId = iconResId;
+            this.isVector = isVector;
+            this.providerId = providerId;
         }
 
         public static MapType fromId(int id) {
@@ -953,11 +979,25 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             return STANDARD;
         }
 
+        public boolean isVector() {
+            return isVector;
+        }
+
+        public String getProviderId() {
+            return providerId;
+        }
+
+        public double getProviderMaxZoom() {
+            return MapZoomManager.getProviderMaxZoom(providerId);
+        }
+
         public MapType next() {
             int nextId = (id + 1) % values().length;
             return fromId(nextId);
         }
     }
+
+
 
 
 
