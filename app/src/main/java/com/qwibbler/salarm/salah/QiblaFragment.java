@@ -13,13 +13,16 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
+import android.view.Surface;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -677,8 +680,50 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         if (!mIsAdvancedMode && event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
             float[] rotationMatrix = new float[9];
             SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values);
+
+            float[] adjustedRotationMatrix = new float[9];
+            int worldAxisX = SensorManager.AXIS_X;
+            int worldAxisY = SensorManager.AXIS_Y;
+
+            int rotation = Surface.ROTATION_0;
+            Context context = getContext();
+            if (context != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    if (context.getDisplay() != null) {
+                        rotation = context.getDisplay().getRotation();
+                    }
+                } else {
+                    WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+                    if (wm != null && wm.getDefaultDisplay() != null) {
+                        rotation = wm.getDefaultDisplay().getRotation();
+                    }
+                }
+            }
+
+            switch (rotation) {
+                case Surface.ROTATION_90:
+                    worldAxisX = SensorManager.AXIS_Y;
+                    worldAxisY = SensorManager.AXIS_MINUS_X;
+                    break;
+                case Surface.ROTATION_270:
+                    worldAxisX = SensorManager.AXIS_MINUS_Y;
+                    worldAxisY = SensorManager.AXIS_X;
+                    break;
+                case Surface.ROTATION_180:
+                    worldAxisX = SensorManager.AXIS_MINUS_X;
+                    worldAxisY = SensorManager.AXIS_MINUS_Y;
+                    break;
+                case Surface.ROTATION_0:
+                default:
+                    worldAxisX = SensorManager.AXIS_X;
+                    worldAxisY = SensorManager.AXIS_Y;
+                    break;
+            }
+
+            SensorManager.remapCoordinateSystem(rotationMatrix, worldAxisX, worldAxisY, adjustedRotationMatrix);
+
             float[] orientation = new float[3];
-            SensorManager.getOrientation(rotationMatrix, orientation);
+            SensorManager.getOrientation(adjustedRotationMatrix, orientation);
 
             float azimuth = (float) Math.toDegrees(orientation[0]);
             rotateCompass(azimuth);
