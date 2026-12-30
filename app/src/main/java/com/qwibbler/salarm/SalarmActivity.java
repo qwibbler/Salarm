@@ -12,13 +12,7 @@ import static androidx.viewpager.widget.ViewPager.SCROLL_STATE_DRAGGING;
 import static androidx.viewpager.widget.ViewPager.SCROLL_STATE_IDLE;
 import static androidx.viewpager.widget.ViewPager.SCROLL_STATE_SETTLING;
 import static com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.AMOLED_DARK_MODE;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_ANIMATION_CUBE;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_ANIMATION_DEPTH;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_ANIMATION_FLIP;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_ANIMATION_GATE;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_ANIMATION_ZOOM_OUT;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_TITLE_VISIBILITY_NEVER;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.*;
 import static com.qwibbler.salarm.settings.PreferencesKeys.*;
 import static com.qwibbler.salarm.utils.AnimatorUtils.getScaleAnimator;
 import static com.qwibbler.salarm.utils.NotificationUtils.EXTRA_UPDATE_ALARM_NOTIFICATIONS;
@@ -607,7 +601,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
      * Check if this is the first time the application has been launched.
      */
     private boolean isFirstLaunch() {
-        final boolean isFirstRun = mPrefs.getBoolean(KEY_IS_FIRST_LAUNCH, true);
+        final boolean isFirstRun = mPrefs.getBoolean(KEY_IS_FIRST_LAUNCH, DEFAULT_IS_FIRST_LAUNCH);
         if (isFirstRun) {
             startActivity(new Intent(this, FirstLaunch.class));
             finish();
@@ -622,7 +616,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
      * <p>Note: Clicking the "OK" button will no longer display this dialog box.</p>
      */
     private void displayKeepAndroidOpenDialogIfUnread() {
-        if (!mPrefs.getBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, true)) {
+        if (!mPrefs.getBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, DEFAULT_DISPLAY_KEEP_ANDROID_OPEN_DIALOG)) {
             return;
         }
 

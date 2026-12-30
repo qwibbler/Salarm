@@ -11,6 +11,7 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 
 import java.util.Date;
@@ -88,7 +89,7 @@ public class RelationalRule {
 
     public static String getEventName(Context context, AnchorEvent event) {
         SharedPreferences prefs = getDefaultSharedPreferences(context);
-        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false) && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, false);
+        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR) && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS);
 
         if (!showBothAsr) {
             if (event == AnchorEvent.ASR_HANAFI || event == AnchorEvent.ASR_SHAFI) {

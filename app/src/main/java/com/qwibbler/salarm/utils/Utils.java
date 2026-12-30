@@ -9,13 +9,7 @@ package com.qwibbler.salarm.utils;
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
 import static android.app.PendingIntent.FLAG_UPDATE_CURRENT;
 import static com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEBUG_LANGUAGE_CODE;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_SYSTEM_LANGUAGE_CODE;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VIBRATION_PATTERN_ESCALATING;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VIBRATION_PATTERN_HEARTBEAT;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VIBRATION_PATTERN_SOFT;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VIBRATION_PATTERN_STRONG;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.VIBRATION_PATTERN_TICK_TOCK;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.*;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG;
 
 import android.app.Activity;
@@ -505,7 +499,7 @@ public class Utils {
             null,
             context.getString(android.R.string.ok),
             (d, w) -> {
-                if (prefs.getBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, true)) {
+                if (prefs.getBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, DEFAULT_DISPLAY_KEEP_ANDROID_OPEN_DIALOG)) {
                     prefs.edit().putBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, false).apply();
                 }
 

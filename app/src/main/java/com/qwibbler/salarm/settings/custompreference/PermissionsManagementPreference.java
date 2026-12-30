@@ -5,6 +5,7 @@ package com.qwibbler.salarm.settings.custompreference;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.*;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_CAMERA_PERMISSION;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_DND_PERMISSION;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_FULL_SCREEN_NOTIFICATION_PERMISSION;
@@ -102,7 +103,7 @@ public class PermissionsManagementPreference extends Preference {
             } else if (isDndPermissionPreference()) {
                 setStatusText(PermissionUtils.isDndPermissionGranted(getContext()));
             } else if (isInternetAccessPreference()) {
-                setStatusText(getDefaultSharedPreferences(getContext()).getBoolean(KEY_INTERNET_ACCESS_ALLOWED, false));
+                setStatusText(getDefaultSharedPreferences(getContext()).getBoolean(KEY_INTERNET_ACCESS_ALLOWED, DEFAULT_INTERNET_ACCESS_ALLOWED));
 
             }
 

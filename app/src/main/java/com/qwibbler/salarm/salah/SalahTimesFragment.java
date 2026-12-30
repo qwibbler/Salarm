@@ -244,8 +244,8 @@ public class SalahTimesFragment extends SalarmFragment {
 
         SalahCalculator.SalahTimes salahTimes = SalahCalculator.calculateAllSalahTimes(context, mSelectedDate.getTime(), lat, lon, method);
 
-        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
-            && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
+        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR)
+            && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES);
         boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, PreferencesDefaultValues.DEFAULT_SALAH_SEE_TAHAJJUD_EVENT);
         String madhab = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
 

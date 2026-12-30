@@ -18,6 +18,8 @@ public class PreferencesDefaultValues {
 
     // About
     public static final boolean DEFAULT_DISPLAY_DEBUG_SETTINGS = false;
+    public static final boolean DEFAULT_IS_FIRST_LAUNCH = true;
+    public static final boolean DEFAULT_DISPLAY_KEEP_ANDROID_OPEN_DIALOG = true;
 
     // Interface
     public static final String SYSTEM_THEME = "0";
@@ -86,6 +88,7 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_CLOCK_STYLE = "digital";
     public static final boolean DEFAULT_DISPLAY_CLOCK_SECONDS = false;
     public static final boolean DEFAULT_TEXT_UPPERCASE_DISPLAYED = false;
+    public static final boolean DEFAULT_SHOW_COUNTRY = true;
     public static final String DEFAULT_SORT_CITIES_BY_ASCENDING_TIME_ZONE = "0";
     public static final String SORT_CITIES_BY_DESCENDING_TIME_ZONE = "1";
     public static final String SORT_CITIES_BY_NAME = "2";
@@ -163,6 +166,11 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_SALAH_LOCATION_MODE = "GPS";
     public static final String DEFAULT_SALAH_CITY_NAME = "Unknown";
     public static final boolean DEFAULT_SALAH_SHOW_BOTH_ASR = false;
+    public static final boolean DEFAULT_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS = false;
+    public static final boolean DEFAULT_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES = false;
+    public static final boolean DEFAULT_SALAH_SHOW_BOTH_ASR_IN_WIDGETS = false;
+    public static final boolean DEFAULT_QIBLA_MAP_COARSE_DISMISSED = false;
+    public static final boolean DEFAULT_SALAH_TABS_MIGRATED = false;
 
     public static final String ROUNDING_TO = "TO";
     public static final String ROUNDING_UP = "UP";

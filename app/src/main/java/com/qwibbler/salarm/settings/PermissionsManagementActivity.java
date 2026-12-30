@@ -14,6 +14,7 @@ import static android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT
 import static android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS;
 import static android.provider.Settings.EXTRA_APP_PACKAGE;
 
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.*;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_ESSENTIAL_PERMISSIONS_GRANTED;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_FULL_SCREEN_NOTIFICATION_PERMISSION;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_IGNORE_BATTERY_OPTIMIZATIONS;
@@ -402,7 +403,7 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
          * Toggle Internet access setting.
          */
         private void toggleInternetAccess() {
-            boolean current = mPrefs.getBoolean(KEY_INTERNET_ACCESS_ALLOWED, false);
+            boolean current = mPrefs.getBoolean(KEY_INTERNET_ACCESS_ALLOWED, DEFAULT_INTERNET_ACCESS_ALLOWED);
             mPrefs.edit().putBoolean(KEY_INTERNET_ACCESS_ALLOWED, !current).apply();
             updateSinglePreference(KEY_INTERNET_ACCESS_ALLOWED);
         }

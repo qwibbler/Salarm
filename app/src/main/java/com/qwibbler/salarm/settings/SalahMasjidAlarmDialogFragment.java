@@ -195,8 +195,8 @@ public class SalahMasjidAlarmDialogFragment extends DialogFragment {
             }
 
             SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
-            boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
-                    && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, false);
+            boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR)
+                    && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS);
 
             List<SelectableEvent> selectableEvents = new ArrayList<>();
             String[] originalEvents = appContext.getResources().getStringArray(R.array.relational_alarm_prayer_events);
