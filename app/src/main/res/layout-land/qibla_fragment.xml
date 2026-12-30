@@ -107,15 +107,15 @@
                 <!-- Map Type Selector Button -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/btn_map_type"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:layout_marginStart="4dp"
                     android:layout_marginBottom="4dp"
                     android:clickable="true"
                     android:focusable="true"
                     android:elevation="6dp"
                     android:visibility="gone"
-                    app:cardCornerRadius="8dp"
+                    app:cardCornerRadius="20dp"
                     app:cardElevation="6dp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -123,11 +123,13 @@
 
                     <ImageView
                         android:id="@+id/iv_map_type_icon"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_margin="8dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
                         android:contentDescription="@string/qibla_map_type"
                         android:scaleType="fitCenter"
+                        android:src="@drawable/ic_map_type_standard"
+                        app:srcCompat="@drawable/ic_map_type_standard"
                         app:tint="?attr/colorOnSurface" />
 
                 </com.google.android.material.card.MaterialCardView>

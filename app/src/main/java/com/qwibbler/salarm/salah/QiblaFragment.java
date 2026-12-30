@@ -259,8 +259,12 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     }
 
     private void updateMapTypeButtonUI() {
+        View view = getView();
         if (mBtnMapType != null) {
             ImageView iconView = mBtnMapType.findViewById(R.id.iv_map_type_icon);
+            if (iconView == null && view != null) {
+                iconView = view.findViewById(R.id.iv_map_type_icon);
+            }
             if (iconView != null) {
                 iconView.setImageResource(mCurrentMapType.iconResId);
             }
