@@ -795,20 +795,16 @@ public final class WidgetDAO {
         return prefs.getStringSet(KEY_SALAH_WIDGET_VISIBLE_EVENTS, DEFAULT_SALAH_WIDGET_VISIBLE_EVENTS);
     }
 
-    public static boolean isSalahWidgetShowAlarms(SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_SALAH_WIDGET_SHOW_ALARMS, DEFAULT_SALAH_WIDGET_SHOW_ALARMS);
-    }
-
-    public static boolean isSalahWidgetRuleVisible(SharedPreferences prefs, long ruleId) {
-        return getSalahWidgetVisibleEvents(prefs).contains("rule_" + ruleId);
-    }
-
     // ****************************
     // ** SALAH COUNTDOWN WIDGET **
     // ****************************
 
     public static boolean isTextUppercaseDisplayedOnSalahCountdownWidget(SharedPreferences prefs) {
         return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_UPPERCASE, DEFAULT_WIDGET_TEXT_UPPERCASE_DISPLAYED);
+    }
+
+    public static boolean isSalahCountdownWidgetShowCountdown(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN, DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN);
     }
 
     public static boolean isTextShadowDisplayedOnSalahCountdownWidget(SharedPreferences prefs) {
@@ -861,5 +857,37 @@ public final class WidgetDAO {
 
     public static boolean isSalahCountdownWidgetSymbolsVisible(SharedPreferences prefs) {
         return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS, DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS);
+    }
+
+    public static boolean isSalahCountdownWidgetAlertEnabled(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_ENABLE_ALERT, DEFAULT_SALAH_COUNTDOWN_WIDGET_ENABLE_ALERT);
+    }
+
+    public static int getSalahCountdownWidgetAlertTiming(SharedPreferences prefs) {
+        return prefs.getInt(KEY_SALAH_COUNTDOWN_WIDGET_ALERT_TIMING, DEFAULT_SALAH_COUNTDOWN_WIDGET_ALERT_TIMING);
+    }
+
+    public static boolean isSalahCountdownWidgetDefaultAlertBackgroundColor(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_BACKGROUND_COLOR, DEFAULT_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_BACKGROUND_COLOR);
+    }
+
+    public static int getSalahCountdownWidgetCustomAlertBackgroundColor(SharedPreferences prefs) {
+        return prefs.getInt(KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_BACKGROUND_COLOR, DEFAULT_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_BACKGROUND_COLOR);
+    }
+
+    public static boolean isSalahCountdownWidgetDefaultAlertTimeColor(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_TIME_COLOR, DEFAULT_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_TIME_COLOR);
+    }
+
+    public static int getSalahCountdownWidgetCustomAlertTimeColor(SharedPreferences prefs) {
+        return prefs.getInt(KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_TIME_COLOR, DEFAULT_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_TIME_COLOR);
+    }
+
+    public static boolean isSalahCountdownWidgetDefaultAlertLabelColor(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_LABEL_COLOR, DEFAULT_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_LABEL_COLOR);
+    }
+
+    public static int getSalahCountdownWidgetCustomAlertLabelColor(SharedPreferences prefs) {
+        return prefs.getInt(KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_LABEL_COLOR, DEFAULT_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_LABEL_COLOR);
     }
 }

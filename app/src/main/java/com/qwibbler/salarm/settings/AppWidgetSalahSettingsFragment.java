@@ -30,11 +30,6 @@ import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
 import com.qwibbler.salarm.data.WidgetDAO;
-import com.qwibbler.salarm.salah.MasjidEvent;
-import com.qwibbler.salarm.salah.SalahUtils;
-import com.qwibbler.salarm.salah.SalahDatabase;
-import com.qwibbler.salarm.salah.RelationalRule;
-import com.qwibbler.salarm.provider.Alarm;
 import com.qwibbler.salarm.settings.custompreference.ColorPickerPreference;
 import com.qwibbler.salarm.settings.custompreference.CustomSliderPreference;
 import com.qwibbler.salarm.utils.SdkUtils;
@@ -49,8 +44,6 @@ import java.util.Set;
 
 public class AppWidgetSalahSettingsFragment extends BaseSettingsScreenFragment implements Preference.OnPreferenceChangeListener, SharedPreferences.OnSharedPreferenceChangeListener {
 
-    private int mAppWidgetId = INVALID_APPWIDGET_ID;
-
     SwitchPreferenceCompat mDisplayTextUppercasePref;
     SwitchPreferenceCompat mShowSymbolsPref;
     SwitchPreferenceCompat mDisplayTextShadowPref;
@@ -60,7 +53,6 @@ public class AppWidgetSalahSettingsFragment extends BaseSettingsScreenFragment i
     SwitchPreferenceCompat mApplyHorizontalPaddingPref;
     SwitchPreferenceCompat mDefaultBackgroundColorPref;
     ColorPickerPreference mCustomBackgroundColorPref;
-
     SwitchPreferenceCompat mDefaultCountdownTimeColorPref;
     ColorPickerPreference mCustomCountdownTimeColorPref;
     SwitchPreferenceCompat mDefaultCountdownLabelColorPref;
@@ -71,19 +63,15 @@ public class AppWidgetSalahSettingsFragment extends BaseSettingsScreenFragment i
     ColorPickerPreference mCustomTimelineNextColorPref;
     SwitchPreferenceCompat mDefaultTimelineStandardColorPref;
     ColorPickerPreference mCustomTimelineStandardColorPref;
-
     SwitchPreferenceCompat mDisplayItemHighlightPref;
     SwitchPreferenceCompat mDefaultItemActiveHighlightColorPref;
     ColorPickerPreference mCustomItemActiveHighlightColorPref;
     SwitchPreferenceCompat mDefaultItemNextHighlightColorPref;
     ColorPickerPreference mCustomItemNextHighlightColorPref;
-
     CustomSliderPreference mSalahWidgetMaxFontSizePref;
-
     SwitchPreferenceCompat mShowCountdownPref;
     Preference mVisibleEventsPref;
-
-    SwitchPreferenceCompat mShowAlarmsPref;
+    private int mAppWidgetId = INVALID_APPWIDGET_ID;
 
     @Override
     protected String getFragmentTitle() {
@@ -127,8 +115,6 @@ public class AppWidgetSalahSettingsFragment extends BaseSettingsScreenFragment i
 
         mShowCountdownPref = findPreference(KEY_SALAH_WIDGET_SHOW_COUNTDOWN);
         mVisibleEventsPref = findPreference(KEY_SALAH_WIDGET_VISIBLE_EVENTS);
-
-        mShowAlarmsPref = findPreference(KEY_SALAH_WIDGET_SHOW_ALARMS);
 
         setupPreferences();
 
@@ -180,7 +166,7 @@ public class AppWidgetSalahSettingsFragment extends BaseSettingsScreenFragment i
             mDefaultTimelineStandardColorPref, mCustomTimelineStandardColorPref,
             mDisplayItemHighlightPref, mDefaultItemActiveHighlightColorPref, mCustomItemActiveHighlightColorPref,
             mDefaultItemNextHighlightColorPref, mCustomItemNextHighlightColorPref,
-            mSalahWidgetMaxFontSizePref, mShowCountdownPref, mShowAlarmsPref);
+            mSalahWidgetMaxFontSizePref, mShowCountdownPref);
 
         nullifyAllPrefs();
 
@@ -287,34 +273,7 @@ public class AppWidgetSalahSettingsFragment extends BaseSettingsScreenFragment i
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
             }
 
-            case KEY_SALAH_WIDGET_SHOW_ALARMS -> {
-                boolean showAlarms = (boolean) newValue;
-                if (showAlarms) {
-                    AppExecutors.getDiskIO().execute(() -> {
-                        Set<String> visibleEvents = new HashSet<>(WidgetDAO.getSalahWidgetVisibleEvents(mPrefs));
 
-                        // Only auto-add all rules if the set doesn't already contain any rule preferences.
-                        // This avoids overwriting the user's manual exclusions when they toggle the setting.
-                        boolean hasRulePreferences = false;
-                        for (String event : visibleEvents) {
-                            if (event.startsWith("rule_")) {
-                                hasRulePreferences = true;
-                                break;
-                            }
-                        }
-
-                        if (!hasRulePreferences) {
-                            List<RelationalRule> rules = SalahDatabase.getDatabase(requireContext()).relationalRuleDao().getAll();
-                            for (RelationalRule rule : rules) {
-                                visibleEvents.add("rule_" + rule.id);
-                            }
-                            mPrefs.edit().putStringSet(KEY_SALAH_WIDGET_VISIBLE_EVENTS, visibleEvents).apply();
-                            WidgetUtils.scheduleWidgetUpdate(requireContext(), SalahTimelineWidgetProvider.class);
-                        }
-                    });
-                }
-                Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
-            }
         }
 
         return true;
@@ -383,9 +342,7 @@ public class AppWidgetSalahSettingsFragment extends BaseSettingsScreenFragment i
 
         if (mShowCountdownPref != null) mShowCountdownPref.setOnPreferenceChangeListener(this);
 
-        if (mShowAlarmsPref != null) {
-            mShowAlarmsPref.setOnPreferenceChangeListener(this);
-        }
+
     }
 
     private void showVisibleEventsDialog() {
@@ -413,32 +370,6 @@ public class AppWidgetSalahSettingsFragment extends BaseSettingsScreenFragment i
             items.add(new EventItem("maghrib", getString(R.string.maghrib_label), null, visibleEvents.contains("maghrib")));
             items.add(new EventItem("isha", getString(R.string.isha_label), null, visibleEvents.contains("isha")));
 
-            if (WidgetDAO.isSalahWidgetShowAlarms(mPrefs)) {
-                List<RelationalRule> rules = SalahDatabase.getDatabase(context).relationalRuleDao().getAll();
-                for (RelationalRule rule : rules) {
-                    String key = "rule_" + rule.id;
-                    String subtitle = rule.getRuleDescription(context);
-                    String title;
-
-                    Alarm alarm = Alarm.getAlarmByRuleId(context.getContentResolver(), rule.id);
-                    if (alarm != null && !alarm.label.isEmpty()) {
-                        title = alarm.label;
-                    } else {
-                        String eventName = "";
-                        if (rule.definition.anchor.masjidEventId != null) {
-                            MasjidEvent event = SalahDatabase.getDatabase(context).masjidEventDao().getById(rule.definition.anchor.masjidEventId);
-                            if (event != null) {
-                                eventName = SalahUtils.getLocalizedSalahName(context, event.salahType);
-                            }
-                        } else if (rule.definition.anchor.basicEvent != null) {
-                            eventName = RelationalRule.getEventName(context, rule.definition.anchor.basicEvent);
-                        }
-                        title = eventName + " Alarm";
-                    }
-
-                    items.add(new EventItem(key, title, subtitle, visibleEvents.contains(key)));
-                }
-            }
 
             AppExecutors.getMainThread().post(() -> {
                 if (!isAdded()) return;
@@ -465,6 +396,67 @@ public class AppWidgetSalahSettingsFragment extends BaseSettingsScreenFragment i
                     .show();
             });
         });
+    }
+
+    private void saveCheckedPreferenceStates() {
+        mDisplayTextUppercasePref.setChecked(WidgetDAO.isTextUppercaseDisplayedOnSalahWidget(mPrefs));
+        mShowSymbolsPref.setChecked(WidgetDAO.isSalahWidgetSymbolsVisible(mPrefs));
+        mDisplayTextShadowPref.setChecked(WidgetDAO.isTextShadowDisplayedOnSalahWidget(mPrefs));
+        mShowBackgroundOnSalahWidgetPref.setChecked(WidgetDAO.isBackgroundDisplayedOnSalahWidget(mPrefs));
+        mCustomizeBackgroundCornerRadiusPref.setChecked(WidgetDAO.isSalahWidgetBackgroundCornerRadiusCustomizable(mPrefs));
+        mApplyHorizontalPaddingPref.setChecked(WidgetDAO.isSalahWidgetHorizontalPaddingApplied(mPrefs));
+        mDefaultBackgroundColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultBackgroundColor(mPrefs));
+
+        mDefaultCountdownTimeColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultCountdownTimeColor(mPrefs));
+        mDefaultCountdownLabelColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultCountdownLabelColor(mPrefs));
+        mDefaultTimelineActiveColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultTimelineActiveColor(mPrefs));
+        mDefaultTimelineNextColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultTimelineNextColor(mPrefs));
+        mDefaultTimelineStandardColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultTimelineStandardColor(mPrefs));
+        mDisplayItemHighlightPref.setChecked(WidgetDAO.isItemHighlightDisplayedOnSalahWidget(mPrefs));
+        mDefaultItemActiveHighlightColorPref.setChecked(WidgetDAO.isSalahWidgetItemActiveHighlightDefaultColor(mPrefs));
+        mDefaultItemNextHighlightColorPref.setChecked(WidgetDAO.isSalahWidgetItemNextHighlightDefaultColor(mPrefs));
+
+        if (mShowCountdownPref != null) mShowCountdownPref.setChecked(WidgetDAO.isSalahWidgetCountdownVisible(mPrefs));
+
+
+    }
+
+    private void updateSalahWidget() {
+        AppWidgetManager wm = AppWidgetManager.getInstance(requireContext());
+        SalahTimelineWidgetProvider.updateAppWidget(requireContext(), wm, mAppWidgetId);
+
+        Intent result = new Intent();
+        result.putExtra(EXTRA_APPWIDGET_ID, mAppWidgetId);
+        requireActivity().setResult(Activity.RESULT_OK, result);
+    }
+
+    private void nullifyAllPrefs() {
+        mDisplayTextUppercasePref = null;
+        mShowSymbolsPref = null;
+        mDisplayTextShadowPref = null;
+        mShowBackgroundOnSalahWidgetPref = null;
+        mCustomizeBackgroundCornerRadiusPref = null;
+        mBackgroundCornerRadiusPref = null;
+        mApplyHorizontalPaddingPref = null;
+        mDefaultBackgroundColorPref = null;
+        mCustomBackgroundColorPref = null;
+        mDefaultCountdownTimeColorPref = null;
+        mCustomCountdownTimeColorPref = null;
+        mDefaultCountdownLabelColorPref = null;
+        mCustomCountdownLabelColorPref = null;
+        mDefaultTimelineActiveColorPref = null;
+        mCustomTimelineActiveColorPref = null;
+        mDefaultTimelineNextColorPref = null;
+        mCustomTimelineNextColorPref = null;
+        mDefaultTimelineStandardColorPref = null;
+        mCustomTimelineStandardColorPref = null;
+        mDisplayItemHighlightPref = null;
+        mDefaultItemActiveHighlightColorPref = null;
+        mCustomItemActiveHighlightColorPref = null;
+        mDefaultItemNextHighlightColorPref = null;
+        mCustomItemNextHighlightColorPref = null;
+        mSalahWidgetMaxFontSizePref = null;
+        mShowCountdownPref = null;
     }
 
     private static class EventItem {
@@ -518,68 +510,6 @@ public class AppWidgetSalahSettingsFragment extends BaseSettingsScreenFragment i
 
             return convertView;
         }
-    }
-
-    private void saveCheckedPreferenceStates() {
-        mDisplayTextUppercasePref.setChecked(WidgetDAO.isTextUppercaseDisplayedOnSalahWidget(mPrefs));
-        mShowSymbolsPref.setChecked(WidgetDAO.isSalahWidgetSymbolsVisible(mPrefs));
-        mDisplayTextShadowPref.setChecked(WidgetDAO.isTextShadowDisplayedOnSalahWidget(mPrefs));
-        mShowBackgroundOnSalahWidgetPref.setChecked(WidgetDAO.isBackgroundDisplayedOnSalahWidget(mPrefs));
-        mCustomizeBackgroundCornerRadiusPref.setChecked(WidgetDAO.isSalahWidgetBackgroundCornerRadiusCustomizable(mPrefs));
-        mApplyHorizontalPaddingPref.setChecked(WidgetDAO.isSalahWidgetHorizontalPaddingApplied(mPrefs));
-        mDefaultBackgroundColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultBackgroundColor(mPrefs));
-
-        mDefaultCountdownTimeColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultCountdownTimeColor(mPrefs));
-        mDefaultCountdownLabelColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultCountdownLabelColor(mPrefs));
-        mDefaultTimelineActiveColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultTimelineActiveColor(mPrefs));
-        mDefaultTimelineNextColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultTimelineNextColor(mPrefs));
-        mDefaultTimelineStandardColorPref.setChecked(WidgetDAO.isSalahWidgetDefaultTimelineStandardColor(mPrefs));
-        mDisplayItemHighlightPref.setChecked(WidgetDAO.isItemHighlightDisplayedOnSalahWidget(mPrefs));
-        mDefaultItemActiveHighlightColorPref.setChecked(WidgetDAO.isSalahWidgetItemActiveHighlightDefaultColor(mPrefs));
-        mDefaultItemNextHighlightColorPref.setChecked(WidgetDAO.isSalahWidgetItemNextHighlightDefaultColor(mPrefs));
-
-        if (mShowCountdownPref != null) mShowCountdownPref.setChecked(WidgetDAO.isSalahWidgetCountdownVisible(mPrefs));
-
-        if (mShowAlarmsPref != null) mShowAlarmsPref.setChecked(WidgetDAO.isSalahWidgetShowAlarms(mPrefs));
-    }
-
-    private void updateSalahWidget() {
-        AppWidgetManager wm = AppWidgetManager.getInstance(requireContext());
-        SalahTimelineWidgetProvider.updateAppWidget(requireContext(), wm, mAppWidgetId);
-
-        Intent result = new Intent();
-        result.putExtra(EXTRA_APPWIDGET_ID, mAppWidgetId);
-        requireActivity().setResult(Activity.RESULT_OK, result);
-    }
-
-    private void nullifyAllPrefs() {
-        mDisplayTextUppercasePref = null;
-        mShowSymbolsPref = null;
-        mDisplayTextShadowPref = null;
-        mShowBackgroundOnSalahWidgetPref = null;
-        mCustomizeBackgroundCornerRadiusPref = null;
-        mBackgroundCornerRadiusPref = null;
-        mApplyHorizontalPaddingPref = null;
-        mDefaultBackgroundColorPref = null;
-        mCustomBackgroundColorPref = null;
-        mDefaultCountdownTimeColorPref = null;
-        mCustomCountdownTimeColorPref = null;
-        mDefaultCountdownLabelColorPref = null;
-        mCustomCountdownLabelColorPref = null;
-        mDefaultTimelineActiveColorPref = null;
-        mCustomTimelineActiveColorPref = null;
-        mDefaultTimelineNextColorPref = null;
-        mCustomTimelineNextColorPref = null;
-        mDefaultTimelineStandardColorPref = null;
-        mCustomTimelineStandardColorPref = null;
-        mDisplayItemHighlightPref = null;
-        mDefaultItemActiveHighlightColorPref = null;
-        mCustomItemActiveHighlightColorPref = null;
-        mDefaultItemNextHighlightColorPref = null;
-        mCustomItemNextHighlightColorPref = null;
-        mSalahWidgetMaxFontSizePref = null;
-        mShowCountdownPref = null;
-        mShowAlarmsPref = null;
     }
 
 }

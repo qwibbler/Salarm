@@ -21,6 +21,7 @@ import android.content.SharedPreferences;
 import android.graphics.drawable.Icon;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.text.format.DateFormat;
 import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -140,12 +141,19 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
         int maxFontSize = WidgetDAO.getSalahCountdownWidgetMaxFontSize(prefs);
         DigitalWidgetSizes sizes = optimizeSizes(context, targetWidthPx, targetHeightPx, maxFontSize);
 
+        boolean isAlertActive = false;
+        if (WidgetDAO.isSalahCountdownWidgetAlertEnabled(prefs)) {
+            long diff = next.time.getTime() - System.currentTimeMillis();
+            int alertMinutes = WidgetDAO.getSalahCountdownWidgetAlertTiming(prefs);
+            isAlertActive = diff > 0 && diff <= (alertMinutes * 60 * 1000L);
+        }
+
         // Styles Application
-        configureBackground(rv, context, prefs, targetWidthPx, targetHeightPx);
+        configureBackground(rv, context, prefs, targetWidthPx, targetHeightPx, isAlertActive);
         configurePadding(rv, context, prefs);
 
         // Content Rendering
-        updateCountdown(rv, context, prefs, next, sizes.mWidgetFontSizePx, sizes.mFontSizePx);
+        updateCountdown(rv, context, prefs, next, sizes.mWidgetFontSizePx, sizes.mFontSizePx, isAlertActive);
 
         // Click Action
         Intent intent = new Intent(context, SalarmActivity.class);
@@ -157,36 +165,48 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
         return rv;
     }
 
-    private static void updateCountdown(RemoteViews rv, Context context, SharedPreferences prefs, PrayerItem next, float timeFontSize, float labelFontSize) {
+    private static void updateCountdown(RemoteViews rv, Context context, SharedPreferences prefs, PrayerItem next, float timeFontSize, float labelFontSize, boolean isAlertActive) {
         if (next == null) {
             rv.setTextViewText(R.id.countdown_time, "Set Location");
             rv.setViewVisibility(R.id.countdown_label, View.GONE);
             return;
         }
 
-        long diff = next.time.getTime() - System.currentTimeMillis();
-        if (diff < 0) diff = 0;
+        boolean showCountdown = WidgetDAO.isSalahCountdownWidgetShowCountdown(prefs);
 
-        if (SdkUtils.isAtLeastAndroid7()) {
-            long base = SystemClock.elapsedRealtime() + diff;
-            rv.setChronometerCountDown(R.id.countdown_time, true);
-            rv.setChronometer(R.id.countdown_time, base, null, true);
-        } else {
-            long hours = TimeUnit.MILLISECONDS.toHours(diff);
-            long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
-            String timeLeft = hours > 0
-                ? String.format(Locale.getDefault(), "%dh:%02dm", hours, minutes)
-                : String.format(Locale.getDefault(), "%dm", minutes);
+        if (showCountdown) {
+            long diff = next.time.getTime() - System.currentTimeMillis();
+            if (diff < 0) diff = 0;
 
-            if (WidgetDAO.isTextUppercaseDisplayedOnSalahCountdownWidget(prefs)) {
-                timeLeft = timeLeft.toUpperCase(Locale.getDefault());
+            if (SdkUtils.isAtLeastAndroid7()) {
+                long base = SystemClock.elapsedRealtime() + diff;
+                rv.setChronometerCountDown(R.id.countdown_time, true);
+                rv.setChronometer(R.id.countdown_time, base, null, true);
+            } else {
+                long hours = TimeUnit.MILLISECONDS.toHours(diff);
+                long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
+                String timeLeft = hours > 0
+                    ? String.format(Locale.getDefault(), "%dh:%02dm", hours, minutes)
+                    : String.format(Locale.getDefault(), "%dm", minutes);
+
+                if (WidgetDAO.isTextUppercaseDisplayedOnSalahCountdownWidget(prefs)) {
+                    timeLeft = timeLeft.toUpperCase(Locale.getDefault());
+                }
+                rv.setTextViewText(R.id.countdown_time, timeLeft);
             }
-            rv.setTextViewText(R.id.countdown_time, timeLeft);
+        } else {
+            String timeStr = DateFormat.getTimeFormat(context).format(next.time);
+            if (WidgetDAO.isTextUppercaseDisplayedOnSalahCountdownWidget(prefs)) {
+                timeStr = timeStr.toUpperCase(Locale.getDefault());
+            }
+            rv.setTextViewText(R.id.countdown_time, timeStr);
         }
 
         rv.setTextViewTextSize(R.id.countdown_time, COMPLEX_UNIT_PX, timeFontSize);
 
-        String label = context.getString(R.string.salah_countdown_format, "", next.fullName).trim();
+        String label = showCountdown
+            ? context.getString(R.string.salah_countdown_format, "", next.fullName).trim()
+            : next.fullName;
         if (WidgetDAO.isTextUppercaseDisplayedOnSalahCountdownWidget(prefs)) {
             label = label.toUpperCase(Locale.getDefault());
         }
@@ -195,20 +215,34 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
         rv.setTextViewTextSize(R.id.countdown_label, COMPLEX_UNIT_PX, labelFontSize);
 
         // Colors
-        if (!WidgetDAO.isSalahCountdownWidgetDefaultTimeColor(prefs)) {
-            rv.setTextColor(R.id.countdown_time, WidgetDAO.getSalahCountdownWidgetCustomTimeColor(prefs));
-        } else {
-            rv.setTextColor(R.id.countdown_time, ContextCompat.getColor(context, R.color.digital_widget_time_color));
-        }
+        if (isAlertActive) {
+            if (!WidgetDAO.isSalahCountdownWidgetDefaultAlertTimeColor(prefs)) {
+                rv.setTextColor(R.id.countdown_time, WidgetDAO.getSalahCountdownWidgetCustomAlertTimeColor(prefs));
+            } else {
+                rv.setTextColor(R.id.countdown_time, ContextCompat.getColor(context, R.color.digital_widget_time_color));
+            }
 
-        if (!WidgetDAO.isSalahCountdownWidgetDefaultLabelColor(prefs)) {
-            rv.setTextColor(R.id.countdown_label, WidgetDAO.getSalahCountdownWidgetCustomLabelColor(prefs));
+            if (!WidgetDAO.isSalahCountdownWidgetDefaultAlertLabelColor(prefs)) {
+                rv.setTextColor(R.id.countdown_label, WidgetDAO.getSalahCountdownWidgetCustomAlertLabelColor(prefs));
+            } else {
+                rv.setTextColor(R.id.countdown_label, ContextCompat.getColor(context, R.color.next_alarm_widget_title_color));
+            }
         } else {
-            rv.setTextColor(R.id.countdown_label, ContextCompat.getColor(context, R.color.next_alarm_widget_title_color));
+            if (!WidgetDAO.isSalahCountdownWidgetDefaultTimeColor(prefs)) {
+                rv.setTextColor(R.id.countdown_time, WidgetDAO.getSalahCountdownWidgetCustomTimeColor(prefs));
+            } else {
+                rv.setTextColor(R.id.countdown_time, ContextCompat.getColor(context, R.color.digital_widget_time_color));
+            }
+
+            if (!WidgetDAO.isSalahCountdownWidgetDefaultLabelColor(prefs)) {
+                rv.setTextColor(R.id.countdown_label, WidgetDAO.getSalahCountdownWidgetCustomLabelColor(prefs));
+            } else {
+                rv.setTextColor(R.id.countdown_label, ContextCompat.getColor(context, R.color.next_alarm_widget_title_color));
+            }
         }
     }
 
-    private void configureBackground(RemoteViews rv, Context context, SharedPreferences prefs, int widthPx, int heightPx) {
+    private void configureBackground(RemoteViews rv, Context context, SharedPreferences prefs, int widthPx, int heightPx, boolean isAlertActive) {
         if (!WidgetDAO.isBackgroundDisplayedOnSalahCountdownWidget(prefs) || widthPx <= 0 || heightPx <= 0) {
             rv.setImageViewResource(R.id.widget_background, 0);
             return;
@@ -218,22 +252,31 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
             ? WidgetDAO.getSalahCountdownWidgetBackgroundCornerRadius(prefs)
             : 24, context.getResources().getDisplayMetrics());
 
-        int color = WidgetDAO.isSalahCountdownWidgetDefaultBackgroundColor(prefs)
-                ? ContextCompat.getColor(context, R.color.widget_background_color)
-                : WidgetDAO.getSalahCountdownWidgetBackgroundColor(prefs);
+        if (isAlertActive) {
+            int color = WidgetDAO.isSalahCountdownWidgetDefaultAlertBackgroundColor(prefs)
+                    ? ContextCompat.getColor(context, R.color.colorAlert)
+                    : WidgetDAO.getSalahCountdownWidgetCustomAlertBackgroundColor(prefs);
 
-        if (SdkUtils.isAtLeastAndroid12()) {
-             if (WidgetDAO.isSalahCountdownWidgetDefaultBackgroundColor(prefs)) {
-                 Icon dayIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorDay(context), radius);
-                 Icon nightIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorNight(context), radius);
-                 rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, dayIcon, nightIcon);
-             } else {
+            Icon icon = WidgetUtils.createRoundedIcon(widthPx, heightPx, color, radius);
+            rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, icon);
+        } else {
+            int color = WidgetDAO.isSalahCountdownWidgetDefaultBackgroundColor(prefs)
+                    ? ContextCompat.getColor(context, R.color.widget_background_color)
+                    : WidgetDAO.getSalahCountdownWidgetBackgroundColor(prefs);
+
+            if (SdkUtils.isAtLeastAndroid12()) {
+                 if (WidgetDAO.isSalahCountdownWidgetDefaultBackgroundColor(prefs)) {
+                     Icon dayIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorDay(context), radius);
+                     Icon nightIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorNight(context), radius);
+                     rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, dayIcon, nightIcon);
+                 } else {
+                     Icon icon = WidgetUtils.createRoundedIcon(widthPx, heightPx, color, radius);
+                     rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, icon);
+                 }
+            } else {
                  Icon icon = WidgetUtils.createRoundedIcon(widthPx, heightPx, color, radius);
                  rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, icon);
-             }
-        } else {
-             Icon icon = WidgetUtils.createRoundedIcon(widthPx, heightPx, color, radius);
-             rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, icon);
+            }
         }
     }
 
@@ -281,7 +324,11 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
         TextView labelView = sizer.findViewById(R.id.countdown_label);
         if (labelView != null) {
             labelView.setTextSize(COMPLEX_UNIT_PX, measured.mFontSizePx);
-            labelView.setText(sizer.getContext().getString(R.string.salah_countdown_format, "", "ASR SHAFI'I").trim());
+            boolean showCountdown = WidgetDAO.isSalahCountdownWidgetShowCountdown(getDefaultSharedPreferences(sizer.getContext()));
+            String label = showCountdown
+                ? sizer.getContext().getString(R.string.salah_countdown_format, "", "ASR SHAFI'I").trim()
+                : "ASR SHAFI'I";
+            labelView.setText(label);
         }
 
         int widthSpec = View.MeasureSpec.makeMeasureSpec(template.mTargetWidthPx, View.MeasureSpec.EXACTLY);

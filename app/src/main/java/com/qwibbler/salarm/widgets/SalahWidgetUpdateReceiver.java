@@ -7,8 +7,11 @@ import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.SystemClock;
 
+import com.qwibbler.salarm.SalarmApplication;
+import com.qwibbler.salarm.data.WidgetDAO;
 import com.qwibbler.salarm.salah.SalahUtils;
 import com.qwibbler.salarm.utils.LogUtils;
 import com.qwibbler.salarm.utils.SdkUtils;
@@ -95,6 +98,18 @@ public class SalahWidgetUpdateReceiver extends BroadcastReceiver {
 
         // Buffer 1 second after next prayer time so calculations flip cleanly to the next prayer
         long triggerAtMillis = nextPrayer + 1000;
+
+        SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
+        if (WidgetDAO.isSalahCountdownWidgetAlertEnabled(prefs)) {
+            int alertMinutes = WidgetDAO.getSalahCountdownWidgetAlertTiming(prefs);
+            if (alertMinutes > 0) {
+                long alertTrigger = nextPrayer - (alertMinutes * 60 * 1000L);
+                if (alertTrigger > now && alertTrigger < triggerAtMillis) {
+                    triggerAtMillis = alertTrigger;
+                }
+            }
+        }
+
         LogUtils.i("Scheduling next prayer widget update for prayer boundary in " + ((triggerAtMillis - now) / 1000) + "s");
 
         try {

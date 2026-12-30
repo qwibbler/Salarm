@@ -38,7 +38,6 @@ import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.SalarmActivity;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.data.WidgetDAO;
-import com.qwibbler.salarm.provider.AlarmInstance;
 import com.qwibbler.salarm.salah.SalahCalculator;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.utils.SdkUtils;
@@ -290,7 +289,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    private static List<PrayerItem> getAllPrayers(Context context, SalahCalculator.SalahTimes times, SharedPreferences prefs, List<AlarmInstance> instances) {
+    private static List<PrayerItem> getAllPrayers(Context context, SalahCalculator.SalahTimes times, SharedPreferences prefs) {
         String madhabStr = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
         boolean isShafi = "SHAFI".equals(madhabStr);
         boolean showBothAsr = WidgetDAO.isSalahWidgetShowBothAsrs(prefs);
@@ -340,27 +339,6 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
             items.add(new PrayerItem(showSymbols ? "🌙" : label, label, times.isha));
         }
 
-        if (WidgetDAO.isSalahWidgetShowAlarms(prefs) && instances != null) {
-            Date now = new Date();
-            for (AlarmInstance instance : instances) {
-                if (WidgetDAO.isSalahWidgetRuleVisible(prefs, instance.mRelationalRuleId)) {
-                    long timeMillis = instance.getAlarmTime().getTimeInMillis();
-                    long diff = timeMillis - now.getTime();
-
-                    // Show if within the NEXT 24h (with 1m grace)
-                    if (diff > -TimeUnit.MINUTES.toMillis(1) && diff < TimeUnit.HOURS.toMillis(24)) {
-                        String label = instance.mLabel;
-                        Date ruleTime = new Date(timeMillis);
-                        if (WidgetDAO.isSalahWidgetSymbolsVisible(getDefaultSharedPreferences(context))) {
-                            items.add(new PrayerItem("🔔", label, ruleTime, instance.mRelationalRuleId));
-                        } else {
-                            items.add(new PrayerItem(label, label, ruleTime, instance.mRelationalRuleId));
-                        }
-                    }
-                }
-            }
-        }
-
         Collections.sort(items, (o1, o2) -> o1.time.compareTo(o2.time));
 
         return items;
@@ -406,7 +384,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
     private static PrayerItem getNextPrayerFromItems(Context context, List<PrayerItem> items, SharedPreferences prefs) {
         Date now = new Date();
         for (PrayerItem item : items) {
-            if (item.ruleId == -1 && now.before(item.time)) return item;
+            if (now.before(item.time)) return item;
         }
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.DAY_OF_YEAR, 1);
@@ -451,14 +429,11 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         AppExecutors.getDiskIO().execute(() -> {
             Bundle finalOptions = options != null ? options : wm.getAppWidgetOptions(widgetId);
             SharedPreferences prefs = getDefaultSharedPreferences(context);
-            final List<AlarmInstance> finalInstances = WidgetDAO.isSalahWidgetShowAlarms(prefs)
-                ? AlarmInstance.getInstances(context.getContentResolver(), AlarmInstance.RELATIONAL_RULE_ID + ">0")
-                : null;
 
             // Pre-calculate SalahTimes
             Date now = new Date();
             SalahCalculator.SalahTimes salahTimes = getSalahTimes(context, prefs, now);
-            List<PrayerItem> allPrayers = salahTimes != null ? getAllPrayers(context, salahTimes, prefs, finalInstances) : new ArrayList<>();
+            List<PrayerItem> allPrayers = salahTimes != null ? getAllPrayers(context, salahTimes, prefs) : new ArrayList<>();
 
             AppExecutors.getMainThread().post(() -> {
                 Long currentToken = sWidgetUpdateTokens.get(widgetId);
@@ -685,19 +660,11 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         String name;
         String fullName;
         Date time;
-        long ruleId = -1;
 
         PrayerItem(String name, String fullName, Date time) {
             this.name = name;
             this.fullName = fullName;
             this.time = time;
-        }
-
-        PrayerItem(String name, String fullName, Date time, long ruleId) {
-            this.name = name;
-            this.fullName = fullName;
-            this.time = time;
-            this.ruleId = ruleId;
         }
     }
 }

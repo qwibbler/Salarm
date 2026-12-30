@@ -317,8 +317,8 @@ public class PreferencesDefaultValues {
     public static final boolean DEFAULT_SALAH_WIDGET_DEFAULT_COLOR = true;
     public static final boolean DEFAULT_SALAH_WIDGET_DISPLAY_ITEM_HIGHLIGHT = true;
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_COUNTDOWN = true;
+    public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN = false;
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_SYMBOLS = false;
-    public static final boolean DEFAULT_SALAH_WIDGET_SHOW_ALARMS = false;
     public static final boolean DEFAULT_SALAH_SEE_TAHAJJUD_EVENT = true;
     public static final String DEFAULT_SALAH_TAHAJJUD_CALC_OPTION = "TWO_THIRDS";
     public static final int DEFAULT_SALAH_TAHAJJUD_CUSTOM_PERCENT = 67;
@@ -336,6 +336,14 @@ public class PreferencesDefaultValues {
     public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_DISPLAY_BACKGROUND = true;
     public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS = false;
     public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_APPLY_HORIZONTAL_PADDING = true;
+    public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_ENABLE_ALERT = false;
+    public static final int DEFAULT_SALAH_COUNTDOWN_WIDGET_ALERT_TIMING = 15;
+    public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_BACKGROUND_COLOR = true;
+    public static final int DEFAULT_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_BACKGROUND_COLOR = Color.parseColor("#D32F2F");
+    public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_TIME_COLOR = true;
+    public static final int DEFAULT_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_TIME_COLOR = Color.WHITE;
+    public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_LABEL_COLOR = true;
+    public static final int DEFAULT_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_LABEL_COLOR = Color.WHITE;
     // Common widget values
     public static final boolean DEFAULT_WIDGET_TEXT_UPPERCASE_DISPLAYED = false;
     public static final boolean DEFAULT_WIDGET_TEXT_SHADOW_DISPLAYED = false;

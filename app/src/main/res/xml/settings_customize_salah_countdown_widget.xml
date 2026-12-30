@@ -6,6 +6,88 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <SwitchPreferenceCompat
+        android:key="key_salah_countdown_widget_show_countdown"
+        android:layout="@layout/settings_preference_layout"
+        android:title="@string/salah_widget_show_countdown_title"
+        android:summary="@string/salah_widget_show_countdown_summary"
+        android:defaultValue="false"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+    <PreferenceCategory
+        android:title="@string/salah_countdown_widget_alert_category_title"
+        app:allowDividerAbove="false"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+            android:key="key_salah_countdown_widget_enable_alert"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/salah_countdown_widget_enable_alert_title"
+            android:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <com.qwibbler.salarm.settings.custompreference.CustomSliderPreference
+            android:key="key_salah_countdown_widget_alert_timing"
+            android:layout="@layout/settings_preference_slider_layout"
+            android:title="@string/salah_countdown_widget_alert_before_salah_title"
+            android:summary="@string/label_default"
+            android:defaultValue="15"
+            android:max="60"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <SwitchPreferenceCompat
+            android:key="key_salah_countdown_widget_default_alert_background_color"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/salah_countdown_widget_default_alert_background_color_title"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <com.qwibbler.salarm.settings.custompreference.ColorPickerPreference
+            android:key="key_salah_countdown_widget_custom_alert_background_color"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/salah_countdown_widget_custom_alert_background_color_title"
+            android:defaultValue="#D32F2F"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <SwitchPreferenceCompat
+            android:key="key_salah_countdown_widget_default_alert_time_color"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/salah_countdown_widget_default_alert_time_color_title"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <com.qwibbler.salarm.settings.custompreference.ColorPickerPreference
+            android:key="key_salah_countdown_widget_custom_alert_time_color"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/salah_countdown_widget_custom_alert_time_color_title"
+            android:defaultValue="#FFFFFF"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <SwitchPreferenceCompat
+            android:key="key_salah_countdown_widget_default_alert_label_color"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/salah_countdown_widget_default_alert_label_color_title"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <com.qwibbler.salarm.settings.custompreference.ColorPickerPreference
+            android:key="key_salah_countdown_widget_custom_alert_label_color"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/salah_countdown_widget_custom_alert_label_color_title"
+            android:defaultValue="#FFFFFF"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+    </PreferenceCategory>
+
     <PreferenceCategory
         android:title="@string/style_category_title"
         app:allowDividerAbove="false"
@@ -96,7 +178,7 @@
         <SwitchPreferenceCompat
             android:key="key_salah_countdown_widget_default_time_color"
             android:layout="@layout/settings_preference_layout"
-            android:title="Countdown time default color"
+            android:title="@string/salah_next_event_widget_default_time_color_title"
             android:defaultValue="true"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
@@ -104,7 +186,7 @@
         <com.qwibbler.salarm.settings.custompreference.ColorPickerPreference
             android:key="key_salah_countdown_widget_custom_time_color"
             android:layout="@layout/settings_preference_layout"
-            android:title="Countdown time color"
+            android:title="@string/salah_next_event_widget_time_color_title"
             android:defaultValue="#FFFFFF"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
@@ -112,7 +194,7 @@
         <SwitchPreferenceCompat
             android:key="key_salah_countdown_widget_default_label_color"
             android:layout="@layout/settings_preference_layout"
-            android:title="Countdown label default color"
+            android:title="@string/salah_next_event_widget_default_label_color_title"
             android:defaultValue="true"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
@@ -120,7 +202,7 @@
         <com.qwibbler.salarm.settings.custompreference.ColorPickerPreference
             android:key="key_salah_countdown_widget_custom_label_color"
             android:layout="@layout/settings_preference_layout"
-            android:title="Countdown label color"
+            android:title="@string/salah_next_event_widget_label_color_title"
             android:defaultValue="#FFFFFF"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
