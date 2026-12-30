@@ -119,7 +119,7 @@
             android:layout="@layout/settings_preference_layout"
             android:title="@string/see_tahajjud_event_title"
             android:summary="@string/see_tahajjud_event_summary"
-            android:defaultValue="false"
+            android:defaultValue="true"
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 

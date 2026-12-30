@@ -40,6 +40,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -267,6 +268,8 @@ public class SalahTimesFragment extends SalarmFragment {
 
         items.add(new PrayerItem(context.getString(R.string.maghrib_label), salahTimes.maghrib));
         items.add(new PrayerItem(context.getString(R.string.isha_label), salahTimes.isha));
+
+        Collections.sort(items, (o1, o2) -> o1.time.compareTo(o2.time));
 
         mSalahAdapter.setItems(items);
 
@@ -552,7 +555,7 @@ public class SalahTimesFragment extends SalarmFragment {
             if (position < mItems.size() - 1) {
                 isCurrent = now.after(item.time) && now.before(mItems.get(position + 1).time);
             } else {
-                // Cyclical highlight: Isha is active if it's after Isha time OR before the first prayer of the day (Fajr)
+                // Cyclical highlight for the last chronological event of the day/night
                 isCurrent = now.after(item.time) || now.before(mItems.get(0).time);
             }
 

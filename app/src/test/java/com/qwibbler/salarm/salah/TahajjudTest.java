@@ -118,4 +118,28 @@ public class TahajjudTest {
         assertEquals("TAHAJJUD", SalahType.TAHAJJUD.name());
         assertEquals("TAHAJJUD", RelationalRule.AnchorEvent.TAHAJJUD.name());
     }
+
+    @Test
+    public void testTahajjudMidnightComparisonLogic() {
+        Calendar viewingCal = Calendar.getInstance();
+        viewingCal.set(2026, Calendar.JULY, 16, 12, 0, 0);
+        Date viewingDate = viewingCal.getTime();
+
+        Calendar midnightCal = Calendar.getInstance();
+        midnightCal.setTime(viewingDate);
+        midnightCal.set(Calendar.HOUR_OF_DAY, 0);
+        midnightCal.set(Calendar.MINUTE, 0);
+        midnightCal.set(Calendar.SECOND, 0);
+        midnightCal.set(Calendar.MILLISECOND, 0);
+
+        // Tahajjud at 11:21 PM on July 15 (before midnight of July 16)
+        Calendar tahajjudPrevDay = Calendar.getInstance();
+        tahajjudPrevDay.set(2026, Calendar.JULY, 15, 23, 21, 0);
+        assertTrue(tahajjudPrevDay.getTime().getTime() < midnightCal.getTimeInMillis());
+
+        // Tahajjud at 2:00 AM on July 16 (after midnight of July 16)
+        Calendar tahajjudCurrDay = Calendar.getInstance();
+        tahajjudCurrDay.set(2026, Calendar.JULY, 16, 2, 0, 0);
+        assertTrue(tahajjudCurrDay.getTime().getTime() >= midnightCal.getTimeInMillis());
+    }
 }
