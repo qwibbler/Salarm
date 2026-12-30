@@ -479,7 +479,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         TextView timeView = sizer.findViewById(R.id.countdown_time);
         if (timeView != null) {
             timeView.setTextSize(COMPLEX_UNIT_PX, measured.mWidgetFontSizePx);
-            timeView.setText("11h:59m");
+            timeView.setText(sizer.getContext().getString(R.string.widget_measurement_time_placeholder));
         }
 
         TextView labelView = sizer.findViewById(R.id.countdown_label);

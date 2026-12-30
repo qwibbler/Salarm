@@ -51,7 +51,6 @@ public class TahajjudCustomSliderPreference extends Preference {
     public void onBindViewHolder(@NonNull PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
         View itemView = holder.itemView;
-        if (itemView == null) return;
 
         Slider slider = itemView.findViewById(R.id.tahajjud_slider);
         SharedPreferences prefs = mPrefs != null ? mPrefs : getDefaultSharedPreferences(holder.itemView.getContext());
@@ -82,11 +81,10 @@ public class TahajjudCustomSliderPreference extends Preference {
                     prefs.edit().putInt(KEY_SALAH_TAHAJJUD_CUSTOM_PERCENT, val).apply();
                     updateSliderTexts(val, summaryText, resultingTimeText);
                     Context context = getContext();
-                    if (context != null) {
-                        try {
-                            SalahAlarmSyncManager.recalculateAllActiveRules(context);
-                            WidgetUtils.scheduleWidgetUpdate(context, SalahTimelineWidgetProvider.class);
-                        } catch (Exception ignored) {}
+                    try {
+                        SalahAlarmSyncManager.recalculateAllActiveRules(context);
+                        WidgetUtils.scheduleWidgetUpdate(context, SalahTimelineWidgetProvider.class);
+                    } catch (Exception ignored) {
                     }
                 }
             });
@@ -95,7 +93,6 @@ public class TahajjudCustomSliderPreference extends Preference {
 
     private void updateSliderTexts(int elapsedPercent, TextView summaryText, TextView resultingTimeText) {
         Context context = getContext();
-        if (context == null) return;
 
         int remainingPercent = 100 - elapsedPercent;
         if (summaryText != null) {
@@ -109,7 +106,7 @@ public class TahajjudCustomSliderPreference extends Preference {
                 double[] coords = SalahUtils.getCoordinates(context);
                 Date today = new Date();
                 SalahCalculator.SalahTimes times = SalahCalculator.calculateAllSalahTimes(context, today, coords[0], coords[1], SalahUtils.getCalculationMethod(context));
-                if (times != null && times.tahajjud != null) {
+                if (times.tahajjud != null) {
                     String formatted = DateFormat.getTimeFormat(context).format(times.tahajjud);
                     resultingTimeText.setText(context.getString(R.string.tahajjud_time_today, formatted));
                 } else {

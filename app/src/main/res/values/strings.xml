@@ -2162,4 +2162,5 @@
     <string name="masjid_import_error">Import Error</string>
     <string name="masjid_import_failed_format">Failed to import spreadsheet: %1$s</string>
     <string name="masjid_import_error_message_format">%1$s\n\nImport ID: %2$s</string>
+    <string name="widget_measurement_time_placeholder">11h:59m</string>
 </resources>

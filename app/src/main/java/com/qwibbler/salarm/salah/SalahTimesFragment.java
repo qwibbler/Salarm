@@ -32,6 +32,7 @@ import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.base.SalarmFragment;
 import com.qwibbler.salarm.salah.timesheet.SalahTimesheetDialogFragment;
+import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.utils.ThemeUtils;
 
@@ -245,7 +246,7 @@ public class SalahTimesFragment extends SalarmFragment {
 
         boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
             && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
-        boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, false);
+        boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, PreferencesDefaultValues.DEFAULT_SALAH_SEE_TAHAJJUD_EVENT);
         String madhab = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
 
         List<PrayerItem> items = new ArrayList<>();
@@ -379,7 +380,7 @@ public class SalahTimesFragment extends SalarmFragment {
 
         String madhabStr = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
         boolean isShafi = "SHAFI".equals(madhabStr);
-        boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, false);
+        boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, PreferencesDefaultValues.DEFAULT_SALAH_SEE_TAHAJJUD_EVENT);
         Date asrTime = isShafi ? todaySalahTimes.asrShafi : todaySalahTimes.asrHanafi;
 
         if (showTahajjud && todaySalahTimes.tahajjud != null && now.before(todaySalahTimes.tahajjud))

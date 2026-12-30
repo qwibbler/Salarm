@@ -239,7 +239,8 @@ public class MasjidQrCodec {
         if (params.get("tz") != null) {
             masjid.timezoneId = decodeUriComponent(params.get("tz"));
         } else {
-            masjid.timezoneId = null;
+            SalahUtils.OfflineCity autoCity = context != null ? SalahUtils.findNearestOfflineCity(context, masjid.latitude, masjid.longitude) : null;
+            masjid.timezoneId = autoCity != null ? autoCity.timezoneId : null;
         }
 
         // Calculation Method
@@ -414,7 +415,8 @@ public class MasjidQrCodec {
         }
 
         try {
-            int offset = Integer.parseInt(matcher.group(1));
+            String group1 = matcher.group(1);
+            int offset = Integer.parseInt(group1 != null ? group1 : "0");
             String extreme = matcher.group(2);
             String anchorCode = matcher.group(3);
             String roundDir = matcher.group(4);

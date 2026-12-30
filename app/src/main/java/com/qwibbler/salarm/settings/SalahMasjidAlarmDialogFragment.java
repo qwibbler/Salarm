@@ -201,7 +201,7 @@ public class SalahMasjidAlarmDialogFragment extends DialogFragment {
             List<SelectableEvent> selectableEvents = new ArrayList<>();
             String[] originalEvents = appContext.getResources().getStringArray(R.array.relational_alarm_prayer_events);
 
-            boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, false);
+            boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, PreferencesDefaultValues.DEFAULT_SALAH_SEE_TAHAJJUD_EVENT);
 
             for (int i = 0; i < originalEvents.length; i++) {
                 RelationalRule.AnchorEvent event = RelationalRule.AnchorEvent.values()[i];

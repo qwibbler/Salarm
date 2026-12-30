@@ -33,6 +33,7 @@ import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.data.WidgetDAO;
 import com.qwibbler.salarm.salah.SalahCalculator;
+import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.utils.SdkUtils;
 import com.qwibbler.salarm.utils.WidgetUtils;
@@ -274,7 +275,7 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
         TextView timeView = sizer.findViewById(R.id.countdown_time);
         if (timeView != null) {
             timeView.setTextSize(COMPLEX_UNIT_PX, measured.mWidgetFontSizePx);
-            timeView.setText("11h:59m");
+            timeView.setText(sizer.getContext().getString(R.string.widget_measurement_time_placeholder));
         }
 
         TextView labelView = sizer.findViewById(R.id.countdown_label);
@@ -310,7 +311,7 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
         String madhabStr = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
         boolean isShafi = "SHAFI".equals(madhabStr);
         boolean showSymbols = WidgetDAO.isSalahCountdownWidgetSymbolsVisible(prefs);
-        boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, false);
+        boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, PreferencesDefaultValues.DEFAULT_SALAH_SEE_TAHAJJUD_EVENT);
         Date asrTime = isShafi ? times.asrShafi : times.asrHanafi;
 
         if (showTahajjud && times.tahajjud != null && now < times.tahajjud.getTime()) {

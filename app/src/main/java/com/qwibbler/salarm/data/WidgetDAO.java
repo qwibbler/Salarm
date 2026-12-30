@@ -756,7 +756,7 @@ public final class WidgetDAO {
     }
 
     public static boolean isSalahWidgetTahajjudVisible(SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_SALAH_SEE_TAHAJJUD_EVENT, false) && getSalahWidgetVisibleEvents(prefs).contains("tahajjud");
+        return prefs.getBoolean(KEY_SALAH_SEE_TAHAJJUD_EVENT, DEFAULT_SALAH_SEE_TAHAJJUD_EVENT) && getSalahWidgetVisibleEvents(prefs).contains("tahajjud");
     }
 
     public static boolean isSalahWidgetFajrVisible(SharedPreferences prefs) {
