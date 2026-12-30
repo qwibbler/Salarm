@@ -505,7 +505,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
                         tvWide.setTextSize(COMPLEX_UNIT_PX, effectiveFontSize);
                     }
                     if (tvTimeWide != null) {
-                        tvTimeWide.setText("11:59 PM");
+                        tvTimeWide.setText(sizer.getContext().getString(R.string.widget_measurement_time_placeholder));
                         tvTimeWide.setTextSize(COMPLEX_UNIT_PX, effectiveFontSize);
                     }
                     View modeWide = item.findViewById(R.id.mode_wide);
@@ -518,7 +518,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
                         tvNarrow.setTextSize(COMPLEX_UNIT_PX, effectiveFontSize * 0.8f);
                     }
                     if (tvTimeNarrow != null) {
-                        tvTimeNarrow.setText("11:59 PM");
+                        tvTimeNarrow.setText(sizer.getContext().getString(R.string.widget_measurement_time_placeholder));
                         tvTimeNarrow.setTextSize(COMPLEX_UNIT_PX, effectiveFontSize);
                     }
                     View modeWide = item.findViewById(R.id.mode_wide);

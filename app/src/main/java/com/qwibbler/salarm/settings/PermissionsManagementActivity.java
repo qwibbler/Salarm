@@ -13,16 +13,15 @@ import static android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTI
 import static android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT;
 import static android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS;
 import static android.provider.Settings.EXTRA_APP_PACKAGE;
-
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.*;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_INTERNET_ACCESS_ALLOWED;
+import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_CAMERA_PERMISSION;
+import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_DND_PERMISSION;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_ESSENTIAL_PERMISSIONS_GRANTED;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_FULL_SCREEN_NOTIFICATION_PERMISSION;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_IGNORE_BATTERY_OPTIMIZATIONS;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_INTERNET_ACCESS_ALLOWED;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_LOCATION_PERMISSION;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_NOTIFICATION_PERMISSION;
-import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_CAMERA_PERMISSION;
-import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_DND_PERMISSION;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_SHOW_LOCKSCREEN_PERMISSION;
 
 import android.annotation.SuppressLint;
@@ -38,7 +37,6 @@ import androidx.appcompat.content.res.AppCompatResources;
 import androidx.preference.Preference;
 
 import com.qwibbler.salarm.R;
-
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
 import com.qwibbler.salarm.settings.custompreference.PermissionsManagementPreference;
 import com.qwibbler.salarm.uicomponents.CollapsingToolbarBaseActivity;
@@ -46,7 +44,6 @@ import com.qwibbler.salarm.uicomponents.CustomDialog;
 import com.qwibbler.salarm.utils.DeviceUtils;
 import com.qwibbler.salarm.utils.PermissionUtils;
 import com.qwibbler.salarm.utils.SdkUtils;
-import com.qwibbler.salarm.utils.Utils;
 
 /**
  * Manage the permissions required to ensure the application runs properly.
@@ -77,11 +74,6 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
         private static final String KEY_SHOW_NOTIF_RATIONALE = "show_notif_rationale";
         private static final String KEY_SHOW_LOCATION_RATIONALE = "show_location_rationale";
         private static final String KEY_PENDING_REVOCATION_PREF = "pending_revocation_pref";
-
-        private boolean mShowNotificationRationaleDialog = false;
-        private boolean mShowLocationRationaleDialog = false;
-        private String mPendingRevocationPrefKey = null;
-
         private static final String[] DYNAMIC_PERMISSION_KEYS = {
             KEY_IGNORE_BATTERY_OPTIMIZATIONS,
             KEY_NOTIFICATION_PERMISSION,
@@ -91,7 +83,6 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
             KEY_DND_PERMISSION,
             KEY_INTERNET_ACCESS_ALLOWED,
         };
-
         PermissionsManagementPreference mIgnoreBatteryOptimizationsPref;
         PermissionsManagementPreference mNotificationPermissionPref;
         PermissionsManagementPreference mFullScreenNotificationPref;
@@ -100,6 +91,9 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
         PermissionsManagementPreference mDndPermissionPref;
         PermissionsManagementPreference mShowLockScreenPref;
         PermissionsManagementPreference mInternetAccessPref;
+        private boolean mShowNotificationRationaleDialog = false;
+        private boolean mShowLocationRationaleDialog = false;
+        private String mPendingRevocationPrefKey = null;
 
         @Override
         protected String getFragmentTitle() {
@@ -156,12 +150,9 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
                         displayRevocationDialog(KEY_IGNORE_BATTERY_OPTIMIZATIONS, getIgnoreBatteryOptimizationsIntentRevoke());
                     case KEY_FULL_SCREEN_NOTIFICATION_PERMISSION ->
                         displayRevocationDialog(KEY_FULL_SCREEN_NOTIFICATION_PERMISSION, getFullScreenNotificationsIntent());
-                    case KEY_LOCATION_PERMISSION ->
-                        displayRevocationDialog(KEY_LOCATION_PERMISSION, getAppInfoIntent());
-                    case KEY_CAMERA_PERMISSION ->
-                        displayRevocationDialog(KEY_CAMERA_PERMISSION, getAppInfoIntent());
-                    case KEY_DND_PERMISSION ->
-                        displayRevocationDialog(KEY_DND_PERMISSION, getDndSettingsIntent());
+                    case KEY_LOCATION_PERMISSION -> displayRevocationDialog(KEY_LOCATION_PERMISSION, getAppInfoIntent());
+                    case KEY_CAMERA_PERMISSION -> displayRevocationDialog(KEY_CAMERA_PERMISSION, getAppInfoIntent());
+                    case KEY_DND_PERMISSION -> displayRevocationDialog(KEY_DND_PERMISSION, getDndSettingsIntent());
                 }
             }
 
@@ -224,7 +215,6 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
 
             PermissionUtils.grantPowerOffAlarmPermission(requireActivity());
         }
-
 
 
         /**
@@ -407,7 +397,6 @@ public class PermissionsManagementActivity extends CollapsingToolbarBaseActivity
             mPrefs.edit().putBoolean(KEY_INTERNET_ACCESS_ALLOWED, !current).apply();
             updateSinglePreference(KEY_INTERNET_ACCESS_ALLOWED);
         }
-
 
 
         private Intent getAppInfoIntent() {

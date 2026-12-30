@@ -34,11 +34,6 @@ public class TahajjudCustomSliderPreference extends Preference {
         init(context);
     }
 
-    public TahajjudCustomSliderPreference(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
-        super(context, attrs, defStyleAttr);
-        init(context);
-    }
-
     private void init(Context context) {
         try {
             mPrefs = getDefaultSharedPreferences(context);

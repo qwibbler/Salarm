@@ -111,15 +111,6 @@ public class Utils {
             FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE);
     }
 
-    /**
-     * Convenience method to stop a service.
-     *
-     * @param context The context required to stop the service.
-     */
-    public static void stopService(Context context, Class<?> cls) {
-        Intent serviceIntent = new Intent(context, cls);
-        context.stopService(serviceIntent);
-    }
 
     /**
      * Displays a {@link DialogFragment} only if it is not already shown.

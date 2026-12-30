@@ -19,32 +19,19 @@
         app:strokeColor="?attr/colorOutlineVariant"
         app:cardBackgroundColor="?attr/colorSurfaceContainerLow">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/capping_info_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:padding="16dp"
-            android:gravity="top">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginEnd="12dp"
-                android:src="@drawable/ic_about"
-                app:tint="?attr/colorPrimary"
-                android:contentDescription="@null" />
-
-            <TextView
-                android:id="@+id/capping_info_text"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textSize="14sp"
-                android:lineSpacingExtra="2dp"
-                android:textColor="?android:attr/textColorSecondary"
-                android:text="@string/tahajjud_capping_info_message" />
-
-        </LinearLayout>
+            android:gravity="top"
+            android:textSize="14sp"
+            android:lineSpacingExtra="2dp"
+            android:textColor="?android:attr/textColorSecondary"
+            android:text="@string/tahajjud_capping_info_message"
+            app:drawableStartCompat="@drawable/ic_about"
+            app:drawableTint="?attr/colorPrimary"
+            android:drawablePadding="12dp" />
 
     </com.google.android.material.card.MaterialCardView>
 
