@@ -319,7 +319,6 @@ public class PreferencesDefaultValues {
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_COUNTDOWN = true;
     public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN = false;
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_SYMBOLS = false;
-    public static final boolean DEFAULT_SALAH_WIDGET_SHOW_ALARMS = false;
     public static final boolean DEFAULT_SALAH_SEE_TAHAJJUD_EVENT = true;
     public static final String DEFAULT_SALAH_TAHAJJUD_CALC_OPTION = "TWO_THIRDS";
     public static final int DEFAULT_SALAH_TAHAJJUD_CUSTOM_PERCENT = 67;

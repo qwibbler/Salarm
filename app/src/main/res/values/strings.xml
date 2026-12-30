@@ -1899,7 +1899,6 @@
     <string name="salah_next_event_widget_time_color_title">Time color</string>
     <string name="salah_next_event_widget_default_label_color_title">Use default color for event label</string>
     <string name="salah_next_event_widget_label_color_title">Event label color</string>
-    <string name="salah_widget_show_alarms_title">Show upcoming salah alarms</string>
     <string name="visible_events_title">Visible events</string>
     <string name="salah_timeline_widget_label">Salah Times</string>
     <string name="salah_countdown_widget_label">Salah Next Event</string>

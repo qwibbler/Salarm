@@ -1005,7 +1005,6 @@
     <string name="salah_next_event_widget_time_color_title">وقت کا رنگ</string>
     <string name="salah_next_event_widget_default_label_color_title">ایونٹ کے لیبل کے لیے ڈیفالٹ رنگ استعمال کریں</string>
     <string name="salah_next_event_widget_label_color_title">ایونٹ کے لیبل کا رنگ</string>
-    <string name="salah_widget_show_alarms_title">آئندہ نماز کے الارمز دکھائیں</string>
     <string name="visible_events_title">ظاہر ہونے والے واقعات</string>
     <string name="salah_timeline_widget_label">نماز کے اوقات</string>
     <string name="salah_countdown_widget_label">اگلی نماز کا وقت</string>

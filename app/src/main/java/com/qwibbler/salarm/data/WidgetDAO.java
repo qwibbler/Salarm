@@ -795,14 +795,6 @@ public final class WidgetDAO {
         return prefs.getStringSet(KEY_SALAH_WIDGET_VISIBLE_EVENTS, DEFAULT_SALAH_WIDGET_VISIBLE_EVENTS);
     }
 
-    public static boolean isSalahWidgetShowAlarms(SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_SALAH_WIDGET_SHOW_ALARMS, DEFAULT_SALAH_WIDGET_SHOW_ALARMS);
-    }
-
-    public static boolean isSalahWidgetRuleVisible(SharedPreferences prefs, long ruleId) {
-        return getSalahWidgetVisibleEvents(prefs).contains("rule_" + ruleId);
-    }
-
     // ****************************
     // ** SALAH COUNTDOWN WIDGET **
     // ****************************
