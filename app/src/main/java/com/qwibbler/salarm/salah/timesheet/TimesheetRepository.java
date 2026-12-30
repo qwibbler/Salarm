@@ -17,6 +17,7 @@ import com.qwibbler.salarm.salah.RelationalRule;
 import com.qwibbler.salarm.salah.SalahCalculator;
 import com.qwibbler.salarm.salah.SalahDatabase;
 import com.qwibbler.salarm.salah.SalahUtils;
+import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.utils.LogUtils;
 
@@ -275,10 +276,14 @@ public class TimesheetRepository {
         List<TimesheetColumnItem> list = new ArrayList<>();
 
         SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
-        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
-            && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
+        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR)
+            && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES);
+        boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, PreferencesDefaultValues.DEFAULT_SALAH_SEE_TAHAJJUD_EVENT);
 
         // Basic Events
+        if (showTahajjud) {
+            list.add(new TimesheetColumnItem("BASIC:TAHAJJUD", appContext.getString(R.string.tahajjud_label), null, true, false, 0, null, RelationalRule.AnchorEvent.TAHAJJUD));
+        }
         list.add(new TimesheetColumnItem("BASIC:FAJR", appContext.getString(R.string.fajr_label), null, true, false, 0, null, RelationalRule.AnchorEvent.FAJR));
         list.add(new TimesheetColumnItem("BASIC:SUNRISE", appContext.getString(R.string.sunrise_label), null, true, false, 0, null, RelationalRule.AnchorEvent.SUNRISE));
         list.add(new TimesheetColumnItem("BASIC:DHUHR", appContext.getString(R.string.dhuhr_label), null, true, false, 0, null, RelationalRule.AnchorEvent.DHUHR));
@@ -391,8 +396,8 @@ public class TimesheetRepository {
         if (madhabStr.trim().isEmpty()) {
             madhabStr = "HANAFI";
         }
-        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
-            && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
+        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR)
+            && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES);
 
         String tzId = prefs.getString(PreferencesKeys.KEY_SALAH_DISPLAY_TIMEZONE, TimeZone.getDefault().getID());
         if (tzId == null || tzId.trim().isEmpty()) {

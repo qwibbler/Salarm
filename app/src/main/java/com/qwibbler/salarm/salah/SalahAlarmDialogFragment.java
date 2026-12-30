@@ -26,6 +26,7 @@ import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.data.DataModel;
 import com.qwibbler.salarm.data.SettingsDAO;
 import com.qwibbler.salarm.databinding.DialogAddRelationalAlarmBinding;
+import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.uicomponents.CustomDialog;
 import com.qwibbler.salarm.utils.LogUtils;
@@ -213,15 +214,20 @@ public class SalahAlarmDialogFragment extends DialogFragment {
             SalahCalculator.SalahTimes salahTimes = SalahCalculator.calculateAllSalahTimes(appContext, new Date(), coords[0], coords[1], method);
 
             SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
-            boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
-                    && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, false);
+            boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR)
+                    && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS);
 
             List<SelectableEvent> selectableEvents = new ArrayList<>();
             String[] originalEvents = appContext.getResources().getStringArray(R.array.relational_alarm_prayer_events);
 
+            boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, PreferencesDefaultValues.DEFAULT_SALAH_SEE_TAHAJJUD_EVENT);
+
             // Basic events
             for (int i = 0; i < originalEvents.length; i++) {
                 RelationalRule.AnchorEvent event = RelationalRule.AnchorEvent.values()[i];
+                if (event == RelationalRule.AnchorEvent.TAHAJJUD && !showTahajjud) {
+                    continue;
+                }
                 Date time = SalahCalculator.getEventTime(event, salahTimes);
                 String label;
                 if (!showBothAsr) {

@@ -12,13 +12,7 @@ import static androidx.viewpager.widget.ViewPager.SCROLL_STATE_DRAGGING;
 import static androidx.viewpager.widget.ViewPager.SCROLL_STATE_IDLE;
 import static androidx.viewpager.widget.ViewPager.SCROLL_STATE_SETTLING;
 import static com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.AMOLED_DARK_MODE;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_ANIMATION_CUBE;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_ANIMATION_DEPTH;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_ANIMATION_FLIP;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_ANIMATION_GATE;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_ANIMATION_ZOOM_OUT;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.TAB_TITLE_VISIBILITY_NEVER;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.*;
 import static com.qwibbler.salarm.settings.PreferencesKeys.*;
 import static com.qwibbler.salarm.utils.AnimatorUtils.getScaleAnimator;
 import static com.qwibbler.salarm.utils.NotificationUtils.EXTRA_UPDATE_ALARM_NOTIFICATIONS;
@@ -334,7 +328,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
                 MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(appContext, uriStr);
                 LogUtils.i("handleQrIntent: MasjidQrCodec.decode() COMPLETED successfully. result=%s", result);
 
-                if (result == null || result.masjid == null) {
+                if (result == null || result.masjid() == null) {
                     LogUtils.e("handleQrIntent: Decoding failed - returned null result or null masjid. result=%s", result);
                     AppExecutors.getMainThread().post(() ->
                         Toast.makeText(appContext, R.string.masjid_import_qr_invalid_toast, Toast.LENGTH_SHORT).show()
@@ -342,11 +336,11 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
                     return;
                 }
 
-                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid());
 
                 LogUtils.i("handleQrIntent: Masjid object is NOT null. Name=%s, City=%s, Country=%s, CalcMethod=%s, Lat=%f, Lon=%f, EventsCount=%d",
-                    result.masjid.name, result.masjid.cityName, result.masjid.countryName, result.masjid.calcMethod,
-                    result.masjid.latitude, result.masjid.longitude, result.events != null ? result.events.size() : 0);
+                    result.masjid().name, result.masjid().cityName, result.masjid().countryName, result.masjid().calcMethod,
+                    result.masjid().latitude, result.masjid().longitude, result.events() != null ? result.events().size() : 0);
 
                 String confirmMessage = MasjidQrCodec.getConfirmMessage(result);
 
@@ -394,32 +388,32 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
         Context appContext = getApplicationContext();
         AppExecutors.getDiskIO().execute(() -> {
             try {
-                LogUtils.i("executeIntentImport: starting database insert for masjid name=%s", result.masjid.name);
+                LogUtils.i("executeIntentImport: starting database insert for masjid name=%s", result.masjid().name);
                 SalahDatabase db = SalahDatabase.getDatabase(appContext);
                 List<Masjid> existingMasjids = db.masjidDao().getAll();
                 boolean exists = false;
                 for (Masjid m : existingMasjids) {
-                    if (m.name != null && result.masjid.name != null && m.name.equalsIgnoreCase(result.masjid.name.trim())) {
+                    if (m.name != null && result.masjid().name != null && m.name.equalsIgnoreCase(result.masjid().name.trim())) {
                         exists = true;
                         break;
                     }
                 }
 
                 if (exists) {
-                    LogUtils.i("executeIntentImport: Masjid already exists: %s", result.masjid.name);
+                    LogUtils.i("executeIntentImport: Masjid already exists: %s", result.masjid().name);
                     AppExecutors.getMainThread().post(() ->
                         Toast.makeText(appContext, "Masjid already exists", Toast.LENGTH_SHORT).show()
                     );
                     return;
                 }
 
-                result.masjid.fillMissingValuesWithDefaults(appContext);
-                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
-                long newMasjidId = db.masjidDao().insert(result.masjid);
+                result.masjid().fillMissingValuesWithDefaults(appContext);
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid());
+                long newMasjidId = db.masjidDao().insert(result.masjid());
                 LogUtils.i("executeIntentImport: Masjid inserted successfully with ID=%d", newMasjidId);
 
-                if (result.events != null) {
-                    for (MasjidEvent event : result.events) {
+                if (result.events() != null) {
+                    for (MasjidEvent event : result.events()) {
                         event.masjidId = newMasjidId;
                         long eventId = db.masjidEventDao().insert(event);
                         LogUtils.i("executeIntentImport: MasjidEvent inserted with ID=%d for type=%s", eventId, event.salahType);
@@ -607,7 +601,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
      * Check if this is the first time the application has been launched.
      */
     private boolean isFirstLaunch() {
-        final boolean isFirstRun = mPrefs.getBoolean(KEY_IS_FIRST_LAUNCH, true);
+        final boolean isFirstRun = mPrefs.getBoolean(KEY_IS_FIRST_LAUNCH, DEFAULT_IS_FIRST_LAUNCH);
         if (isFirstRun) {
             startActivity(new Intent(this, FirstLaunch.class));
             finish();
@@ -622,7 +616,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
      * <p>Note: Clicking the "OK" button will no longer display this dialog box.</p>
      */
     private void displayKeepAndroidOpenDialogIfUnread() {
-        if (!mPrefs.getBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, true)) {
+        if (!mPrefs.getBoolean(KEY_DISPLAY_KEEP_ANDROID_OPEN_DIALOG, DEFAULT_DISPLAY_KEEP_ANDROID_OPEN_DIALOG)) {
             return;
         }
 

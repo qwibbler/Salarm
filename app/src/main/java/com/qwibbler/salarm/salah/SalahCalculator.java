@@ -1,17 +1,16 @@
 package com.qwibbler.salarm.salah;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import androidx.annotation.NonNull;
+
 import com.batoulapps.adhan.CalculationMethod;
 import com.batoulapps.adhan.CalculationParameters;
 import com.batoulapps.adhan.Coordinates;
 import com.batoulapps.adhan.Madhab;
 import com.batoulapps.adhan.PrayerTimes;
 import com.batoulapps.adhan.data.DateComponents;
-
-import android.content.Context;
-import android.content.SharedPreferences;
-
-import androidx.annotation.NonNull;
-
 import com.qwibbler.salarm.SalarmApplication;
 import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.PreferencesKeys;
@@ -74,10 +73,63 @@ public class SalahCalculator {
         PrayerTimes hanafi = getPrayerTimes(context, date, latitude, longitude, Madhab.HANAFI, method, calcMethodStr, highLatRuleStr);
         PrayerTimes shafi = getPrayerTimes(context, date, latitude, longitude, Madhab.SHAFI, method, calcMethodStr, highLatRuleStr);
         SalahTimes times = new SalahTimes(hanafi, shafi);
+        calculateTahajjudTime(context, date, latitude, longitude, method, calcMethodStr, highLatRuleStr, times);
         if (context != null) {
             applyRounding(context, times);
         }
         return times;
+    }
+
+    public static void calculateTahajjudTime(Context context, Date date, double latitude, double longitude, CalculationMethod method, String calcMethodStr, String highLatRuleStr, SalahTimes times) {
+        if (times == null || times.fajr == null) return;
+
+        SharedPreferences prefs = context != null ? SalarmApplication.getDefaultSharedPreferences(context) : null;
+        String option = prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_TAHAJJUD_CALC_OPTION, PreferencesDefaultValues.DEFAULT_SALAH_TAHAJJUD_CALC_OPTION) : PreferencesDefaultValues.DEFAULT_SALAH_TAHAJJUD_CALC_OPTION;
+        String nightStartPref = prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_TAHAJJUD_NIGHT_START, PreferencesDefaultValues.DEFAULT_SALAH_TAHAJJUD_NIGHT_START) : PreferencesDefaultValues.DEFAULT_SALAH_TAHAJJUD_NIGHT_START;
+        float customPercent = 67.0f;
+
+        if (prefs != null) {
+            try {
+                customPercent = (float) prefs.getInt(PreferencesKeys.KEY_SALAH_TAHAJJUD_CUSTOM_PERCENT, 67);
+            } catch (ClassCastException e) {
+                try {
+                    customPercent = prefs.getFloat(PreferencesKeys.KEY_SALAH_TAHAJJUD_CUSTOM_PERCENT, 67.0f);
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+        double fraction = switch (option) {
+            case "ONE_HALF" -> 0.5;
+            case "FIVE_SIXTHS" -> 5.0 / 6.0;
+            case "CUSTOM" -> Math.max(0.0, Math.min(100.0, customPercent)) / 100.0;
+            default -> 2.0 / 3.0;
+        };
+
+        Date targetDate = date != null ? date : new Date();
+
+        Calendar prevCal = Calendar.getInstance();
+        prevCal.setTime(targetDate);
+        prevCal.add(Calendar.DAY_OF_YEAR, -1);
+
+        PrayerTimes previousTimes = getPrayerTimes(context, prevCal.getTime(), latitude, longitude, Madhab.HANAFI, method, calcMethodStr, highLatRuleStr);
+        if (previousTimes == null || previousTimes.maghrib == null || previousTimes.isha == null) return;
+
+        Date nightStart = "ISHA".equalsIgnoreCase(nightStartPref) ? previousTimes.isha : previousTimes.maghrib;
+
+        long startMillis = nightStart.getTime();
+        long ishaMillis = previousTimes.isha.getTime();
+        long endMillis = times.fajr.getTime();
+
+        if (endMillis <= startMillis || endMillis <= ishaMillis) return;
+
+        long duration = endMillis - startMillis;
+
+        long tahajjudMillis = startMillis + Math.round(fraction * duration);
+
+        tahajjudMillis = Math.max(tahajjudMillis, ishaMillis);
+
+        times.tahajjud = new Date(tahajjudMillis);
     }
 
     private static void applyRounding(Context context, SalahTimes times) {
@@ -103,10 +155,6 @@ public class SalahCalculator {
             default -> Math.round(time / 60000.0) * 60000;
         };
         return new Date(rounded);
-    }
-
-    public interface SalahTimesProvider {
-        SalahTimes getTimes(Date date);
     }
 
     public static Date getIntervalExtremeTime(Context context, Date date, Masjid masjid, RelationalRule.AnchorEvent event, boolean isMax) {
@@ -222,9 +270,9 @@ public class SalahCalculator {
         Calendar cal = Calendar.getInstance();
         cal.setTime(date);
         return cal.get(Calendar.HOUR_OF_DAY) * 3600000L +
-               cal.get(Calendar.MINUTE) * 60000L +
-               cal.get(Calendar.SECOND) * 1000L +
-               cal.get(Calendar.MILLISECOND);
+            cal.get(Calendar.MINUTE) * 60000L +
+            cal.get(Calendar.SECOND) * 1000L +
+            cal.get(Calendar.MILLISECOND);
     }
 
     public static long evaluateDefinition(Context context, RelationalDefinition definition, SalahTimes times, Date date) {
@@ -251,19 +299,19 @@ public class SalahCalculator {
         if (anchorTime <= 0) return 0;
 
         long targetMillis = applyCalculation(anchorTime,
-                definition.calculation.offsetMinutes,
-                definition.calculation.roundingDirection,
-                definition.calculation.roundingIntervalMinutes,
-                definition.calculation.adjustmentMinutes);
+            definition.calculation.offsetMinutes,
+            definition.calculation.roundingDirection,
+            definition.calculation.roundingIntervalMinutes,
+            definition.calculation.adjustmentMinutes);
 
         if (definition.clip != null && definition.clip.anchor != null) {
             long clipAnchorTime = evaluateAnchor(context, definition.clip.anchor, times, date, masjid);
             if (clipAnchorTime > 0) {
                 long clipMillis = applyCalculation(clipAnchorTime,
-                        definition.clip.offsetMinutes,
-                        definition.clip.roundingDirection,
-                        definition.clip.roundingIntervalMinutes,
-                        0);
+                    definition.clip.offsetMinutes,
+                    definition.clip.roundingDirection,
+                    definition.clip.roundingIntervalMinutes,
+                    0);
 
                 if (definition.clip.boundaryType != null) {
                     switch (definition.clip.boundaryType) {
@@ -348,10 +396,10 @@ public class SalahCalculator {
                 }
 
                 return applyCalculation(baseMillis,
-                        event.definition.calculation.offsetMinutes,
-                        event.definition.calculation.roundingDirection,
-                        event.definition.calculation.roundingIntervalMinutes,
-                        event.definition.calculation.adjustmentMinutes);
+                    event.definition.calculation.offsetMinutes,
+                    event.definition.calculation.roundingDirection,
+                    event.definition.calculation.roundingIntervalMinutes,
+                    event.definition.calculation.adjustmentMinutes);
             }
 
             Masjid masjid = (context != null && event.masjidId > 0) ? SalahDatabase.getDatabase(context).masjidDao().getById(event.masjidId) : null;
@@ -359,14 +407,14 @@ public class SalahCalculator {
             if (!event.definition.isFixedTime && event.definition.anchor != null && event.definition.anchor.basicEvent != null) {
                 if (masjid != null) {
                     if (event.definition.anchor.basicEvent != RelationalRule.AnchorEvent.MAGHRIB
-                            && !"MAGHRIB".equals(event.salahType)) {
+                        && !"MAGHRIB".equals(event.salahType)) {
                         Date extreme = getIntervalExtremeTime(context, evalDate, masjid, event.definition.anchor.basicEvent, event.definition.anchor.isMax);
                         if (extreme != null && event.definition.calculation != null) {
                             return applyCalculation(extreme.getTime(),
-                                    event.definition.calculation.offsetMinutes,
-                                    event.definition.calculation.roundingDirection,
-                                    event.definition.calculation.roundingIntervalMinutes,
-                                    event.definition.calculation.adjustmentMinutes);
+                                event.definition.calculation.offsetMinutes,
+                                event.definition.calculation.roundingDirection,
+                                event.definition.calculation.roundingIntervalMinutes,
+                                event.definition.calculation.adjustmentMinutes);
                         }
                     }
                 }
@@ -404,6 +452,7 @@ public class SalahCalculator {
     }
 
     public static Date getEventTime(RelationalRule.AnchorEvent event, SalahTimes times) {
+        if (times == null || event == null) return null;
         return switch (event) {
             case FAJR -> times.fajr;
             case SUNRISE -> times.sunrise;
@@ -412,6 +461,7 @@ public class SalahCalculator {
             case ASR_HANAFI -> times.asrHanafi;
             case MAGHRIB -> times.maghrib;
             case ISHA -> times.isha;
+            case TAHAJJUD -> times.tahajjud;
         };
     }
 
@@ -436,7 +486,12 @@ public class SalahCalculator {
         }
     }
 
+    public interface SalahTimesProvider {
+        SalahTimes getTimes(Date date);
+    }
+
     public static class SalahTimes {
+        public Date tahajjud;
         public Date fajr;
         public Date sunrise;
         public Date dhuhr;
@@ -445,7 +500,8 @@ public class SalahCalculator {
         public Date maghrib;
         public Date isha;
 
-        public SalahTimes() {}
+        public SalahTimes() {
+        }
 
         public SalahTimes(PrayerTimes hanafi, PrayerTimes shafi) {
             this.fajr = hanafi.fajr;

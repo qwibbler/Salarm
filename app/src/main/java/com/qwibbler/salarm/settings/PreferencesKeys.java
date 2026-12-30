@@ -254,6 +254,10 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS = "key_salah_show_both_asr_in_alarm_events";
     public static final String KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES = "key_salah_show_both_asr_in_salah_times";
     public static final String KEY_SALAH_SHOW_BOTH_ASR_IN_WIDGETS = "key_salah_show_both_asr_in_widgets";
+    public static final String KEY_SALAH_SEE_TAHAJJUD_EVENT = "key_salah_see_tahajjud_event";
+    public static final String KEY_SALAH_TAHAJJUD_CALC_OPTION = "key_salah_tahajjud_calc_option";
+    public static final String KEY_SALAH_TAHAJJUD_CUSTOM_PERCENT = "key_salah_tahajjud_custom_percent";
+    public static final String KEY_SALAH_TAHAJJUD_NIGHT_START = "key_salah_tahajjud_night_start";
     public static final String KEY_SALAH_TABS_MIGRATED = "key_salah_tabs_migrated";
     public static final String KEY_SALAH_DISPLAY_TIMEZONE = "key_salah_display_timezone";
     public static final String KEY_SALAH_VIEW_LATITUDE = "key_salah_view_latitude";

@@ -11,6 +11,7 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.settings.PreferencesDefaultValues;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 
 import java.util.Date;
@@ -88,7 +89,7 @@ public class RelationalRule {
 
     public static String getEventName(Context context, AnchorEvent event) {
         SharedPreferences prefs = getDefaultSharedPreferences(context);
-        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false) && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, false);
+        boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR) && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS);
 
         if (!showBothAsr) {
             if (event == AnchorEvent.ASR_HANAFI || event == AnchorEvent.ASR_SHAFI) {
@@ -104,6 +105,7 @@ public class RelationalRule {
             case ASR_HANAFI -> R.string.asr_hanafi_label;
             case MAGHRIB -> R.string.maghrib_label;
             case ISHA -> R.string.isha_label;
+            case TAHAJJUD -> R.string.tahajjud_label;
         };
         return context.getString(resId);
     }
@@ -164,7 +166,7 @@ public class RelationalRule {
     }
 
     public enum AnchorEvent {
-        FAJR, SUNRISE, DHUHR, ASR_SHAFI, ASR_HANAFI, MAGHRIB, ISHA
+        FAJR, SUNRISE, DHUHR, ASR_SHAFI, ASR_HANAFI, MAGHRIB, ISHA, TAHAJJUD
     }
 
     public enum RoundingDirection {

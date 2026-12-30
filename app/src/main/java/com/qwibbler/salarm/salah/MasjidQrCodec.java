@@ -5,6 +5,7 @@ import android.location.Address;
 import android.location.Geocoder;
 
 import androidx.annotation.NonNull;
+
 import com.batoulapps.adhan.CalculationMethod;
 import com.batoulapps.adhan.Madhab;
 import com.qwibbler.salarm.utils.LogUtils;
@@ -60,6 +61,8 @@ public class MasjidQrCodec {
         addSalahTypeMapping(SalahType.MAGHRIB, "m");
         addSalahTypeMapping(SalahType.ISHA, "i");
         addSalahTypeMapping(SalahType.JUMA, "j");
+//        Removing Tahajjud for now, as probably too complex to add for something so unuseful
+//        addSalahTypeMapping(SalahType.TAHAJJUD, "t");
 
         addAnchorMapping(RelationalRule.AnchorEvent.FAJR, "f");
         addAnchorMapping(RelationalRule.AnchorEvent.SUNRISE, "s");
@@ -68,6 +71,8 @@ public class MasjidQrCodec {
         addAnchorMapping(RelationalRule.AnchorEvent.ASR_HANAFI, "ah");
         addAnchorMapping(RelationalRule.AnchorEvent.MAGHRIB, "m");
         addAnchorMapping(RelationalRule.AnchorEvent.ISHA, "i");
+//        Removing Tahajjud for now, as probably too complex to add for something so unuseful
+//        addAnchorMapping(RelationalRule.AnchorEvent.TAHAJJUD, "t");
         CODE_TO_ANCHOR.put("a", RelationalRule.AnchorEvent.ASR_HANAFI);
     }
 
@@ -234,7 +239,8 @@ public class MasjidQrCodec {
         if (params.get("tz") != null) {
             masjid.timezoneId = decodeUriComponent(params.get("tz"));
         } else {
-            masjid.timezoneId = null;
+            SalahUtils.OfflineCity autoCity = context != null ? SalahUtils.findNearestOfflineCity(context, masjid.latitude, masjid.longitude) : null;
+            masjid.timezoneId = autoCity != null ? autoCity.timezoneId : null;
         }
 
         // Calculation Method
@@ -409,7 +415,8 @@ public class MasjidQrCodec {
         }
 
         try {
-            int offset = Integer.parseInt(matcher.group(1));
+            String group1 = matcher.group(1);
+            int offset = Integer.parseInt(group1 != null ? group1 : "0");
             String extreme = matcher.group(2);
             String anchorCode = matcher.group(3);
             String roundDir = matcher.group(4);
@@ -567,13 +574,6 @@ public class MasjidQrCodec {
         return "Would you like to add this Masjid to your Masjid database?\n\n" + details;
     }
 
-    public static class ParsedMasjidResult {
-        public final Masjid masjid;
-        public final List<MasjidEvent> events;
-
-        public ParsedMasjidResult(Masjid masjid, List<MasjidEvent> events) {
-            this.masjid = masjid;
-            this.events = events;
-        }
+    public record ParsedMasjidResult(Masjid masjid, List<MasjidEvent> events) {
     }
 }

@@ -97,7 +97,7 @@ public final class SettingsDAO {
      * @return {@code true} if the country name should be displayed for each city.
      */
     public static boolean getShowCountry(SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_SHOW_COUNTRY, true);
+        return prefs.getBoolean(KEY_SHOW_COUNTRY, DEFAULT_SHOW_COUNTRY);
     }
 
     /**

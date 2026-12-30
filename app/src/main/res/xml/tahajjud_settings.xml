@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="@string/tahajjud_calc_method_title"
+        app:allowDividerAbove="false"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:key="key_salah_tahajjud_calc_option"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/tahajjud_calc_method_title"
+            android:summary="%s"
+            android:entries="@array/tahajjud_calc_option_entries"
+            android:entryValues="@array/tahajjud_calc_option_values"
+            android:defaultValue="TWO_THIRDS"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <com.qwibbler.salarm.settings.custompreference.TahajjudCustomSliderPreference
+            android:key="key_salah_tahajjud_custom_slider_pref"
+            android:layout="@layout/tahajjud_slider_preference_layout"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="Advanced"
+        app:allowDividerAbove="false"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:key="key_salah_tahajjud_night_start"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/tahajjud_night_start_title"
+            android:summary="%s"
+            android:entries="@array/tahajjud_night_start_entries"
+            android:entryValues="@array/tahajjud_night_start_values"
+            android:defaultValue="MAGHRIB"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:allowDividerAbove="false"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="key_salah_tahajjud_capping_info"
+            android:layout="@layout/tahajjud_capping_info_preference"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

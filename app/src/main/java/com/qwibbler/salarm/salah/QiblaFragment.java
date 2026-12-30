@@ -2,6 +2,7 @@ package com.qwibbler.salarm.salah;
 
 import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.*;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_QIBLA_MAP_COARSE_DISMISSED;
 import static com.qwibbler.salarm.uidata.UiDataModel.Tab.QIBLA;
 
@@ -460,7 +461,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         Context context = getContext();
         if (context == null) return false;
         SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(context);
-        return prefs.getBoolean(KEY_QIBLA_MAP_COARSE_DISMISSED, false);
+        return prefs.getBoolean(KEY_QIBLA_MAP_COARSE_DISMISSED, DEFAULT_QIBLA_MAP_COARSE_DISMISSED);
     }
 
     private void setCoarseChoiceRemembered() {

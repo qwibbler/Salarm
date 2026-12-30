@@ -114,6 +114,15 @@
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 
+        <androidx.preference.SwitchPreferenceCompat
+            android:key="key_salah_see_tahajjud_event"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/see_tahajjud_event_title"
+            android:summary="@string/see_tahajjud_event_summary"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
         <Preference
             android:key="key_salah_time_rounding_settings"
             android:layout="@layout/settings_preference_layout"

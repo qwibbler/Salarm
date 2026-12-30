@@ -12,7 +12,8 @@ public enum SalahType {
     ASR,
     MAGHRIB,
     ISHA,
-    JUMA;
+    JUMA,
+    TAHAJJUD;
 
     public static SalahType fromString(String name) {
         if (name == null || name.trim().isEmpty()) return null;

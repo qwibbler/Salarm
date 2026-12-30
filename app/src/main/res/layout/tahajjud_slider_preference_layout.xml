@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-License-Identifier: GPL-3.0-only
+-->
+
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="10dp"
+    android:layout_marginBottom="2dp"
+    android:background="@android:color/transparent">
+
+    <LinearLayout
+        android:id="@+id/pref_card_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:minHeight="?android:attr/listPreferredItemHeightLarge">
+
+        <TextView
+            android:id="@+id/tahajjud_slider_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/tahajjud_custom_percentage_title" />
+
+        <TextView
+            android:id="@+id/tahajjud_slider_summary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingVertical="4dp"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:textColor="?android:attr/textColorSecondary"
+            tools:text="67% elapsed (last 33%)" />
+
+        <com.google.android.material.slider.Slider
+            style="@style/Widget.MaterialComponents.Slider"
+            android:id="@+id/tahajjud_slider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:valueFrom="0.0"
+            android:valueTo="100.0"
+            android:stepSize="1.0"
+            android:value="67.0"
+            app:labelBehavior="gone" />
+
+        <TextView
+            android:id="@+id/tahajjud_resulting_time_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:textSize="14sp"
+            android:textColor="?attr/colorPrimary"
+            android:fontFamily="sans-serif-medium"
+            tools:text="Tahajjud time today: 2:45 AM" />
+
+    </LinearLayout>
+
+</FrameLayout>

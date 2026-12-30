@@ -340,7 +340,7 @@ public class SalahUtils {
                 HighLatitudeRule rule = HighLatitudeRule.valueOf(ruleStr);
                 return getHighLatitudeRuleDisplayName(ctx, rule);
             } catch (Exception e) {
-                return (ctx != null) ? ctx.getString(R.string.salah_high_lat_rule_auto_none) : "Auto (None)";
+                return ctx.getString(R.string.salah_high_lat_rule_auto_none);
             }
         }
     }
@@ -664,6 +664,7 @@ public class SalahUtils {
             case "ISHA" -> context.getString(R.string.isha_label);
             case "SUNRISE" -> context.getString(R.string.sunrise_label);
             case "JUMA" -> context.getString(R.string.juma_label);
+            case "TAHAJJUD" -> context.getString(R.string.tahajjud_label);
             default -> type;
         };
     }
@@ -688,13 +689,17 @@ public class SalahUtils {
 
             CalculationMethod method = getCalculationMethod(context);
             Madhab madhab = getMadhab(context);
-            boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false) && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, false);
+            boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR) && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS, PreferencesDefaultValues.DEFAULT_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS);
+            boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, PreferencesDefaultValues.DEFAULT_SALAH_SEE_TAHAJJUD_EVENT);
             long now = System.currentTimeMillis();
 
             Calendar cal = Calendar.getInstance();
             SalahCalculator.SalahTimes times = SalahCalculator.calculateAllSalahTimes(context, cal.getTime(), coords[0], coords[1], method);
 
             List<RelationalRule.AnchorEvent> events = new ArrayList<>();
+            if (showTahajjud) {
+                events.add(RelationalRule.AnchorEvent.TAHAJJUD);
+            }
             events.add(RelationalRule.AnchorEvent.FAJR);
             events.add(RelationalRule.AnchorEvent.SUNRISE);
             events.add(RelationalRule.AnchorEvent.DHUHR);

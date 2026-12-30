@@ -18,6 +18,8 @@ public class PreferencesDefaultValues {
 
     // About
     public static final boolean DEFAULT_DISPLAY_DEBUG_SETTINGS = false;
+    public static final boolean DEFAULT_IS_FIRST_LAUNCH = true;
+    public static final boolean DEFAULT_DISPLAY_KEEP_ANDROID_OPEN_DIALOG = true;
 
     // Interface
     public static final String SYSTEM_THEME = "0";
@@ -86,6 +88,7 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_CLOCK_STYLE = "digital";
     public static final boolean DEFAULT_DISPLAY_CLOCK_SECONDS = false;
     public static final boolean DEFAULT_TEXT_UPPERCASE_DISPLAYED = false;
+    public static final boolean DEFAULT_SHOW_COUNTRY = true;
     public static final String DEFAULT_SORT_CITIES_BY_ASCENDING_TIME_ZONE = "0";
     public static final String SORT_CITIES_BY_DESCENDING_TIME_ZONE = "1";
     public static final String SORT_CITIES_BY_NAME = "2";
@@ -163,6 +166,11 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_SALAH_LOCATION_MODE = "GPS";
     public static final String DEFAULT_SALAH_CITY_NAME = "Unknown";
     public static final boolean DEFAULT_SALAH_SHOW_BOTH_ASR = false;
+    public static final boolean DEFAULT_SALAH_SHOW_BOTH_ASR_IN_ALARM_EVENTS = false;
+    public static final boolean DEFAULT_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES = false;
+    public static final boolean DEFAULT_SALAH_SHOW_BOTH_ASR_IN_WIDGETS = false;
+    public static final boolean DEFAULT_QIBLA_MAP_COARSE_DISMISSED = false;
+    public static final boolean DEFAULT_SALAH_TABS_MIGRATED = false;
 
     public static final String ROUNDING_TO = "TO";
     public static final String ROUNDING_UP = "UP";
@@ -206,11 +214,6 @@ public class PreferencesDefaultValues {
     public static final String DEFAULT_SPECIFIC_ALARM_BACKGROUND_IMAGE = "";
     public static final int DEFAULT_BLUR_INTENSITY = 0;
     public static final boolean DEFAULT_ENABLE_PER_ALARM_BACKGROUND_IMAGE = false;
-
-    public static int getDefaultAlarmInversePrimaryColor(Context context) {
-        return MaterialColors.getColor(context, com.google.android.material.R.attr.colorPrimaryInverse, Color.BLACK);
-    }
-
     // Timer
     public static final String DEFAULT_TIMER_CREATION_VIEW_STYLE = "keypad";
     public static final String TIMER_CREATION_VIEW_SPINNER_STYLE = "spinner";
@@ -243,14 +246,12 @@ public class PreferencesDefaultValues {
     public static final String SORT_TIMER_BY_NAME = "3";
     public static final int DEFAULT_TIMER_ADD_TIME_BUTTON_VALUE = 60;
     public static final boolean DEFAULT_TURN_ON_BACK_FLASH_FOR_EXPIRED_TIMER = false;
-
     // Stopwatch
     public static final String DEFAULT_SW_ACTION = "0";
     public static final String SW_ACTION_START_PAUSE = "1";
     public static final String SW_ACTION_RESET = "2";
     public static final String SW_ACTION_LAP = "3";
     public static final String SW_ACTION_SHARE = "4";
-
     // Screensaver
     public static final boolean DEFAULT_DISPLAY_SCREENSAVER_CLOCK_SECONDS = false;
     public static final boolean DEFAULT_DISPLAY_SCREENSAVER_BATTERY = false;
@@ -260,7 +261,6 @@ public class PreferencesDefaultValues {
     public static final boolean DEFAULT_SCREENSAVER_TEXT_UPPERCASE_DISPLAYED = false;
     public static final boolean DEFAULT_SCREENSAVER_FORMATTING = false;
     public static final boolean DEFAULT_SCREENSAVER_KEEP_SCREEN_ON = false;
-
     // Common settings values
     public static final String DEFAULT_CLOCK_DIAL = "dial_with_numbers";
     public static final String CLOCK_DIAL_WITH_ROMAN_NUMBERS = "dial_with_roman_numbers";
@@ -284,22 +284,19 @@ public class PreferencesDefaultValues {
     public static final String VIBRATION_PATTERN_HEARTBEAT = "heartbeat";
     public static final String VIBRATION_PATTERN_ESCALATING = "escalating";
     public static final String VIBRATION_PATTERN_TICK_TOCK = "tick_tock";
-
     // Permission management
     public static final boolean DEFAULT_INTERNET_ACCESS_ALLOWED = false;
+    // Analog Widget
+    public static final String DEFAULT_ANALOG_WIDGET_CLOCK_DIAL = "default";
 
     // **************
     // ** WIDGETS **
     // **************
-
-    // Analog Widget
-    public static final String DEFAULT_ANALOG_WIDGET_CLOCK_DIAL = "default";
     public static final String ANALOG_WIDGET_CLOCK_DIAL_WITH_NUMBERS = "dial_with_numbers";
     public static final String ANALOG_WIDGET_CLOCK_DIAL_WITHOUT_NUMBERS = "dial_without_numbers";
     public static final String ANALOG_WIDGET_CLOCK_DIAL_WITH_ROMAN_NUMBERS = "dial_with_roman_numbers";
     public static final String ANALOG_WIDGET_CLOCK_DIAL_SUN = "dial_sun";
     public static final String ANALOG_WIDGET_CLOCK_DIAL_FLOWER = "dial_flower";
-
     // Digital Widget
     public static final boolean DEFAULT_DIGITAL_WIDGET_DISPLAY_SECONDS = false;
     public static final boolean DEFAULT_DIGITAL_WIDGET_HIDE_AM_PM = false;
@@ -309,11 +306,9 @@ public class PreferencesDefaultValues {
     public static final boolean DEFAULT_DIGITAL_WIDGET_DISPLAY_NEXT_ALARM = true;
     public static final boolean DEFAULT_DIGITAL_WIDGET_DISPLAY_NEXT_ALARM_TITLE = true;
     public static final boolean DEFAULT_DIGITAL_WIDGET_WORLD_CITIES_DISPLAYED = true;
-
     // Vertical Widget
     public static final boolean DEFAULT_VERTICAL_WIDGET_DISPLAY_DATE = true;
     public static final boolean DEFAULT_VERTICAL_WIDGET_DISPLAY_NEXT_ALARM = true;
-
     // Salah Widget
     public static final boolean DEFAULT_SALAH_WIDGET_DISPLAY_BACKGROUND = true;
     public static final boolean DEFAULT_SALAH_WIDGET_TEXT_UPPERCASE_DISPLAYED = false;
@@ -324,7 +319,12 @@ public class PreferencesDefaultValues {
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_COUNTDOWN = true;
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_SYMBOLS = false;
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_ALARMS = false;
+    public static final boolean DEFAULT_SALAH_SEE_TAHAJJUD_EVENT = true;
+    public static final String DEFAULT_SALAH_TAHAJJUD_CALC_OPTION = "TWO_THIRDS";
+    public static final int DEFAULT_SALAH_TAHAJJUD_CUSTOM_PERCENT = 67;
+    public static final String DEFAULT_SALAH_TAHAJJUD_NIGHT_START = "MAGHRIB";
     public static final Set<String> DEFAULT_SALAH_WIDGET_VISIBLE_EVENTS = Set.of(
+        "tahajjud",
         "fajr",
         "sunrise",
         "dhuhr",
@@ -332,12 +332,10 @@ public class PreferencesDefaultValues {
         "maghrib",
         "isha"
     );
-
     // Salah Countdown Widget
     public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_DISPLAY_BACKGROUND = true;
     public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS = false;
     public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_APPLY_HORIZONTAL_PADDING = true;
-
     // Common widget values
     public static final boolean DEFAULT_WIDGET_TEXT_UPPERCASE_DISPLAYED = false;
     public static final boolean DEFAULT_WIDGET_TEXT_SHADOW_DISPLAYED = false;
@@ -349,4 +347,8 @@ public class PreferencesDefaultValues {
     public static final int DEFAULT_WIDGETS_CUSTOM_COLOR = Color.WHITE;
     public static final int DEFAULT_WIDGETS_FONT_SIZE = 70;
     public static final boolean DEFAULT_WIDGETS_APPLY_HORIZONTAL_PADDING = true;
+
+    public static int getDefaultAlarmInversePrimaryColor(Context context) {
+        return MaterialColors.getColor(context, com.google.android.material.R.attr.colorPrimaryInverse, Color.BLACK);
+    }
 }

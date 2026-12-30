@@ -11,6 +11,7 @@ import static com.qwibbler.salarm.SalarmApplication.getDefaultSharedPreferences;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_TAB_TO_DISPLAY_INTEGER;
 import static com.qwibbler.salarm.uidata.UiDataModel.Tab;
 
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_SALAH_TABS_MIGRATED;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_SALAH_TABS_MIGRATED;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_VISIBLE_TABS;
 import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_VISIBLE_TABS;
@@ -79,7 +80,7 @@ final class TabModel {
      */
     boolean updateActiveTabs() {
         // Migration: ensure new tabs are enabled by default for existing users
-        if (!mPrefs.getBoolean(KEY_SALAH_TABS_MIGRATED, false)) {
+        if (!mPrefs.getBoolean(KEY_SALAH_TABS_MIGRATED, DEFAULT_SALAH_TABS_MIGRATED)) {
             Set<String> visibleTabs = mPrefs.getStringSet(KEY_VISIBLE_TABS, null);
             Set<String> newSet;
             if (visibleTabs == null) {

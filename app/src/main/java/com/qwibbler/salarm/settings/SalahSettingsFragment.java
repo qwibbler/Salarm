@@ -171,8 +171,11 @@ public class SalahSettingsFragment extends BaseSettingsScreenFragment implements
         } else if (KEY_SALAH_SHOW_BOTH_ASR.equals(key)) {
             updateUiStates();
             WidgetUtils.scheduleWidgetUpdate(requireContext(), SalahTimelineWidgetProvider.class);
+        } else if (KEY_SALAH_SEE_TAHAJJUD_EVENT.equals(key)) {
+            WidgetUtils.scheduleWidgetUpdate(requireContext(), SalahTimelineWidgetProvider.class);
+            SalahAlarmSyncManager.recalculateAllActiveRules(requireContext());
         } else if (KEY_SALAH_SHOW_BOTH_ASR_IN_WIDGETS.equals(key)) {
-            if (sharedPreferences.getBoolean(KEY_SALAH_SHOW_BOTH_ASR_IN_WIDGETS, false)) {
+            if (sharedPreferences.getBoolean(KEY_SALAH_SHOW_BOTH_ASR_IN_WIDGETS, DEFAULT_SALAH_SHOW_BOTH_ASR_IN_WIDGETS)) {
                 Set<String> visibleEvents = sharedPreferences.getStringSet(KEY_SALAH_WIDGET_VISIBLE_EVENTS, DEFAULT_SALAH_WIDGET_VISIBLE_EVENTS);
                 if (!visibleEvents.contains("asr_shafi") && !visibleEvents.contains("asr_hanafi")) {
                     Set<String> newVisibleEvents = new HashSet<>(visibleEvents);

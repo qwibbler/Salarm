@@ -13,6 +13,8 @@ import com.qwibbler.salarm.R;
 import com.qwibbler.salarm.base.BaseSettingsScreenFragment;
 import com.qwibbler.salarm.salah.SalahAlarmSyncManager;
 
+import java.util.Locale;
+
 /**
  * Settings fragment for Salah time rounding configurations.
  */
@@ -27,6 +29,15 @@ public class SalahRoundingSettingsFragment extends BaseSettingsScreenFragment im
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         addPreferencesFromResource(R.xml.salah_rounding_settings);
+
+        Preference tahajjudPref = findPreference("key_salah_tahajjud_settings");
+        if (tahajjudPref != null) {
+            tahajjudPref.setOnPreferenceClickListener(preference -> {
+                animateAndShowFragment(new TahajjudSettingsFragment());
+                return true;
+            });
+        }
+
         updateAllSummaries();
     }
 
@@ -36,6 +47,7 @@ public class SalahRoundingSettingsFragment extends BaseSettingsScreenFragment im
         if (mPrefs != null) {
             mPrefs.registerOnSharedPreferenceChangeListener(this);
         }
+        updateAllSummaries();
     }
 
     @Override
@@ -48,9 +60,13 @@ public class SalahRoundingSettingsFragment extends BaseSettingsScreenFragment im
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key != null && key.startsWith("key_salah_rounding_")) {
-            updatePreferenceSummary(findPreference(key));
-            SalahAlarmSyncManager.recalculateAllActiveRules(requireContext());
+        if (key != null) {
+            if (key.startsWith("key_salah_rounding_")) {
+                updatePreferenceSummary(findPreference(key));
+                SalahAlarmSyncManager.recalculateAllActiveRules(requireContext());
+            } else if (key.startsWith("key_salah_tahajjud_")) {
+                updateTahajjudSummary(findPreference("key_salah_tahajjud_settings"));
+            }
         }
     }
 
@@ -61,6 +77,37 @@ public class SalahRoundingSettingsFragment extends BaseSettingsScreenFragment im
         updatePreferenceSummary(findPreference(KEY_SALAH_ROUNDING_ASR));
         updatePreferenceSummary(findPreference(KEY_SALAH_ROUNDING_MAGHRIB));
         updatePreferenceSummary(findPreference(KEY_SALAH_ROUNDING_ISHA));
+        updateTahajjudSummary(findPreference("key_salah_tahajjud_settings"));
+    }
+
+    private void updateTahajjudSummary(Preference pref) {
+        if (pref == null || mPrefs == null || !isAdded()) return;
+
+        String option = mPrefs.getString(KEY_SALAH_TAHAJJUD_CALC_OPTION, DEFAULT_SALAH_TAHAJJUD_CALC_OPTION);
+        String nightStart = mPrefs.getString(KEY_SALAH_TAHAJJUD_NIGHT_START, DEFAULT_SALAH_TAHAJJUD_NIGHT_START);
+
+        String nightStartLabel = "ISHA".equalsIgnoreCase(nightStart) ? getString(R.string.isha_label) : getString(R.string.maghrib_label);
+
+        String fractionLabel = switch (option) {
+            case "ONE_HALF" -> getString(R.string.tahajjud_fraction_half);
+            case "FIVE_SIXTHS" -> getString(R.string.tahajjud_fraction_sixth);
+            case "CUSTOM" -> {
+                int customPercent = 67;
+                try {
+                    customPercent = mPrefs.getInt(KEY_SALAH_TAHAJJUD_CUSTOM_PERCENT, DEFAULT_SALAH_TAHAJJUD_CUSTOM_PERCENT);
+                } catch (ClassCastException e) {
+                    try {
+                        customPercent = (int) mPrefs.getFloat(KEY_SALAH_TAHAJJUD_CUSTOM_PERCENT, 67.0f);
+                    } catch (Exception ignored) {}
+                }
+                int remainingPercent = 100 - customPercent;
+                yield String.format(Locale.US, "%d%%", remainingPercent);
+            }
+            default -> getString(R.string.tahajjud_fraction_third);
+        };
+
+        String summary = getString(R.string.tahajjud_summary_format, fractionLabel, nightStartLabel, getString(R.string.fajr_label));
+        pref.setSummary(summary);
     }
 
     private void updatePreferenceSummary(Preference pref) {

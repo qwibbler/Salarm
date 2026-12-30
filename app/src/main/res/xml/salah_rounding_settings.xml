@@ -71,6 +71,13 @@
             app:iconSpaceReserved="false"
             app:singleLineTitle="false" />
 
+        <Preference
+            android:key="key_salah_tahajjud_settings"
+            android:layout="@layout/settings_preference_layout"
+            android:title="@string/tahajjud_label"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

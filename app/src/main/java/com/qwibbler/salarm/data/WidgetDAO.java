@@ -751,8 +751,12 @@ public final class WidgetDAO {
     }
 
     public static boolean isSalahWidgetShowBothAsrs(SharedPreferences prefs) {
-        return prefs.getBoolean(KEY_SALAH_SHOW_BOTH_ASR, false)
-            && prefs.getBoolean(KEY_SALAH_SHOW_BOTH_ASR_IN_WIDGETS, DEFAULT_SALAH_SHOW_BOTH_ASR);
+        return prefs.getBoolean(KEY_SALAH_SHOW_BOTH_ASR, DEFAULT_SALAH_SHOW_BOTH_ASR)
+            && prefs.getBoolean(KEY_SALAH_SHOW_BOTH_ASR_IN_WIDGETS, DEFAULT_SALAH_SHOW_BOTH_ASR_IN_WIDGETS);
+    }
+
+    public static boolean isSalahWidgetTahajjudVisible(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_SEE_TAHAJJUD_EVENT, DEFAULT_SALAH_SEE_TAHAJJUD_EVENT) && getSalahWidgetVisibleEvents(prefs).contains("tahajjud");
     }
 
     public static boolean isSalahWidgetFajrVisible(SharedPreferences prefs) {

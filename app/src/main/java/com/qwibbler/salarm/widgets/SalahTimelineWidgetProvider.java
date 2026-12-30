@@ -29,15 +29,17 @@ import android.widget.LinearLayout;
 import android.widget.RemoteViews;
 import android.widget.TextView;
 
-import java.util.Locale;
+import androidx.annotation.Keep;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 
 import com.batoulapps.adhan.CalculationMethod;
-import com.qwibbler.salarm.SalarmActivity;
 import com.qwibbler.salarm.R;
+import com.qwibbler.salarm.SalarmActivity;
 import com.qwibbler.salarm.base.AppExecutors;
 import com.qwibbler.salarm.data.WidgetDAO;
-import com.qwibbler.salarm.salah.SalahCalculator;
 import com.qwibbler.salarm.provider.AlarmInstance;
+import com.qwibbler.salarm.salah.SalahCalculator;
 import com.qwibbler.salarm.settings.PreferencesKeys;
 import com.qwibbler.salarm.utils.SdkUtils;
 import com.qwibbler.salarm.utils.ThemeUtils;
@@ -49,14 +51,11 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-
-import androidx.annotation.Keep;
-import androidx.core.content.ContextCompat;
-import androidx.core.graphics.ColorUtils;
 
 /**
  * An adaptive widget that displays the Salah (prayer) timeline.
@@ -74,6 +73,351 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
 
     private static final Map<Integer, Long> sWidgetUpdateTokens = new ConcurrentHashMap<>();
     private static final AtomicLong sSequenceGenerator = new AtomicLong(0);
+
+    private static void updateCountdown(RemoteViews rv, Context context, SharedPreferences prefs, PrayerItem next, float timeFontSize, float labelFontSize) {
+        if (next == null) return;
+
+        long diff = next.time.getTime() - System.currentTimeMillis();
+        if (diff < 0) diff = 0;
+
+        if (SdkUtils.isAtLeastAndroid7()) {
+            long base = SystemClock.elapsedRealtime() + diff;
+            rv.setChronometerCountDown(R.id.countdown_time, true);
+            rv.setChronometer(R.id.countdown_time, base, null, true);
+        } else {
+            long hours = TimeUnit.MILLISECONDS.toHours(diff);
+            long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
+            String timeLeft = hours > 0
+                ? String.format(Locale.getDefault(), "%dh:%02dm", hours, minutes)
+                : String.format(Locale.getDefault(), "%dm", minutes);
+
+            if (WidgetDAO.isTextUppercaseDisplayedOnSalahWidget(prefs)) {
+                timeLeft = timeLeft.toUpperCase(Locale.getDefault());
+            }
+            rv.setTextViewText(R.id.countdown_time, timeLeft);
+        }
+
+        rv.setTextViewTextSize(R.id.countdown_time, COMPLEX_UNIT_PX, timeFontSize);
+
+        String label = context.getString(R.string.salah_countdown_format, "", next.fullName).trim();
+        if (WidgetDAO.isTextUppercaseDisplayedOnSalahWidget(prefs)) {
+            label = label.toUpperCase(Locale.getDefault());
+        }
+
+        rv.setTextViewText(R.id.countdown_label, label);
+        rv.setTextViewTextSize(R.id.countdown_label, COMPLEX_UNIT_PX, labelFontSize);
+
+        // Colors
+        if (!WidgetDAO.isSalahWidgetDefaultCountdownTimeColor(prefs)) {
+            rv.setTextColor(R.id.countdown_time, WidgetDAO.getSalahWidgetCustomCountdownTimeColor(prefs));
+        } else {
+            rv.setTextColor(R.id.countdown_time, ContextCompat.getColor(context, R.color.digital_widget_time_color));
+        }
+
+        if (!WidgetDAO.isSalahWidgetDefaultCountdownLabelColor(prefs)) {
+            rv.setTextColor(R.id.countdown_label, WidgetDAO.getSalahWidgetCustomCountdownLabelColor(prefs));
+        } else {
+            rv.setTextColor(R.id.countdown_label, ContextCompat.getColor(context, R.color.next_alarm_widget_title_color));
+        }
+    }
+
+    private static void renderTimeline(RemoteViews rv, Context context, SharedPreferences prefs,
+                                       List<PrayerItem> prayers, int activeIndex, int mode, float fontSize,
+                                       boolean showSymbols, boolean isNarrow) {
+        rv.removeAllViews(R.id.timeline_container);
+
+        boolean shadowEnabled = WidgetDAO.isTextShadowDisplayedOnSalahWidget(prefs);
+        SimpleDateFormat timeFormat = new SimpleDateFormat(DateFormat.is24HourFormat(context) ? "HH:mm" : "h:mm a", Locale.getDefault());
+        boolean uppercase = WidgetDAO.isTextUppercaseDisplayedOnSalahWidget(prefs);
+
+        boolean isRtl = ThemeUtils.isRTL(context);
+        int itemLayoutRes;
+        if (shadowEnabled) {
+            itemLayoutRes = isRtl ? R.layout.salah_widget_item_with_shadow_rtl : R.layout.salah_widget_item_with_shadow;
+        } else {
+            itemLayoutRes = isRtl ? R.layout.salah_widget_item_rtl : R.layout.salah_widget_item;
+        }
+
+        int activeColor = WidgetDAO.isSalahWidgetDefaultTimelineActiveColor(prefs)
+            ? ContextCompat.getColor(context, R.color.digital_widget_time_color)
+            : WidgetDAO.getSalahWidgetCustomTimelineActiveColor(prefs);
+
+        int nextColor = WidgetDAO.isSalahWidgetDefaultTimelineNextColor(prefs)
+            ? ContextCompat.getColor(context, R.color.next_alarm_widget_title_color)
+            : WidgetDAO.getSalahWidgetCustomTimelineNextColor(prefs);
+
+        int standardColor = WidgetDAO.isSalahWidgetDefaultTimelineStandardColor(prefs)
+            ? ContextCompat.getColor(context, R.color.widget_text_color)
+            : WidgetDAO.getSalahWidgetCustomTimelineStandardColor(prefs);
+
+        int nextIndex = (activeIndex + 1) % prayers.size();
+
+        float effectiveFontSize = fontSize;
+        if (showSymbols && isNarrow) {
+            effectiveFontSize *= 0.9f;
+        }
+
+        for (int i = 0; i < prayers.size(); i++) {
+            PrayerItem prayer = prayers.get(i);
+            RemoteViews itemRv = new RemoteViews(context.getPackageName(), itemLayoutRes);
+
+            itemRv.setViewVisibility(R.id.mode_wide, mode == MODE_WIDE ? View.VISIBLE : View.GONE);
+            itemRv.setViewVisibility(R.id.mode_narrow, mode == MODE_NARROW ? View.VISIBLE : View.GONE);
+            itemRv.setViewVisibility(R.id.mode_compact_container, View.GONE);
+            itemRv.setViewVisibility(R.id.mode_compact_vertical, View.GONE);
+
+            String name = prayer.name;
+            String time = timeFormat.format(prayer.time);
+            if (uppercase) {
+                name = name.toUpperCase(Locale.getDefault());
+                time = time.toUpperCase(Locale.getDefault());
+            }
+
+            int color = standardColor;
+            if (i == activeIndex) color = activeColor;
+            else if (i == nextIndex) color = nextColor;
+
+            applyItemHighlight(itemRv, context, prefs, i, activeIndex, nextIndex, activeColor, nextColor);
+
+            if (mode == MODE_WIDE) {
+                itemRv.setTextViewText(R.id.label_wide, name);
+                itemRv.setTextViewText(R.id.time_wide, time);
+                itemRv.setTextColor(R.id.label_wide, color);
+                itemRv.setTextColor(R.id.time_wide, color);
+                itemRv.setTextViewTextSize(R.id.label_wide, COMPLEX_UNIT_PX, effectiveFontSize);
+                itemRv.setTextViewTextSize(R.id.time_wide, COMPLEX_UNIT_PX, effectiveFontSize);
+            } else {
+                itemRv.setTextViewText(R.id.label_narrow, name);
+                itemRv.setTextViewText(R.id.time_narrow, time);
+                itemRv.setTextColor(R.id.label_narrow, color);
+                itemRv.setTextColor(R.id.time_narrow, color);
+                itemRv.setTextViewTextSize(R.id.label_narrow, COMPLEX_UNIT_PX, effectiveFontSize * 0.8f);
+                itemRv.setTextViewTextSize(R.id.time_narrow, COMPLEX_UNIT_PX, effectiveFontSize);
+            }
+
+            rv.addView(R.id.timeline_container, itemRv);
+        }
+    }
+
+    private static void applyItemHighlight(RemoteViews itemRv, Context context, SharedPreferences prefs, int index,
+                                           int activeIndex, int nextIndex, int activeColor, int nextColor) {
+        if (!WidgetDAO.isItemHighlightDisplayedOnSalahWidget(prefs)) {
+            itemRv.setViewVisibility(R.id.item_background, View.GONE);
+            return;
+        }
+
+        if (index == activeIndex || index == nextIndex) {
+            int highlightColor;
+            if (index == activeIndex) {
+                highlightColor = WidgetDAO.isSalahWidgetItemActiveHighlightDefaultColor(prefs)
+                    ? ColorUtils.setAlphaComponent(activeColor, 0x4D) // ~30% alpha
+                    : WidgetDAO.getSalahWidgetItemActiveHighlightColor(prefs);
+            } else {
+                highlightColor = WidgetDAO.isSalahWidgetItemNextHighlightDefaultColor(prefs)
+                    ? ColorUtils.setAlphaComponent(nextColor, 0x26) // ~15% alpha
+                    : WidgetDAO.getSalahWidgetItemNextHighlightColor(prefs);
+            }
+
+            int widgetBg = WidgetDAO.isSalahWidgetDefaultBackgroundColor(prefs)
+                ? ContextCompat.getColor(context, R.color.widget_background_color)
+                : WidgetDAO.getSalahWidgetBackgroundColor(prefs);
+            int compositedColor = ColorUtils.compositeColors(highlightColor, widgetBg);
+
+            itemRv.setViewVisibility(R.id.item_background, View.VISIBLE);
+            itemRv.setInt(R.id.item_background, "setColorFilter", compositedColor);
+        } else {
+            itemRv.setViewVisibility(R.id.item_background, View.GONE);
+        }
+    }
+
+    private static int getMinNarrowWidthDp(Context context) {
+        return context.getResources().getInteger(R.integer.salah_widget_min_narrow_width_dp);
+    }
+
+    private static int getLayoutMode(Context context, float widthDp, boolean showSymbols) {
+        if (showSymbols) return MODE_WIDE;
+        if (widthDp <= getMinNarrowWidthDp(context)) return MODE_NARROW;
+        return MODE_WIDE;
+    }
+
+    private static void configureBackground(RemoteViews rv, Context context, SharedPreferences prefs, int widthPx, int heightPx) {
+        if (!WidgetDAO.isBackgroundDisplayedOnSalahWidget(prefs) || widthPx <= 0 || heightPx <= 0) {
+            rv.setImageViewResource(R.id.widget_background, 0);
+            return;
+        }
+
+        int radius = (int) dpToPx(WidgetDAO.isSalahWidgetBackgroundCornerRadiusCustomizable(prefs)
+            ? WidgetDAO.getSalahWidgetBackgroundCornerRadius(prefs)
+            : 24, context.getResources().getDisplayMetrics());
+
+        int color = WidgetDAO.isSalahWidgetDefaultBackgroundColor(prefs)
+            ? ContextCompat.getColor(context, R.color.widget_background_color)
+            : WidgetDAO.getSalahWidgetBackgroundColor(prefs);
+
+        if (SdkUtils.isAtLeastAndroid12()) {
+            if (WidgetDAO.isSalahWidgetDefaultBackgroundColor(prefs)) {
+                Icon dayIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorDay(context), radius);
+                Icon nightIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorNight(context), radius);
+                rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, dayIcon, nightIcon);
+            } else {
+                Icon icon = WidgetUtils.createRoundedIcon(widthPx, heightPx, color, radius);
+                rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, icon);
+            }
+        } else {
+            Icon icon = WidgetUtils.createRoundedIcon(widthPx, heightPx, color, radius);
+            rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, icon);
+        }
+    }
+
+    private static void configurePadding(RemoteViews rv, Context context, SharedPreferences prefs) {
+        int padding = (int) dpToPx(WidgetDAO.isSalahWidgetHorizontalPaddingApplied(prefs)
+            ? 20
+            : 0, context.getResources().getDisplayMetrics());
+        rv.setViewPadding(R.id.salah_widget_container, padding, padding, padding, padding);
+    }
+
+    private static SalahCalculator.SalahTimes getSalahTimes(Context context, SharedPreferences prefs, Date date) {
+        String latStr = prefs.getString(PreferencesKeys.KEY_SALAH_LATITUDE, null);
+        String lonStr = prefs.getString(PreferencesKeys.KEY_SALAH_LONGITUDE, null);
+        if (latStr == null || lonStr == null) return null;
+        try {
+            double lat = Double.parseDouble(latStr);
+            double lon = Double.parseDouble(lonStr);
+            String methodStr = prefs.getString(PreferencesKeys.KEY_SALAH_CALC_METHOD, CalculationMethod.MUSLIM_WORLD_LEAGUE.name());
+            return SalahCalculator.calculateAllSalahTimes(context, date, lat, lon, CalculationMethod.valueOf(methodStr));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static List<PrayerItem> getAllPrayers(Context context, SalahCalculator.SalahTimes times, SharedPreferences prefs, List<AlarmInstance> instances) {
+        String madhabStr = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
+        boolean isShafi = "SHAFI".equals(madhabStr);
+        boolean showBothAsr = WidgetDAO.isSalahWidgetShowBothAsrs(prefs);
+        boolean showSymbols = WidgetDAO.isSalahWidgetSymbolsVisible(prefs);
+
+        List<PrayerItem> items = new ArrayList<>();
+        if (WidgetDAO.isSalahWidgetTahajjudVisible(prefs) && times.tahajjud != null) {
+            String label = context.getString(R.string.tahajjud_label);
+            items.add(new PrayerItem(showSymbols ? "🌌" : label, label, times.tahajjud));
+        }
+        if (WidgetDAO.isSalahWidgetFajrVisible(prefs)) {
+            String label = context.getString(R.string.fajr_label);
+            items.add(new PrayerItem(showSymbols ? "🌌" : label, label, times.fajr));
+        }
+        if (WidgetDAO.isSalahWidgetSunriseVisible(prefs)) {
+            String label = context.getString(R.string.sunrise_label);
+            items.add(new PrayerItem(showSymbols ? "🌅" : label, label, times.sunrise));
+        }
+        if (WidgetDAO.isSalahWidgetDhuhrVisible(prefs)) {
+            String label = context.getString(R.string.dhuhr_label);
+            items.add(new PrayerItem(showSymbols ? "☀️" : label, label, times.dhuhr));
+        }
+
+        if (showBothAsr) {
+            if (WidgetDAO.isSalahWidgetAsrShafiVisible(prefs)) {
+                String label = context.getString(R.string.asr_shafii_label);
+                items.add(new PrayerItem(showSymbols ? "🌤️" : label, label, times.asrShafi));
+            }
+            if (WidgetDAO.isSalahWidgetAsrHanafiVisible(prefs)) {
+                String label = context.getString(R.string.asr_hanafi_label);
+                items.add(new PrayerItem(showSymbols ? "⛅" : label, label, times.asrHanafi));
+            }
+        } else {
+            if (WidgetDAO.isSalahWidgetAsrVisible(prefs)) {
+                String label = context.getString(R.string.asr_label);
+                String name = showSymbols ? (isShafi ? "🌤️" : "⛅") : label;
+                items.add(new PrayerItem(name, label, isShafi ? times.asrShafi : times.asrHanafi));
+            }
+        }
+
+        if (WidgetDAO.isSalahWidgetMaghribVisible(prefs)) {
+            String label = context.getString(R.string.maghrib_label);
+            items.add(new PrayerItem(showSymbols ? "🌇" : label, label, times.maghrib));
+        }
+        if (WidgetDAO.isSalahWidgetIshaVisible(prefs)) {
+            String label = context.getString(R.string.isha_label);
+            items.add(new PrayerItem(showSymbols ? "🌙" : label, label, times.isha));
+        }
+
+        if (WidgetDAO.isSalahWidgetShowAlarms(prefs) && instances != null) {
+            Date now = new Date();
+            for (AlarmInstance instance : instances) {
+                if (WidgetDAO.isSalahWidgetRuleVisible(prefs, instance.mRelationalRuleId)) {
+                    long timeMillis = instance.getAlarmTime().getTimeInMillis();
+                    long diff = timeMillis - now.getTime();
+
+                    // Show if within the NEXT 24h (with 1m grace)
+                    if (diff > -TimeUnit.MINUTES.toMillis(1) && diff < TimeUnit.HOURS.toMillis(24)) {
+                        String label = instance.mLabel;
+                        Date ruleTime = new Date(timeMillis);
+                        if (WidgetDAO.isSalahWidgetSymbolsVisible(getDefaultSharedPreferences(context))) {
+                            items.add(new PrayerItem("🔔", label, ruleTime, instance.mRelationalRuleId));
+                        } else {
+                            items.add(new PrayerItem(label, label, ruleTime, instance.mRelationalRuleId));
+                        }
+                    }
+                }
+            }
+        }
+
+        Collections.sort(items, (o1, o2) -> o1.time.compareTo(o2.time));
+
+        return items;
+    }
+
+    private static int getActivePrayerIndex(List<PrayerItem> items) {
+        Date now = new Date();
+        if (items.isEmpty()) return 0;
+
+        for (int i = 0; i < items.size() - 1; i++) {
+            if (now.after(items.get(i).time) && now.before(items.get(i + 1).time)) {
+                return i;
+            }
+        }
+
+        PrayerItem lastItem = items.get(items.size() - 1);
+        PrayerItem firstItem = items.get(0);
+        String lastItemName = lastItem.fullName != null ? lastItem.fullName : lastItem.name;
+        if (lastItemName != null && lastItemName.contains("Isha")) {
+            if (now.after(lastItem.time) || now.before(firstItem.time)) {
+                return items.size() - 1;
+            }
+        } else {
+            if (now.after(lastItem.time) && now.before(firstItem.time)) {
+                return items.size() - 1;
+            }
+        }
+
+        for (int i = items.size() - 1; i >= 0; i--) {
+            if (now.after(items.get(i).time)) {
+                return i;
+            }
+        }
+
+        return 0;
+    }
+
+    @Keep
+    public static void updateAppWidget(Context context, AppWidgetManager wm, int widgetId) {
+        new SalahTimelineWidgetProvider().relayoutWidget(context, wm, widgetId, null);
+    }
+
+    private static PrayerItem getNextPrayerFromItems(Context context, List<PrayerItem> items, SharedPreferences prefs) {
+        Date now = new Date();
+        for (PrayerItem item : items) {
+            if (item.ruleId == -1 && now.before(item.time)) return item;
+        }
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.DAY_OF_YEAR, 1);
+        SalahCalculator.SalahTimes tomorrowSalahTimes = getSalahTimes(context, prefs, cal.getTime());
+        if (tomorrowSalahTimes != null) {
+            boolean showSymbols = WidgetDAO.isSalahWidgetSymbolsVisible(prefs);
+            String label = context.getString(R.string.fajr_label);
+            return new PrayerItem(showSymbols ? "🌌" : label, label, tomorrowSalahTimes.fajr);
+        }
+        return null;
+    }
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -134,8 +478,8 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
     private RemoteViews buildRemoteViews(Context context, Bundle options, boolean portrait, SalahCalculator.SalahTimes salahTimes, List<PrayerItem> allPrayers) {
         SharedPreferences prefs = getDefaultSharedPreferences(context);
         RemoteViews rv = new RemoteViews(context.getPackageName(), WidgetDAO.isTextShadowDisplayedOnSalahWidget(prefs)
-                ? R.layout.appwidget_salah_timeline_with_shadow
-                : R.layout.appwidget_salah_timeline);
+            ? R.layout.appwidget_salah_timeline_with_shadow
+            : R.layout.appwidget_salah_timeline);
 
         if (salahTimes == null) {
             rv.setTextViewText(R.id.countdown_time, "Set Location");
@@ -201,220 +545,18 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         return rv;
     }
 
-    private static void updateCountdown(RemoteViews rv, Context context, SharedPreferences prefs, PrayerItem next, float timeFontSize, float labelFontSize) {
-        if (next == null) return;
-
-        long diff = next.time.getTime() - System.currentTimeMillis();
-        if (diff < 0) diff = 0;
-
-        if (SdkUtils.isAtLeastAndroid7()) {
-            long base = SystemClock.elapsedRealtime() + diff;
-            rv.setChronometerCountDown(R.id.countdown_time, true);
-            rv.setChronometer(R.id.countdown_time, base, null, true);
-        } else {
-            long hours = TimeUnit.MILLISECONDS.toHours(diff);
-            long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
-            String timeLeft = hours > 0
-                ? String.format(Locale.getDefault(), "%dh:%02dm", hours, minutes)
-                : String.format(Locale.getDefault(), "%dm", minutes);
-
-            if (WidgetDAO.isTextUppercaseDisplayedOnSalahWidget(prefs)) {
-                timeLeft = timeLeft.toUpperCase(Locale.getDefault());
-            }
-            rv.setTextViewText(R.id.countdown_time, timeLeft);
-        }
-
-        rv.setTextViewTextSize(R.id.countdown_time, COMPLEX_UNIT_PX, timeFontSize);
-
-        String label = context.getString(R.string.salah_countdown_format, "", next.fullName).trim();
-        if (WidgetDAO.isTextUppercaseDisplayedOnSalahWidget(prefs)) {
-            label = label.toUpperCase(Locale.getDefault());
-        }
-
-        rv.setTextViewText(R.id.countdown_label, label);
-        rv.setTextViewTextSize(R.id.countdown_label, COMPLEX_UNIT_PX, labelFontSize);
-
-        // Colors
-        if (!WidgetDAO.isSalahWidgetDefaultCountdownTimeColor(prefs)) {
-            rv.setTextColor(R.id.countdown_time, WidgetDAO.getSalahWidgetCustomCountdownTimeColor(prefs));
-        } else {
-            rv.setTextColor(R.id.countdown_time, ContextCompat.getColor(context, R.color.digital_widget_time_color));
-        }
-
-        if (!WidgetDAO.isSalahWidgetDefaultCountdownLabelColor(prefs)) {
-            rv.setTextColor(R.id.countdown_label, WidgetDAO.getSalahWidgetCustomCountdownLabelColor(prefs));
-        } else {
-            rv.setTextColor(R.id.countdown_label, ContextCompat.getColor(context, R.color.next_alarm_widget_title_color));
-        }
-    }
-
-    private static void renderTimeline(RemoteViews rv, Context context, SharedPreferences prefs,
-                                      List<PrayerItem> prayers, int activeIndex, int mode, float fontSize,
-                                      boolean showSymbols, boolean isNarrow) {
-        rv.removeAllViews(R.id.timeline_container);
-
-        boolean shadowEnabled = WidgetDAO.isTextShadowDisplayedOnSalahWidget(prefs);
-        SimpleDateFormat timeFormat = new SimpleDateFormat(DateFormat.is24HourFormat(context) ? "HH:mm" : "h:mm a", Locale.getDefault());
-        boolean uppercase = WidgetDAO.isTextUppercaseDisplayedOnSalahWidget(prefs);
-
-        boolean isRtl = ThemeUtils.isRTL(context);
-        int itemLayoutRes;
-        if (shadowEnabled) {
-            itemLayoutRes = isRtl ? R.layout.salah_widget_item_with_shadow_rtl : R.layout.salah_widget_item_with_shadow;
-        } else {
-            itemLayoutRes = isRtl ? R.layout.salah_widget_item_rtl : R.layout.salah_widget_item;
-        }
-
-        int activeColor = WidgetDAO.isSalahWidgetDefaultTimelineActiveColor(prefs)
-                ? ContextCompat.getColor(context, R.color.digital_widget_time_color)
-                : WidgetDAO.getSalahWidgetCustomTimelineActiveColor(prefs);
-
-        int nextColor = WidgetDAO.isSalahWidgetDefaultTimelineNextColor(prefs)
-                ? ContextCompat.getColor(context, R.color.next_alarm_widget_title_color)
-                : WidgetDAO.getSalahWidgetCustomTimelineNextColor(prefs);
-
-        int standardColor = WidgetDAO.isSalahWidgetDefaultTimelineStandardColor(prefs)
-                ? ContextCompat.getColor(context, R.color.widget_text_color)
-                : WidgetDAO.getSalahWidgetCustomTimelineStandardColor(prefs);
-
-        int nextIndex = (activeIndex + 1) % prayers.size();
-
-        float effectiveFontSize = fontSize;
-        if (showSymbols && isNarrow) {
-            effectiveFontSize *= 0.9f;
-        }
-
-        for (int i = 0; i < prayers.size(); i++) {
-            PrayerItem prayer = prayers.get(i);
-            RemoteViews itemRv = new RemoteViews(context.getPackageName(), itemLayoutRes);
-
-            itemRv.setViewVisibility(R.id.mode_wide, mode == MODE_WIDE ? View.VISIBLE : View.GONE);
-            itemRv.setViewVisibility(R.id.mode_narrow, mode == MODE_NARROW ? View.VISIBLE : View.GONE);
-            itemRv.setViewVisibility(R.id.mode_compact_container, View.GONE);
-            itemRv.setViewVisibility(R.id.mode_compact_vertical, View.GONE);
-
-            String name = prayer.name;
-            String time = timeFormat.format(prayer.time);
-            if (uppercase) {
-                name = name.toUpperCase(Locale.getDefault());
-                time = time.toUpperCase(Locale.getDefault());
-            }
-
-            int color = standardColor;
-            if (i == activeIndex) color = activeColor;
-            else if (i == nextIndex) color = nextColor;
-
-            applyItemHighlight(itemRv, context, prefs, i, activeIndex, nextIndex, activeColor, nextColor);
-
-            if (mode == MODE_WIDE) {
-                itemRv.setTextViewText(R.id.label_wide, name);
-                itemRv.setTextViewText(R.id.time_wide, time);
-                itemRv.setTextColor(R.id.label_wide, color);
-                itemRv.setTextColor(R.id.time_wide, color);
-                itemRv.setTextViewTextSize(R.id.label_wide, COMPLEX_UNIT_PX, effectiveFontSize);
-                itemRv.setTextViewTextSize(R.id.time_wide, COMPLEX_UNIT_PX, effectiveFontSize);
-            } else {
-                itemRv.setTextViewText(R.id.label_narrow, name);
-                itemRv.setTextViewText(R.id.time_narrow, time);
-                itemRv.setTextColor(R.id.label_narrow, color);
-                itemRv.setTextColor(R.id.time_narrow, color);
-                itemRv.setTextViewTextSize(R.id.label_narrow, COMPLEX_UNIT_PX, effectiveFontSize * 0.8f);
-                itemRv.setTextViewTextSize(R.id.time_narrow, COMPLEX_UNIT_PX, effectiveFontSize);
-            }
-
-            rv.addView(R.id.timeline_container, itemRv);
-        }
-    }
-
-    private static void applyItemHighlight(RemoteViews itemRv, Context context, SharedPreferences prefs, int index,
-                                          int activeIndex, int nextIndex, int activeColor, int nextColor) {
-        if (!WidgetDAO.isItemHighlightDisplayedOnSalahWidget(prefs)) {
-            itemRv.setViewVisibility(R.id.item_background, View.GONE);
-            return;
-        }
-
-        if (index == activeIndex || index == nextIndex) {
-            int highlightColor;
-            if (index == activeIndex) {
-                highlightColor = WidgetDAO.isSalahWidgetItemActiveHighlightDefaultColor(prefs)
-                        ? ColorUtils.setAlphaComponent(activeColor, 0x4D) // ~30% alpha
-                        : WidgetDAO.getSalahWidgetItemActiveHighlightColor(prefs);
-            } else {
-                highlightColor = WidgetDAO.isSalahWidgetItemNextHighlightDefaultColor(prefs)
-                        ? ColorUtils.setAlphaComponent(nextColor, 0x26) // ~15% alpha
-                        : WidgetDAO.getSalahWidgetItemNextHighlightColor(prefs);
-            }
-
-            int widgetBg = WidgetDAO.isSalahWidgetDefaultBackgroundColor(prefs)
-                    ? ContextCompat.getColor(context, R.color.widget_background_color)
-                    : WidgetDAO.getSalahWidgetBackgroundColor(prefs);
-            int compositedColor = ColorUtils.compositeColors(highlightColor, widgetBg);
-
-            itemRv.setViewVisibility(R.id.item_background, View.VISIBLE);
-            itemRv.setInt(R.id.item_background, "setColorFilter", compositedColor);
-        } else {
-            itemRv.setViewVisibility(R.id.item_background, View.GONE);
-        }
-    }
-
-    private static int getMinNarrowWidthDp(Context context) {
-        return context.getResources().getInteger(R.integer.salah_widget_min_narrow_width_dp);
-    }
-
-    private static int getLayoutMode(Context context, float widthDp, boolean showSymbols) {
-        if (showSymbols) return MODE_WIDE;
-        if (widthDp <= getMinNarrowWidthDp(context)) return MODE_NARROW;
-        return MODE_WIDE;
-    }
-
-    private static void configureBackground(RemoteViews rv, Context context, SharedPreferences prefs, int widthPx, int heightPx) {
-        if (!WidgetDAO.isBackgroundDisplayedOnSalahWidget(prefs) || widthPx <= 0 || heightPx <= 0) {
-            rv.setImageViewResource(R.id.widget_background, 0);
-            return;
-        }
-
-        int radius = (int) dpToPx(WidgetDAO.isSalahWidgetBackgroundCornerRadiusCustomizable(prefs)
-            ? WidgetDAO.getSalahWidgetBackgroundCornerRadius(prefs)
-            : 24, context.getResources().getDisplayMetrics());
-
-        int color = WidgetDAO.isSalahWidgetDefaultBackgroundColor(prefs)
-                ? ContextCompat.getColor(context, R.color.widget_background_color)
-                : WidgetDAO.getSalahWidgetBackgroundColor(prefs);
-
-        if (SdkUtils.isAtLeastAndroid12()) {
-             if (WidgetDAO.isSalahWidgetDefaultBackgroundColor(prefs)) {
-                 Icon dayIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorDay(context), radius);
-                 Icon nightIcon = WidgetUtils.createRoundedIcon(widthPx, heightPx, WidgetUtils.getBackgroundColorNight(context), radius);
-                 rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, dayIcon, nightIcon);
-             } else {
-                 Icon icon = WidgetUtils.createRoundedIcon(widthPx, heightPx, color, radius);
-                 rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, icon);
-             }
-        } else {
-             Icon icon = WidgetUtils.createRoundedIcon(widthPx, heightPx, color, radius);
-             rv.setIcon(R.id.widget_background, METHOD_SET_IMAGE_ICON, icon);
-        }
-    }
-
-    private static void configurePadding(RemoteViews rv, Context context, SharedPreferences prefs) {
-        int padding = (int) dpToPx(WidgetDAO.isSalahWidgetHorizontalPaddingApplied(prefs)
-                ? 20
-                : 0, context.getResources().getDisplayMetrics());
-        rv.setViewPadding(R.id.salah_widget_container, padding, padding, padding, padding);
-    }
-
     private DigitalWidgetSizes optimizeSizes(Context context, int targetWidthPx, int targetHeightPx,
-                                           int maxFontSize, int mode, List<PrayerItem> prayers,
-                                           boolean isCountdownVisible, boolean isHeight1,
-                                           boolean showSymbols, boolean isNarrow) {
+                                             int maxFontSize, int mode, List<PrayerItem> prayers,
+                                             boolean isCountdownVisible, boolean isHeight1,
+                                             boolean showSymbols, boolean isNarrow) {
 
         SharedPreferences prefs = getDefaultSharedPreferences(context);
         boolean shadowEnabled = WidgetDAO.isTextShadowDisplayedOnSalahWidget(prefs);
         LayoutInflater inflater = LayoutInflater.from(context);
         @SuppressLint("InflateParams")
         View sizer = inflater.inflate(shadowEnabled
-                ? R.layout.appwidget_salah_timeline_sizer_with_shadow
-                : R.layout.appwidget_salah_timeline_sizer, null);
+            ? R.layout.appwidget_salah_timeline_sizer_with_shadow
+            : R.layout.appwidget_salah_timeline_sizer, null);
 
         View countdownContainer = sizer.findViewById(R.id.countdown_container);
         if (countdownContainer != null) {
@@ -440,11 +582,11 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         }
 
         int padding = (int) dpToPx(WidgetDAO.isSalahWidgetHorizontalPaddingApplied(prefs)
-                ? 20
-                : 0, context.getResources().getDisplayMetrics());
+            ? 20
+            : 0, context.getResources().getDisplayMetrics());
         sizer.setPadding(padding, padding, padding, padding);
 
-        DigitalWidgetSizes template = new DigitalWidgetSizes(targetWidthPx, targetHeightPx, (int)dpToPx(maxFontSize, context.getResources().getDisplayMetrics()));
+        DigitalWidgetSizes template = new DigitalWidgetSizes(targetWidthPx, targetHeightPx, (int) dpToPx(maxFontSize, context.getResources().getDisplayMetrics()));
 
         // Improved scaling: use a smaller ratio (1.5f) to let timeline items grow even more
         DigitalWidgetSizes low = measure(template, 10, sizer, mode, prayers, isCountdownVisible, isHeight1, showSymbols, isNarrow);
@@ -462,7 +604,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
     }
 
     private DigitalWidgetSizes measure(DigitalWidgetSizes template, int fontSizePx, View sizer, int mode, List<PrayerItem> prayers,
-                                     boolean isCountdownVisible, boolean isHeight1, boolean showSymbols, boolean isNarrow) {
+                                       boolean isCountdownVisible, boolean isHeight1, boolean showSymbols, boolean isNarrow) {
         DigitalWidgetSizes measured = template.newSize();
         measured.setWidgetFontSizePx(fontSizePx, 1.5f);
 
@@ -479,7 +621,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         TextView timeView = sizer.findViewById(R.id.countdown_time);
         if (timeView != null) {
             timeView.setTextSize(COMPLEX_UNIT_PX, measured.mWidgetFontSizePx);
-            timeView.setText("11h:59m");
+            timeView.setText(sizer.getContext().getString(R.string.widget_measurement_time_placeholder));
         }
 
         TextView labelView = sizer.findViewById(R.id.countdown_label);
@@ -505,7 +647,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
                         tvWide.setTextSize(COMPLEX_UNIT_PX, effectiveFontSize);
                     }
                     if (tvTimeWide != null) {
-                        tvTimeWide.setText("11:59 PM");
+                        tvTimeWide.setText(sizer.getContext().getString(R.string.widget_measurement_time_placeholder));
                         tvTimeWide.setTextSize(COMPLEX_UNIT_PX, effectiveFontSize);
                     }
                     View modeWide = item.findViewById(R.id.mode_wide);
@@ -518,7 +660,7 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
                         tvNarrow.setTextSize(COMPLEX_UNIT_PX, effectiveFontSize * 0.8f);
                     }
                     if (tvTimeNarrow != null) {
-                        tvTimeNarrow.setText("11:59 PM");
+                        tvTimeNarrow.setText(sizer.getContext().getString(R.string.widget_measurement_time_placeholder));
                         tvTimeNarrow.setTextSize(COMPLEX_UNIT_PX, effectiveFontSize);
                     }
                     View modeWide = item.findViewById(R.id.mode_wide);
@@ -539,119 +681,23 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         return measured;
     }
 
-    private static SalahCalculator.SalahTimes getSalahTimes(Context context, SharedPreferences prefs, Date date) {
-        String latStr = prefs.getString(PreferencesKeys.KEY_SALAH_LATITUDE, null);
-        String lonStr = prefs.getString(PreferencesKeys.KEY_SALAH_LONGITUDE, null);
-        if (latStr == null || lonStr == null) return null;
-        try {
-            double lat = Double.parseDouble(latStr);
-            double lon = Double.parseDouble(lonStr);
-            String methodStr = prefs.getString(PreferencesKeys.KEY_SALAH_CALC_METHOD, CalculationMethod.MUSLIM_WORLD_LEAGUE.name());
-            return SalahCalculator.calculateAllSalahTimes(context, date, lat, lon, CalculationMethod.valueOf(methodStr));
-        } catch (Exception e) { return null; }
-    }
-
-    private static List<PrayerItem> getAllPrayers(Context context, SalahCalculator.SalahTimes times, SharedPreferences prefs, List<AlarmInstance> instances) {
-        String madhabStr = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
-        boolean isShafi = "SHAFI".equals(madhabStr);
-        boolean showBothAsr = WidgetDAO.isSalahWidgetShowBothAsrs(prefs);
-        boolean showSymbols = WidgetDAO.isSalahWidgetSymbolsVisible(prefs);
-
-        List<PrayerItem> items = new ArrayList<>();
-        if (WidgetDAO.isSalahWidgetFajrVisible(prefs)) {
-            String label = context.getString(R.string.fajr_label);
-            items.add(new PrayerItem(showSymbols ? "🌌" : label, label, times.fajr));
-        }
-        if (WidgetDAO.isSalahWidgetSunriseVisible(prefs)) {
-            String label = context.getString(R.string.sunrise_label);
-            items.add(new PrayerItem(showSymbols ? "🌅" : label, label, times.sunrise));
-        }
-        if (WidgetDAO.isSalahWidgetDhuhrVisible(prefs)) {
-            String label = context.getString(R.string.dhuhr_label);
-            items.add(new PrayerItem(showSymbols ? "☀️" : label, label, times.dhuhr));
-        }
-
-        if (showBothAsr) {
-            if (WidgetDAO.isSalahWidgetAsrShafiVisible(prefs)) {
-                String label = context.getString(R.string.asr_shafii_label);
-                items.add(new PrayerItem(showSymbols ? "🌤️" : label, label, times.asrShafi));
-            }
-            if (WidgetDAO.isSalahWidgetAsrHanafiVisible(prefs)) {
-                String label = context.getString(R.string.asr_hanafi_label);
-                items.add(new PrayerItem(showSymbols ? "⛅" : label, label, times.asrHanafi));
-            }
-        } else {
-            if (WidgetDAO.isSalahWidgetAsrVisible(prefs)) {
-                String label = context.getString(R.string.asr_label);
-                String name = showSymbols ? (isShafi ? "🌤️" : "⛅") : label;
-                items.add(new PrayerItem(name, label, isShafi ? times.asrShafi : times.asrHanafi));
-            }
-        }
-
-        if (WidgetDAO.isSalahWidgetMaghribVisible(prefs)) {
-            String label = context.getString(R.string.maghrib_label);
-            items.add(new PrayerItem(showSymbols ? "🌇" : label, label, times.maghrib));
-        }
-        if (WidgetDAO.isSalahWidgetIshaVisible(prefs)) {
-            String label = context.getString(R.string.isha_label);
-            items.add(new PrayerItem(showSymbols ? "🌙" : label, label, times.isha));
-        }
-
-        if (WidgetDAO.isSalahWidgetShowAlarms(prefs) && instances != null) {
-            Date now = new Date();
-            for (AlarmInstance instance : instances) {
-                if (WidgetDAO.isSalahWidgetRuleVisible(prefs, instance.mRelationalRuleId)) {
-                    long timeMillis = instance.getAlarmTime().getTimeInMillis();
-                    long diff = timeMillis - now.getTime();
-
-                    // Show if within the NEXT 24h (with 1m grace)
-                    if (diff > -TimeUnit.MINUTES.toMillis(1) && diff < TimeUnit.HOURS.toMillis(24)) {
-                        String label = instance.mLabel;
-                        Date ruleTime = new Date(timeMillis);
-                        if (WidgetDAO.isSalahWidgetSymbolsVisible(getDefaultSharedPreferences(context))) {
-                            items.add(new PrayerItem("🔔", label, ruleTime, instance.mRelationalRuleId));
-                        } else {
-                            items.add(new PrayerItem(label, label, ruleTime, instance.mRelationalRuleId));
-                        }
-                    }
-                }
-            }
-            Collections.sort(items, (o1, o2) -> o1.time.compareTo(o2.time));
-        }
-
-        return items;
-    }
-
-    private static int getActivePrayerIndex(List<PrayerItem> items) {
-        Date now = new Date();
-        for (int i = items.size() - 1; i >= 0; i--) { if (now.after(items.get(i).time)) return i; }
-        return items.size() - 1;
-    }
-
-    @Keep
-    public static void updateAppWidget(Context context, AppWidgetManager wm, int widgetId) {
-        new SalahTimelineWidgetProvider().relayoutWidget(context, wm, widgetId, null);
-    }
-
-    private static PrayerItem getNextPrayerFromItems(Context context, List<PrayerItem> items, SharedPreferences prefs) {
-        Date now = new Date();
-        for (PrayerItem item : items) {
-            if (item.ruleId == -1 && now.before(item.time)) return item;
-        }
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.DAY_OF_YEAR, 1);
-        SalahCalculator.SalahTimes tomorrowSalahTimes = getSalahTimes(context, prefs, cal.getTime());
-        if (tomorrowSalahTimes != null) {
-            boolean showSymbols = WidgetDAO.isSalahWidgetSymbolsVisible(prefs);
-            String label = context.getString(R.string.fajr_label);
-            return new PrayerItem(showSymbols ? "🌌" : label, label, tomorrowSalahTimes.fajr);
-        }
-        return null;
-    }
-
     private static class PrayerItem {
-        String name; String fullName; Date time; long ruleId = -1;
-        PrayerItem(String name, String fullName, Date time) { this.name = name; this.fullName = fullName; this.time = time; }
-        PrayerItem(String name, String fullName, Date time, long ruleId) { this.name = name; this.fullName = fullName; this.time = time; this.ruleId = ruleId; }
+        String name;
+        String fullName;
+        Date time;
+        long ruleId = -1;
+
+        PrayerItem(String name, String fullName, Date time) {
+            this.name = name;
+            this.fullName = fullName;
+            this.time = time;
+        }
+
+        PrayerItem(String name, String fullName, Date time, long ruleId) {
+            this.name = name;
+            this.fullName = fullName;
+            this.time = time;
+            this.ruleId = ruleId;
+        }
     }
 }
