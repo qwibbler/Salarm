@@ -30,6 +30,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
     private int mAppWidgetId = INVALID_APPWIDGET_ID;
 
     SwitchPreferenceCompat mDisplayTextUppercasePref;
+    SwitchPreferenceCompat mShowCountdownPref;
     SwitchPreferenceCompat mShowSymbolsPref;
     SwitchPreferenceCompat mDisplayTextShadowPref;
     SwitchPreferenceCompat mShowBackgroundPref;
@@ -56,6 +57,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
         addPreferencesFromResource(R.xml.settings_customize_salah_countdown_widget);
 
         mDisplayTextUppercasePref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_UPPERCASE);
+        mShowCountdownPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN);
         mShowSymbolsPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS);
         mDisplayTextShadowPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_SHADOW);
         mShowBackgroundPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_BACKGROUND);
@@ -94,7 +96,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
 
     @Override
     public void onDestroy() {
-        nullifyPreferenceListeners(mDisplayTextUppercasePref, mShowSymbolsPref, mDisplayTextShadowPref, mShowBackgroundPref,
+        nullifyPreferenceListeners(mDisplayTextUppercasePref, mShowCountdownPref, mShowSymbolsPref, mDisplayTextShadowPref, mShowBackgroundPref,
             mCustomizeBackgroundCornerRadiusPref, mBackgroundCornerRadiusPref, mApplyHorizontalPaddingPref,
             mDefaultBackgroundColorPref, mCustomBackgroundColorPref, mDefaultTimeColorPref, mCustomTimeColorPref,
             mDefaultLabelColorPref, mCustomLabelColorPref, mMaxFontSizePref);
@@ -106,7 +108,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
     public boolean onPreferenceChange(Preference pref, Object newValue) {
         String key = pref.getKey();
         switch (key) {
-            case KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_UPPERCASE, KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS,
+            case KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_UPPERCASE, KEY_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN, KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS,
                  KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_SHADOW,
                  KEY_SALAH_COUNTDOWN_WIDGET_APPLY_HORIZONTAL_PADDING ->
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
@@ -163,6 +165,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
 
     private void setupPreferences() {
         mDisplayTextUppercasePref.setOnPreferenceChangeListener(this);
+        mShowCountdownPref.setOnPreferenceChangeListener(this);
         mShowSymbolsPref.setOnPreferenceChangeListener(this);
         mDisplayTextShadowPref.setOnPreferenceChangeListener(this);
         mShowBackgroundPref.setOnPreferenceChangeListener(this);
@@ -199,6 +202,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
 
     private void saveCheckedPreferenceStates() {
         mDisplayTextUppercasePref.setChecked(WidgetDAO.isTextUppercaseDisplayedOnSalahCountdownWidget(mPrefs));
+        mShowCountdownPref.setChecked(WidgetDAO.isSalahCountdownWidgetShowCountdown(mPrefs));
         mShowSymbolsPref.setChecked(WidgetDAO.isSalahCountdownWidgetSymbolsVisible(mPrefs));
         mDisplayTextShadowPref.setChecked(WidgetDAO.isTextShadowDisplayedOnSalahCountdownWidget(mPrefs));
         mShowBackgroundPref.setChecked(WidgetDAO.isBackgroundDisplayedOnSalahCountdownWidget(mPrefs));
@@ -219,6 +223,7 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
 
     private void nullifyAllPrefs() {
         mDisplayTextUppercasePref = null;
+        mShowCountdownPref = null;
         mShowSymbolsPref = null;
         mDisplayTextShadowPref = null;
         mShowBackgroundPref = null;

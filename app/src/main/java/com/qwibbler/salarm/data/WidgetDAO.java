@@ -811,6 +811,10 @@ public final class WidgetDAO {
         return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_UPPERCASE, DEFAULT_WIDGET_TEXT_UPPERCASE_DISPLAYED);
     }
 
+    public static boolean isSalahCountdownWidgetShowCountdown(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN, DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN);
+    }
+
     public static boolean isTextShadowDisplayedOnSalahCountdownWidget(SharedPreferences prefs) {
         return prefs.getBoolean(KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_SHADOW, DEFAULT_WIDGET_TEXT_SHADOW_DISPLAYED);
     }

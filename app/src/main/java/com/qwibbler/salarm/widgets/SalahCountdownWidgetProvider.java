@@ -21,6 +21,7 @@ import android.content.SharedPreferences;
 import android.graphics.drawable.Icon;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.text.format.DateFormat;
 import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -164,29 +165,41 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
             return;
         }
 
-        long diff = next.time.getTime() - System.currentTimeMillis();
-        if (diff < 0) diff = 0;
+        boolean showCountdown = WidgetDAO.isSalahCountdownWidgetShowCountdown(prefs);
 
-        if (SdkUtils.isAtLeastAndroid7()) {
-            long base = SystemClock.elapsedRealtime() + diff;
-            rv.setChronometerCountDown(R.id.countdown_time, true);
-            rv.setChronometer(R.id.countdown_time, base, null, true);
-        } else {
-            long hours = TimeUnit.MILLISECONDS.toHours(diff);
-            long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
-            String timeLeft = hours > 0
-                ? String.format(Locale.getDefault(), "%dh:%02dm", hours, minutes)
-                : String.format(Locale.getDefault(), "%dm", minutes);
+        if (showCountdown) {
+            long diff = next.time.getTime() - System.currentTimeMillis();
+            if (diff < 0) diff = 0;
 
-            if (WidgetDAO.isTextUppercaseDisplayedOnSalahCountdownWidget(prefs)) {
-                timeLeft = timeLeft.toUpperCase(Locale.getDefault());
+            if (SdkUtils.isAtLeastAndroid7()) {
+                long base = SystemClock.elapsedRealtime() + diff;
+                rv.setChronometerCountDown(R.id.countdown_time, true);
+                rv.setChronometer(R.id.countdown_time, base, null, true);
+            } else {
+                long hours = TimeUnit.MILLISECONDS.toHours(diff);
+                long minutes = TimeUnit.MILLISECONDS.toMinutes(diff) % 60;
+                String timeLeft = hours > 0
+                    ? String.format(Locale.getDefault(), "%dh:%02dm", hours, minutes)
+                    : String.format(Locale.getDefault(), "%dm", minutes);
+
+                if (WidgetDAO.isTextUppercaseDisplayedOnSalahCountdownWidget(prefs)) {
+                    timeLeft = timeLeft.toUpperCase(Locale.getDefault());
+                }
+                rv.setTextViewText(R.id.countdown_time, timeLeft);
             }
-            rv.setTextViewText(R.id.countdown_time, timeLeft);
+        } else {
+            String timeStr = DateFormat.getTimeFormat(context).format(next.time);
+            if (WidgetDAO.isTextUppercaseDisplayedOnSalahCountdownWidget(prefs)) {
+                timeStr = timeStr.toUpperCase(Locale.getDefault());
+            }
+            rv.setTextViewText(R.id.countdown_time, timeStr);
         }
 
         rv.setTextViewTextSize(R.id.countdown_time, COMPLEX_UNIT_PX, timeFontSize);
 
-        String label = context.getString(R.string.salah_countdown_format, "", next.fullName).trim();
+        String label = showCountdown
+            ? context.getString(R.string.salah_countdown_format, "", next.fullName).trim()
+            : next.fullName;
         if (WidgetDAO.isTextUppercaseDisplayedOnSalahCountdownWidget(prefs)) {
             label = label.toUpperCase(Locale.getDefault());
         }
@@ -281,7 +294,11 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
         TextView labelView = sizer.findViewById(R.id.countdown_label);
         if (labelView != null) {
             labelView.setTextSize(COMPLEX_UNIT_PX, measured.mFontSizePx);
-            labelView.setText(sizer.getContext().getString(R.string.salah_countdown_format, "", "ASR SHAFI'I").trim());
+            boolean showCountdown = WidgetDAO.isSalahCountdownWidgetShowCountdown(getDefaultSharedPreferences(sizer.getContext()));
+            String label = showCountdown
+                ? sizer.getContext().getString(R.string.salah_countdown_format, "", "ASR SHAFI'I").trim()
+                : "ASR SHAFI'I";
+            labelView.setText(label);
         }
 
         int widthSpec = View.MeasureSpec.makeMeasureSpec(template.mTargetWidthPx, View.MeasureSpec.EXACTLY);

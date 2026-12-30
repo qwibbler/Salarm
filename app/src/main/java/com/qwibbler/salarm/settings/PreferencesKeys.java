@@ -420,6 +420,7 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_WIDGET_SHOW_ALARMS = "key_salah_widget_show_alarms";
 
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_UPPERCASE = "key_salah_countdown_widget_display_text_uppercase";
+    public static final String KEY_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN = "key_salah_countdown_widget_show_countdown";
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_SHADOW = "key_salah_countdown_widget_display_text_shadow";
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_BACKGROUND = "key_salah_countdown_widget_display_background";
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_CUSTOMIZE_BACKGROUND_CORNER_RADIUS = "key_salah_countdown_widget_customize_background_corner_radius";

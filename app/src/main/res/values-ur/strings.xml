@@ -1000,10 +1000,15 @@
     <string name="isha_label">عشاء</string>
     <string name="juma_label">جمعہ</string>
     <string name="salah_widget_show_countdown_title">ریورس کاؤنٹ ڈاؤن دکھائیں</string>
+    <string name="salah_widget_show_countdown_summary">اگلے واقعے کا اصل وقت دکھانے کے بجائے کاؤنٹ ڈاؤن دکھائیں</string>
+    <string name="salah_next_event_widget_default_time_color_title">وقت کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="salah_next_event_widget_time_color_title">وقت کا رنگ</string>
+    <string name="salah_next_event_widget_default_label_color_title">ایونٹ کے لیبل کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="salah_next_event_widget_label_color_title">ایونٹ کے لیبل کا رنگ</string>
     <string name="salah_widget_show_alarms_title">آئندہ نماز کے الارمز دکھائیں</string>
     <string name="visible_events_title">ظاہر ہونے والے واقعات</string>
     <string name="salah_timeline_widget_label">نماز کے اوقات</string>
-    <string name="salah_countdown_widget_label">نماز کا کاؤنٹ ڈاؤن</string>
+    <string name="salah_countdown_widget_label">اگلی نماز کا وقت</string>
     <string name="apply_padding_title">پیڈنگ لاگو کریں</string>
     <string name="salah_widget_highlight_item_title">موجودہ/اگلے واقعات کو نمایاں (ہائی لائٹ) کریں</string>
     <string name="salah_widget_highlight_active_default_color_title">موجودہ ایونٹ کی ہائی لائٹ کے لیے ڈیفالٹ رنگ استعمال کریں</string>

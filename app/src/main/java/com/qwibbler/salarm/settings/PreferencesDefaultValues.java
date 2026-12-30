@@ -317,6 +317,7 @@ public class PreferencesDefaultValues {
     public static final boolean DEFAULT_SALAH_WIDGET_DEFAULT_COLOR = true;
     public static final boolean DEFAULT_SALAH_WIDGET_DISPLAY_ITEM_HIGHLIGHT = true;
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_COUNTDOWN = true;
+    public static final boolean DEFAULT_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN = false;
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_SYMBOLS = false;
     public static final boolean DEFAULT_SALAH_WIDGET_SHOW_ALARMS = false;
     public static final boolean DEFAULT_SALAH_SEE_TAHAJJUD_EVENT = true;

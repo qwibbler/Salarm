@@ -1143,10 +1143,15 @@
     <string name="juma_label">الجمعة</string>
 
     <string name="salah_widget_show_countdown_title">عرض العد التنازلي</string>
+    <string name="salah_widget_show_countdown_summary">عرض العد التنازلي للحدث التالي بدلاً من وقته المحدد</string>
+    <string name="salah_next_event_widget_default_time_color_title">استخدام اللون الافتراضي للوقت</string>
+    <string name="salah_next_event_widget_time_color_title">لون الوقت</string>
+    <string name="salah_next_event_widget_default_label_color_title">استخدام اللون الافتراضي لتسمية الحدث</string>
+    <string name="salah_next_event_widget_label_color_title">لون تسمية الحدث</string>
     <string name="salah_widget_show_alarms_title">عرض تنبيهات الصلاة القادمة</string>
     <string name="visible_events_title">الأحداث المرئية</string>
     <string name="salah_timeline_widget_label">أوقات الصلاة</string>
-    <string name="salah_countdown_widget_label">العد التنازلي للصلاة</string>
+    <string name="salah_countdown_widget_label">الحدث التالي للصلاة</string>
     <string name="apply_padding_title">تطبيق المسافة البادئة</string>
     <string name="salah_widget_highlight_item_title">تمييز الأحداث الحالية/القادمة</string>
     <string name="salah_widget_highlight_active_default_color_title">استخدام اللون الافتراضي لتمييز الحدث الحالي</string>
