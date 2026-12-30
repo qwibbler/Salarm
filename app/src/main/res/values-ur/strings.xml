@@ -836,6 +836,57 @@
     <string name="show_both_asr_in_alarm_events_title">الارم میں عصر کے دونوں اوقات دکھائیں</string>
     <string name="show_both_asr_in_salah_times_title">نماز اوقات کے صفحے پر عصر کے دونوں اوقات دیکھیں</string>
     <string name="show_both_asr_in_widgets_title">وجٹس میں عصر کے دونوں اوقات دیکھیں</string>
+
+    <!-- See Tahajjud event setting -->
+    <string name="tahajjud_label">تہجد</string>
+    <string name="see_tahajjud_event_title">تہجد کا واقعہ دیکھیں</string>
+    <string name="see_tahajjud_event_summary">پوری ایپلی کیشن میں تہجد کی نماز کا واقعہ دکھائیں</string>
+
+    <!-- Tahajjud settings -->
+    <string name="tahajjud_settings_title">تہجد</string>
+    <string name="tahajjud_calc_method_title">تہجد کا حساب</string>
+    <string name="tahajjud_calc_option_two_thirds">رات کا ⅔ حصہ (آخری ⅓)</string>
+    <string name="tahajjud_calc_option_one_half">رات کا ½ حصہ (آخری ½)</string>
+    <string name="tahajjud_calc_option_five_sixths">رات کا ⅚ حصہ (آخری ⅙)</string>
+    <string name="tahajjud_calc_option_custom">حسب ضرورت</string>
+    <string name="tahajjud_night_start_title">رات شروع ہوتی ہے</string>
+    <string name="tahajjud_night_start_maghrib">مغرب</string>
+    <string name="tahajjud_night_start_isha">عشاء</string>
+
+    <string name="tahajjud_summary_format">رات کا آخری %1$s · %2$s–%3$s</string>
+    <string name="tahajjud_fraction_third">تیسرا حصہ</string>
+    <string name="tahajjud_fraction_half">نصف</string>
+    <string name="tahajjud_fraction_sixth">چھٹا حصہ</string>
+
+    <string name="tahajjud_capping_info_message">اگر آپ تہجد کا ایک زیادہ قابل اعتماد الارم چاہتے ہیں جو یہ یقینی بنائے کہ آپ فجر سے پہلے نماز کے لیے کافی وقت کے ساتھ بیدار ہوں، تو ہم نماز کے الارم کی کیپنگ کو فعال کرنے کی تجویز کرتے ہیں۔ اس سے یہ یقینی بنتا ہے کہ آپ کا تہجد کا الارم فجر سے 2 گھنٹے پہلے سے زیادہ تاخیر سے شیڈول نہ ہو۔</string>
+    <string name="tahajjud_custom_slider_summary">%1$.1f%% گزر چکا ہے (آخری %2$.1f%%)</string>
+    <string name="tahajjud_time_today">آج تہجد کا وقت: %s</string>
+    <string name="tahajjud_custom_percentage_title">حسب ضرورت فیصد</string>
+
+    <string-array name="tahajjud_calc_option_entries">
+        <item>رات کا ⅔ حصہ (آخری ⅓)</item>
+        <item>رات کا ½ حصہ (آخری ½)</item>
+        <item>رات کا ⅚ حصہ (آخری ⅙)</item>
+        <item>حسب ضرورت</item>
+    </string-array>
+
+    <string-array name="tahajjud_calc_option_values">
+        <item>TWO_THIRDS</item>
+        <item>ONE_HALF</item>
+        <item>FIVE_SIXTHS</item>
+        <item>CUSTOM</item>
+    </string-array>
+
+    <string-array name="tahajjud_night_start_entries">
+        <item>مغرب</item>
+        <item>عشاء</item>
+    </string-array>
+
+    <string-array name="tahajjud_night_start_values">
+        <item>MAGHRIB</item>
+        <item>ISHA</item>
+    </string-array>
+
     <string name="asr_label">عصر</string>
     <string name="asr_hanafi_label">عصر (حنفی)</string>
     <string name="asr_shafii_label">عصر (شافعی)</string>

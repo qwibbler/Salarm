@@ -966,6 +966,56 @@
 
     <string name="show_both_asr_in_widgets_title">عرض كلا صلاتي العصر في الويدجيت</string>
 
+    <!-- See Tahajjud event setting -->
+    <string name="tahajjud_label">التهجد</string>
+    <string name="see_tahajjud_event_title">عرض حدث التهجد</string>
+    <string name="see_tahajjud_event_summary">إظهار وقت صلاة التهجد في جميع أنحاء التطبيق</string>
+
+    <!-- Tahajjud settings -->
+    <string name="tahajjud_settings_title">التهجد</string>
+    <string name="tahajjud_calc_method_title">حساب التهجد</string>
+    <string name="tahajjud_calc_option_two_thirds">⅔ الليل (الثلث الأخير)</string>
+    <string name="tahajjud_calc_option_one_half">½ الليل (النصف الأخير)</string>
+    <string name="tahajjud_calc_option_five_sixths">⅚ الليل (السدس الأخير)</string>
+    <string name="tahajjud_calc_option_custom">مخصص</string>
+    <string name="tahajjud_night_start_title">تبدأ الليلة عند</string>
+    <string name="tahajjud_night_start_maghrib">المغرب</string>
+    <string name="tahajjud_night_start_isha">العشاء</string>
+
+    <string name="tahajjud_summary_format">آخر %1$s من الليل · %2$s–%3$s</string>
+    <string name="tahajjud_fraction_third">ثلث</string>
+    <string name="tahajjud_fraction_half">نصف</string>
+    <string name="tahajjud_fraction_sixth">سدس</string>
+
+    <string name="tahajjud_capping_info_message">إذا كنت تريد تنبيهاً أكثر موثوقية للتهجد يضمن استيقاظك مع متسع من الوقت للصلاة قبل الفجر، فنوصي بتفعيل الحد الأقصى لتنبيهات الصلاة. يضمن هذا جدولة تنبيه التهجد في موعد لا يتجاوز ساعتين قبل الفجر.</string>
+    <string name="tahajjud_custom_slider_summary">انقضى %1$.1f%% (الأخير %2$.1f%%)</string>
+    <string name="tahajjud_time_today">وقت التهجد اليوم: %s</string>
+    <string name="tahajjud_custom_percentage_title">نسبة مخصصة</string>
+
+    <string-array name="tahajjud_calc_option_entries">
+        <item>⅔ الليل (الثلث الأخير)</item>
+        <item>½ الليل (النصف الأخير)</item>
+        <item>⅚ الليل (السدس الأخير)</item>
+        <item>مخصص</item>
+    </string-array>
+
+    <string-array name="tahajjud_calc_option_values">
+        <item>TWO_THIRDS</item>
+        <item>ONE_HALF</item>
+        <item>FIVE_SIXTHS</item>
+        <item>CUSTOM</item>
+    </string-array>
+
+    <string-array name="tahajjud_night_start_entries">
+        <item>المغرب</item>
+        <item>العشاء</item>
+    </string-array>
+
+    <string-array name="tahajjud_night_start_values">
+        <item>MAGHRIB</item>
+        <item>ISHA</item>
+    </string-array>
+
     <string name="asr_label">العصر</string>
     <string name="asr_hanafi_label">العصر (الحنفي)</string>
     <string name="asr_shafii_label">العصر (الشافعي)</string>
