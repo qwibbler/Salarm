@@ -27,8 +27,6 @@ import com.qwibbler.salarm.widgets.SalahCountdownWidgetProvider;
 
 public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenFragment implements Preference.OnPreferenceChangeListener {
 
-    private int mAppWidgetId = INVALID_APPWIDGET_ID;
-
     SwitchPreferenceCompat mDisplayTextUppercasePref;
     SwitchPreferenceCompat mShowCountdownPref;
     SwitchPreferenceCompat mShowSymbolsPref;
@@ -44,6 +42,15 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
     SwitchPreferenceCompat mDefaultLabelColorPref;
     ColorPickerPreference mCustomLabelColorPref;
     CustomSliderPreference mMaxFontSizePref;
+    SwitchPreferenceCompat mEnableAlertPref;
+    CustomSliderPreference mAlertTimingPref;
+    SwitchPreferenceCompat mDefaultAlertBackgroundColorPref;
+    ColorPickerPreference mCustomAlertBackgroundColorPref;
+    SwitchPreferenceCompat mDefaultAlertTimeColorPref;
+    ColorPickerPreference mCustomAlertTimeColorPref;
+    SwitchPreferenceCompat mDefaultAlertLabelColorPref;
+    ColorPickerPreference mCustomAlertLabelColorPref;
+    private int mAppWidgetId = INVALID_APPWIDGET_ID;
 
     @Override
     protected String getFragmentTitle() {
@@ -72,6 +79,15 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
         mCustomLabelColorPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_LABEL_COLOR);
         mMaxFontSizePref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_MAXIMUM_FONT_SIZE);
 
+        mEnableAlertPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_ENABLE_ALERT);
+        mAlertTimingPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_ALERT_TIMING);
+        mDefaultAlertBackgroundColorPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_BACKGROUND_COLOR);
+        mCustomAlertBackgroundColorPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_BACKGROUND_COLOR);
+        mDefaultAlertTimeColorPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_TIME_COLOR);
+        mCustomAlertTimeColorPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_TIME_COLOR);
+        mDefaultAlertLabelColorPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_LABEL_COLOR);
+        mCustomAlertLabelColorPref = findPreference(KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_LABEL_COLOR);
+
         setupPreferences();
 
         WidgetUtils.addFinishOnBackPressedIfLaunchedFromWidget(this);
@@ -99,7 +115,9 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
         nullifyPreferenceListeners(mDisplayTextUppercasePref, mShowCountdownPref, mShowSymbolsPref, mDisplayTextShadowPref, mShowBackgroundPref,
             mCustomizeBackgroundCornerRadiusPref, mBackgroundCornerRadiusPref, mApplyHorizontalPaddingPref,
             mDefaultBackgroundColorPref, mCustomBackgroundColorPref, mDefaultTimeColorPref, mCustomTimeColorPref,
-            mDefaultLabelColorPref, mCustomLabelColorPref, mMaxFontSizePref);
+            mDefaultLabelColorPref, mCustomLabelColorPref, mMaxFontSizePref,
+            mEnableAlertPref, mAlertTimingPref, mDefaultAlertBackgroundColorPref, mCustomAlertBackgroundColorPref,
+            mDefaultAlertTimeColorPref, mCustomAlertTimeColorPref, mDefaultAlertLabelColorPref, mCustomAlertLabelColorPref);
         nullifyAllPrefs();
         super.onDestroy();
     }
@@ -108,10 +126,36 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
     public boolean onPreferenceChange(Preference pref, Object newValue) {
         String key = pref.getKey();
         switch (key) {
-            case KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_UPPERCASE, KEY_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN, KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS,
+            case KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_UPPERCASE, KEY_SALAH_COUNTDOWN_WIDGET_SHOW_COUNTDOWN,
+                 KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS,
                  KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_TEXT_SHADOW,
-                 KEY_SALAH_COUNTDOWN_WIDGET_APPLY_HORIZONTAL_PADDING ->
+                 KEY_SALAH_COUNTDOWN_WIDGET_APPLY_HORIZONTAL_PADDING,
+                 KEY_SALAH_COUNTDOWN_WIDGET_ALERT_TIMING ->
                 Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+
+            case KEY_SALAH_COUNTDOWN_WIDGET_ENABLE_ALERT -> {
+                boolean alertEnabled = (boolean) newValue;
+                updateAlertPreferencesVisibility(alertEnabled);
+                Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+            }
+
+            case KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_BACKGROUND_COLOR -> {
+                boolean alertEnabled = WidgetDAO.isSalahCountdownWidgetAlertEnabled(mPrefs);
+                mCustomAlertBackgroundColorPref.setVisible(alertEnabled && !(boolean) newValue);
+                Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+            }
+
+            case KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_TIME_COLOR -> {
+                boolean alertEnabled = WidgetDAO.isSalahCountdownWidgetAlertEnabled(mPrefs);
+                mCustomAlertTimeColorPref.setVisible(alertEnabled && !(boolean) newValue);
+                Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+            }
+
+            case KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_LABEL_COLOR -> {
+                boolean alertEnabled = WidgetDAO.isSalahCountdownWidgetAlertEnabled(mPrefs);
+                mCustomAlertLabelColorPref.setVisible(alertEnabled && !(boolean) newValue);
+                Utils.performHapticFeedback(getView(), HapticFeedbackConstantsCompat.VIRTUAL_KEY);
+            }
 
             case KEY_SALAH_COUNTDOWN_WIDGET_DISPLAY_BACKGROUND -> {
                 boolean displayBackground = (boolean) newValue;
@@ -198,6 +242,27 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
         mCustomLabelColorPref.setOnPreferenceChangeListener(this);
 
         mMaxFontSizePref.setOnPreferenceChangeListener(this);
+
+        mEnableAlertPref.setOnPreferenceChangeListener(this);
+        mAlertTimingPref.setOnPreferenceChangeListener(this);
+        mDefaultAlertBackgroundColorPref.setOnPreferenceChangeListener(this);
+        mCustomAlertBackgroundColorPref.setOnPreferenceChangeListener(this);
+        mDefaultAlertTimeColorPref.setOnPreferenceChangeListener(this);
+        mCustomAlertTimeColorPref.setOnPreferenceChangeListener(this);
+        mDefaultAlertLabelColorPref.setOnPreferenceChangeListener(this);
+        mCustomAlertLabelColorPref.setOnPreferenceChangeListener(this);
+
+        updateAlertPreferencesVisibility(WidgetDAO.isSalahCountdownWidgetAlertEnabled(mPrefs));
+    }
+
+    private void updateAlertPreferencesVisibility(boolean alertEnabled) {
+        mAlertTimingPref.setVisible(alertEnabled);
+        mDefaultAlertBackgroundColorPref.setVisible(alertEnabled);
+        mCustomAlertBackgroundColorPref.setVisible(alertEnabled && !WidgetDAO.isSalahCountdownWidgetDefaultAlertBackgroundColor(mPrefs));
+        mDefaultAlertTimeColorPref.setVisible(alertEnabled);
+        mCustomAlertTimeColorPref.setVisible(alertEnabled && !WidgetDAO.isSalahCountdownWidgetDefaultAlertTimeColor(mPrefs));
+        mDefaultAlertLabelColorPref.setVisible(alertEnabled);
+        mCustomAlertLabelColorPref.setVisible(alertEnabled && !WidgetDAO.isSalahCountdownWidgetDefaultAlertLabelColor(mPrefs));
     }
 
     private void saveCheckedPreferenceStates() {
@@ -211,6 +276,11 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
         mDefaultBackgroundColorPref.setChecked(WidgetDAO.isSalahCountdownWidgetDefaultBackgroundColor(mPrefs));
         mDefaultTimeColorPref.setChecked(WidgetDAO.isSalahCountdownWidgetDefaultTimeColor(mPrefs));
         mDefaultLabelColorPref.setChecked(WidgetDAO.isSalahCountdownWidgetDefaultLabelColor(mPrefs));
+
+        mEnableAlertPref.setChecked(WidgetDAO.isSalahCountdownWidgetAlertEnabled(mPrefs));
+        mDefaultAlertBackgroundColorPref.setChecked(WidgetDAO.isSalahCountdownWidgetDefaultAlertBackgroundColor(mPrefs));
+        mDefaultAlertTimeColorPref.setChecked(WidgetDAO.isSalahCountdownWidgetDefaultAlertTimeColor(mPrefs));
+        mDefaultAlertLabelColorPref.setChecked(WidgetDAO.isSalahCountdownWidgetDefaultAlertLabelColor(mPrefs));
     }
 
     private void updateWidget() {
@@ -237,5 +307,14 @@ public class AppWidgetSalahCountdownSettingsFragment extends BaseSettingsScreenF
         mDefaultLabelColorPref = null;
         mCustomLabelColorPref = null;
         mMaxFontSizePref = null;
+
+        mEnableAlertPref = null;
+        mAlertTimingPref = null;
+        mDefaultAlertBackgroundColorPref = null;
+        mCustomAlertBackgroundColorPref = null;
+        mDefaultAlertTimeColorPref = null;
+        mCustomAlertTimeColorPref = null;
+        mDefaultAlertLabelColorPref = null;
+        mCustomAlertLabelColorPref = null;
     }
 }

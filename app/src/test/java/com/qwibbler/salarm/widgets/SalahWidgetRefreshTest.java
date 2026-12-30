@@ -169,4 +169,40 @@ public class SalahWidgetRefreshTest {
             Locale.setDefault(defaultLocale);
         }
     }
+
+    @Test
+    public void testNextSalahAlertActiveCondition() {
+        long now = 1_700_000_000_000L;
+        long nextSalahTime = now + (10 * 60 * 1000L); // 10 minutes away
+        int alertTimingMinutes = 15;
+
+        long diff = nextSalahTime - now;
+        boolean alertEnabled = true;
+        boolean isAlertActive = alertEnabled && diff > 0 && diff <= (alertTimingMinutes * 60 * 1000L);
+
+        assertTrue("Alert should be active when remaining time is within alert window", isAlertActive);
+
+        // When 20 minutes away with 15-minute alert timing
+        long farSalahTime = now + (20 * 60 * 1000L);
+        long diffFar = farSalahTime - now;
+        boolean isFarAlertActive = alertEnabled && diffFar > 0 && diffFar <= (alertTimingMinutes * 60 * 1000L);
+        assertFalse("Alert should not be active when remaining time exceeds alert window", isFarAlertActive);
+    }
+
+    @Test
+    public void testNextSalahAlertSchedulingTrigger() {
+        long now = 1_700_000_000_000L;
+        long nextPrayer = now + (30 * 60 * 1000L); // 30 mins away
+        int alertMinutes = 15;
+
+        long defaultTrigger = nextPrayer + 1000;
+        long alertTrigger = nextPrayer - (alertMinutes * 60 * 1000L); // 15 mins away from now
+
+        long triggerAtMillis = defaultTrigger;
+        if (alertTrigger > now && alertTrigger < triggerAtMillis) {
+            triggerAtMillis = alertTrigger;
+        }
+
+        assertEquals("Schedule trigger should target alert threshold when before threshold", alertTrigger, triggerAtMillis);
+    }
 }

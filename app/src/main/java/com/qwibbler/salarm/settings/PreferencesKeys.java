@@ -434,6 +434,14 @@ public class PreferencesKeys {
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_LABEL_COLOR = "key_salah_countdown_widget_custom_label_color";
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_MAXIMUM_FONT_SIZE = "key_salah_countdown_widget_maximum_font_size";
     public static final String KEY_SALAH_COUNTDOWN_WIDGET_SHOW_SYMBOLS = "key_salah_countdown_widget_show_symbols";
+    public static final String KEY_SALAH_COUNTDOWN_WIDGET_ENABLE_ALERT = "key_salah_countdown_widget_enable_alert";
+    public static final String KEY_SALAH_COUNTDOWN_WIDGET_ALERT_TIMING = "key_salah_countdown_widget_alert_timing";
+    public static final String KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_BACKGROUND_COLOR = "key_salah_countdown_widget_default_alert_background_color";
+    public static final String KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_BACKGROUND_COLOR = "key_salah_countdown_widget_custom_alert_background_color";
+    public static final String KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_TIME_COLOR = "key_salah_countdown_widget_default_alert_time_color";
+    public static final String KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_TIME_COLOR = "key_salah_countdown_widget_custom_alert_time_color";
+    public static final String KEY_SALAH_COUNTDOWN_WIDGET_DEFAULT_ALERT_LABEL_COLOR = "key_salah_countdown_widget_default_alert_label_color";
+    public static final String KEY_SALAH_COUNTDOWN_WIDGET_CUSTOM_ALERT_LABEL_COLOR = "key_salah_countdown_widget_custom_alert_label_color";
 
     // Timer
     public static final String KEY_TIMER_DISPLAY_CUSTOMIZATION = "key_timer_display_customization";

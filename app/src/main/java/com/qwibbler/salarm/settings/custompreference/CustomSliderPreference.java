@@ -211,6 +211,9 @@ public class CustomSliderPreference extends Preference {
         } else if (isExternalAudioDeviceVolumePreference()) {
             min = MIN_EXTERNAL_AUDIO_DEVICE_VOLUME;
             max = MAX_EXTERNAL_AUDIO_DEVICE_VOLUME;
+        } else if (isSalahCountdownWidgetAlertTimingPreference()) {
+            min = 1;
+            max = 60;
         } else if (isAnalogClockSizePreference()
             || isScreensaverAnalogClockSizePreference()
             || isAlarmAnalogClockSizePreference()) {
@@ -258,7 +261,9 @@ public class CustomSliderPreference extends Preference {
         boolean isAuto = manager != null && !manager.isOverridden();
 
         CharSequence formattedText;
-        if ((isAlarmBlurIntensityPreference()
+        if (isSalahCountdownWidgetAlertTimingPreference()) {
+            formattedText = getContext().getResources().getQuantityString(R.plurals.minutes, progress, progress);
+        } else if ((isAlarmBlurIntensityPreference()
             || isTimerBlurIntensityPreference()
             || isScreensaverBlurIntensityPreference())
             && isSliderAtDefault(progress)) {
@@ -314,6 +319,9 @@ public class CustomSliderPreference extends Preference {
             || isAlarmAnalogClockSizePreference()) {
             mBinding.sliderMinusIcon.setImageDrawable(AppCompatResources.getDrawable(getContext(), R.drawable.ic_zoom_in));
             mBinding.sliderPlusIcon.setImageDrawable(AppCompatResources.getDrawable(getContext(), R.drawable.ic_zoom_out));
+        } else if (isSalahCountdownWidgetAlertTimingPreference()) {
+            mBinding.sliderMinusIcon.setImageDrawable(AppCompatResources.getDrawable(getContext(), R.drawable.ic_minus));
+            mBinding.sliderPlusIcon.setImageDrawable(AppCompatResources.getDrawable(getContext(), R.drawable.ic_add));
         } else {
             mBinding.sliderMinusIcon.setImageDrawable(AppCompatResources.getDrawable(getContext(), R.drawable.ic_text_decrease));
             mBinding.sliderPlusIcon.setImageDrawable(AppCompatResources.getDrawable(getContext(), R.drawable.ic_text_increase));
@@ -433,6 +441,8 @@ public class CustomSliderPreference extends Preference {
             || isScreensaverAnalogClockSizePreference()
             || isAlarmAnalogClockSizePreference()) {
             return DEFAULT_ANALOG_CLOCK_SIZE;
+        } else if (isSalahCountdownWidgetAlertTimingPreference()) {
+            return DEFAULT_SALAH_COUNTDOWN_WIDGET_ALERT_TIMING;
         } else {
             return DEFAULT_WIDGETS_FONT_SIZE;
         }
@@ -534,6 +544,10 @@ public class CustomSliderPreference extends Preference {
      */
     private boolean isNextAlarmWidgetBackgroundCornerRadius() {
         return getKey().equals(KEY_NEXT_ALARM_WIDGET_BACKGROUND_CORNER_RADIUS) || getKey().equals(KEY_SALAH_COUNTDOWN_WIDGET_BACKGROUND_CORNER_RADIUS);
+    }
+
+    private boolean isSalahCountdownWidgetAlertTimingPreference() {
+        return getKey().equals(KEY_SALAH_COUNTDOWN_WIDGET_ALERT_TIMING);
     }
 
     /**

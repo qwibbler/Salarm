@@ -1009,6 +1009,15 @@
     <string name="visible_events_title">ظاہر ہونے والے واقعات</string>
     <string name="salah_timeline_widget_label">نماز کے اوقات</string>
     <string name="salah_countdown_widget_label">اگلی نماز کا وقت</string>
+    <string name="salah_countdown_widget_alert_category_title">اگلی نماز کا الرٹ</string>
+    <string name="salah_countdown_widget_enable_alert_title">اگلی نماز کا الرٹ فعال کریں</string>
+    <string name="salah_countdown_widget_alert_before_salah_title">نماز سے کتنی دیر پہلے الرٹ کریں</string>
+    <string name="salah_countdown_widget_default_alert_background_color_title">الرٹ کے پس منظر کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="salah_countdown_widget_custom_alert_background_color_title">الرٹ کے پس منظر کا رنگ</string>
+    <string name="salah_countdown_widget_default_alert_time_color_title">الرٹ متن کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="salah_countdown_widget_custom_alert_time_color_title">الرٹ متن کا رنگ</string>
+    <string name="salah_countdown_widget_default_alert_label_color_title">الرٹ لیبل کے لیے ڈیفالٹ رنگ استعمال کریں</string>
+    <string name="salah_countdown_widget_custom_alert_label_color_title">الرٹ لیبل کا رنگ</string>
     <string name="apply_padding_title">پیڈنگ لاگو کریں</string>
     <string name="salah_widget_highlight_item_title">موجودہ/اگلے واقعات کو نمایاں (ہائی لائٹ) کریں</string>
     <string name="salah_widget_highlight_active_default_color_title">موجودہ ایونٹ کی ہائی لائٹ کے لیے ڈیفالٹ رنگ استعمال کریں</string>
