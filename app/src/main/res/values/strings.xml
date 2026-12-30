@@ -1926,6 +1926,12 @@
     <string name="qibla_mode_advanced">Advanced</string>
     <string name="qibla_mode_standard">Standard</string>
     <string name="qibla_return_to_location">Return to current location</string>
+    <string name="qibla_map_type">Map type</string>
+    <string name="qibla_map_type_standard">Standard</string>
+    <string name="qibla_map_type_dark">Dark</string>
+    <string name="qibla_map_type_satellite">Satellite</string>
+    <string name="qibla_map_type_hybrid">Hybrid</string>
+    <string name="qibla_map_type_topographical">Topographical</string>
     <string name="qibla_map_tip">Pan map to check Qibla direction from any location</string>
     <string name="qibla_north">N</string>
     <string name="qibla_precise_location_dialog_title">Precise Location Recommended</string>

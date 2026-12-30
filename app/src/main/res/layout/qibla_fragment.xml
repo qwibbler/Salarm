@@ -60,7 +60,7 @@
             app:layout_constraintWidth_percent="0.6"
             app:strokeWidth="0dp">
 
-            <org.osmdroid.views.MapView
+            <org.maplibre.android.maps.MapView
                 android:id="@+id/qibla_map_view"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
@@ -71,6 +71,34 @@
                 android:layout_height="match_parent"
                 android:clickable="false"
                 android:focusable="false" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Map Type Selector Button -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btn_map_type"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="4dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:elevation="6dp"
+            android:visibility="gone"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="6dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:strokeWidth="1dp">
+
+            <ImageView
+                android:id="@+id/iv_map_type_icon"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_margin="8dp"
+                android:contentDescription="@string/qibla_map_type"
+                android:scaleType="fitCenter"
+                app:tint="?attr/colorOnSurface" />
 
         </com.google.android.material.card.MaterialCardView>
 
