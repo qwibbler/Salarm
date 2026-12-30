@@ -5,6 +5,7 @@ import android.location.Address;
 import android.location.Geocoder;
 
 import androidx.annotation.NonNull;
+
 import com.batoulapps.adhan.CalculationMethod;
 import com.batoulapps.adhan.Madhab;
 import com.qwibbler.salarm.utils.LogUtils;
@@ -60,6 +61,8 @@ public class MasjidQrCodec {
         addSalahTypeMapping(SalahType.MAGHRIB, "m");
         addSalahTypeMapping(SalahType.ISHA, "i");
         addSalahTypeMapping(SalahType.JUMA, "j");
+//        Removing Tahajjud for now, as probably too complex to add for something so unuseful
+//        addSalahTypeMapping(SalahType.TAHAJJUD, "t");
 
         addAnchorMapping(RelationalRule.AnchorEvent.FAJR, "f");
         addAnchorMapping(RelationalRule.AnchorEvent.SUNRISE, "s");
@@ -68,6 +71,8 @@ public class MasjidQrCodec {
         addAnchorMapping(RelationalRule.AnchorEvent.ASR_HANAFI, "ah");
         addAnchorMapping(RelationalRule.AnchorEvent.MAGHRIB, "m");
         addAnchorMapping(RelationalRule.AnchorEvent.ISHA, "i");
+//        Removing Tahajjud for now, as probably too complex to add for something so unuseful
+//        addAnchorMapping(RelationalRule.AnchorEvent.TAHAJJUD, "t");
         CODE_TO_ANCHOR.put("a", RelationalRule.AnchorEvent.ASR_HANAFI);
     }
 
@@ -567,13 +572,6 @@ public class MasjidQrCodec {
         return "Would you like to add this Masjid to your Masjid database?\n\n" + details;
     }
 
-    public static class ParsedMasjidResult {
-        public final Masjid masjid;
-        public final List<MasjidEvent> events;
-
-        public ParsedMasjidResult(Masjid masjid, List<MasjidEvent> events) {
-            this.masjid = masjid;
-            this.events = events;
-        }
+    public record ParsedMasjidResult(Masjid masjid, List<MasjidEvent> events) {
     }
 }

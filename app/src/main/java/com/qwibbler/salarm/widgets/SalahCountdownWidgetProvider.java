@@ -310,8 +310,13 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
         String madhabStr = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
         boolean isShafi = "SHAFI".equals(madhabStr);
         boolean showSymbols = WidgetDAO.isSalahCountdownWidgetSymbolsVisible(prefs);
+        boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, false);
         Date asrTime = isShafi ? times.asrShafi : times.asrHanafi;
 
+        if (showTahajjud && times.tahajjud != null && now < times.tahajjud.getTime()) {
+            String label = context.getString(R.string.tahajjud_label);
+            return new PrayerItem(showSymbols ? "🌌" : label, label, times.tahajjud);
+        }
         if (now < times.fajr.getTime()) {
             String label = context.getString(R.string.fajr_label);
             return new PrayerItem(showSymbols ? "🌌" : label, label, times.fajr);
@@ -337,11 +342,15 @@ public class SalahCountdownWidgetProvider extends AppWidgetProvider {
             return new PrayerItem(showSymbols ? "🌙" : label, label, times.isha);
         }
 
-        // Next day Fajr
+        // Next day
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.DAY_OF_YEAR, 1);
         SalahCalculator.SalahTimes tomorrowSalahTimes = getSalahTimes(context, prefs, cal.getTime());
         if (tomorrowSalahTimes != null) {
+            if (showTahajjud && tomorrowSalahTimes.tahajjud != null && now < tomorrowSalahTimes.tahajjud.getTime()) {
+                String label = context.getString(R.string.tahajjud_label);
+                return new PrayerItem(showSymbols ? "🌌" : label, label, tomorrowSalahTimes.tahajjud);
+            }
             String label = context.getString(R.string.fajr_label);
             return new PrayerItem(showSymbols ? "🌌" : label, label, tomorrowSalahTimes.fajr);
         }

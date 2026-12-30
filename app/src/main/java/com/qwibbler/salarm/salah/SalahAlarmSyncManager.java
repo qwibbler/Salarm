@@ -398,7 +398,7 @@ public class SalahAlarmSyncManager {
         }
 
         // 4. Check all localized generic prayer names
-        String[] defaultSalahTypes = {"FAJR", "SUNRISE", "DHUHR", "ASR", "MAGHRIB", "ISHA", "JUMA"};
+        String[] defaultSalahTypes = {"FAJR", "SUNRISE", "DHUHR", "ASR", "MAGHRIB", "ISHA", "JUMA", "TAHAJJUD"};
         for (String type : defaultSalahTypes) {
             String localized = SalahUtils.getLocalizedSalahName(context, type);
             if (labelToTest.equals("🔔 " + localized) || labelToTest.equals(localized)) {

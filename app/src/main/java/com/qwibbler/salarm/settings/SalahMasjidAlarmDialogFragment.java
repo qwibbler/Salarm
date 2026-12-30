@@ -201,8 +201,13 @@ public class SalahMasjidAlarmDialogFragment extends DialogFragment {
             List<SelectableEvent> selectableEvents = new ArrayList<>();
             String[] originalEvents = appContext.getResources().getStringArray(R.array.relational_alarm_prayer_events);
 
+            boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, false);
+
             for (int i = 0; i < originalEvents.length; i++) {
                 RelationalRule.AnchorEvent event = RelationalRule.AnchorEvent.values()[i];
+                if (event == RelationalRule.AnchorEvent.TAHAJJUD && !showTahajjud) {
+                    continue;
+                }
                 Date time = SalahCalculator.getEventTime(event, salahTimes);
                 String label;
                 if (!showBothAsr) {
@@ -556,6 +561,7 @@ public class SalahMasjidAlarmDialogFragment extends DialogFragment {
         if (name.equals(SalahUtils.getLocalizedSalahName(context, "ASR"))) return RelationalRule.AnchorEvent.ASR_HANAFI;
         if (name.equals(SalahUtils.getLocalizedSalahName(context, "MAGHRIB"))) return RelationalRule.AnchorEvent.MAGHRIB;
         if (name.equals(SalahUtils.getLocalizedSalahName(context, "ISHA"))) return RelationalRule.AnchorEvent.ISHA;
+        if (name.equals(SalahUtils.getLocalizedSalahName(context, "TAHAJJUD"))) return RelationalRule.AnchorEvent.TAHAJJUD;
 
         return RelationalRule.AnchorEvent.FAJR;
     }
@@ -575,15 +581,6 @@ public class SalahMasjidAlarmDialogFragment extends DialogFragment {
         mBinding = null;
     }
 
-    private static class SelectableEvent {
-        final String label;
-        final long time;
-        final boolean isBasic;
-
-        SelectableEvent(String label, long time, boolean isBasic) {
-            this.label = label;
-            this.time = time;
-            this.isBasic = isBasic;
-        }
+    private record SelectableEvent(String label, long time, boolean isBasic) {
     }
 }

@@ -245,9 +245,13 @@ public class SalahTimesFragment extends SalarmFragment {
 
         boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
             && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
+        boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, false);
         String madhab = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
 
         List<PrayerItem> items = new ArrayList<>();
+        if (showTahajjud && salahTimes.tahajjud != null) {
+            items.add(new PrayerItem(context.getString(R.string.tahajjud_label), salahTimes.tahajjud));
+        }
         items.add(new PrayerItem(context.getString(R.string.fajr_label), salahTimes.fajr));
         items.add(new PrayerItem(context.getString(R.string.sunrise_label), salahTimes.sunrise));
         items.add(new PrayerItem(context.getString(R.string.dhuhr_label), salahTimes.dhuhr));
@@ -375,9 +379,12 @@ public class SalahTimesFragment extends SalarmFragment {
 
         String madhabStr = prefs.getString(PreferencesKeys.KEY_SALAH_MADHAB, "HANAFI");
         boolean isShafi = "SHAFI".equals(madhabStr);
+        boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, false);
         Date asrTime = isShafi ? todaySalahTimes.asrShafi : todaySalahTimes.asrHanafi;
 
-        if (now.before(todaySalahTimes.fajr)) nextPrayer = new PrayerItem(context.getString(R.string.fajr_label), todaySalahTimes.fajr);
+        if (showTahajjud && todaySalahTimes.tahajjud != null && now.before(todaySalahTimes.tahajjud))
+            nextPrayer = new PrayerItem(context.getString(R.string.tahajjud_label), todaySalahTimes.tahajjud);
+        else if (now.before(todaySalahTimes.fajr)) nextPrayer = new PrayerItem(context.getString(R.string.fajr_label), todaySalahTimes.fajr);
         else if (now.before(todaySalahTimes.sunrise))
             nextPrayer = new PrayerItem(context.getString(R.string.sunrise_label), todaySalahTimes.sunrise);
         else if (now.before(todaySalahTimes.dhuhr))
@@ -388,11 +395,15 @@ public class SalahTimesFragment extends SalarmFragment {
         else if (now.before(todaySalahTimes.isha))
             nextPrayer = new PrayerItem(context.getString(R.string.isha_label), todaySalahTimes.isha);
         else {
-            // Next day's Fajr
+            // Next day
             Calendar tomorrow = Calendar.getInstance(tz);
             tomorrow.add(Calendar.DAY_OF_YEAR, 1);
             SalahCalculator.SalahTimes tomorrowSalahTimes = SalahCalculator.calculateAllSalahTimes(context, tomorrow.getTime(), lat, lon, method);
-            nextPrayer = new PrayerItem(context.getString(R.string.fajr_label), tomorrowSalahTimes.fajr);
+            if (showTahajjud && tomorrowSalahTimes.tahajjud != null && now.before(tomorrowSalahTimes.tahajjud)) {
+                nextPrayer = new PrayerItem(context.getString(R.string.tahajjud_label), tomorrowSalahTimes.tahajjud);
+            } else {
+                nextPrayer = new PrayerItem(context.getString(R.string.fajr_label), tomorrowSalahTimes.fajr);
+            }
         }
 
         long diff = nextPrayer.time.getTime() - now.getTime();

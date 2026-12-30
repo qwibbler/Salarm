@@ -558,6 +558,10 @@ public class SalahTimelineWidgetProvider extends AppWidgetProvider {
         boolean showSymbols = WidgetDAO.isSalahWidgetSymbolsVisible(prefs);
 
         List<PrayerItem> items = new ArrayList<>();
+        if (WidgetDAO.isSalahWidgetTahajjudVisible(prefs) && times.tahajjud != null) {
+            String label = context.getString(R.string.tahajjud_label);
+            items.add(new PrayerItem(showSymbols ? "🌌" : label, label, times.tahajjud));
+        }
         if (WidgetDAO.isSalahWidgetFajrVisible(prefs)) {
             String label = context.getString(R.string.fajr_label);
             items.add(new PrayerItem(showSymbols ? "🌌" : label, label, times.fajr));

@@ -920,6 +920,7 @@
         <item>عصر (حنفی)</item>
         <item>مغرب</item>
         <item>عشاء</item>
+        <item>تہجد</item>
     </string-array>
     <string-array name="relational_alarm_round_type">
         <item>قریب ترین تک</item>

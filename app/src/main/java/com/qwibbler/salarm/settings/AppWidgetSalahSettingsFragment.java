@@ -396,7 +396,11 @@ public class AppWidgetSalahSettingsFragment extends BaseSettingsScreenFragment i
             List<EventItem> items = new ArrayList<>();
             Set<String> visibleEvents = WidgetDAO.getSalahWidgetVisibleEvents(mPrefs);
             boolean showBothAsr = WidgetDAO.isSalahWidgetShowBothAsrs(mPrefs);
+            boolean showTahajjud = mPrefs.getBoolean(KEY_SALAH_SEE_TAHAJJUD_EVENT, false);
 
+            if (showTahajjud) {
+                items.add(new EventItem("tahajjud", getString(R.string.tahajjud_label), null, visibleEvents.contains("tahajjud")));
+            }
             items.add(new EventItem("fajr", getString(R.string.fajr_label), null, visibleEvents.contains("fajr")));
             items.add(new EventItem("sunrise", getString(R.string.sunrise_label), null, visibleEvents.contains("sunrise")));
             items.add(new EventItem("dhuhr", getString(R.string.dhuhr_label), null, visibleEvents.contains("dhuhr")));

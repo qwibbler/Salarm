@@ -334,7 +334,7 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
                 MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(appContext, uriStr);
                 LogUtils.i("handleQrIntent: MasjidQrCodec.decode() COMPLETED successfully. result=%s", result);
 
-                if (result == null || result.masjid == null) {
+                if (result == null || result.masjid() == null) {
                     LogUtils.e("handleQrIntent: Decoding failed - returned null result or null masjid. result=%s", result);
                     AppExecutors.getMainThread().post(() ->
                         Toast.makeText(appContext, R.string.masjid_import_qr_invalid_toast, Toast.LENGTH_SHORT).show()
@@ -342,11 +342,11 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
                     return;
                 }
 
-                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid());
 
                 LogUtils.i("handleQrIntent: Masjid object is NOT null. Name=%s, City=%s, Country=%s, CalcMethod=%s, Lat=%f, Lon=%f, EventsCount=%d",
-                    result.masjid.name, result.masjid.cityName, result.masjid.countryName, result.masjid.calcMethod,
-                    result.masjid.latitude, result.masjid.longitude, result.events != null ? result.events.size() : 0);
+                    result.masjid().name, result.masjid().cityName, result.masjid().countryName, result.masjid().calcMethod,
+                    result.masjid().latitude, result.masjid().longitude, result.events() != null ? result.events().size() : 0);
 
                 String confirmMessage = MasjidQrCodec.getConfirmMessage(result);
 
@@ -394,32 +394,32 @@ public class SalarmActivity extends BaseActivity implements FabContainer {
         Context appContext = getApplicationContext();
         AppExecutors.getDiskIO().execute(() -> {
             try {
-                LogUtils.i("executeIntentImport: starting database insert for masjid name=%s", result.masjid.name);
+                LogUtils.i("executeIntentImport: starting database insert for masjid name=%s", result.masjid().name);
                 SalahDatabase db = SalahDatabase.getDatabase(appContext);
                 List<Masjid> existingMasjids = db.masjidDao().getAll();
                 boolean exists = false;
                 for (Masjid m : existingMasjids) {
-                    if (m.name != null && result.masjid.name != null && m.name.equalsIgnoreCase(result.masjid.name.trim())) {
+                    if (m.name != null && result.masjid().name != null && m.name.equalsIgnoreCase(result.masjid().name.trim())) {
                         exists = true;
                         break;
                     }
                 }
 
                 if (exists) {
-                    LogUtils.i("executeIntentImport: Masjid already exists: %s", result.masjid.name);
+                    LogUtils.i("executeIntentImport: Masjid already exists: %s", result.masjid().name);
                     AppExecutors.getMainThread().post(() ->
                         Toast.makeText(appContext, "Masjid already exists", Toast.LENGTH_SHORT).show()
                     );
                     return;
                 }
 
-                result.masjid.fillMissingValuesWithDefaults(appContext);
-                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
-                long newMasjidId = db.masjidDao().insert(result.masjid);
+                result.masjid().fillMissingValuesWithDefaults(appContext);
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid());
+                long newMasjidId = db.masjidDao().insert(result.masjid());
                 LogUtils.i("executeIntentImport: Masjid inserted successfully with ID=%d", newMasjidId);
 
-                if (result.events != null) {
-                    for (MasjidEvent event : result.events) {
+                if (result.events() != null) {
+                    for (MasjidEvent event : result.events()) {
                         event.masjidId = newMasjidId;
                         long eventId = db.masjidEventDao().insert(event);
                         LogUtils.i("executeIntentImport: MasjidEvent inserted with ID=%d for type=%s", eventId, event.salahType);

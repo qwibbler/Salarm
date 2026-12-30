@@ -87,20 +87,20 @@ public class MasjidQrCodecTest {
 
         MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(null, encoded);
         assertNotNull(result);
-        assertNotNull(result.masjid);
-        assertEquals("Islamic Center of North America", result.masjid.name);
-        assertEquals(37.7749, result.masjid.latitude, 0.0001);
-        assertEquals(-122.4194, result.masjid.longitude, 0.0001);
-        assertEquals("America/Los_Angeles", result.masjid.timezoneId);
-        assertEquals(CalculationMethod.KARACHI.name(), result.masjid.calcMethod);
-        assertEquals(Madhab.HANAFI.name(), result.masjid.madhab);
-        assertEquals(2, result.masjid.intervalsCount);
-        assertEquals(15, result.masjid.boundary1);
+        assertNotNull(result.masjid());
+        assertEquals("Islamic Center of North America", result.masjid().name);
+        assertEquals(37.7749, result.masjid().latitude, 0.0001);
+        assertEquals(-122.4194, result.masjid().longitude, 0.0001);
+        assertEquals("America/Los_Angeles", result.masjid().timezoneId);
+        assertEquals(CalculationMethod.KARACHI.name(), result.masjid().calcMethod);
+        assertEquals(Madhab.HANAFI.name(), result.masjid().madhab);
+        assertEquals(2, result.masjid().intervalsCount);
+        assertEquals(15, result.masjid().boundary1);
 
-        assertEquals(5, result.events.size());
+        assertEquals(5, result.events().size());
 
         // Verify Fajr
-        MasjidEvent decodedFajr = result.events.stream().filter(e -> "FAJR".equalsIgnoreCase(e.salahType)).findFirst().orElse(null);
+        MasjidEvent decodedFajr = result.events().stream().filter(e -> "FAJR".equalsIgnoreCase(e.salahType)).findFirst().orElse(null);
         assertNotNull(decodedFajr);
         assertEquals(-5, decodedFajr.definition.calculation.offsetMinutes);
         assertFalse(decodedFajr.definition.anchor.isMax);
@@ -110,20 +110,20 @@ public class MasjidQrCodecTest {
         assertEquals(2, decodedFajr.definition.calculation.adjustmentMinutes);
 
         // Verify Dhuhr fixed time
-        MasjidEvent decodedDhuhr = result.events.stream().filter(e -> "DHUHR".equalsIgnoreCase(e.salahType)).findFirst().orElse(null);
+        MasjidEvent decodedDhuhr = result.events().stream().filter(e -> "DHUHR".equalsIgnoreCase(e.salahType)).findFirst().orElse(null);
         assertNotNull(decodedDhuhr);
         assertTrue(decodedDhuhr.definition.isFixedTime);
         assertEquals(13, decodedDhuhr.definition.fixedHour);
         assertEquals(30, decodedDhuhr.definition.fixedMinute);
 
         // Verify Maghrib
-        MasjidEvent decodedMaghrib = result.events.stream().filter(e -> "MAGHRIB".equalsIgnoreCase(e.salahType)).findFirst().orElse(null);
+        MasjidEvent decodedMaghrib = result.events().stream().filter(e -> "MAGHRIB".equalsIgnoreCase(e.salahType)).findFirst().orElse(null);
         assertNotNull(decodedMaghrib);
         assertEquals(0, decodedMaghrib.definition.calculation.offsetMinutes);
         assertEquals(RelationalRule.AnchorEvent.MAGHRIB, decodedMaghrib.definition.anchor.basicEvent);
 
         // Verify Isha
-        MasjidEvent decodedIsha = result.events.stream().filter(e -> "ISHA".equalsIgnoreCase(e.salahType)).findFirst().orElse(null);
+        MasjidEvent decodedIsha = result.events().stream().filter(e -> "ISHA".equalsIgnoreCase(e.salahType)).findFirst().orElse(null);
         assertNotNull(decodedIsha);
         assertEquals(20, decodedIsha.definition.calculation.offsetMinutes);
         assertEquals(RelationalRule.AnchorEvent.MAGHRIB, decodedIsha.definition.anchor.basicEvent);
@@ -147,9 +147,9 @@ public class MasjidQrCodecTest {
 
         MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(null, encoded);
         assertNotNull(result);
-        assertEquals(3, result.masjid.intervalsCount);
-        assertEquals(11, result.masjid.boundary1);
-        assertEquals(21, result.masjid.boundary2);
+        assertEquals(3, result.masjid().intervalsCount);
+        assertEquals(11, result.masjid().boundary1);
+        assertEquals(21, result.masjid().boundary2);
     }
 
     @Test
@@ -172,8 +172,8 @@ public class MasjidQrCodecTest {
 
         MasjidQrCodec.ParsedMasjidResult decoded = MasjidQrCodec.decode(null, encoded);
         assertNotNull(decoded);
-        assertEquals(1, decoded.events.size());
-        MasjidEvent e = decoded.events.get(0);
+        assertEquals(1, decoded.events().size());
+        MasjidEvent e = decoded.events().get(0);
         assertEquals(0, e.definition.calculation.offsetMinutes);
         assertFalse(e.definition.anchor.isMax);
         assertEquals(RelationalRule.AnchorEvent.SUNRISE, e.definition.anchor.basicEvent);
@@ -196,22 +196,22 @@ public class MasjidQrCodecTest {
         String qr = "https://salarm.meafar.com/mc?n=Test%20Masjid&loc=37.7749,-122.4194&e=f:+0s;d:13:30;a:15ls";
         MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(null, qr);
         assertNotNull(result);
-        assertNotNull(result.masjid);
-        assertEquals("Test Masjid", result.masjid.name);
-        assertEquals(3, result.events.size());
+        assertNotNull(result.masjid());
+        assertEquals("Test Masjid", result.masjid().name);
+        assertEquals(3, result.events().size());
 
-        MasjidEvent fajr = result.events.get(0);
+        MasjidEvent fajr = result.events().get(0);
         assertEquals("FAJR", fajr.salahType);
         assertEquals(0, fajr.definition.calculation.offsetMinutes);
         assertEquals(RelationalRule.AnchorEvent.SUNRISE, fajr.definition.anchor.basicEvent);
 
-        MasjidEvent dhuhr = result.events.get(1);
+        MasjidEvent dhuhr = result.events().get(1);
         assertEquals("DHUHR", dhuhr.salahType);
         assertTrue(dhuhr.definition.isFixedTime);
         assertEquals(13, dhuhr.definition.fixedHour);
         assertEquals(30, dhuhr.definition.fixedMinute);
 
-        MasjidEvent asr = result.events.get(2);
+        MasjidEvent asr = result.events().get(2);
         assertEquals("ASR", asr.salahType);
         assertEquals(15, asr.definition.calculation.offsetMinutes);
         assertTrue(asr.definition.anchor.isMax);
@@ -222,18 +222,18 @@ public class MasjidQrCodecTest {
         String qr = "https://salarm.meafar.com/mc?n=Northern%20Sui%20Gas%20Society%20Jamia%20Masjid&loc=31.45472,74.39781&c=kr&m=h&i=10,20&e=f:-20es;j:13:30;d:13:30;a:+0lah;m:+0m;i:+0li";
         MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(null, qr);
         assertNotNull(result);
-        assertNotNull(result.masjid);
-        assertEquals("Northern Sui Gas Society Jamia Masjid", result.masjid.name);
-        assertEquals(31.45472, result.masjid.latitude, 0.00001);
-        assertEquals(74.39781, result.masjid.longitude, 0.00001);
-        assertEquals(CalculationMethod.KARACHI.name(), result.masjid.calcMethod);
-        assertEquals(Madhab.HANAFI.name(), result.masjid.madhab);
-        assertEquals(3, result.masjid.intervalsCount);
-        assertEquals(10, result.masjid.boundary1);
-        assertEquals(20, result.masjid.boundary2);
+        assertNotNull(result.masjid());
+        assertEquals("Northern Sui Gas Society Jamia Masjid", result.masjid().name);
+        assertEquals(31.45472, result.masjid().latitude, 0.00001);
+        assertEquals(74.39781, result.masjid().longitude, 0.00001);
+        assertEquals(CalculationMethod.KARACHI.name(), result.masjid().calcMethod);
+        assertEquals(Madhab.HANAFI.name(), result.masjid().madhab);
+        assertEquals(3, result.masjid().intervalsCount);
+        assertEquals(10, result.masjid().boundary1);
+        assertEquals(20, result.masjid().boundary2);
 
-        assertNotNull(result.events);
-        assertEquals(6, result.events.size());
+        assertNotNull(result.events());
+        assertEquals(6, result.events().size());
     }
 
     @Test
@@ -241,16 +241,16 @@ public class MasjidQrCodecTest {
         String qr = "https://salarm.meafar.com/mc?n=Test%20Masjid&loc=24.8607%2C67.0011&tz=Asia%2FKarachi&c=mwl&m=h&i=16&e=f%3A-20f%3Br%3A30";
         MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(null, qr);
         assertNotNull(result);
-        assertNotNull(result.masjid);
-        assertEquals("Test Masjid", result.masjid.name);
-        assertEquals(24.8607, result.masjid.latitude, 0.0001);
-        assertEquals(67.0011, result.masjid.longitude, 0.0001);
-        assertEquals("Asia/Karachi", result.masjid.timezoneId);
-        assertEquals(CalculationMethod.MUSLIM_WORLD_LEAGUE.name(), result.masjid.calcMethod);
-        assertEquals(Madhab.HANAFI.name(), result.masjid.madhab);
-        assertEquals(1, result.events.size());
-        assertEquals("FAJR", result.events.get(0).salahType);
-        assertEquals(-20, result.events.get(0).definition.calculation.offsetMinutes);
+        assertNotNull(result.masjid());
+        assertEquals("Test Masjid", result.masjid().name);
+        assertEquals(24.8607, result.masjid().latitude, 0.0001);
+        assertEquals(67.0011, result.masjid().longitude, 0.0001);
+        assertEquals("Asia/Karachi", result.masjid().timezoneId);
+        assertEquals(CalculationMethod.MUSLIM_WORLD_LEAGUE.name(), result.masjid().calcMethod);
+        assertEquals(Madhab.HANAFI.name(), result.masjid().madhab);
+        assertEquals(1, result.events().size());
+        assertEquals("FAJR", result.events().get(0).salahType);
+        assertEquals(-20, result.events().get(0).definition.calculation.offsetMinutes);
     }
 
     @Test
@@ -258,8 +258,8 @@ public class MasjidQrCodecTest {
         String qr = "https://salarm.meafar.com/mc?n=Test%2&loc=24.8607%ZZ67.0011&e=f:%2B10s";
         MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(null, qr);
         assertNotNull(result);
-        assertNotNull(result.masjid);
-        assertEquals("Test%2", result.masjid.name);
+        assertNotNull(result.masjid());
+        assertEquals("Test%2", result.masjid().name);
     }
 
     @Test
@@ -267,8 +267,8 @@ public class MasjidQrCodecTest {
         String qr = "https://salarm.meafar.com/mc?n=Test&e=f:%2B99999999999999999999s;d:13:30;invalid_event";
         MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(null, qr);
         assertNotNull(result);
-        assertEquals(1, result.events.size());
-        assertEquals("DHUHR", result.events.get(0).salahType);
+        assertEquals(1, result.events().size());
+        assertEquals("DHUHR", result.events().get(0).salahType);
     }
 
     @Test
@@ -289,9 +289,9 @@ public class MasjidQrCodecTest {
         String qr = "https://salarm.meafar.com/mc?n=No%20Events%20Masjid&loc=30.0,70.0";
         MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(null, qr);
         assertNotNull(result);
-        assertNotNull(result.masjid);
-        assertEquals("No Events Masjid", result.masjid.name);
-        assertTrue(result.events.isEmpty());
+        assertNotNull(result.masjid());
+        assertEquals("No Events Masjid", result.masjid().name);
+        assertTrue(result.events().isEmpty());
     }
 
     @Test
@@ -308,7 +308,7 @@ public class MasjidQrCodecTest {
 
         MasjidQrCodec.ParsedMasjidResult decoded = MasjidQrCodec.decode(null, encoded);
         assertNotNull(decoded);
-        assertNotNull(decoded.masjid);
-        assertEquals("SEVENTH_OF_THE_NIGHT", decoded.masjid.highLatitudeRule);
+        assertNotNull(decoded.masjid());
+        assertEquals("SEVENTH_OF_THE_NIGHT", decoded.masjid().highLatitudeRule);
     }
 }

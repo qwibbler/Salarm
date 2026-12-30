@@ -74,10 +74,64 @@ public class SalahCalculator {
         PrayerTimes hanafi = getPrayerTimes(context, date, latitude, longitude, Madhab.HANAFI, method, calcMethodStr, highLatRuleStr);
         PrayerTimes shafi = getPrayerTimes(context, date, latitude, longitude, Madhab.SHAFI, method, calcMethodStr, highLatRuleStr);
         SalahTimes times = new SalahTimes(hanafi, shafi);
+        calculateTahajjudTime(context, date, latitude, longitude, method, calcMethodStr, highLatRuleStr, times);
         if (context != null) {
             applyRounding(context, times);
         }
         return times;
+    }
+
+    public static void calculateTahajjudTime(Context context, Date date, double latitude, double longitude, CalculationMethod method, String calcMethodStr, String highLatRuleStr, SalahTimes times) {
+        if (times == null || times.fajr == null) return;
+
+        SharedPreferences prefs = context != null ? SalarmApplication.getDefaultSharedPreferences(context) : null;
+        String option = prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_TAHAJJUD_CALC_OPTION, PreferencesDefaultValues.DEFAULT_SALAH_TAHAJJUD_CALC_OPTION) : PreferencesDefaultValues.DEFAULT_SALAH_TAHAJJUD_CALC_OPTION;
+        String nightStartPref = prefs != null ? prefs.getString(PreferencesKeys.KEY_SALAH_TAHAJJUD_NIGHT_START, PreferencesDefaultValues.DEFAULT_SALAH_TAHAJJUD_NIGHT_START) : PreferencesDefaultValues.DEFAULT_SALAH_TAHAJJUD_NIGHT_START;
+        float customPercent = 67.0f;
+        if (prefs != null) {
+            try {
+                customPercent = (float) prefs.getInt(PreferencesKeys.KEY_SALAH_TAHAJJUD_CUSTOM_PERCENT, 67);
+            } catch (ClassCastException e) {
+                try {
+                    customPercent = prefs.getFloat(PreferencesKeys.KEY_SALAH_TAHAJJUD_CUSTOM_PERCENT, 67.0f);
+                } catch (Exception ignored) {}
+            }
+        }
+
+        double fraction = switch (option) {
+            case "ONE_HALF" -> 0.5;
+            case "FIVE_SIXTHS" -> 5.0 / 6.0;
+            case "CUSTOM" -> Math.max(0.0, Math.min(100.0, customPercent)) / 100.0;
+            default -> 2.0 / 3.0;
+        };
+
+        Calendar prevCal = Calendar.getInstance();
+        prevCal.setTime(date != null ? date : new Date());
+        prevCal.add(Calendar.DAY_OF_YEAR, -1);
+
+        PrayerTimes prevHanafi = getPrayerTimes(context, prevCal.getTime(), latitude, longitude, Madhab.HANAFI, method, calcMethodStr, highLatRuleStr);
+        if (prevHanafi == null || prevHanafi.maghrib == null || prevHanafi.isha == null) return;
+
+        Date nightStart = "ISHA".equalsIgnoreCase(nightStartPref) ? prevHanafi.isha : prevHanafi.maghrib;
+        Date ishaTime = prevHanafi.isha;
+        Date nightEnd = times.fajr;
+
+        if (nightEnd == null) return;
+
+        long startMillis = nightStart.getTime();
+        long endMillis = nightEnd.getTime();
+        long ishaMillis = ishaTime.getTime();
+
+        long duration = endMillis - startMillis;
+        if (duration <= 0) return;
+
+        long tahajjudMillis = startMillis + Math.round(fraction * duration);
+
+        if (tahajjudMillis < ishaMillis) {
+            tahajjudMillis = ishaMillis;
+        }
+
+        times.tahajjud = new Date(tahajjudMillis);
     }
 
     private static void applyRounding(Context context, SalahTimes times) {
@@ -404,6 +458,7 @@ public class SalahCalculator {
     }
 
     public static Date getEventTime(RelationalRule.AnchorEvent event, SalahTimes times) {
+        if (times == null || event == null) return null;
         return switch (event) {
             case FAJR -> times.fajr;
             case SUNRISE -> times.sunrise;
@@ -412,6 +467,7 @@ public class SalahCalculator {
             case ASR_HANAFI -> times.asrHanafi;
             case MAGHRIB -> times.maghrib;
             case ISHA -> times.isha;
+            case TAHAJJUD -> times.tahajjud;
         };
     }
 
@@ -437,6 +493,7 @@ public class SalahCalculator {
     }
 
     public static class SalahTimes {
+        public Date tahajjud;
         public Date fajr;
         public Date sunrise;
         public Date dhuhr;

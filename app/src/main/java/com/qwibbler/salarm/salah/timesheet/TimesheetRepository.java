@@ -277,8 +277,12 @@ public class TimesheetRepository {
         SharedPreferences prefs = SalarmApplication.getDefaultSharedPreferences(appContext);
         boolean showBothAsr = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR, false)
             && prefs.getBoolean(PreferencesKeys.KEY_SALAH_SHOW_BOTH_ASR_IN_SALAH_TIMES, false);
+        boolean showTahajjud = prefs.getBoolean(PreferencesKeys.KEY_SALAH_SEE_TAHAJJUD_EVENT, true);
 
         // Basic Events
+        if (showTahajjud) {
+            list.add(new TimesheetColumnItem("BASIC:TAHAJJUD", appContext.getString(R.string.tahajjud_label), null, true, false, 0, null, RelationalRule.AnchorEvent.TAHAJJUD));
+        }
         list.add(new TimesheetColumnItem("BASIC:FAJR", appContext.getString(R.string.fajr_label), null, true, false, 0, null, RelationalRule.AnchorEvent.FAJR));
         list.add(new TimesheetColumnItem("BASIC:SUNRISE", appContext.getString(R.string.sunrise_label), null, true, false, 0, null, RelationalRule.AnchorEvent.SUNRISE));
         list.add(new TimesheetColumnItem("BASIC:DHUHR", appContext.getString(R.string.dhuhr_label), null, true, false, 0, null, RelationalRule.AnchorEvent.DHUHR));

@@ -310,8 +310,8 @@ public class MasjidQrImportDialogFragment extends DialogFragment {
             MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(getContext().getApplicationContext(), scannedText);
             if (mDetectedPromptContainer != null && mTvDetectedTitle != null) {
                 mDetectedPromptContainer.setVisibility(View.VISIBLE);
-                if (result != null && result.masjid != null && result.masjid.name != null) {
-                    mTvDetectedTitle.setText(result.masjid.name);
+                if (result != null && result.masjid() != null && result.masjid().name != null) {
+                    mTvDetectedTitle.setText(result.masjid().name);
                 } else {
                     mTvDetectedTitle.setText(R.string.masjid_import_qr_title);
                 }
@@ -379,14 +379,14 @@ public class MasjidQrImportDialogFragment extends DialogFragment {
             try {
                 MasjidQrCodec.ParsedMasjidResult result = MasjidQrCodec.decode(appContext, rawText);
 
-                if (result == null || result.masjid == null) {
+                if (result == null || result.masjid() == null) {
                     AppExecutors.getMainThread().post(() ->
                         Toast.makeText(appContext, R.string.masjid_import_qr_invalid_toast, Toast.LENGTH_SHORT).show()
                     );
                     return;
                 }
 
-                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid());
                 String confirmMessage = MasjidQrCodec.getConfirmMessage(result);
 
                 AppExecutors.getMainThread().post(() -> {
@@ -431,7 +431,7 @@ public class MasjidQrImportDialogFragment extends DialogFragment {
                 List<Masjid> existingMasjids = db.masjidDao().getAll();
                 boolean exists = false;
                 for (Masjid m : existingMasjids) {
-                    if (m.name != null && result.masjid.name != null && m.name.equalsIgnoreCase(result.masjid.name.trim())) {
+                    if (m.name != null && result.masjid().name != null && m.name.equalsIgnoreCase(result.masjid().name.trim())) {
                         exists = true;
                         break;
                     }
@@ -444,13 +444,13 @@ public class MasjidQrImportDialogFragment extends DialogFragment {
                     return;
                 }
 
-                result.masjid.fillMissingValuesWithDefaults(appContext);
-                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid);
+                result.masjid().fillMissingValuesWithDefaults(appContext);
+                MasjidQrCodec.fillMissingLocationDetails(appContext, result.masjid());
 
-                long newMasjidId = db.masjidDao().insert(result.masjid);
+                long newMasjidId = db.masjidDao().insert(result.masjid());
 
-                if (result.events != null) {
-                    for (MasjidEvent event : result.events) {
+                if (result.events() != null) {
+                    for (MasjidEvent event : result.events()) {
                         event.masjidId = newMasjidId;
                         db.masjidEventDao().insert(event);
                     }

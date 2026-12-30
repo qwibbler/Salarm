@@ -1709,6 +1709,56 @@
     <string name="show_both_asr_in_salah_times_title">See both Asr in the Salah Times page</string>
     <!-- See both Asrs in the widgets setting title -->
     <string name="show_both_asr_in_widgets_title">See both Asr in the widgets</string>
+
+    <!-- See Tahajjud event setting -->
+    <string name="tahajjud_label">Tahajjud</string>
+    <string name="see_tahajjud_event_title">See Tahajjud event</string>
+    <string name="see_tahajjud_event_summary">Show Tahajjud prayer event throughout the application</string>
+
+    <!-- Tahajjud settings -->
+    <string name="tahajjud_settings_title">Tahajjud</string>
+    <string name="tahajjud_calc_method_title">Tahajjud Calculation</string>
+    <string name="tahajjud_calc_option_two_thirds">⅔ of the night (last ⅓)</string>
+    <string name="tahajjud_calc_option_one_half">½ of the night (last ½)</string>
+    <string name="tahajjud_calc_option_five_sixths">⅚ of the night (last ⅙)</string>
+    <string name="tahajjud_calc_option_custom">Custom</string>
+    <string name="tahajjud_night_start_title">Night starts at</string>
+    <string name="tahajjud_night_start_maghrib">Maghrib</string>
+    <string name="tahajjud_night_start_isha">Isha</string>
+
+    <string name="tahajjud_summary_format">Last %1$s of the night · %2$s–%3$s</string>
+    <string name="tahajjud_fraction_third">third</string>
+    <string name="tahajjud_fraction_half">half</string>
+    <string name="tahajjud_fraction_sixth">sixth</string>
+
+    <string name="tahajjud_capping_info_message">If you want a more reliable Tahajjud alarm that ensures you wake up with plenty of time to pray before Fajr, we recommend enabling Salah alarm capping. This ensures your Tahajjud alarm is scheduled no later than 2 hours before Fajr.</string>
+    <string name="tahajjud_custom_slider_summary">%1$.1f%% elapsed (last %2$.1f%%)</string>
+    <string name="tahajjud_time_today">Tahajjud time today: %s</string>
+    <string name="tahajjud_custom_percentage_title">Custom Percentage</string>
+
+    <string-array name="tahajjud_calc_option_entries">
+        <item>⅔ of the night (last ⅓)</item>
+        <item>½ of the night (last ½)</item>
+        <item>⅚ of the night (last ⅙)</item>
+        <item>Custom</item>
+    </string-array>
+
+    <string-array name="tahajjud_calc_option_values">
+        <item>TWO_THIRDS</item>
+        <item>ONE_HALF</item>
+        <item>FIVE_SIXTHS</item>
+        <item>CUSTOM</item>
+    </string-array>
+
+    <string-array name="tahajjud_night_start_entries">
+        <item>Maghrib</item>
+        <item>Isha</item>
+    </string-array>
+
+    <string-array name="tahajjud_night_start_values">
+        <item>MAGHRIB</item>
+        <item>ISHA</item>
+    </string-array>
     <!-- Asr labels -->
     <string name="asr_label">Asr</string>
     <string name="asr_hanafi_label">Asr Hanafi</string>
@@ -1805,6 +1855,7 @@
         <item>Asr Hanafi</item>
         <item>Maghrib</item>
         <item>Isha</item>
+        <item>Tahajjud</item>
     </string-array>
 
     <string-array name="relational_alarm_round_type">

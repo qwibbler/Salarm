@@ -755,6 +755,10 @@ public final class WidgetDAO {
             && prefs.getBoolean(KEY_SALAH_SHOW_BOTH_ASR_IN_WIDGETS, DEFAULT_SALAH_SHOW_BOTH_ASR);
     }
 
+    public static boolean isSalahWidgetTahajjudVisible(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_SALAH_SEE_TAHAJJUD_EVENT, false) && getSalahWidgetVisibleEvents(prefs).contains("tahajjud");
+    }
+
     public static boolean isSalahWidgetFajrVisible(SharedPreferences prefs) {
         return getSalahWidgetVisibleEvents(prefs).contains("fajr");
     }

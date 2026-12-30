@@ -104,6 +104,7 @@ public class RelationalRule {
             case ASR_HANAFI -> R.string.asr_hanafi_label;
             case MAGHRIB -> R.string.maghrib_label;
             case ISHA -> R.string.isha_label;
+            case TAHAJJUD -> R.string.tahajjud_label;
         };
         return context.getString(resId);
     }
@@ -164,7 +165,7 @@ public class RelationalRule {
     }
 
     public enum AnchorEvent {
-        FAJR, SUNRISE, DHUHR, ASR_SHAFI, ASR_HANAFI, MAGHRIB, ISHA
+        FAJR, SUNRISE, DHUHR, ASR_SHAFI, ASR_HANAFI, MAGHRIB, ISHA, TAHAJJUD
     }
 
     public enum RoundingDirection {
