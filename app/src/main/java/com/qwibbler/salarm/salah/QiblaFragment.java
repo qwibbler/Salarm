@@ -2,7 +2,7 @@ package com.qwibbler.salarm.salah;
 
 import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
-import static com.qwibbler.salarm.settings.PreferencesDefaultValues.*;
+import static com.qwibbler.salarm.settings.PreferencesDefaultValues.DEFAULT_QIBLA_MAP_COARSE_DISMISSED;
 import static com.qwibbler.salarm.settings.PreferencesKeys.KEY_QIBLA_MAP_COARSE_DISMISSED;
 import static com.qwibbler.salarm.uidata.UiDataModel.Tab.QIBLA;
 
@@ -19,10 +19,11 @@ import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
-import android.view.Surface;
 import android.view.MotionEvent;
+import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -54,16 +55,15 @@ import com.qwibbler.salarm.utils.SdkUtils;
 import com.qwibbler.salarm.utils.Utils;
 
 import org.maplibre.android.MapLibre;
-import org.maplibre.android.annotations.Icon;
-import org.maplibre.android.annotations.IconFactory;
-import org.maplibre.android.annotations.Marker;
-import org.maplibre.android.annotations.MarkerOptions;
 import org.maplibre.android.camera.CameraPosition;
 import org.maplibre.android.camera.CameraUpdateFactory;
 import org.maplibre.android.geometry.LatLng;
-import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.MapLibreMap;
+import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.Style;
+import org.maplibre.android.plugins.annotation.Symbol;
+import org.maplibre.android.plugins.annotation.SymbolManager;
+import org.maplibre.android.plugins.annotation.SymbolOptions;
 import org.maplibre.android.style.layers.RasterLayer;
 import org.maplibre.android.style.sources.RasterSource;
 import org.maplibre.android.style.sources.TileSet;
@@ -74,37 +74,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
 
     private static final String KEY_SHOW_PRECISE_PROMPT_DIALOG = "show_precise_prompt_dialog";
     private static final String KEY_MAP_TYPE = "qibla_map_type";
-
-    public enum MapType {
-        STANDARD(0, R.string.qibla_map_type_standard, R.drawable.ic_map_type_standard),
-        DARK(1, R.string.qibla_map_type_dark, R.drawable.ic_map_type_dark),
-        SATELLITE(2, R.string.qibla_map_type_satellite, R.drawable.ic_map_type_satellite),
-        HYBRID(3, R.string.qibla_map_type_hybrid, R.drawable.ic_map_type_hybrid),
-        TOPOGRAPHICAL(4, R.string.qibla_map_type_topographical, R.drawable.ic_map_type_topographical);
-
-        private final int id;
-        private final int titleResId;
-        private final int iconResId;
-
-        MapType(int id, int titleResId, int iconResId) {
-            this.id = id;
-            this.titleResId = titleResId;
-            this.iconResId = iconResId;
-        }
-
-        public static MapType fromId(int id) {
-            for (MapType type : values()) {
-                if (type.id == id) return type;
-            }
-            return STANDARD;
-        }
-
-        public MapType next() {
-            int nextId = (id + 1) % values().length;
-            return fromId(nextId);
-        }
-    }
-
+    private static final String MARKER_ICON_ID = "user-location-marker-icon";
     private ImageView mCompassBackground;
     private ImageView mQiblaNeedle;
 
@@ -133,43 +103,40 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     private boolean mIsUpdatingFromSlider = false;
     private boolean mIsUpdatingFromText = false;
     private LatLng mUserGeoPoint;
-    private Marker mUserMarker;
+    private SymbolManager mSymbolManager;
+    private Symbol mUserSymbol;
     private boolean mIsMapInitialized = false;
-
     private boolean mShowPreciseLocationPromptDialog = false;
     private AlertDialog mActiveDialog = null;
-
-    private final ActivityResultLauncher<String[]> mLocationPermissionLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-                Boolean fineGranted = result.get(ACCESS_FINE_LOCATION);
-                Boolean coarseGranted = result.get(ACCESS_COARSE_LOCATION);
-                boolean fine = fineGranted != null && fineGranted;
-                boolean coarse = coarseGranted != null && coarseGranted;
-                if (fine || coarse) {
-                    SalahLocationManager.requestGpsUpdate(requireContext());
-                    if (mIsAdvancedMode) {
-                        if (coarse && !fine) {
-                            checkPreciseLocationForAdvancedMap(false);
-                        } else {
-                            initOrUpdateMap();
-                        }
-                    }
-                }
-            });
-
-    private final ActivityResultLauncher<String> mPreciseLocationLauncher = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), isGranted -> {
-                if (isGranted) {
-                    SalahLocationManager.requestGpsUpdate(requireContext());
-                }
-                if (mIsAdvancedMode) {
-                    updateModeVisibility();
-                }
-            });
-
     public QiblaFragment() {
         super(QIBLA);
     }
+
+    private static float getShortestAngleDelta(float currentRotation, float targetAngle) {
+        float diff = (targetAngle - currentRotation) % 360f;
+        if (diff > 180f) {
+            diff -= 360f;
+        } else if (diff < -180f) {
+            diff += 360f;
+        }
+        return diff;
+    }    private final ActivityResultLauncher<String[]> mLocationPermissionLauncher = registerForActivityResult(
+        new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+            Boolean fineGranted = result.get(ACCESS_FINE_LOCATION);
+            Boolean coarseGranted = result.get(ACCESS_COARSE_LOCATION);
+            boolean fine = fineGranted != null && fineGranted;
+            boolean coarse = coarseGranted != null && coarseGranted;
+            if (fine || coarse) {
+                SalahLocationManager.requestGpsUpdate(requireContext());
+                if (mIsAdvancedMode) {
+                    if (coarse && !fine) {
+                        checkPreciseLocationForAdvancedMap(false);
+                    } else {
+                        initOrUpdateMap();
+                    }
+                }
+            }
+        });
 
     @Nullable
     @Override
@@ -238,7 +205,15 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         updateModeVisibility();
 
         return view;
-    }
+    }    private final ActivityResultLauncher<String> mPreciseLocationLauncher = registerForActivityResult(
+        new ActivityResultContracts.RequestPermission(), isGranted -> {
+            if (isGranted) {
+                SalahLocationManager.requestGpsUpdate(requireContext());
+            }
+            if (mIsAdvancedMode) {
+                updateModeVisibility();
+            }
+        });
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
@@ -274,50 +249,42 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     private void applyMapType(MapType mapType) {
         if (mMapLibreMap == null) return;
         updateMapTypeButtonUI();
-        mUserMarker = null;
-        Style.Builder builder;
-        switch (mapType) {
-            case DARK:
-                builder = new Style.Builder().fromUri("https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json");
-                break;
-            case SATELLITE:
-                builder = new Style.Builder()
-                        .withSource(new RasterSource(
-                                "esri-satellite",
-                                new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
-                                256
-                        ))
-                        .withLayer(new RasterLayer("esri-satellite-layer", "esri-satellite"));
-                break;
-            case HYBRID:
-                builder = new Style.Builder()
-                        .withSource(new RasterSource(
-                                "esri-satellite",
-                                new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
-                                256
-                        ))
-                        .withSource(new RasterSource(
-                                "esri-reference",
-                                new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"),
-                                256
-                        ))
-                        .withLayer(new RasterLayer("esri-satellite-layer", "esri-satellite"))
-                        .withLayer(new RasterLayer("esri-reference-layer", "esri-reference"));
-                break;
-            case TOPOGRAPHICAL:
-                builder = new Style.Builder()
-                        .withSource(new RasterSource(
-                                "esri-topo",
-                                new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"),
-                                256
-                        ))
-                        .withLayer(new RasterLayer("esri-topo-layer", "esri-topo"));
-                break;
-            case STANDARD:
-            default:
-                builder = new Style.Builder().fromUri("https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json");
-                break;
+        if (mSymbolManager != null) {
+            mSymbolManager.onDestroy();
+            mSymbolManager = null;
         }
+        mUserSymbol = null;
+        Style.Builder builder = switch (mapType) {
+            case DARK -> new Style.Builder().fromUri("https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json");
+            case SATELLITE -> new Style.Builder()
+                .withSource(new RasterSource(
+                    "esri-satellite",
+                    new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
+                    256
+                ))
+                .withLayer(new RasterLayer("esri-satellite-layer", "esri-satellite"));
+            case HYBRID -> new Style.Builder()
+                .withSource(new RasterSource(
+                    "esri-satellite",
+                    new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
+                    256
+                ))
+                .withSource(new RasterSource(
+                    "esri-reference",
+                    new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"),
+                    256
+                ))
+                .withLayer(new RasterLayer("esri-satellite-layer", "esri-satellite"))
+                .withLayer(new RasterLayer("esri-reference-layer", "esri-reference"));
+            case TOPOGRAPHICAL -> new Style.Builder()
+                .withSource(new RasterSource(
+                    "esri-topo",
+                    new TileSet("2.1.0", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"),
+                    256
+                ))
+                .withLayer(new RasterLayer("esri-topo-layer", "esri-topo"));
+            default -> new Style.Builder().fromUri("https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json");
+        };
 
         mMapLibreMap.setStyle(builder, style -> updateUserMarker());
     }
@@ -331,15 +298,15 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             items[i] = getString(types[i].titleResId);
         }
         new AlertDialog.Builder(context)
-                .setTitle(R.string.qibla_map_type)
-                .setSingleChoiceItems(items, mCurrentMapType.id, (dialog, which) -> {
-                    mCurrentMapType = MapType.fromId(which);
-                    saveMapType();
-                    updateMapTypeButtonUI();
-                    applyMapType(mCurrentMapType);
-                    dialog.dismiss();
-                })
-                .show();
+            .setTitle(R.string.qibla_map_type)
+            .setSingleChoiceItems(items, mCurrentMapType.id, (dialog, which) -> {
+                mCurrentMapType = MapType.fromId(which);
+                saveMapType();
+                updateMapTypeButtonUI();
+                applyMapType(mCurrentMapType);
+                dialog.dismiss();
+            })
+            .show();
     }
 
     private void setupAdvancedControls(View view) {
@@ -374,7 +341,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
                 @Override
                 public void afterTextChanged(Editable s) {
                     if (mIsUpdatingFromSlider) return;
-                    if (s == null || s.length() == 0) return;
+                    if (TextUtils.isEmpty(s)) return;
                     try {
                         float rawAngle = Float.parseFloat(s.toString().trim());
                         float angle = Math.max(-180f, Math.min(180f, rawAngle));
@@ -485,9 +452,8 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             if (v.getParent() != null) {
                 switch (event.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE ->
-                            v.getParent().requestDisallowInterceptTouchEvent(true);
-                    case MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
-                            v.getParent().requestDisallowInterceptTouchEvent(false);
+                        v.getParent().requestDisallowInterceptTouchEvent(true);
+                    case MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> v.getParent().requestDisallowInterceptTouchEvent(false);
                 }
             }
             return false;
@@ -552,7 +518,7 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         if (mBtnRequestPreciseLocation != null) {
             Context context = getContext();
             if (context != null && mIsAdvancedMode
-                    && PermissionUtils.getLocationPermissionState(context) == PermissionUtils.LocationPermissionState.COARSE_ONLY) {
+                && PermissionUtils.getLocationPermissionState(context) == PermissionUtils.LocationPermissionState.COARSE_ONLY) {
                 mBtnRequestPreciseLocation.setVisibility(View.VISIBLE);
             } else {
                 mBtnRequestPreciseLocation.setVisibility(View.GONE);
@@ -581,8 +547,8 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
             }
         } else if (state == PermissionUtils.LocationPermissionState.NONE) {
             mLocationPermissionLauncher.launch(new String[]{
-                    ACCESS_FINE_LOCATION,
-                    ACCESS_COARSE_LOCATION
+                ACCESS_FINE_LOCATION,
+                ACCESS_COARSE_LOCATION
             });
         }
     }
@@ -594,29 +560,29 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         mShowPreciseLocationPromptDialog = true;
 
         mActiveDialog = CustomDialog.create(
-                context,
-                null,
-                AppCompatResources.getDrawable(context, R.drawable.ic_search),
-                getString(R.string.qibla_precise_location_dialog_title),
-                getString(R.string.qibla_precise_location_dialog_text),
-                null,
-                getString(R.string.qibla_precise_location_action_enable),
-                (d, w) -> {
-                    setCoarseChoiceRemembered();
-                    mPreciseLocationLauncher.launch(ACCESS_FINE_LOCATION);
-                },
-                getString(R.string.qibla_precise_location_action_continue),
-                (d, w) -> {
-                    setCoarseChoiceRemembered();
-                    updatePreciseLocationButtonVisibility();
-                    if (mIsAdvancedMode) {
-                        initOrUpdateMap();
-                    }
-                },
-                null,
-                null,
-                (alertDialog -> alertDialog.setOnDismissListener(d -> mShowPreciseLocationPromptDialog = false)),
-                CustomDialog.SoftInputMode.NONE
+            context,
+            null,
+            AppCompatResources.getDrawable(context, R.drawable.ic_search),
+            getString(R.string.qibla_precise_location_dialog_title),
+            getString(R.string.qibla_precise_location_dialog_text),
+            null,
+            getString(R.string.qibla_precise_location_action_enable),
+            (d, w) -> {
+                setCoarseChoiceRemembered();
+                mPreciseLocationLauncher.launch(ACCESS_FINE_LOCATION);
+            },
+            getString(R.string.qibla_precise_location_action_continue),
+            (d, w) -> {
+                setCoarseChoiceRemembered();
+                updatePreciseLocationButtonVisibility();
+                if (mIsAdvancedMode) {
+                    initOrUpdateMap();
+                }
+            },
+            null,
+            null,
+            (alertDialog -> alertDialog.setOnDismissListener(d -> mShowPreciseLocationPromptDialog = false)),
+            CustomDialog.SoftInputMode.NONE
         );
 
         mActiveDialog.show();
@@ -636,16 +602,6 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         prefs.edit().putBoolean(KEY_QIBLA_MAP_COARSE_DISMISSED, true).apply();
     }
 
-    private static float getShortestAngleDelta(float currentRotation, float targetAngle) {
-        float diff = (targetAngle - currentRotation) % 360f;
-        if (diff > 180f) {
-            diff -= 360f;
-        } else if (diff < -180f) {
-            diff += 360f;
-        }
-        return diff;
-    }
-
     private void rotateCompassToNorth() {
         if (mCompassBackground == null) return;
 
@@ -654,50 +610,57 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
 
         float targetCompassRotation = currentRotation + delta;
         mCompassBackground.animate()
-                .rotation(targetCompassRotation)
-                .setDuration(300)
-                .setUpdateListener(animation -> {
-                    float currentAnimRotation = mCompassBackground.getRotation();
-                    if (mMapLibreMap != null) {
-                        mMapLibreMap.moveCamera(CameraUpdateFactory.newCameraPosition(new CameraPosition.Builder().bearing(currentAnimRotation).build()));
-                    }
-                    updateNeedleRotation();
-                })
-                .withEndAction(() -> {
-                    if (mCompassBackground != null) {
-                        mCompassBackground.animate().setUpdateListener(null);
-                    }
-                })
-                .start();
+            .rotation(targetCompassRotation)
+            .setDuration(300)
+            .setUpdateListener(animation -> {
+                float currentAnimRotation = mCompassBackground.getRotation();
+                if (mMapLibreMap != null) {
+                    mMapLibreMap.moveCamera(CameraUpdateFactory.newCameraPosition(new CameraPosition.Builder().bearing(currentAnimRotation).build()));
+                }
+                updateNeedleRotation();
+            })
+            .withEndAction(() -> {
+                if (mCompassBackground != null) {
+                    mCompassBackground.animate().setUpdateListener(null);
+                }
+            })
+            .start();
     }
 
     private void updateUserMarker() {
         if (mMapLibreMap == null || mUserGeoPoint == null) return;
-        if (mUserMarker != null) {
-            try {
-                mMapLibreMap.removeMarker(mUserMarker);
-            } catch (Exception ignored) {
-            }
-            mUserMarker = null;
-        }
+        Style style = mMapLibreMap.getStyle();
+        if (style == null || !style.isFullyLoaded()) return;
+
         Context context = getContext();
         if (context == null) return;
-        Drawable drawable = ContextCompat.getDrawable(context, R.drawable.ic_map_user_location);
-        Icon icon = null;
-        if (drawable != null) {
-            int width = drawable.getIntrinsicWidth() > 0 ? drawable.getIntrinsicWidth() : 64;
-            int height = drawable.getIntrinsicHeight() > 0 ? drawable.getIntrinsicHeight() : 64;
-            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-            Canvas canvas = new Canvas(bitmap);
-            drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
-            drawable.draw(canvas);
-            icon = IconFactory.getInstance(context).fromBitmap(bitmap);
+
+        if (mSymbolManager == null) {
+            mSymbolManager = new SymbolManager(mMapView, mMapLibreMap, style);
+            mSymbolManager.setIconAllowOverlap(true);
+            mSymbolManager.setIconIgnorePlacement(true);
+
+            Drawable drawable = ContextCompat.getDrawable(context, R.drawable.ic_map_user_location);
+            if (drawable != null) {
+                int width = drawable.getIntrinsicWidth() > 0 ? drawable.getIntrinsicWidth() : 64;
+                int height = drawable.getIntrinsicHeight() > 0 ? drawable.getIntrinsicHeight() : 64;
+                Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(bitmap);
+                drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+                drawable.draw(canvas);
+                style.addImage(MARKER_ICON_ID, bitmap);
+            }
         }
-        MarkerOptions options = new MarkerOptions().position(mUserGeoPoint);
-        if (icon != null) {
-            options.icon(icon);
+
+        if (mUserSymbol != null) {
+            mUserSymbol.setLatLng(mUserGeoPoint);
+            mSymbolManager.update(mUserSymbol);
+        } else {
+            SymbolOptions symbolOptions = new SymbolOptions()
+                .withLatLng(mUserGeoPoint)
+                .withIconImage(MARKER_ICON_ID);
+            mUserSymbol = mSymbolManager.create(symbolOptions);
         }
-        mUserMarker = mMapLibreMap.addMarker(options);
     }
 
     private void initOrUpdateMap() {
@@ -829,6 +792,11 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (mSymbolManager != null) {
+            mSymbolManager.onDestroy();
+            mSymbolManager = null;
+        }
+        mUserSymbol = null;
         if (mMapView != null) {
             mMapView.onDestroy();
         }
@@ -921,9 +889,8 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
         Context context = getContext();
         if (context != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                if (context.getDisplay() != null) {
-                    rotation = context.getDisplay().getRotation();
-                }
+                context.getDisplay();
+                rotation = context.getDisplay().getRotation();
             } else {
                 WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
                 if (wm != null && wm.getDefaultDisplay() != null) {
@@ -973,4 +940,38 @@ public class QiblaFragment extends SalarmFragment implements SensorEventListener
     @Override
     public void onFabClick() {
     }
+
+    public enum MapType {
+        STANDARD(0, R.string.qibla_map_type_standard, R.drawable.ic_map_type_standard),
+        DARK(1, R.string.qibla_map_type_dark, R.drawable.ic_map_type_dark),
+        SATELLITE(2, R.string.qibla_map_type_satellite, R.drawable.ic_map_type_satellite),
+        HYBRID(3, R.string.qibla_map_type_hybrid, R.drawable.ic_map_type_hybrid),
+        TOPOGRAPHICAL(4, R.string.qibla_map_type_topographical, R.drawable.ic_map_type_topographical);
+
+        private final int id;
+        private final int titleResId;
+        private final int iconResId;
+
+        MapType(int id, int titleResId, int iconResId) {
+            this.id = id;
+            this.titleResId = titleResId;
+            this.iconResId = iconResId;
+        }
+
+        public static MapType fromId(int id) {
+            for (MapType type : values()) {
+                if (type.id == id) return type;
+            }
+            return STANDARD;
+        }
+
+        public MapType next() {
+            int nextId = (id + 1) % values().length;
+            return fromId(nextId);
+        }
+    }
+
+
+
+
 }
