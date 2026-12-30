@@ -138,14 +138,15 @@ android {
 
 dependencies {
     implementation 'androidx.documentfile:documentfile:1.1.0'
-    implementation 'androidx.media3:media3-exoplayer:1.11.0'
-    implementation 'androidx.media3:media3-common:1.11.0'
+    implementation 'androidx.media3:media3-exoplayer:1.11.2'
+    implementation 'androidx.media3:media3-common:1.11.2'
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'com.github.martin-stone:hsv-alpha-color-picker-android:3.1.0'
     implementation 'com.batoulapps.adhan:adhan:1.2.1'
-    implementation 'org.osmdroid:osmdroid-android:6.1.20'
+    implementation 'org.maplibre.gl:android-sdk:13.9.0'
+    implementation 'org.maplibre.gl:android-plugin-annotation-v9:3.0.2'
     implementation 'com.google.android.flexbox:flexbox:3.0.0'
     implementation 'com.google.zxing:core:3.5.4'
 
